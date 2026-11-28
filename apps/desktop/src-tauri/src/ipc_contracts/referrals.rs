@@ -31,6 +31,8 @@ pub struct ReferralUpsertRequest {
     pub status: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
+    #[serde(default = "default_referral_upsert_request_purpose")]
+    pub purpose: String,
 }
 
 fn default_referral_upsert_request_job_url() -> String {
@@ -51,4 +53,8 @@ fn default_referral_upsert_request_channel() -> String {
 
 fn default_referral_upsert_request_status() -> String {
     "draft".to_string()
+}
+
+fn default_referral_upsert_request_purpose() -> String {
+    "referral".to_string()
 }

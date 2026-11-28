@@ -151,3 +151,25 @@ describe('ReferralUpsertSchema — rejects invalid enum values', () => {
     expect(result.success).toBe(false);
   });
 });
+
+// ─── Purpose ──────────────────────────────────────────────────────────────────
+
+describe('ReferralUpsertSchema — purpose', () => {
+  it('defaults purpose to "referral" when omitted', () => {
+    const result = ReferralUpsertSchema.safeParse({});
+    expect(result.success && result.data.purpose).toBe('referral');
+  });
+
+  it.each(['referral', 'recruiter', 'hiring_manager', 'follow_up', 'thank_you'])(
+    'accepts purpose "%s"',
+    (purpose) => {
+      const result = ReferralUpsertSchema.safeParse({ purpose });
+      expect(result.success && result.data.purpose).toBe(purpose);
+    }
+  );
+
+  it('rejects an unknown purpose and null', () => {
+    expect(ReferralUpsertSchema.safeParse({ purpose: 'spam' }).success).toBe(false);
+    expect(ReferralUpsertSchema.safeParse({ purpose: null }).success).toBe(false);
+  });
+});

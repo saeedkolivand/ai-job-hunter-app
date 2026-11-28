@@ -54,6 +54,7 @@ export function useReferralActions() {
         channel: contact.channel,
         status: 'sent',
         notes: contact.notes,
+        purpose: contact.purpose,
       },
       {
         onSuccess: () => notify.success({ message: t('resumes.generated.referralMarkedSent') }),

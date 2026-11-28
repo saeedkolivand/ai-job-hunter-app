@@ -41,6 +41,7 @@ function makeContact(overrides: Partial<ReferralContact> = {}): ReferralContact 
     personRole: 'EM',
     channel: 'linkedin_message',
     status: 'draft',
+    purpose: 'referral',
     createdAt: 1_000,
     updatedAt: 1_000,
     ...overrides,
@@ -83,7 +84,11 @@ describe('ReferralList — saved drafts', () => {
 
 describe('ReferralList — status change', () => {
   it('clicking "sent" upserts the full contact with status sent', () => {
-    render(<ReferralList contacts={[makeContact({ id: 'ref-42', status: 'draft' })]} />);
+    render(
+      <ReferralList
+        contacts={[makeContact({ id: 'ref-42', status: 'draft', purpose: 'thank_you' })]}
+      />
+    );
 
     // SegmentedControl renders each option as a radio button whose accessible
     // name is the translated key — we use the raw key (t is identity here).
@@ -103,6 +108,7 @@ describe('ReferralList — status change', () => {
         personRole: 'EM',
         channel: 'linkedin_message',
         status: 'sent',
+        purpose: 'thank_you',
       })
     );
   });

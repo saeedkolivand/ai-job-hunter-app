@@ -21,6 +21,10 @@ export const ReferralUpsertSchema = z.object({
   channel: z.enum(['email', 'linkedin_message', 'connection_note']).default('email'),
   status: z.enum(['draft', 'sent', 'replied']).default('draft'),
   notes: z.string().optional(),
+  // What the row is for; every row written before this field existed is a `referral`.
+  purpose: z
+    .enum(['referral', 'recruiter', 'hiring_manager', 'follow_up', 'thank_you'])
+    .default('referral'),
 });
 // Note: the `ReferralUpsertRequest` type is declared in the referrals IPC
 // contract (single source for that name); this schema validates the same shape.

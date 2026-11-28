@@ -3,7 +3,7 @@ use tauri::{AppHandle, Manager};
 
 use crate::db::now_ms;
 use crate::ipc_contracts::referrals::ReferralUpsertRequest;
-use crate::referrals::{make_referral_id, ReferralContact, ReferralStore};
+use crate::referrals::{make_referral_id, ReferralContact, ReferralStore, ALLOWED_PURPOSES};
 
 #[tauri::command]
 pub async fn referrals_list(app: AppHandle, job_url: Option<String>) -> Value {
@@ -32,6 +32,10 @@ pub async fn referrals_upsert(app: AppHandle, req: ReferralUpsertRequest) -> Val
         return json!({ "error": "invalid status" });
     }
 
+    if !ALLOWED_PURPOSES.contains(&req.purpose.as_str()) {
+        return json!({ "error": "invalid purpose" });
+    }
+
     let now = now_ms();
 
     // An absent id inserts a fresh row (new id + created_at = now); a present id
@@ -57,6 +61,7 @@ pub async fn referrals_upsert(app: AppHandle, req: ReferralUpsertRequest) -> Val
         channel: req.channel,
         status: req.status,
         notes: req.notes.unwrap_or_default(),
+        purpose: req.purpose,
         created_at: now,
         updated_at: now,
     };

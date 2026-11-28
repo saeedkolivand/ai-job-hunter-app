@@ -42,6 +42,7 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
                 "channel",
                 "status",
                 "notes",
+                "purpose",
             ]),
         }],
     },

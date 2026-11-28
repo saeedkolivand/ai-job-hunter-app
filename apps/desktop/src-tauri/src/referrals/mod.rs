@@ -45,8 +45,28 @@ pub struct ReferralContact {
     pub status: String,
     #[serde(default)]
     pub notes: String,
+    /// `'referral' | 'recruiter' | 'hiring_manager' | 'follow_up' | 'thank_you'`.
+    /// Absent on older backups / sync payloads, which are all referrals.
+    #[serde(default = "default_purpose")]
+    pub purpose: String,
     pub created_at: u64,
     pub updated_at: u64,
+}
+
+/// The purpose of every row written before the column existed.
+pub const DEFAULT_PURPOSE: &str = "referral";
+
+/// Purposes a row may carry; `referral` is the original referral helper.
+pub const ALLOWED_PURPOSES: &[&str] = &[
+    DEFAULT_PURPOSE,
+    "recruiter",
+    "hiring_manager",
+    "follow_up",
+    "thank_you",
+];
+
+fn default_purpose() -> String {
+    DEFAULT_PURPOSE.to_string()
 }
 
 pub struct ReferralStore {
@@ -54,11 +74,12 @@ pub struct ReferralStore {
 }
 
 impl ReferralStore {
-    const MIGRATIONS: &'static [Migration] = &[Migration {
-        name: "create_referrals",
-        up: |conn| {
-            conn.execute_batch(
-                "CREATE TABLE IF NOT EXISTS referrals (
+    const MIGRATIONS: &'static [Migration] = &[
+        Migration {
+            name: "create_referrals",
+            up: |conn| {
+                conn.execute_batch(
+                    "CREATE TABLE IF NOT EXISTS referrals (
                     id                TEXT PRIMARY KEY,
                     job_url           TEXT NOT NULL DEFAULT '',
                     company_name      TEXT NOT NULL DEFAULT '',
@@ -76,9 +97,18 @@ impl ReferralStore {
                 );
                 CREATE INDEX IF NOT EXISTS idx_referrals_job_url
                     ON referrals(job_url);",
-            )
+                )
+            },
         },
-    }];
+        Migration {
+            name: "add_referrals_purpose",
+            up: |conn| {
+                conn.execute_batch(
+                    "ALTER TABLE referrals ADD COLUMN purpose TEXT NOT NULL DEFAULT 'referral';",
+                )
+            },
+        },
+    ];
 
     pub fn open(data_dir: &Path) -> AppResult<Self> {
         std::fs::create_dir_all(data_dir)?;
@@ -101,7 +131,7 @@ impl ReferralStore {
         conn.prepare(
             "SELECT id, job_url, company_name, person_name, person_role, linkedin_url,
                     email_draft, message_draft, invite_note_draft, channel, status, notes,
-                    created_at, updated_at
+                    created_at, updated_at, purpose
              FROM referrals ORDER BY updated_at DESC",
         )
         .ok()
@@ -119,7 +149,7 @@ impl ReferralStore {
         conn.prepare(
             "SELECT id, job_url, company_name, person_name, person_role, linkedin_url,
                     email_draft, message_draft, invite_note_draft, channel, status, notes,
-                    created_at, updated_at
+                    created_at, updated_at, purpose
              FROM referrals WHERE job_url = ?1 ORDER BY updated_at DESC",
         )
         .ok()
@@ -137,19 +167,22 @@ impl ReferralStore {
     /// atomically in SQL (`COALESCE(referrals.created_at, excluded.created_at)`),
     /// so `created_at` is immutable-after-insert with no read-then-write race.
     pub fn upsert(&self, rec: &ReferralContact) -> AppResult<()> {
+        if !ALLOWED_PURPOSES.contains(&rec.purpose.as_str()) {
+            return Err("invalid purpose".into());
+        }
         let conn = self.conn.lock();
         conn.execute(
             "INSERT INTO referrals
              (id, job_url, company_name, person_name, person_role, linkedin_url,
               email_draft, message_draft, invite_note_draft, channel, status, notes,
-              created_at, updated_at)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)
+              created_at, updated_at, purpose)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)
              ON CONFLICT(id) DO UPDATE SET
               job_url = ?2, company_name = ?3, person_name = ?4, person_role = ?5,
               linkedin_url = ?6, email_draft = ?7, message_draft = ?8,
               invite_note_draft = ?9, channel = ?10, status = ?11, notes = ?12,
               created_at = COALESCE(referrals.created_at, excluded.created_at),
-              updated_at = ?14",
+              updated_at = ?14, purpose = ?15",
             params![
                 rec.id,
                 rec.job_url,
@@ -165,6 +198,7 @@ impl ReferralStore {
                 rec.notes,
                 ts_to_db(rec.created_at),
                 ts_to_db(rec.updated_at),
+                rec.purpose,
             ],
         )
         .map_err(|e| e.to_string())?;
@@ -179,7 +213,7 @@ impl ReferralStore {
     }
 }
 
-/// Map a DB row (the full 14-column projection) to a record. Shared by every
+/// Map a DB row (the full 15-column projection) to a record. Shared by every
 /// read query so the column order lives in one place.
 fn row_to_record(row: &rusqlite::Row) -> rusqlite::Result<ReferralContact> {
     Ok(ReferralContact {
@@ -197,6 +231,7 @@ fn row_to_record(row: &rusqlite::Row) -> rusqlite::Result<ReferralContact> {
         notes: row.get(11)?,
         created_at: ts_from_db(row.get::<_, i64>(12)?),
         updated_at: ts_from_db(row.get::<_, i64>(13)?),
+        purpose: row.get(14)?,
     })
 }
 
@@ -214,8 +249,8 @@ fn insert_conn(conn: &Connection, rec: &ReferralContact) -> AppResult<()> {
         "INSERT OR REPLACE INTO referrals
              (id, job_url, company_name, person_name, person_role, linkedin_url,
               email_draft, message_draft, invite_note_draft, channel, status, notes,
-              created_at, updated_at)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)",
+              created_at, updated_at, purpose)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)",
         params![
             rec.id,
             rec.job_url,
@@ -231,6 +266,7 @@ fn insert_conn(conn: &Connection, rec: &ReferralContact) -> AppResult<()> {
             rec.notes,
             ts_to_db(rec.created_at),
             ts_to_db(rec.updated_at),
+            rec.purpose,
         ],
     )?;
     Ok(())

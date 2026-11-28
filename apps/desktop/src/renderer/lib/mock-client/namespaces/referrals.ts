@@ -27,6 +27,7 @@ export function createMockReferrals(): AppClient['referrals'] {
         channel: req.channel ?? 'email',
         status: req.status ?? 'draft',
         notes: req.notes ?? '',
+        purpose: req.purpose ?? 'referral',
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
       };

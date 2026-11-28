@@ -114,6 +114,8 @@ export function ReferralList({ contacts }: Props) {
                 channel: c.channel,
                 status,
                 notes: c.notes,
+                // Re-send the purpose: omitting it would demote an Outreach row to 'referral'.
+                purpose: c.purpose,
               })
             }
             options={STATUSES.map((s) => ({
