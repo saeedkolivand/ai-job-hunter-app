@@ -32,7 +32,12 @@ pub async fn referrals_upsert(app: AppHandle, req: ReferralUpsertRequest) -> Val
         return json!({ "error": "invalid status" });
     }
 
-    if !ALLOWED_PURPOSES.contains(&req.purpose.as_str()) {
+    // Absent purpose is legal: the store keeps the stored one (update) or uses `referral` (insert).
+    if req
+        .purpose
+        .as_deref()
+        .is_some_and(|p| !ALLOWED_PURPOSES.contains(&p))
+    {
         return json!({ "error": "invalid purpose" });
     }
 
@@ -61,13 +66,15 @@ pub async fn referrals_upsert(app: AppHandle, req: ReferralUpsertRequest) -> Val
         channel: req.channel,
         status: req.status,
         notes: req.notes.unwrap_or_default(),
-        purpose: req.purpose,
+        purpose: req.purpose.unwrap_or_default(),
         created_at: now,
         updated_at: now,
     };
 
     match store.upsert(&rec) {
-        Ok(()) => serde_json::to_value(rec).unwrap_or(json!({ "error": "serialize failed" })),
+        // Re-read so the reply carries the resolved purpose, not the request's blank.
+        Ok(()) => serde_json::to_value(store.get(&rec.id).unwrap_or(rec))
+            .unwrap_or(json!({ "error": "serialize failed" })),
         Err(e) => json!({ "error": e }),
     }
 }

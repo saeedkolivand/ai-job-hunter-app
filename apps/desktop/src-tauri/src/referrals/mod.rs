@@ -166,8 +166,11 @@ impl ReferralStore {
     /// fresh inserts; on conflict the existing row's `created_at` is kept
     /// atomically in SQL (`COALESCE(referrals.created_at, excluded.created_at)`),
     /// so `created_at` is immutable-after-insert with no read-then-write race.
+    ///
+    /// An EMPTY `rec.purpose` means "not supplied": a true insert stores
+    /// `referral`, an update keeps the stored value (both in SQL, atomically).
     pub fn upsert(&self, rec: &ReferralContact) -> AppResult<()> {
-        if !ALLOWED_PURPOSES.contains(&rec.purpose.as_str()) {
+        if !rec.purpose.is_empty() && !ALLOWED_PURPOSES.contains(&rec.purpose.as_str()) {
             return Err("invalid purpose".into());
         }
         let conn = self.conn.lock();
@@ -176,13 +179,13 @@ impl ReferralStore {
              (id, job_url, company_name, person_name, person_role, linkedin_url,
               email_draft, message_draft, invite_note_draft, channel, status, notes,
               created_at, updated_at, purpose)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,COALESCE(NULLIF(?15, ''), 'referral'))
              ON CONFLICT(id) DO UPDATE SET
               job_url = ?2, company_name = ?3, person_name = ?4, person_role = ?5,
               linkedin_url = ?6, email_draft = ?7, message_draft = ?8,
               invite_note_draft = ?9, channel = ?10, status = ?11, notes = ?12,
               created_at = COALESCE(referrals.created_at, excluded.created_at),
-              updated_at = ?14, purpose = ?15",
+              updated_at = ?14, purpose = COALESCE(NULLIF(?15, ''), referrals.purpose)",
             params![
                 rec.id,
                 rec.job_url,
@@ -203,6 +206,20 @@ impl ReferralStore {
         )
         .map_err(|e| e.to_string())?;
         Ok(())
+    }
+
+    /// One contact by id (the stored row, with its resolved purpose).
+    pub fn get(&self, id: &str) -> Option<ReferralContact> {
+        let conn = self.conn.lock();
+        conn.query_row(
+            "SELECT id, job_url, company_name, person_name, person_role, linkedin_url,
+                    email_draft, message_draft, invite_note_draft, channel, status, notes,
+                    created_at, updated_at, purpose
+             FROM referrals WHERE id = ?1",
+            params![id],
+            row_to_record,
+        )
+        .ok()
     }
 
     pub fn remove(&self, id: &str) -> AppResult<()> {
@@ -245,6 +262,14 @@ pub(crate) fn make_referral_id() -> String {
 /// Write one referral row (insert, or replace by id). Shared by the backup
 /// import and the per-record sync upsert (`sync_section`).
 fn insert_conn(conn: &Connection, rec: &ReferralContact) -> AppResult<()> {
+    // Hostile-input decision: backup bundles and sync payloads are untrusted, and
+    // one bad value must not fail a whole import/sync run, so an unknown purpose
+    // is coerced to the default instead of rejected (the IPC path rejects it).
+    let purpose = if ALLOWED_PURPOSES.contains(&rec.purpose.as_str()) {
+        rec.purpose.as_str()
+    } else {
+        DEFAULT_PURPOSE
+    };
     conn.execute(
         "INSERT OR REPLACE INTO referrals
              (id, job_url, company_name, person_name, person_role, linkedin_url,
@@ -266,7 +291,7 @@ fn insert_conn(conn: &Connection, rec: &ReferralContact) -> AppResult<()> {
             rec.notes,
             ts_to_db(rec.created_at),
             ts_to_db(rec.updated_at),
-            rec.purpose,
+            purpose,
         ],
     )?;
     Ok(())

@@ -155,9 +155,10 @@ describe('ReferralUpsertSchema — rejects invalid enum values', () => {
 // ─── Purpose ──────────────────────────────────────────────────────────────────
 
 describe('ReferralUpsertSchema — purpose', () => {
-  it('defaults purpose to "referral" when omitted', () => {
+  it('leaves purpose undefined when omitted (the store decides: keep or "referral")', () => {
     const result = ReferralUpsertSchema.safeParse({});
-    expect(result.success && result.data.purpose).toBe('referral');
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.purpose).toBeUndefined();
   });
 
   it.each(['referral', 'recruiter', 'hiring_manager', 'follow_up', 'thank_you'])(

@@ -266,3 +266,65 @@ fn payload_without_purpose_imports_and_syncs_as_referral() {
     crate::data_store::SyncSection::upsert_record(&synced, "old-1", &payload).unwrap();
     assert_eq!(synced.list()[0].purpose, "referral");
 }
+
+// ── purpose: omitted vs supplied, hostile import ──────────────────────────────
+
+#[test]
+fn update_without_purpose_keeps_the_stored_purpose() {
+    let dir = TempDir::new().unwrap();
+    let store = ReferralStore::open(dir.path()).unwrap();
+    let mut rec = make_contact("ref-1", "https://acme.com/jobs/1");
+    rec.purpose = "thank_you".into();
+    store.upsert(&rec).unwrap();
+
+    rec.purpose = String::new(); // request omitted `purpose`
+    rec.status = "sent".into();
+    rec.updated_at = 2_000;
+    store.upsert(&rec).unwrap();
+
+    let row = store.get("ref-1").unwrap();
+    assert_eq!(row.purpose, "thank_you");
+    assert_eq!(row.status, "sent");
+}
+
+#[test]
+fn insert_without_purpose_stores_referral() {
+    let dir = TempDir::new().unwrap();
+    let store = ReferralStore::open(dir.path()).unwrap();
+    let mut rec = make_contact("ref-1", "https://acme.com/jobs/1");
+    rec.purpose = String::new();
+    store.upsert(&rec).unwrap();
+    assert_eq!(store.get("ref-1").unwrap().purpose, "referral");
+}
+
+#[test]
+fn update_with_a_purpose_changes_it() {
+    let dir = TempDir::new().unwrap();
+    let store = ReferralStore::open(dir.path()).unwrap();
+    let mut rec = make_contact("ref-1", "https://acme.com/jobs/1");
+    store.upsert(&rec).unwrap();
+    rec.purpose = "recruiter".into();
+    store.upsert(&rec).unwrap();
+    assert_eq!(store.get("ref-1").unwrap().purpose, "recruiter");
+}
+
+#[test]
+fn import_and_sync_coerce_an_unknown_purpose_to_referral() {
+    let payload = serde_json::json!({
+        "id": "bad-1", "jobUrl": "u", "companyName": "Acme", "personName": "Jane",
+        "channel": "email", "status": "draft", "purpose": "anything",
+        "createdAt": 1, "updatedAt": 2
+    });
+    let dir = TempDir::new().unwrap();
+    let store = ReferralStore::open(dir.path()).unwrap();
+    assert_eq!(
+        store.import(&serde_json::json!([payload.clone()])).unwrap(),
+        1
+    );
+    assert_eq!(store.get("bad-1").unwrap().purpose, "referral");
+
+    let other = TempDir::new().unwrap();
+    let synced = ReferralStore::open(other.path()).unwrap();
+    crate::data_store::SyncSection::upsert_record(&synced, "bad-1", &payload).unwrap();
+    assert_eq!(synced.get("bad-1").unwrap().purpose, "referral");
+}

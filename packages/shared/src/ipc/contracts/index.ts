@@ -286,6 +286,7 @@ export {
 export {
   type ReferralChannel,
   type ReferralContact,
+  type ReferralPurpose,
   REFERRALS_CHANNELS,
   type ReferralsContract,
   type ReferralStatus,

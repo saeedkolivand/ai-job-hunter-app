@@ -4086,7 +4086,7 @@ All referral contacts, optionally filtered to one job's `jobUrl`.
 upsert(req: ReferralUpsertRequest): Promise<ReferralContact>;
 ```
 
-Create or update a contact; resolves to the stored record.
+Create or update a contact, resolving to the stored record (an omitted `purpose` keeps the stored one on update, `referral` on insert).
 
 #### `referrals.remove`
 
@@ -4177,7 +4177,7 @@ export interface ReferralUpsertRequest {
   channel?: ReferralChannel;
   status?: ReferralStatus;
   notes?: string;
-  /** Defaults to `referral` when omitted. */
+  /** Omitted: an update keeps the stored purpose, a new row is stored as `referral`. */
   purpose?: ReferralPurpose;
 }
 ```
