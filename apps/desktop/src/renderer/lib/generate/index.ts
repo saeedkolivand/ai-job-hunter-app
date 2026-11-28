@@ -19,6 +19,7 @@ export {
   generateInterviewQuestions,
   generateJobAdSummary,
   generateLikelyInterviewQuestions,
+  generateLinkedInProfile,
   generateOutreach,
   generateOutreachImprove,
   generateReferral,

@@ -8,6 +8,8 @@ import { exportPDF, exportTXT } from '@/lib/generate';
 
 import { ResumeBuilderPage } from './index';
 
+vi.mock('../LinkedInProfileCard', () => ({ LinkedInProfileCard: () => null }));
+
 vi.mock('@ajh/translations', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

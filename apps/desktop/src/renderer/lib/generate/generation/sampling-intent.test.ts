@@ -7,6 +7,9 @@ import {
   generateApplicationAnswer,
   generateApplicationEmail,
   generateCoverLetter,
+  generateLinkedInProfile,
+  generateOutreach,
+  generateOutreachImprove,
   generateReferral,
   generateReferralImprove,
   generateResume,
@@ -111,6 +114,67 @@ describe('generation intent wiring (renderer states intent, adapter picks number
       'Hi Jamie,'
     );
     expect(argOf(client).intent).toBe('prose_grounded');
+    expectNoLegacySamplingFields(client);
+  });
+
+  it('outreach message sends prose_grounded and forwards the output locale', async () => {
+    const client = register();
+    await streamThrough(
+      generateOutreach({
+        purpose: 'recruiter',
+        personName: 'Rita',
+        companyName: 'Acme',
+        jobTitle: 'Engineer',
+        resume: 'My resume',
+        format: 'email',
+        model: 'llama3',
+        locale: 'de',
+      }),
+      'Hallo Rita,'
+    );
+    const arg = argOf(client) as { intent?: string; locale?: string };
+    expect(arg.intent).toBe('prose_grounded');
+    expect(arg.locale).toBe('de');
+    expectNoLegacySamplingFields(client);
+  });
+
+  it('outreach improve sends prose_grounded and forwards the output locale', async () => {
+    const client = register();
+    await streamThrough(
+      generateOutreachImprove({
+        purpose: 'thank_you',
+        personName: 'Rita',
+        companyName: 'Acme',
+        jobTitle: 'Engineer',
+        resume: 'My resume',
+        format: 'email',
+        draft: 'Hallo Rita, danke.',
+        instruction: 'Kuerzer',
+        model: 'llama3',
+        locale: 'de',
+      }),
+      'Hallo Rita,'
+    );
+    const arg = argOf(client) as { intent?: string; locale?: string };
+    expect(arg.intent).toBe('prose_grounded');
+    expect(arg.locale).toBe('de');
+    expectNoLegacySamplingFields(client);
+  });
+
+  it('linkedin profile sends prose_grounded and forwards the output locale', async () => {
+    const client = register();
+    await streamThrough(
+      generateLinkedInProfile({
+        resume: 'My resume',
+        targetRole: 'Engineering Manager',
+        model: 'llama3',
+        locale: 'de',
+      }),
+      'HEADLINE:\nEngineer'
+    );
+    const arg = argOf(client) as { intent?: string; locale?: string };
+    expect(arg.intent).toBe('prose_grounded');
+    expect(arg.locale).toBe('de');
     expectNoLegacySamplingFields(client);
   });
 

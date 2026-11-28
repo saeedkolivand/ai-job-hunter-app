@@ -20,6 +20,7 @@ export {
   generateStarFeedback,
 } from './interview';
 export { generateHelpAnswer, generateJobAdSummary } from './job-ad-help';
+export { generateLinkedInProfile } from './linkedin-profile';
 export { extractMetadata } from './metadata';
 export { generateOutreach, generateOutreachImprove } from './outreach';
 export { generateReferral, generateReferralImprove } from './referral';

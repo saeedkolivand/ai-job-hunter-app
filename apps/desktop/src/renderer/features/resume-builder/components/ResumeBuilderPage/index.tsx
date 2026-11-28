@@ -24,6 +24,7 @@ import type { ResumeBuilderStage } from '@/store/session-store';
 
 import { useResumeBuilder } from '../../hooks/useResumeBuilder';
 import { BuilderWizard } from '../BuilderWizard';
+import { LinkedInProfileCard } from '../LinkedInProfileCard';
 
 export function ResumeBuilderPage() {
   const { t } = useTranslation();
@@ -176,6 +177,7 @@ export function ResumeBuilderPage() {
             </div>
           )}
         </div>
+        <LinkedInProfileCard />
       </div>
     </PageTransition>
   );

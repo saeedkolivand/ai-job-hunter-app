@@ -8,6 +8,8 @@ import { ResumeBuilderPage } from './index';
 
 // ── Module stubs ──────────────────────────────────────────────────────────────
 
+vi.mock('../LinkedInProfileCard', () => ({ LinkedInProfileCard: () => null }));
+
 vi.mock('@ajh/translations', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

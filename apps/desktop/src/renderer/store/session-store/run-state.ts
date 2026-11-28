@@ -82,3 +82,41 @@ export const useOutreachDraftStore = create<OutreachDraftStore>((set) => ({
   setOutreachDraft: (patch) => set((s) => ({ outreachDraft: { ...s.outreachDraft, ...patch } })),
   resetOutreachDraft: () => set({ outreachDraft: { ...OUTREACH_DRAFT_DEFAULTS } }),
 }));
+
+/**
+ * The Résumé builder's LinkedIn-profile suggestion run (#1589, rule 16): same
+ * survive-navigation mechanism as the referral/outreach slices. The form inputs
+ * live here too so a remounted card restores them. `resumeId` keys the output to
+ * the default résumé it was generated from. Memory-only: nothing is persisted.
+ */
+export interface LinkedInProfileSlice {
+  resumeId: string;
+  targetRole: string;
+  currentProfile: string;
+  /** Raw streamed model output; parsed for display by the card. */
+  raw: string;
+  generating: boolean;
+  error: string | null;
+}
+
+export const LINKEDIN_PROFILE_DEFAULTS: LinkedInProfileSlice = {
+  resumeId: '',
+  targetRole: '',
+  currentProfile: '',
+  raw: '',
+  generating: false,
+  error: null,
+};
+
+interface LinkedInProfileStore {
+  linkedInProfile: LinkedInProfileSlice;
+  setLinkedInProfile: (patch: Partial<LinkedInProfileSlice>) => void;
+  resetLinkedInProfile: () => void;
+}
+
+export const useLinkedInProfileStore = create<LinkedInProfileStore>((set) => ({
+  linkedInProfile: { ...LINKEDIN_PROFILE_DEFAULTS },
+  setLinkedInProfile: (patch) =>
+    set((s) => ({ linkedInProfile: { ...s.linkedInProfile, ...patch } })),
+  resetLinkedInProfile: () => set({ linkedInProfile: { ...LINKEDIN_PROFILE_DEFAULTS } }),
+}));

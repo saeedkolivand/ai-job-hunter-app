@@ -13,6 +13,7 @@ export * from './help-chat/index.js';
 export * from './interview-practice/index.js';
 export * from './interview-questions/index.js';
 export * from './job-ad-summary/index.js';
+export * from './linkedin-profile/index.js';
 export * from './links/index.js';
 export * from './metadata/index.js';
 export * from './modes/index.js';
