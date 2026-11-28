@@ -1,0 +1,123 @@
+import { useEffect, useMemo, useState } from 'react';
+
+import type { Application } from '@ajh/shared';
+import { useTranslation } from '@ajh/translations';
+
+import {
+  BOARD_CLOSED_COLUMN,
+  BOARD_FUNNEL_STAGES,
+  boardColumnOf,
+  groupByColumn,
+} from '@/features/applications/lib/board';
+import { useSetApplicationStatus } from '@/services/use-applications';
+
+import { BoardColumn } from './BoardColumn';
+import { ClosedPicker } from './ClosedPicker';
+
+interface ApplicationBoardProps {
+  /** Already filtered + sorted by the page, so the board shows what the list shows. */
+  applications: readonly Application[];
+}
+
+/**
+ * Kanban view of the Applications page. A card changes stage through the SAME
+ * `useSetApplicationStatus` mutation the list row's dropdown uses, whether it is
+ * dragged onto a column or moved with the card's keyboard-reachable menu.
+ */
+export function ApplicationBoard({ applications }: ApplicationBoardProps) {
+  const { t } = useTranslation();
+  const setStatus = useSetApplicationStatus();
+  const columns = useMemo(() => groupByColumn(applications), [applications]);
+
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [overColumn, setOverColumn] = useState<string | null>(null);
+  const [closedCollapsed, setClosedCollapsed] = useState(true);
+  const [pickerFor, setPickerFor] = useState<Application | null>(null);
+  const [statusError, setStatusError] = useState(false);
+  // The card that just moved: a move re-parents it into another column, which
+  // unmounts the focused node, so focus is handed to the card's new home.
+  const [focusAfter, setFocusAfter] = useState<{ id: string; status: string } | null>(null);
+
+  useEffect(() => {
+    if (!focusAfter) return;
+    const card = document.querySelector<HTMLElement>(`[data-board-card="${focusAfter.id}"]`);
+    // Only once the refetch has actually put the card in its destination column.
+    if (
+      card?.closest('[data-board-column]')?.getAttribute('data-board-column') ===
+      boardColumnOf(focusAfter.status)
+    ) {
+      card.focus();
+      setFocusAfter(null);
+    }
+  }, [focusAfter, applications]);
+
+  const move = (app: Application, status: string) => {
+    // Same guard as the row dropdown: a re-pick of the current stage is not a transition.
+    if (status === app.status) return;
+    setStatusError(false);
+    if (boardColumnOf(status) === BOARD_CLOSED_COLUMN) setClosedCollapsed(false);
+    setStatus.mutate(
+      { id: app.id, status },
+      {
+        onSuccess: () => setFocusAfter({ id: app.id, status }),
+        onError: () => setStatusError(true),
+      }
+    );
+  };
+
+  const dropOn = (columnId: string) => {
+    const app = applications.find((a) => a.id === draggingId);
+    setDraggingId(null);
+    if (!app || boardColumnOf(app.status) === columnId) return;
+    if (columnId === BOARD_CLOSED_COLUMN) setPickerFor(app);
+    else move(app, columnId);
+  };
+
+  const columnProps = (id: string) => ({
+    id,
+    applications: columns.get(id) ?? [],
+    draggingId,
+    isOver: overColumn === id,
+    onOver: (over: boolean) => setOverColumn((cur) => (over ? id : cur === id ? null : cur)),
+    onDropHere: () => dropOn(id),
+    onMove: move,
+    onDragStart: setDraggingId,
+    onDragEnd: () => {
+      setDraggingId(null);
+      setOverColumn(null);
+    },
+  });
+
+  return (
+    <div className="space-y-2">
+      {statusError && (
+        <p role="alert" className="text-xs text-red-400">
+          {t('applications.row.statusError')}
+        </p>
+      )}
+      <div className="grid grid-cols-2 items-start gap-3 lg:grid-cols-4 2xl:grid-cols-7">
+        {BOARD_FUNNEL_STAGES.map((stage) => (
+          <BoardColumn
+            key={stage.id}
+            {...columnProps(stage.id)}
+            label={t(`applications.stages.${stage.id}` as const)}
+          />
+        ))}
+        <BoardColumn
+          {...columnProps(BOARD_CLOSED_COLUMN)}
+          label={t('applications.board.closed')}
+          collapsed={closedCollapsed}
+          onToggle={() => setClosedCollapsed((c) => !c)}
+        />
+      </div>
+      <ClosedPicker
+        open={pickerFor !== null}
+        onClose={() => setPickerFor(null)}
+        onPick={(status) => {
+          if (pickerFor) move(pickerFor, status);
+          setPickerFor(null);
+        }}
+      />
+    </div>
+  );
+}

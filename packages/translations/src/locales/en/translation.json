@@ -3811,6 +3811,21 @@
       "company": "Company (A–Z)",
       "nextAction": "Next action"
     },
+    "view": {
+      "label": "Applications view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "columnAria": "{{stage}}, {{count}} applications",
+      "closed": "Closed",
+      "toggleClosed": "Show or hide closed applications",
+      "moveToStage": "Move to {{stage}}",
+      "moveToAria": "Move {{title}} to another stage",
+      "pickerTitle": "Close this application as…",
+      "pickerDesc": "Choose how this pursuit ended.",
+      "pickerCancel": "Cancel"
+    },
     "note": {
       "title": "Add a note",
       "afterChange": "Moved to {{stage}}. Add a note about what happened?",

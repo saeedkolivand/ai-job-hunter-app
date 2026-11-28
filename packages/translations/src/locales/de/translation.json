@@ -3815,6 +3815,21 @@
       "company": "Unternehmen (A–Z)",
       "nextAction": "Nächste Aktion"
     },
+    "view": {
+      "label": "Bewerbungsansicht",
+      "list": "Liste",
+      "board": "Board"
+    },
+    "board": {
+      "columnAria": "{{stage}}, {{count}} Bewerbungen",
+      "closed": "Abgeschlossen",
+      "toggleClosed": "Abgeschlossene Bewerbungen ein- oder ausblenden",
+      "moveToStage": "Verschieben nach {{stage}}",
+      "moveToAria": "{{title}} in eine andere Phase verschieben",
+      "pickerTitle": "Diese Bewerbung abschließen als…",
+      "pickerDesc": "Wähle, wie diese Bewerbung endete.",
+      "pickerCancel": "Abbrechen"
+    },
     "note": {
       "title": "Notiz hinzufügen",
       "afterChange": "Auf {{stage}} gesetzt. Notiz dazu hinzufügen?",
