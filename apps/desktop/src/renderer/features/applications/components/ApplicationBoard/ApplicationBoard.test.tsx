@@ -168,7 +168,29 @@ describe('ApplicationBoard — keyboard "Move to"', () => {
     const moved = APPS.map((a) => (a.id === 'a1' ? { ...a, status: 'screening' as const } : a));
     view.rerender(<ApplicationBoard applications={moved} />);
     expect(document.activeElement).toBe(
-      document.querySelector('[data-board-column="screening"] [data-board-card="a1"]')
+      document.querySelector(
+        '[data-board-column="screening"] [data-board-card="a1"] [data-board-open]'
+      )
     );
+  });
+
+  it('does not steal focus on a later refetch when the destination never rendered the card', () => {
+    mockMutate.mockImplementation((_vars, o) => o?.onSuccess?.());
+    fireEvent.click(
+      screen.getByRole('button', { name: 'applications.board.moveToAria:Applied Role' })
+    );
+    fireEvent.click(
+      screen.getByRole('menuitem', {
+        name: 'applications.board.moveToStage:applications.status.screening',
+      })
+    );
+    // Filter hid the destination: the card is simply gone from the board.
+    const without = APPS.filter((a) => a.id !== 'a1');
+    view.rerender(<ApplicationBoard applications={without} />);
+    view.rerender(<ApplicationBoard applications={[...without]} />);
+    // A later change finally lands the card in the destination.
+    const moved = [...without, makeApp({ id: 'a1', status: 'screening', title: 'Applied Role' })];
+    view.rerender(<ApplicationBoard applications={moved} />);
+    expect(document.activeElement).toBe(document.body);
   });
 });

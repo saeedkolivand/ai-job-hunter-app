@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Application } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
@@ -38,17 +38,19 @@ export function ApplicationBoard({ applications }: ApplicationBoardProps) {
   // unmounts the focused node, so focus is handed to the card's new home.
   const [focusAfter, setFocusAfter] = useState<{ id: string; status: string } | null>(null);
 
+  // Set once the first post-move render has been seen: focus gets ONE chance
+  // after the move settles, found or not, so a card that never lands in a
+  // visible destination (hidden by a filter) cannot steal focus on a later refetch.
+  const focusSeen = useRef(false);
   useEffect(() => {
     if (!focusAfter) return;
     const card = document.querySelector<HTMLElement>(`[data-board-card="${focusAfter.id}"]`);
-    // Only once the refetch has actually put the card in its destination column.
-    if (
+    const inDestination =
       card?.closest('[data-board-column]')?.getAttribute('data-board-column') ===
-      boardColumnOf(focusAfter.status)
-    ) {
-      card.focus();
-      setFocusAfter(null);
-    }
+      boardColumnOf(focusAfter.status);
+    if (inDestination) card?.querySelector<HTMLElement>('[data-board-open]')?.focus();
+    if (inDestination || focusSeen.current) setFocusAfter(null);
+    focusSeen.current = true;
   }, [focusAfter, applications]);
 
   const move = (app: Application, status: string) => {
@@ -59,7 +61,10 @@ export function ApplicationBoard({ applications }: ApplicationBoardProps) {
     setStatus.mutate(
       { id: app.id, status },
       {
-        onSuccess: () => setFocusAfter({ id: app.id, status }),
+        onSuccess: () => {
+          focusSeen.current = false;
+          setFocusAfter({ id: app.id, status });
+        },
         onError: () => setStatusError(true),
       }
     );
