@@ -2390,6 +2390,14 @@
       "nearCopy": "{{nearCopy}} of the {{letters}} newest cover letters compared are near-identical to another one.",
       "advice": "Tailoring each application to its posting tends to be worth the extra minutes. This is only a heads-up, nothing is blocked."
     },
+    "skillGaps": {
+      "title": "Skill gaps",
+      "framing": "Keywords these ads asked for that your default résumé doesn't mention. Not proof of why you were rejected.",
+      "missingIn": "missing in {{missing}} of {{sample}} rejected or ghosted applications",
+      "notEnoughData": "Not enough data yet. Only {{sample}} rejected or ghosted applications have a saved job description, too few to show a pattern.",
+      "noResume": "Set a default résumé to see which keywords from your rejected or ghosted applications it is missing.",
+      "none": "No missing keyword recurs across these ads."
+    },
     "dimension": {
       "board": "By job board",
       "tailored": "Tailored or not",

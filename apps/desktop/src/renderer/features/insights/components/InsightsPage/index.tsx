@@ -10,6 +10,7 @@ import { useInsightsOutcomes } from '@/services';
 import { DIMENSIONS, groupsOf, headlineOf } from '../../lib/insights';
 import { DimensionSection } from './DimensionSection';
 import { Headline } from './Headline';
+import { SkillGaps } from './SkillGaps';
 import { VolumeNudge } from './VolumeNudge';
 
 function InsightsPage() {
@@ -49,6 +50,7 @@ function InsightsPage() {
               })}
             </>
           )}
+          <SkillGaps skillGaps={data.skillGaps} />
         </div>
       ) : isLoading ? (
         <div className="space-y-3">

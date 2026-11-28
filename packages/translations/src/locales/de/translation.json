@@ -2394,6 +2394,14 @@
       "nearCopy": "{{nearCopy}} der {{letters}} verglichenen neuesten Anschreiben sind einem anderen fast identisch.",
       "advice": "Jede Bewerbung auf die jeweilige Stelle zuzuschneiden lohnt sich meist. Das ist nur ein Hinweis, nichts wird blockiert."
     },
+    "skillGaps": {
+      "title": "Kompetenzlücken",
+      "framing": "Schlüsselwörter, die diese Anzeigen verlangten und die Ihr Standard-Lebenslauf nicht erwähnt. Kein Beweis dafür, warum Sie abgelehnt wurden.",
+      "missingIn": "fehlt in {{missing}} von {{sample}} abgelehnten oder unbeantworteten Bewerbungen",
+      "notEnoughData": "Noch nicht genug Daten. Nur {{sample}} abgelehnte oder unbeantwortete Bewerbungen haben eine gespeicherte Stellenbeschreibung, zu wenige für ein Muster.",
+      "noResume": "Legen Sie einen Standard-Lebenslauf fest, um zu sehen, welche Schlüsselwörter Ihrer abgelehnten oder unbeantworteten Bewerbungen ihm fehlen.",
+      "none": "Kein fehlendes Schlüsselwort kehrt in diesen Anzeigen wieder."
+    },
     "dimension": {
       "board": "Nach Jobbörse",
       "tailored": "Angepasst oder nicht",

@@ -18,6 +18,7 @@ const REPORT: InsightsOutcomesReport = {
     },
   ],
   nudge: null,
+  skillGaps: { sample: 6, resumeMissing: false, enoughData: true, gaps: [] },
   generatedAt: 1_794_000_000_000,
 };
 
