@@ -5,8 +5,8 @@ use serde_json::json;
 use super::support::*;
 use crate::applications::{Application, EVENT_SOURCE_EMAIL};
 use crate::insights::{
-    eligible_descriptions, skill_gaps, GapResume, SkillGap, MAX_GAP_KEYWORD_BYTES, MAX_SKILL_GAPS,
-    MIN_GROUP_SAMPLE,
+    eligible_descriptions, skill_gaps, GapResume, SkillGap, MAX_GAP_ADS, MAX_GAP_KEYWORD_BYTES,
+    MAX_SKILL_GAPS, MIN_GROUP_SAMPLE,
 };
 
 const JD_BACKEND: &str = "We are hiring a backend engineer. You will build services with \
@@ -63,7 +63,7 @@ fn eligibility_is_rejected_ghosted_or_stale_applied_with_a_description() {
             "unreadable ad",
         ),
     ];
-    let events = |id: &str| (id != "unreadable").then(Vec::new);
+    let events = |id: &str| (id != "unreadable").then_some(&[][..]);
     assert_eq!(
         eligible_descriptions(&apps, events, NOW),
         vec!["rejected ad", "ghosted ad", "stale ad"]
@@ -76,7 +76,8 @@ fn an_unconfirmed_email_rejection_does_not_make_an_application_eligible() {
     let suggestion = event("rejected", EVENT_SOURCE_EMAIL, false);
     // The status rests on an unreviewed email write, so it falls back to `applied`, which is
     // still inside the no-reply window here.
-    assert!(eligible_descriptions(&apps, |_| Some(vec![suggestion.clone()]), NOW).is_empty());
+    let history = [suggestion];
+    assert!(eligible_descriptions(&apps, |_| Some(&history[..]), NOW).is_empty());
 }
 
 #[test]
@@ -156,9 +157,12 @@ fn zero_overlap_still_lists_the_recurring_keywords() {
 #[test]
 fn a_late_alphabet_keyword_survives_where_a_fifteen_gap_cut_would_drop_it() {
     let jd = "Experience with Ansible, Bazel, Cassandra, Docker, Elasticsearch, Flink, Grafana, \
-        Hadoop, Istio, Jenkins, Kafka, Linkerd, Mongodb, Nginx, Openshift, Prometheus, Redis, \
-        Terraform, Vagrant and Zookeeper is required.";
+        Hadoop, Istio, Jenkins, Kafka, Linkerd, Mongodb, Terraform, \
+        Vagrant and Zookeeper is required.";
     let gaps = gaps_of(&[jd; 5], "Wrote COBOL for ten years.");
+    // More than the 15 a `keyword_coverage` cut keeps, fewer than the list cap, so a missing
+    // late keyword can only mean a truncation bug.
+    assert!(gaps.len() > 15 && gaps.len() < MAX_SKILL_GAPS);
     assert_eq!(count_of(&gaps, "zookeeper"), Some(5));
     assert_eq!(count_of(&gaps, "vagrant"), Some(5));
 }
@@ -203,4 +207,68 @@ fn a_german_ad_against_a_german_resume_is_stemmed_on_both_sides() {
     assert_eq!(count_of(&gaps, "terraform"), Some(5));
     // Stemmed on both sides: the résumé's "Datenbanken" covers the ad's.
     assert_eq!(count_of(&gaps, "datenbanken"), None);
+}
+
+#[test]
+fn an_application_that_reached_screening_before_a_rejection_is_not_counted() {
+    let apps = vec![
+        app("cold", "rejected", Some(NOW - 5 * DAY), "cold ad"),
+        app("screened", "rejected", Some(NOW - 5 * DAY), "screened ad"),
+    ];
+    let screened = [user_event("interviewing"), user_event("rejected")];
+    let events = |id: &str| {
+        Some(if id == "screened" {
+            &screened[..]
+        } else {
+            &[][..]
+        })
+    };
+    assert_eq!(eligible_descriptions(&apps, events, NOW), vec!["cold ad"]);
+}
+
+#[test]
+fn only_the_most_recent_ads_are_compared() {
+    let apps: Vec<Application> = (0..MAX_GAP_ADS as u64 + 3)
+        .map(|i| {
+            app(
+                &i.to_string(),
+                "rejected",
+                Some(NOW - (i + 1) * DAY),
+                &format!("ad {i}"),
+            )
+        })
+        .collect();
+    let ads = eligible_descriptions(&apps, |_| Some(&[][..]), NOW);
+    assert_eq!(ads.len(), MAX_GAP_ADS);
+    assert_eq!(ads[0], "ad 0");
+    assert!(!ads.contains(&"ad 202"));
+}
+
+#[test]
+fn a_german_ad_against_an_english_resume_is_compared_unstemmed() {
+    let jd = "Wir suchen einen Entwickler mit Erfahrung in Kubernetes, Terraform und Datenbanken.";
+    let gaps = gaps_of(&[jd; 5], "Backend engineer with PostgreSQL experience.");
+    assert_eq!(count_of(&gaps, "kubernetes"), Some(5));
+    assert_eq!(count_of(&gaps, "datenbanken"), Some(5));
+}
+
+#[test]
+fn one_word_recurring_across_english_and_german_ads_is_one_summed_entry() {
+    let german = "Wir suchen einen Entwickler mit Erfahrung in Kubernetes und Datenbanken.";
+    let mut jds = vec![JD_BACKEND; 3];
+    jds.extend([german; 3]);
+    let gaps = gaps_of(&jds, "Backend engineer with PostgreSQL experience.");
+    assert_eq!(gaps.iter().filter(|g| g.keyword == "kubernetes").count(), 1);
+    assert_eq!(count_of(&gaps, "kubernetes"), Some(6));
+    // Only the German ads carry it, and it is still a single entry.
+    assert_eq!(count_of(&gaps, "datenbanken"), Some(3));
+}
+
+#[test]
+fn word_forms_sharing_a_stem_in_one_ad_are_one_keyword_counted_once() {
+    let jd = "We need a developer. Developers here ship services with Terraform every week.";
+    let gaps = gaps_of(&[jd; 5], "Wrote COBOL.");
+    // The display map keeps the smallest form of a stem, so the ad contributes one entry.
+    assert_eq!(count_of(&gaps, "developer"), Some(5));
+    assert_eq!(count_of(&gaps, "developers"), None);
 }

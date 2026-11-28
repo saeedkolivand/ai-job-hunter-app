@@ -2392,7 +2392,7 @@
     },
     "skillGaps": {
       "title": "Skill gaps",
-      "framing": "Keywords these ads asked for that your default résumé doesn't mention. Not proof of why you were rejected.",
+      "framing": "Keywords these ads asked for that your current default résumé doesn't mention. Change it and this updates. Not proof of why you were rejected.",
       "missingIn": "missing in {{missing}} of {{sample}} rejected or ghosted applications",
       "notEnoughData": "Not enough data yet. Only {{sample}} rejected or ghosted applications have a saved job description, too few to show a pattern.",
       "noResume": "Set a default résumé to see which keywords from your rejected or ghosted applications it is missing.",

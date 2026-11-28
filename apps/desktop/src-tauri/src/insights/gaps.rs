@@ -8,10 +8,11 @@
 //! `keyword_coverage` is deliberately NOT used: it truncates its gap list to 15
 //! alphabetically, which would bias an aggregate toward early-alphabet keywords.
 //!
-//! Cost shape: one keyword extraction (plus one display map) per eligible application, each
-//! over a description the store already clamped, and one résumé extraction per distinct
-//! (JD language, aligned) pair within a call. Below [`MIN_GROUP_SAMPLE`] eligible
-//! applications nothing is extracted at all.
+//! Cost shape: one keyword extraction per eligible application, each over a description the
+//! store already clamped, for at most [`MAX_GAP_ADS`] applications (the most recent), and one
+//! résumé extraction per distinct (JD language, aligned) pair within a call. Below
+//! [`MIN_GROUP_SAMPLE`] eligible applications nothing is extracted at all. Counts are keyed by
+//! the readable keyword so one word is one entry whatever language each ad was stemmed in.
 //!
 //! Job descriptions are attacker-controlled (scraped or synced text) and the keywords
 //! reach agents in the reply: a keyword over [`MAX_GAP_KEYWORD_BYTES`] is dropped (not
@@ -22,8 +23,8 @@ use std::collections::{HashMap, HashSet};
 use serde::Serialize;
 
 use super::{
-    classify, effective_status, Outcome, MAX_GAP_KEYWORD_BYTES, MAX_SKILL_GAPS, MIN_GAP_ADS,
-    MIN_GROUP_SAMPLE,
+    classify, effective_status, ever_reached_positive, Outcome, MAX_GAP_ADS, MAX_GAP_KEYWORD_BYTES,
+    MAX_SKILL_GAPS, MIN_GAP_ADS, MIN_GROUP_SAMPLE,
 };
 use crate::applications::{Application, ApplicationStatus, StatusEvent};
 use crate::documents::keywords::{
@@ -63,36 +64,49 @@ pub struct GapResume<'a> {
     pub locale: &'a str,
 }
 
-/// Descriptions of the applications whose outcome is a rejection or a ghosting, the same
-/// way the outcome grouping reads it (`classify`): the status the user stands behind
-/// (`effective_status`) is `rejected` or `ghosted`, or `applied` past the no-reply window.
-/// Status history that could not be read excludes the application, and a blank description
-/// leaves nothing to compare. The `ever reached a positive stage` rule is not applied: an
-/// interview followed by a rejection is still a rejected application.
-pub fn eligible_descriptions(
-    apps: &[Application],
-    events_of: impl Fn(&str) -> Option<Vec<StatusEvent>>,
+/// Descriptions of the applications whose outcome the Insights groups call a rejection or a
+/// ghosting: `classify` over the status the user stands behind (`effective_status`) and the
+/// real `ever_reached_positive`, so `rejected` / `ghosted` / `applied` past the no-reply
+/// window count, while an application that reached screening or later does not (its résumé
+/// passed screening; keyword gaps are not why it ended). A rejection resting only on an
+/// unreviewed email suggestion falls back to the trusted status, status history that could
+/// not be read excludes the application, and a blank description leaves nothing to compare.
+///
+/// At most [`MAX_GAP_ADS`] are returned, the most recently applied first, so the extraction
+/// cost below is bounded however many applications the user has.
+pub fn eligible_descriptions<'a, 'h>(
+    apps: &'a [Application],
+    events_of: impl Fn(&str) -> Option<&'h [StatusEvent]>,
     now: u64,
-) -> Vec<&str> {
-    apps.iter()
+) -> Vec<&'a str> {
+    // Cheapest checks first: the status, then the history lookup, then the description scan.
+    let mut eligible: Vec<(u64, &Application)> = apps
+        .iter()
         .filter(|a| {
             !matches!(
                 a.status,
                 ApplicationStatus::Saved | ApplicationStatus::Withdrawn
             )
         })
-        .filter(|a| !description_is_blank(Some(&a.job_description)))
-        .filter(|a| {
-            events_of(&a.id).is_some_and(|history| {
-                let status = effective_status(a.status, &history);
-                let applied_at = a.applied_at.unwrap_or(a.created_at);
-                matches!(
-                    classify(status, false, applied_at, now),
-                    Some(Outcome::Rejected | Outcome::NoReply)
-                )
-            })
+        .filter_map(|a| {
+            let history = events_of(&a.id)?;
+            let status = effective_status(a.status, history);
+            let applied_at = a.applied_at.unwrap_or(a.created_at);
+            let outcome = classify(
+                status,
+                ever_reached_positive(status, history),
+                applied_at,
+                now,
+            );
+            matches!(outcome, Some(Outcome::Rejected | Outcome::NoReply)).then_some((applied_at, a))
         })
-        .map(|a| a.job_description.as_str())
+        .filter(|(_, a)| !description_is_blank(Some(&a.job_description)))
+        .collect();
+    eligible.sort_by_key(|(applied_at, _)| std::cmp::Reverse(*applied_at));
+    eligible.truncate(MAX_GAP_ADS);
+    eligible
+        .into_iter()
+        .map(|(_, a)| a.job_description.as_str())
         .collect()
 }
 
@@ -113,16 +127,21 @@ pub fn skill_gaps(descriptions: &[&str], resume: Option<GapResume<'_>>) -> Skill
     }
 
     let mut resume_by_lang: HashMap<(&'static str, bool), HashSet<String>> = HashMap::new();
-    // stem -> (ads missing it, readable form); the smallest readable form wins a tie so
-    // the output never depends on iteration order.
-    let mut missing: HashMap<String, (u32, String)> = HashMap::new();
+    // Readable keyword -> ads missing it. Keyed by the readable form, not the stem: ads in
+    // different languages stem the same word differently (or not at all when unaligned), and
+    // each must land in one bucket.
+    let mut missing: HashMap<String, u32> = HashMap::new();
     for jd in descriptions {
         let stemmer = make_stemmer(jd);
         let aligned = languages_align(jd, resume.locale);
-        let (job_kw, display) = if aligned {
-            (keywords(jd, &stemmer), display_forms(jd, &stemmer))
+        // One extraction per ad: the display map's keys are exactly `keywords(jd)` (see
+        // `display_forms`), so the aligned side needs no second pass.
+        let (display, job_kw): (HashMap<String, String>, HashSet<String>) = if aligned {
+            let display = display_forms(jd, &stemmer);
+            let stems = display.keys().cloned().collect();
+            (display, stems)
         } else {
-            (keywords_normalized(jd), HashMap::new())
+            (HashMap::new(), keywords_normalized(jd))
         };
         let resume_kw = resume_by_lang
             .entry((detect_locale_tag(jd), aligned))
@@ -133,25 +152,21 @@ pub fn skill_gaps(descriptions: &[&str], resume: Option<GapResume<'_>>) -> Skill
                     keywords_normalized(resume.text)
                 }
             });
-        for stem in job_kw.difference(resume_kw) {
-            let readable = display.get(stem).unwrap_or(stem);
-            if readable.len() > MAX_GAP_KEYWORD_BYTES {
-                continue;
-            }
-            let slot = missing
-                .entry(stem.clone())
-                .or_insert_with(|| (0, readable.clone()));
-            slot.0 += 1;
-            if *readable < slot.1 {
-                slot.1.clone_from(readable);
-            }
+        // A set, so an ad counts once per readable keyword.
+        let ad_gaps: HashSet<&String> = job_kw
+            .difference(resume_kw)
+            .map(|stem| display.get(stem).unwrap_or(stem))
+            .filter(|readable| readable.len() <= MAX_GAP_KEYWORD_BYTES)
+            .collect();
+        for readable in ad_gaps {
+            *missing.entry(readable.clone()).or_insert(0) += 1;
         }
     }
 
     let mut gaps: Vec<SkillGap> = missing
-        .into_values()
-        .filter(|(count, _)| *count >= MIN_GAP_ADS)
-        .map(|(count, keyword)| SkillGap { keyword, count })
+        .into_iter()
+        .filter(|(_, count)| *count >= MIN_GAP_ADS)
+        .map(|(keyword, count)| SkillGap { keyword, count })
         .collect();
     gaps.sort_by(|a, b| {
         b.count

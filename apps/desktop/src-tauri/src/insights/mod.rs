@@ -31,6 +31,8 @@ pub const MIN_GROUP_SAMPLE: u32 = 5;
 pub const MIN_GAP_ADS: u32 = 2;
 /// Most keywords the report lists (the most frequent first).
 pub const MAX_SKILL_GAPS: usize = 20;
+/// Most ads the skill-gap math compares (the most recently applied first): bounds its cost.
+pub const MAX_GAP_ADS: usize = 200;
 /// Byte cap on a listed keyword; a longer token is dropped, not truncated.
 pub const MAX_GAP_KEYWORD_BYTES: usize = 40;
 /// Volume nudge: applications that became `applied` within the trailing window

@@ -56,8 +56,11 @@ pub async fn insights_outcomes(app: AppHandle) -> AppResult<InsightsReport> {
         let resume = app
             .try_state::<DocumentStore>()
             .and_then(|docs| docs.default_document());
-        let descriptions =
-            eligible_descriptions(&apps, |id| histories.get(id).cloned().flatten(), now);
+        let descriptions = eligible_descriptions(
+            &apps,
+            |id| histories.get(id).and_then(|h| h.as_deref()),
+            now,
+        );
         out.skill_gaps = skill_gaps(
             &descriptions,
             resume.as_ref().map(|d| GapResume {
