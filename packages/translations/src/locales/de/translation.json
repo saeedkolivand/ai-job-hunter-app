@@ -2235,6 +2235,37 @@
         "invite": "Kontaktnotiz"
       }
     },
+    "outreach": {
+      "open": "Kontakt anschreiben",
+      "title": "Kontaktaufnahme",
+      "close": "Schließen",
+      "privacy": "Wird lokal auf diesem Gerät gespeichert (und auf dem von Ihnen eingerichteten Sync-Server, wenn Sie die selbst gehostete Synchronisierung einschalten). Sie geben die Daten dieser Person selbst ein — nichts wird nachgeschlagen. Beim Entwerfen einer Nachricht werden Name, Rolle, Ihre Notizen und das Unternehmen an Ihren ausgewählten KI-Anbieter gesendet.",
+      "purpose": {
+        "label": "Wofür ist diese Nachricht?",
+        "recruiter": "Recruiter",
+        "hiring_manager": "Hiring Manager",
+        "follow_up": "Nachfassen",
+        "thank_you": "Dankeschön"
+      },
+      "personName": "Name der Person",
+      "personNamePlaceholder": "z. B. Jordan Lee",
+      "personRole": "Ihre Rolle (optional)",
+      "personRolePlaceholder": "z. B. Talent Partner",
+      "email": "E-Mail-Adresse (optional)",
+      "emailPlaceholder": "Wird nur zum Öffnen Ihrer Mail-App verwendet — nicht gespeichert",
+      "linkedinUrl": "LinkedIn-URL (optional)",
+      "linkedinUrlPlaceholder": "Profil-Link einfügen, falls vorhanden",
+      "notes": "Notizen (optional)",
+      "notesPlaceholder": "z. B. wie Sie die Person gefunden haben, etwas Erwähnenswertes…",
+      "notesThankYou": "Worüber Sie gesprochen haben (optional)",
+      "notesThankYouPlaceholder": "z. B. das Migrationsprojekt, Teamstruktur, nächste Schritte…",
+      "mailto": "In Mail-App öffnen",
+      "savedTitle": "Gespeicherte Nachrichten",
+      "savedAddAnother": "Unten in Ihrer Liste gespeichert — das Formular ist bereit für die nächste Nachricht.",
+      "deleteConfirmTitle": "Diese Nachricht löschen?",
+      "deleteConfirmDesc": "Dadurch werden der gespeicherte Kontakt und seine Entwürfe für diesen Job entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "streamError": "Die Verbindung zum KI-Anbieter wurde unterbrochen. Bitte versuchen Sie es erneut."
+    },
     "loading": "Laden…",
     "empty": {
       "title": "Noch keine Autopilots",

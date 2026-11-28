@@ -19,6 +19,8 @@ export {
   generateInterviewQuestions,
   generateJobAdSummary,
   generateLikelyInterviewQuestions,
+  generateOutreach,
+  generateOutreachImprove,
   generateReferral,
   generateReferralImprove,
   generateResume,

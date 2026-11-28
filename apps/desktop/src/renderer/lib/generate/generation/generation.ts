@@ -21,6 +21,7 @@ export {
 } from './interview';
 export { generateHelpAnswer, generateJobAdSummary } from './job-ad-help';
 export { extractMetadata } from './metadata';
+export { generateOutreach, generateOutreachImprove } from './outreach';
 export { generateReferral, generateReferralImprove } from './referral';
 export { lookupSalaryRange, researchAnswer, researchCompany } from './research';
 export { generateResume, synthesizeResume } from './resume';

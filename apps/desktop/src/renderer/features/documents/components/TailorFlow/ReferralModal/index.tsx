@@ -56,7 +56,9 @@ export function ReferralModal({ job, resume, onClose }: Props) {
   const [saved, setSaved] = useState(false);
   const [improveInstruction, setImproveInstruction] = useState('');
 
+  // The store also holds Outreach rows for this job; this modal only owns referrals.
   const contacts = useReferrals(job.url);
+  const referrals = (contacts.data ?? []).filter((c) => c.purpose === 'referral');
   const upsert = useUpsertReferral();
   const gen = useReferralDraft({
     jobUrl: job.url,
@@ -86,7 +88,7 @@ export function ReferralModal({ job, resume, onClose }: Props) {
     if (!name || !draft || overLimit) return;
     // Dedup: re-saving the same person for THIS job updates their row instead of
     // creating a duplicate (contacts are already job-scoped). Match case-insensitively.
-    const existing = (contacts.data ?? []).find(
+    const existing = referrals.find(
       (c) => c.personName.trim().toLowerCase() === name.toLowerCase()
     );
     upsert.mutate(
@@ -110,6 +112,8 @@ export function ReferralModal({ job, resume, onClose }: Props) {
         notes: notes.trim() || undefined,
         channel,
         status: 'draft',
+        // Explicit: an omitted purpose would be a silent default (see ReferralList).
+        purpose: 'referral',
         [draftField(channel)]: draft,
       },
       {
@@ -309,7 +313,7 @@ export function ReferralModal({ job, resume, onClose }: Props) {
         )}
 
         {/* Existing contacts for this job */}
-        <ReferralList contacts={contacts.data ?? []} />
+        <ReferralList contacts={referrals} />
       </div>
     </ModalShell>
   );

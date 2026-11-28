@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 
-import type { ReferralChannel } from '@ajh/shared/ipc';
+import type { ReferralChannel, ReferralPurpose } from '@ajh/shared/ipc';
+
+/** The four Outreach purposes — every `ReferralPurpose` except the referral ask. */
+export type OutreachPurpose = Exclude<ReferralPurpose, 'referral'>;
 
 /**
  * The Referral modal's most recent draft run (rule 16): the stream is
@@ -38,4 +41,44 @@ export const useReferralDraftStore = create<ReferralDraftStore>((set) => ({
   referralDraft: { ...REFERRAL_DRAFT_DEFAULTS },
   setReferralDraft: (patch) => set((s) => ({ referralDraft: { ...s.referralDraft, ...patch } })),
   resetReferralDraft: () => set({ referralDraft: { ...REFERRAL_DRAFT_DEFAULTS } }),
+}));
+
+/**
+ * The Outreach modal's most recent draft run (rule 16) — same survive-navigation
+ * mechanism as {@link ReferralDraftSlice}, but its own slice so an Outreach draft
+ * and a referral draft for the same job never clobber each other. Keyed by
+ * `jobUrl` + `purpose` + `channel`.
+ */
+export interface OutreachDraftSlice {
+  jobUrl: string;
+  purpose: OutreachPurpose;
+  personName: string;
+  personRole: string;
+  channel: ReferralChannel;
+  draft: string;
+  generating: boolean;
+  error: string | null;
+}
+
+export const OUTREACH_DRAFT_DEFAULTS: OutreachDraftSlice = {
+  jobUrl: '',
+  purpose: 'recruiter',
+  personName: '',
+  personRole: '',
+  channel: 'email',
+  draft: '',
+  generating: false,
+  error: null,
+};
+
+interface OutreachDraftStore {
+  outreachDraft: OutreachDraftSlice;
+  setOutreachDraft: (patch: Partial<OutreachDraftSlice>) => void;
+  resetOutreachDraft: () => void;
+}
+
+export const useOutreachDraftStore = create<OutreachDraftStore>((set) => ({
+  outreachDraft: { ...OUTREACH_DRAFT_DEFAULTS },
+  setOutreachDraft: (patch) => set((s) => ({ outreachDraft: { ...s.outreachDraft, ...patch } })),
+  resetOutreachDraft: () => set({ outreachDraft: { ...OUTREACH_DRAFT_DEFAULTS } }),
 }));

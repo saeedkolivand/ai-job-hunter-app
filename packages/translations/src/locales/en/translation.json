@@ -2231,6 +2231,37 @@
         "invite": "Connection note"
       }
     },
+    "outreach": {
+      "open": "Write to a contact",
+      "title": "Outreach",
+      "close": "Close",
+      "privacy": "Stored locally on this device (and on the sync server you configure, if you turn on self-hosted sync). You're entering this person's details yourself — nothing is looked up. Drafting a message sends this person's name, role, your notes, and the company to your selected AI provider.",
+      "purpose": {
+        "label": "What is this message for?",
+        "recruiter": "Recruiter",
+        "hiring_manager": "Hiring manager",
+        "follow_up": "Follow-up",
+        "thank_you": "Thank-you"
+      },
+      "personName": "Person's name",
+      "personNamePlaceholder": "e.g. Jordan Lee",
+      "personRole": "Their role (optional)",
+      "personRolePlaceholder": "e.g. Talent Partner",
+      "email": "Their email address (optional)",
+      "emailPlaceholder": "Only used to open your mail app — not saved",
+      "linkedinUrl": "LinkedIn URL (optional)",
+      "linkedinUrlPlaceholder": "Paste a profile link if you have one",
+      "notes": "Notes (optional)",
+      "notesPlaceholder": "e.g. how you found them, anything to mention…",
+      "notesThankYou": "What you discussed (optional)",
+      "notesThankYouPlaceholder": "e.g. the migration project, team structure, next steps…",
+      "mailto": "Open in mail app",
+      "savedTitle": "Saved outreach",
+      "savedAddAnother": "Saved to your list below — the form is ready for the next message.",
+      "deleteConfirmTitle": "Delete this outreach?",
+      "deleteConfirmDesc": "This removes the saved contact and its drafts from this job. This action cannot be undone.",
+      "streamError": "The connection to the AI provider was interrupted. Please try again."
+    },
     "loading": "Loading…",
     "empty": {
       "title": "No autopilots yet",

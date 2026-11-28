@@ -29,6 +29,15 @@ import { truncateResume } from '../../context-manager/index.js';
 import { type PromptTarget, resolveProfile } from '../../provider/index.js';
 import { stripLinkBlock } from '../links/index.js';
 import { antiAiTellProse, HUMANIZE_PROSE } from '../natural-voice/index.js';
+import {
+  buildContract,
+  CONNECTION_NOTE_LIMIT,
+  hardCapClause,
+  MAX_DRAFT_CHARS,
+  MAX_INSTRUCTION_CHARS,
+} from './shared.js';
+
+export { CONNECTION_NOTE_LIMIT };
 
 /** The outreach format the user picked — drives the variant + any hard limits. */
 export type ReferralFormat = 'email' | 'linkedin_message' | 'connection_note';
@@ -53,9 +62,6 @@ export interface ReferralPromptParams {
   charLimit?: number;
 }
 
-/** LinkedIn's connection-request note hard limit, in characters. */
-export const CONNECTION_NOTE_LIMIT = 300;
-
 /** Human-readable format label woven into the prompt framing. */
 const FORMAT_LABELS: Record<ReferralFormat, string> = {
   email: 'a referral email',
@@ -63,19 +69,11 @@ const FORMAT_LABELS: Record<ReferralFormat, string> = {
   connection_note: 'a LinkedIn connection-request note',
 };
 
-/**
- * The shared honesty + tone spine for every referral variant. A referral ask is
- * a real person reaching out to another real person, so the same no-fabrication
- * contract used for résumé / cover-letter generation applies: only résumé-backed
- * claims, no invented shared history, low pressure.
- */
-const REFERRAL_CONTRACT = `ABSOLUTE RULES (never break these):
-1. Every factual claim about the candidate MUST be traceable to <candidate_resume>. NEVER invent skills, employers, titles, metrics, dates, projects, or a shared history with the recipient.
-2. Do NOT claim the candidate and the recipient already know each other, worked together, or share a connection unless that is explicitly stated. If nothing genuine is shared, keep it a polite cold outreach.
-3. One clear, low-pressure ask: would they be open to referring the candidate (or pointing them to the right person) for the role. Never demanding, never entitled, no guilt.
-4. Warm, specific, human, and brief. Name the real role and company, anchor on one genuine, résumé-backed reason the candidate fits. No buzzwords, no flattery padding.
-5. Write in the same language as the résumé.
-6. Output the message ONLY. No preamble, no commentary, no surrounding quotation marks, no labels other than the email's "Subject:" line when the format is email.`;
+/** The referral variant of the shared contract: one low-pressure ask to refer the candidate. */
+const REFERRAL_CONTRACT = buildContract(
+  'One clear, low-pressure ask: would they be open to referring the candidate (or pointing them to the right person) for the role. Never demanding, never entitled, no guilt.',
+  'Warm, specific, human, and brief. Name the real role and company, anchor on one genuine, résumé-backed reason the candidate fits. No buzzwords, no flattery padding.'
+);
 
 /**
  * Build the referral system + user prompt. The system prompt fixes the contract
@@ -168,22 +166,6 @@ export interface ReferralImproveParams extends ReferralPromptParams {
    * grounded résumé and the current draft are fenced; the instruction is not.
    */
   instruction: string;
-}
-
-// Hard cap on the echoed draft itself so a huge paste can't blow a small model's
-// context (the draft is reproduced verbatim into the prompt). Generous enough for
-// any realistic referral email/message.
-const MAX_DRAFT_CHARS = 4000;
-
-// Hard cap on the user instruction, which is interpolated verbatim into the prompt.
-// Instructions are short directives ("make it warmer", "fix grammar"), so a tight
-// bound keeps an over-long (or pasted) instruction from blowing provider context
-// budgets / spiking cost. Trim first, then truncate.
-const MAX_INSTRUCTION_CHARS = 1000;
-
-/** The connection-note hard-cap clause, shared by generate + improve user prompts. */
-function hardCapClause(limit?: number): string {
-  return `\n\nHARD CONSTRAINT: the entire note MUST be ${limit} characters or fewer. Count characters and stay under the limit. A note over ${limit} characters will be rejected.`;
 }
 
 /**

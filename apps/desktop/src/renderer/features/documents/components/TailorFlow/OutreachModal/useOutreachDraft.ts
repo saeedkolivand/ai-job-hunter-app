@@ -1,0 +1,179 @@
+import { useEffect, useRef } from 'react';
+
+import type { ReferralChannel } from '@ajh/shared/ipc';
+import { detectLanguages } from '@ajh/shared/language-detection';
+import { useTranslation } from '@ajh/translations';
+
+import { CONNECTION_NOTE_LIMIT, generateOutreach, generateOutreachImprove } from '@/lib/generate';
+import { type OutreachPurpose, useOutreachDraftStore } from '@/store/session-store';
+
+interface Params {
+  /** The job the draft belongs to; keys the session-held run (see `OutreachDraftSlice`). */
+  jobUrl: string;
+  purpose: OutreachPurpose;
+  personName: string;
+  personRole: string;
+  notes: string;
+  /** Whole days since the application was sent, when known. */
+  daysSinceApplied?: number;
+  companyName: string;
+  jobTitle: string;
+  resume: string;
+  channel: ReferralChannel;
+  model: string;
+  canUse: boolean;
+}
+
+/** The backend's raw transport failure (`Stream error: …`) is not user-facing; localize it. */
+const STREAM_ERROR_PREFIX = 'Stream error';
+
+// The latest started run. Module-level (not a per-mount ref) so the stream outlives
+// the modal (AGENTS.md rule 16); late writes from a superseded/reset run are dropped.
+let current: AbortController | null = null;
+
+const store = () => useOutreachDraftStore.getState();
+
+/** The saved form fields for `jobUrl`, so a reopened modal can restore them. */
+export function readOutreachSeed(jobUrl: string) {
+  const s = store().outreachDraft;
+  return s.jobUrl === jobUrl ? s : null;
+}
+
+/**
+ * Drafts one Outreach message for the SELECTED purpose + channel (one LLM call).
+ * Streams tokens into the session store so the run survives the modal unmounting
+ * and a reopened modal shows it in flight or finished (rule 16 — the same
+ * mechanism as `useReferralDraft`, on its own slice). Person details are typed.
+ */
+export function useOutreachDraft(p: Params) {
+  const { t } = useTranslation();
+  const slice = useOutreachDraftStore((s) => s.outreachDraft);
+  const mine =
+    slice.jobUrl === p.jobUrl && slice.purpose === p.purpose && slice.channel === p.channel;
+  const draft = mine ? slice.draft : '';
+  const generating = mine && slice.generating;
+  const error = mine ? slice.error : null;
+  const write = (c: AbortController, patch: Partial<typeof slice>) => {
+    if (current === c) store().setOutreachDraft(patch);
+  };
+
+  const canGenerate =
+    p.canUse && p.personName.trim().length > 0 && p.resume.trim().length > 0 && !generating;
+
+  const abort = () => {
+    current?.abort();
+    if (mine) store().setOutreachDraft({ generating: false });
+  };
+
+  const reset = () => {
+    current?.abort();
+    current = null;
+    store().resetOutreachDraft();
+  };
+
+  // A different purpose or channel makes the previous draft (and its connection-note
+  // cap check) irrelevant: abort and clear. Skip the initial mount.
+  const prevRef = useRef({ purpose: p.purpose, channel: p.channel });
+  useEffect(() => {
+    const prev = prevRef.current;
+    if (prev.purpose === p.purpose && prev.channel === p.channel) return;
+    prevRef.current = { purpose: p.purpose, channel: p.channel };
+    if (store().outreachDraft.jobUrl !== p.jobUrl) return;
+    current?.abort();
+    current = null;
+    store().resetOutreachDraft();
+  }, [p.purpose, p.channel, p.jobUrl]);
+
+  const errorText = (err: unknown, fallback: string) => {
+    if (!(err instanceof Error)) return fallback;
+    return err.message.startsWith(STREAM_ERROR_PREFIX)
+      ? t('autopilot.outreach.streamError')
+      : err.message;
+  };
+
+  const base = () => ({
+    purpose: p.purpose,
+    personName: p.personName.trim(),
+    personRole: p.personRole.trim() || undefined,
+    notes: p.notes.trim() || undefined,
+    daysSinceApplied: p.daysSinceApplied,
+    companyName: p.companyName,
+    jobTitle: p.jobTitle,
+    resume: p.resume,
+    format: p.channel,
+    charLimit: p.channel === 'connection_note' ? CONNECTION_NOTE_LIMIT : undefined,
+    model: p.model,
+    // ISO 639-1 code (not the display name) so `safeLocale` downstream doesn't collapse it to 'en'.
+    locale: detectLanguages(p.resume, '').resume,
+  });
+
+  const generate = async () => {
+    if (!canGenerate) return;
+    current?.abort();
+    const controller = new AbortController();
+    current = controller;
+    store().setOutreachDraft({
+      jobUrl: p.jobUrl,
+      purpose: p.purpose,
+      personName: p.personName.trim(),
+      personRole: p.personRole.trim(),
+      channel: p.channel,
+      draft: '',
+      generating: true,
+      error: null,
+    });
+    try {
+      const text = await generateOutreach({
+        ...base(),
+        onToken: (tok) => write(controller, { draft: store().outreachDraft.draft + tok }),
+        signal: controller.signal,
+      });
+      write(controller, { draft: text });
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        write(controller, { error: errorText(err, 'Failed to draft the message') });
+      }
+    } finally {
+      write(controller, { generating: false });
+    }
+  };
+
+  /**
+   * Revise the current draft per a user instruction. The existing draft is kept
+   * until the first token arrives, so a failed or aborted rewrite never destroys it.
+   *
+   * SECURITY: `instruction` must be user-originated.
+   */
+  const improve = async (instruction: string) => {
+    if (!canGenerate || !draft) return;
+    const snapshot = draft;
+    current?.abort();
+    const controller = new AbortController();
+    current = controller;
+    store().setOutreachDraft({ generating: true, error: null });
+    let firstToken = true;
+    try {
+      const text = await generateOutreachImprove({
+        ...base(),
+        draft: snapshot,
+        instruction,
+        onToken: (tok) => {
+          const prior = firstToken ? '' : store().outreachDraft.draft;
+          firstToken = false;
+          write(controller, { draft: prior + tok });
+        },
+        signal: controller.signal,
+      });
+      write(controller, { draft: text });
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        write(controller, { error: errorText(err, 'Failed to improve the draft') });
+      }
+      write(controller, { draft: snapshot });
+    } finally {
+      write(controller, { generating: false });
+    }
+  };
+
+  return { draft, generating, error, generate, improve, abort, canGenerate, reset };
+}

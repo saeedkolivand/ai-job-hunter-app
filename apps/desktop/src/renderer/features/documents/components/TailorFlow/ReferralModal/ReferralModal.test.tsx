@@ -143,6 +143,7 @@ describe('ReferralModal — Save persists via upsert with correct payload', () =
         channel: 'email',
         status: 'sent',
         notes: undefined,
+        purpose: 'referral',
         createdAt: 1_000,
       } as ReferralContact,
     ];
@@ -166,6 +167,30 @@ describe('ReferralModal — Save persists via upsert with correct payload', () =
       }),
       expect.any(Object)
     );
+  });
+
+  it('a same-named OUTREACH row is never overwritten: the referral save inserts a new row', () => {
+    stub.contacts = [
+      {
+        id: 'out-1',
+        jobUrl: 'https://acme.com/jobs/1',
+        companyName: 'Acme',
+        personName: 'Bob Chen',
+        emailDraft: 'recruiter intro',
+        channel: 'email',
+        status: 'sent',
+        purpose: 'recruiter',
+        createdAt: 1_000,
+      } as ReferralContact,
+    ];
+    setup('Hi Bob, can you refer me?');
+
+    clickSave();
+
+    const [req] = mockUpsertMutate.mock.calls[0] ?? [];
+    expect(req?.id).toBeUndefined();
+    expect(req?.emailDraft).toBeUndefined();
+    expect(req?.purpose).toBe('referral');
   });
 
   it('Save button is disabled when personName is blank', () => {

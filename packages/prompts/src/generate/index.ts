@@ -17,6 +17,7 @@ export * from './links/index.js';
 export * from './metadata/index.js';
 export * from './modes/index.js';
 export * from './natural-voice/index.js';
+export * from './outreach/index.js';
 export * from './referral/index.js';
 export * from './resume/index.js';
 export * from './rewrite/index.js';
