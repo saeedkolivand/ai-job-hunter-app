@@ -9,6 +9,12 @@ describe('buildMailto', () => {
     );
   });
 
+  it('parses a CRLF draft: the Subject line carries no stray carriage return', () => {
+    expect(buildMailto('a@b.co', 'Subject: Hi\r\n\r\nBody one\r\nBody two')).toBe(
+      'mailto:a%40b.co?subject=Hi&body=Body%20one%0D%0ABody%20two'
+    );
+  });
+
   it('uses the whole draft as the body when there is no Subject line', () => {
     expect(buildMailto('a@b.co', 'Just a body')).toBe(
       'mailto:a%40b.co?subject=&body=Just%20a%20body'

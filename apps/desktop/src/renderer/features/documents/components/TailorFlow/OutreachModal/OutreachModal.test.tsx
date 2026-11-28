@@ -84,6 +84,18 @@ describe('OutreachModal — generate and save', () => {
     }
   );
 
+  it('never persists the typed email address', async () => {
+    open();
+    fireEvent.change(screen.getByPlaceholderText('autopilot.outreach.emailPlaceholder'), {
+      target: { value: 'rita@example.com' },
+    });
+    await draftFor('Rita');
+    fireEvent.click(screen.getByRole('button', { name: SAVE }));
+    const [req] = mockUpsertMutate.mock.calls[0] ?? [];
+    expect(req).not.toHaveProperty('email');
+    expect(JSON.stringify(req)).not.toContain('rita@example.com');
+  });
+
   it('offers a connection note only for a cold introduction', () => {
     open();
     expect(screen.getByRole('radio', CONNECTION_NOTE)).toBeTruthy();

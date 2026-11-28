@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { AutopilotFoundJob } from '@ajh/shared';
 import type { ReferralChannel } from '@ajh/shared/ipc';
 import { useTranslation } from '@ajh/translations';
-import { Button, Input, ModalShell, SegmentedControl, TextArea } from '@ajh/ui';
+import { Button, ModalShell, SegmentedControl } from '@ajh/ui';
 
 import { ModelSelector, useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
 import { CONNECTION_NOTE_LIMIT } from '@/lib/generate';
@@ -16,6 +16,7 @@ import { ReferralDraftOutput } from '../ReferralModal/ReferralDraftOutput';
 import { ReferralList } from '../ReferralModal/ReferralList';
 import { WizardField } from '../WizardField';
 import { buildMailto } from './mailto';
+import { OutreachFields } from './OutreachFields';
 import { readOutreachSeed, useOutreachDraft } from './useOutreachDraft';
 
 interface Props {
@@ -166,7 +167,13 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
   };
 
   const canSave = personName.trim().length > 0 && gen.draft.trim().length > 0 && !overLimit;
-  const notesKey = purpose === 'thank_you' ? 'notesThankYou' : 'notes';
+  const setters = {
+    personName: setPersonName,
+    personRole: setPersonRole,
+    email: setEmail,
+    linkedinUrl: setLinkedinUrl,
+    notes: setNotes,
+  };
 
   return (
     <ModalShell
@@ -233,60 +240,11 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
           />
         </WizardField>
 
-        <div className="space-y-4">
-          <WizardField label={t('autopilot.outreach.personName')} htmlFor="outreach-person-name">
-            <Input
-              id="outreach-person-name"
-              variant="default"
-              className="w-full shadow-none"
-              value={personName}
-              onChange={(e) => setPersonName(e.target.value)}
-              placeholder={t('autopilot.outreach.personNamePlaceholder')}
-            />
-          </WizardField>
-          <WizardField label={t('autopilot.outreach.personRole')} htmlFor="outreach-person-role">
-            <Input
-              id="outreach-person-role"
-              variant="default"
-              className="w-full shadow-none"
-              value={personRole}
-              onChange={(e) => setPersonRole(e.target.value)}
-              placeholder={t('autopilot.outreach.personRolePlaceholder')}
-            />
-          </WizardField>
-          <WizardField label={t('autopilot.outreach.email')} htmlFor="outreach-email">
-            <Input
-              id="outreach-email"
-              type="email"
-              variant="default"
-              className="w-full shadow-none"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t('autopilot.outreach.emailPlaceholder')}
-            />
-          </WizardField>
-          <WizardField label={t('autopilot.outreach.linkedinUrl')} htmlFor="outreach-linkedin">
-            <Input
-              id="outreach-linkedin"
-              variant="default"
-              className="w-full shadow-none"
-              value={linkedinUrl}
-              onChange={(e) => setLinkedinUrl(e.target.value)}
-              placeholder={t('autopilot.outreach.linkedinUrlPlaceholder')}
-            />
-          </WizardField>
-          <WizardField label={t(`autopilot.outreach.${notesKey}`)} htmlFor="outreach-notes">
-            <TextArea
-              id="outreach-notes"
-              variant="default"
-              className="w-full shadow-none"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={2}
-              placeholder={t(`autopilot.outreach.${notesKey}Placeholder`)}
-            />
-          </WizardField>
-        </div>
+        <OutreachFields
+          values={{ personName, personRole, email, linkedinUrl, notes }}
+          onChange={(field, value) => setters[field](value)}
+          thankYou={purpose === 'thank_you'}
+        />
 
         <WizardField label={t('autopilot.referral.channel.label')}>
           <SegmentedControl<ReferralChannel>

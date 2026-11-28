@@ -31,7 +31,9 @@ import { stripLinkBlock } from '../links/index.js';
 import { antiAiTellProse, HUMANIZE_PROSE } from '../natural-voice/index.js';
 import {
   buildContract,
+  cleanScrapedField,
   CONNECTION_NOTE_LIMIT,
+  fenceResumeBody,
   hardCapClause,
   MAX_DRAFT_CHARS,
   MAX_INSTRUCTION_CHARS,
@@ -89,14 +91,14 @@ export function buildReferralPrompt(
   // whitespace/newlines — trim at the builder boundary and use the trimmed values
   // in every interpolation.
   const personName = params.personName.trim();
-  const companyName = params.companyName.trim();
-  const jobTitle = params.jobTitle.trim();
+  const companyName = cleanScrapedField(params.companyName);
+  const jobTitle = cleanScrapedField(params.jobTitle);
   // Consume the resolved profile: section-aware résumé truncation sized to the
   // provider (whole résumé for large-context providers, bounded for small local
   // models) and prompt verbosity from the framing depth — same provider
   // abstraction as the other generation builders.
   const { depth, truncation } = resolveProfile(target);
-  const resumeBody = truncateResume(stripLinkBlock(resume), truncation);
+  const resumeBody = fenceResumeBody(truncateResume(stripLinkBlock(resume), truncation));
 
   const limit =
     format === 'connection_note' ? (params.charLimit ?? CONNECTION_NOTE_LIMIT) : params.charLimit;
@@ -183,11 +185,11 @@ export function buildReferralImprovePrompt(
 ): { system: string; user: string } {
   const { personRole, resume, format, draft, instruction } = params;
   const personName = params.personName.trim();
-  const companyName = params.companyName.trim();
-  const jobTitle = params.jobTitle.trim();
+  const companyName = cleanScrapedField(params.companyName);
+  const jobTitle = cleanScrapedField(params.jobTitle);
 
   const { depth, truncation } = resolveProfile(target);
-  const resumeBody = truncateResume(stripLinkBlock(resume), truncation);
+  const resumeBody = fenceResumeBody(truncateResume(stripLinkBlock(resume), truncation));
 
   const limit =
     format === 'connection_note' ? (params.charLimit ?? CONNECTION_NOTE_LIMIT) : params.charLimit;

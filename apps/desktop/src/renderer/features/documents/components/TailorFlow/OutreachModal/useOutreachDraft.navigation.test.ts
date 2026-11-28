@@ -97,6 +97,33 @@ describe('useOutreachDraft — survives unmount', () => {
     expect(mount({ ...BASE, purpose: 'thank_you' }).result.current.draft).toBe('');
   });
 
+  it('drops a superseded run: switching purpose, then resolving the old run, leaves the new draft empty', async () => {
+    let onToken: (t: string) => void = () => {};
+    let finish: (t: string) => void = () => {};
+    mockGenerateOutreach.mockImplementation((p) => {
+      onToken = (p.onToken as typeof onToken) ?? onToken;
+      return new Promise<string>((res) => {
+        finish = res;
+      });
+    });
+    const h = renderHook((p: typeof BASE) => useOutreachDraft(p), { initialProps: BASE });
+    let pending: Promise<void> = Promise.resolve();
+    await act(async () => {
+      pending = h.result.current.generate();
+    });
+    h.rerender({ ...BASE, purpose: 'thank_you' });
+    expect(h.result.current.draft).toBe('');
+    expect(h.result.current.generating).toBe(false);
+
+    await act(async () => onToken('late token'));
+    await act(async () => {
+      finish('late full draft');
+      await pending;
+    });
+    expect(h.result.current.draft).toBe('');
+    expect(readOutreachSeed(BASE.jobUrl)?.draft ?? '').toBe('');
+  });
+
   it('keeps a failed rewrite from destroying the draft', async () => {
     const h = mount();
     await act(async () => h.result.current.generate());

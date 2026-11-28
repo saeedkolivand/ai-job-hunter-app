@@ -9,7 +9,7 @@
 export function buildMailto(recipient: string, rawDraft: string): string | undefined {
   const to = recipient.trim();
   if (!to || /[\s,;?&#]/.test(to)) return undefined;
-  const firstLine = rawDraft.split('\n')[0] ?? '';
+  const firstLine = rawDraft.split(/\r?\n/)[0] ?? '';
   const m = /^Subject:\s*(.*)$/i.exec(firstLine);
   const subject = m ? (m[1]?.trim() ?? '') : '';
   const body = (m ? rawDraft.slice(firstLine.length) : rawDraft).trim();
