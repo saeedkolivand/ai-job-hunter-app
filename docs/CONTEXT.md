@@ -257,6 +257,21 @@ from the question alone.
 _Avoid_: suggestion (that word is reserved for a **Saved answer** offered by similarity),
 answer (a draft is not the user's answer until they make it one)
 
+**Outreach**:
+A message to one named person about an **Application**, kept with that person's contact record
+and tagged with a **purpose**: a referral ask, a cold introduction to a recruiter or hiring
+manager, a follow-up after applying, or a thank-you after an interview. The referral helper is
+the referral purpose of outreach. Everything about the person is typed by the user, never
+looked up (ADR-011).
+_Avoid_: email (outreach can be a LinkedIn message), Draft (reserved for Application questions)
+
+**Skill gap**:
+A keyword that recurs in the job descriptions of the user's rejected or ghosted Applications
+and is absent from their default résumé. Counted across Applications, derived deterministically
+on every read, never a model opinion, and shown only above the minimum sample.
+_Avoid_: missing keywords (that is one posting's Match score detail, not a cross-Application
+pattern)
+
 **Agency posting**:
 A job posting whose company name matches one in the built-in or user-extended recruitment-agency list
 (personnel staffing, HR consulting, temp placement agencies). Filterable via a renderer session flag
