@@ -15,9 +15,9 @@
 #     sha256 digests from `gh release view v<version> --json assets`.
 
 cask "ai-job-hunter" do
-  version "0.165.0"
-  sha256 arm:   "e381af6090d5fdc96d226cef83cc3071acb7c1bff16998a420915373436eda2d",
-         intel: "214810162ceabfa5c98ca8e0c14baadfd3355729614011c4b5f1938df152f85c"
+  version "0.165.1"
+  sha256 arm:   "f6d0b38b904db4ad3a8ff30f9b5ce169b1eef3a1a10d7e2131cb35bc818bb09a",
+         intel: "07f2d75b268c2eadee98147817d2619b1b1f5ff0053e2bd3fa070b001da40d4c"
 
   arch arm: "aarch64-apple-silicon", intel: "x64-intel"
 
