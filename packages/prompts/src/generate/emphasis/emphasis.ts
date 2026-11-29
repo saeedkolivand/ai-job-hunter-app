@@ -164,10 +164,17 @@ export const FACTUAL_GROUNDING_RULES = `Every factual claim about the candidate 
  * `<candidate_answer>`) can reuse the same neutralization primitive.
  */
 export function neutralizeFenceTag(text: string, tagName: string): string {
-  const escaped = tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`<\\s*(/?)\\s*${escaped}\\s*>`, 'gi');
-  return text.replace(pattern, (_match, slash: string) =>
-    slash ? `< /${tagName}>` : `< ${tagName}>`
+  // Ignorables: whitespace, soft hyphen, zero-width space/joiners, word joiner, BOM.
+  const z = '[\\s\\u00ad\\u200b-\\u200d\\u2060\\ufeff]*';
+  const name = [...tagName].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(z);
+  // Only the opener + optional slash + name is rewritten, whatever follows it
+  // (attributes, `/>`, a stray `<`, or no `>` at all): once `<` is split from the
+  // name nothing after it can form the tag. Opener/slash accept full-width and
+  // small-form variants. Linear: `(?:slash Z*)?` (not `slash? Z*`) keeps
+  // adjacent quantifiers from overlapping.
+  const pattern = new RegExp(`[<＜﹤]${z}(?:([/／])${z})?${name}(?![\\w-])`, 'gi');
+  return text.replace(pattern, (_match, slash: string | undefined) =>
+    slash ? `< /${tagName}` : `< ${tagName}`
   );
 }
 
