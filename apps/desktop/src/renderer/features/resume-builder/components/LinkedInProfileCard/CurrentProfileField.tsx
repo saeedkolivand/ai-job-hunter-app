@@ -29,6 +29,14 @@ export function CurrentProfileField({ value, onChange }: Props) {
   useEffect(() => {
     latest.current = value;
   }, [value]);
+  // A fetch outliving this instance (card collapsed) must not write into a reopened box.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   const fetchProfile = async () => {
     if (!isSupportedProfileUrl(url) || profileImport.isPending) return;
@@ -37,6 +45,7 @@ export function CurrentProfileField({ value, onChange }: Props) {
     const startValue = latest.current;
     try {
       const result = await profileImport.mutateAsync(url.trim());
+      if (!alive.current) return;
       if ('error' in result) {
         setFetchError(result.error);
         return;
@@ -47,6 +56,7 @@ export function CurrentProfileField({ value, onChange }: Props) {
       setShowUrl(false);
       setUrl('');
     } catch {
+      if (!alive.current) return;
       setFetchError(t('build.linkedin.fetchFailed'));
     }
   };

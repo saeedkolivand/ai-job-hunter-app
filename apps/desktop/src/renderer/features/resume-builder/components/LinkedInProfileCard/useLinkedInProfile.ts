@@ -12,9 +12,6 @@ interface Params {
   canUse: boolean;
 }
 
-/** The backend's raw transport failure (`Stream error: …`) is not user-facing; localize it. */
-const STREAM_ERROR_PREFIX = 'Stream error';
-
 // The latest started run. Module-level (not a per-mount ref) so the stream outlives
 // the Résumé builder page (AGENTS.md rule 16); late writes from a superseded run are dropped.
 let current: AbortController | null = null;
@@ -43,7 +40,8 @@ export function useLinkedInProfile({ resumeId, resume, model, canUse }: Params) 
     !generating;
 
   const write = (c: AbortController, patch: Partial<typeof slice>) => {
-    if (current === c) store().setLinkedInProfile(patch);
+    // A tail flush after cancel must not write either.
+    if (current === c && !c.signal.aborted) store().setLinkedInProfile(patch);
   };
 
   const abort = () => {
@@ -69,15 +67,11 @@ export function useLinkedInProfile({ resumeId, resume, model, canUse }: Params) 
         signal: controller.signal,
       });
       write(controller, { raw: text });
-    } catch (err) {
+    } catch {
       // An explicit abort is not an error to surface.
       if (!controller.signal.aborted) {
-        write(controller, {
-          error:
-            err instanceof Error && !err.message.startsWith(STREAM_ERROR_PREFIX)
-              ? err.message
-              : t('build.linkedin.streamError'),
-        });
+        // Raw provider/transport text is not user-facing: a fixed localized message.
+        write(controller, { error: t('build.linkedin.streamError') });
       }
     } finally {
       write(controller, { generating: false });

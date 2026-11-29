@@ -118,7 +118,8 @@ function trimToLimit(text: string, limit: number): { text: string; trimmed: bool
   let cut = text.slice(0, limit);
   // The next char is whitespace: the cut already ends on a whole word.
   if (/\s/.test(text.charAt(limit))) return { text: cut.trimEnd(), trimmed: true };
-  const lastSpace = cut.search(/\s\S*$/);
+  let lastSpace = cut.length - 1;
+  while (lastSpace > 0 && !/\s/.test(cut.charAt(lastSpace))) lastSpace--;
   if (lastSpace > 0) return { text: cut.slice(0, lastSpace).trimEnd(), trimmed: true };
   // Hard cut: never leave half of a surrogate pair at the end.
   if (/[\ud800-\udbff]$/.test(cut)) cut = cut.slice(0, -1);
@@ -126,9 +127,30 @@ function trimToLimit(text: string, limit: number): { text: string; trimmed: bool
 }
 
 const BULLET = /^\s*(?:[-*•]|\d+[.)])\s+/;
-// A marker only counts in its exact uppercase form at the start of a line, after
-// stray markdown (`**`, `__`, `#`) and with an ASCII or full-width colon.
-const MARKER = /^[\s*_#]*(HEADLINE|ABOUT|ROLE)[*_]*[:：][*_]*\s*(.*)$/;
+const MARKDOWN_NOISE = new Set(['*', '_']);
+const MARKER_NAMES = ['HEADLINE', 'ABOUT', 'ROLE'] as const;
+
+/**
+ * A marker only counts in its exact uppercase form at the start of a line, after
+ * stray markdown (`**`, `__`, `#`) and with an ASCII or full-width colon. Plain
+ * string scanning (no regex), so a hostile line is one linear pass.
+ */
+function parseMarker(line: string): { name: (typeof MARKER_NAMES)[number]; rest: string } | null {
+  let i = 0;
+  while (i < line.length && (/\s/.test(line.charAt(i)) || '*_#'.includes(line.charAt(i)))) i++;
+  const name = MARKER_NAMES.find((n) => line.startsWith(n, i));
+  if (!name) return null;
+  i += name.length;
+  while (MARKDOWN_NOISE.has(line.charAt(i))) i++;
+  if (line.charAt(i) !== ':' && line.charAt(i) !== '：') return null;
+  i++;
+  let end = line.length;
+  while (end > i && (MARKDOWN_NOISE.has(line.charAt(end - 1)) || /\s/.test(line.charAt(end - 1)))) {
+    end--;
+  }
+  while (i < end && (MARKDOWN_NOISE.has(line.charAt(i)) || /\s/.test(line.charAt(i)))) i++;
+  return { name, rest: line.slice(i, end) };
+}
 
 /**
  * Split the model output into headline / About / roles. Lenient: a missing
@@ -143,13 +165,13 @@ export function parseLinkedInProfile(raw: string): ParsedLinkedInProfile {
 
   for (const line of raw.split(/\r?\n/)) {
     const trimmed = line.trim();
-    const marker = MARKER.exec(line);
+    const marker = parseMarker(line);
     if (marker) {
-      const rest = (marker[2] ?? '').replace(/[*_]+$/, '').trim();
-      if (marker[1] === 'HEADLINE') {
+      const { rest } = marker;
+      if (marker.name === 'HEADLINE') {
         section = 'headline';
         headline.push(rest);
-      } else if (marker[1] === 'ABOUT') {
+      } else if (marker.name === 'ABOUT') {
         section = 'about';
         about.push(rest);
       } else {

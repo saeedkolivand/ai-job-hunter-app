@@ -170,4 +170,19 @@ ROLE: Engineer, Globex
     expect(p.headline).toBe('😀'.repeat(p.headline.length / 2));
     expect(p.headlineTrimmed).toBe(true);
   });
+
+  it('parses hostile long lines in linear time (no regex backtracking)', () => {
+    const lines = [
+      `ROLE:${' '.repeat(200_000)}x`,
+      `ROLE:${'*'.repeat(200_000)}x`,
+      `${'*'.repeat(200_000)}x`,
+      `HEADLINE:${'* '.repeat(100_000)}x`,
+      ' '.repeat(200_000),
+    ].join('\n');
+    const start = Date.now();
+    parseLinkedInProfile(lines);
+    parseLinkedInProfile(`HEADLINE: ${'a'.repeat(400_000)}`);
+    parseLinkedInProfile(`ABOUT:\n${' '.repeat(100_000)}${'b'.repeat(100_000)}`);
+    expect(Date.now() - start).toBeLessThan(1500);
+  });
 });

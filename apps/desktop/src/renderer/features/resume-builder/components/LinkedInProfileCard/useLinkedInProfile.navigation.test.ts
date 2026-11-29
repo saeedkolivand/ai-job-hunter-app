@@ -118,4 +118,21 @@ describe('useLinkedInProfile — survives unmount', () => {
     expect(h.result.current.raw).toBe('HEADLINE:\nSecond');
     expect(h.result.current.generating).toBe(false);
   });
+
+  it('ignores a token flushed after the run was cancelled', async () => {
+    let onToken: (t: string) => void = () => {};
+    mockGenerate.mockImplementation((p) => {
+      onToken = p.onToken as typeof onToken;
+      return new Promise<string>(() => {});
+    });
+    const h = mount();
+    await act(async () => {
+      void h.result.current.generate();
+    });
+    await act(async () => onToken('HEADLINE:\nA'));
+    act(() => h.result.current.abort());
+    await act(async () => onToken('tail'));
+    expect(h.result.current.raw).toBe('HEADLINE:\nA');
+    expect(h.result.current.generating).toBe(false);
+  });
 });

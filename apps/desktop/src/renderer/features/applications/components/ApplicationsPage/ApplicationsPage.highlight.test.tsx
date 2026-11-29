@@ -13,7 +13,7 @@
  *  - Fake timers control the 3.5 s flash-clear timeout.
  */
 
-import React from 'react';
+import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 
@@ -332,5 +332,21 @@ describe('ApplicationsPage — ?highlight consumption', () => {
     });
 
     expect(useSessionStore.getState().applications.stageGroup).toBe('offer');
+  });
+
+  it('board view: a deep-linked rejected application is visible, not hidden in the collapsed Closed column', async () => {
+    useSessionStore.setState((s) => ({ applications: { ...s.applications, view: 'board' } }));
+    currentSearch = { highlight: 'closed-1' };
+    mockUseApplications.mockReturnValue({
+      data: [...APPS, makeApp({ id: 'closed-1', status: 'rejected', title: 'Gone Role' })],
+      isLoading: false,
+      isError: false,
+    });
+
+    await act(async () => {
+      render(<ApplicationsPage />);
+    });
+
+    expect(document.querySelector('[data-board-card="closed-1"]')).not.toBeNull();
   });
 });

@@ -8,7 +8,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import { type Application, APPLICATION_STAGES } from '@ajh/shared';
 
@@ -26,11 +26,10 @@ vi.mock('@ajh/translations', () => ({
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
 
-type MutateOptions = { onSuccess?: () => void; onError?: () => void };
-const mockMutate = vi.fn<(vars: { id: string; status: string }, o?: MutateOptions) => void>();
+const mockMutate = vi.fn<(vars: { id: string; status: string }) => Promise<unknown>>();
 
 vi.mock('@/services/use-applications', () => ({
-  useSetApplicationStatus: () => ({ mutate: mockMutate, isPending: false }),
+  useSetApplicationStatus: () => ({ mutateAsync: mockMutate, isPending: false }),
 }));
 
 const APPS: Application[] = [
@@ -56,7 +55,7 @@ const drag = (cardId: string, columnId: string) => {
 let view: ReturnType<typeof render>;
 
 beforeEach(() => {
-  mockMutate.mockReset();
+  mockMutate.mockReset().mockResolvedValue({});
   view = render(<ApplicationBoard applications={APPS} />);
 });
 
@@ -128,9 +127,28 @@ describe('ApplicationBoard — drag and drop', () => {
     expect(screen.queryByText('applications.board.pickerTitle')).not.toBeInTheDocument();
   });
 
-  it('shows the stage error when the mutation fails', () => {
-    mockMutate.mockImplementation((_vars, o) => o?.onError?.());
+  it('shows the stage error when the mutation fails', async () => {
+    mockMutate.mockRejectedValue(new Error('nope'));
     drag('a1', 'offer');
+    expect(await screen.findByRole('alert')).toHaveTextContent('applications.row.statusError');
+  });
+
+  it('shows the error of an EARLIER concurrent move that fails while a later one succeeds', async () => {
+    let failFirst: (e: Error) => void = () => {};
+    mockMutate
+      .mockImplementationOnce(
+        () =>
+          new Promise((_res, rej) => {
+            failFirst = rej;
+          })
+      )
+      .mockResolvedValueOnce({});
+    drag('a1', 'offer');
+    drag('s1', 'screening');
+    expect(mockMutate).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      failFirst(new Error('first failed'));
+    });
     expect(screen.getByRole('alert')).toHaveTextContent('applications.row.statusError');
   });
 });
@@ -154,8 +172,7 @@ describe('ApplicationBoard — keyboard "Move to"', () => {
     expect(mockMutate.mock.calls[0]?.[0]).toEqual({ id: 'a1', status: 'screening' });
   });
 
-  it('hands focus to the card in its new column after the move lands', () => {
-    mockMutate.mockImplementation((_vars, o) => o?.onSuccess?.());
+  it('hands focus to the card in its new column after the move lands', async () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'applications.board.moveToAria:Applied Role' })
     );
@@ -164,6 +181,7 @@ describe('ApplicationBoard — keyboard "Move to"', () => {
         name: 'applications.board.moveToStage:applications.status.screening',
       })
     );
+    await act(async () => {});
     // The refetch: same card, new status.
     const moved = APPS.map((a) => (a.id === 'a1' ? { ...a, status: 'screening' as const } : a));
     view.rerender(<ApplicationBoard applications={moved} />);
@@ -174,8 +192,7 @@ describe('ApplicationBoard — keyboard "Move to"', () => {
     );
   });
 
-  it('does not steal focus on a later refetch when the destination never rendered the card', () => {
-    mockMutate.mockImplementation((_vars, o) => o?.onSuccess?.());
+  it('does not steal focus on a later refetch when the destination never rendered the card', async () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'applications.board.moveToAria:Applied Role' })
     );
@@ -184,6 +201,7 @@ describe('ApplicationBoard — keyboard "Move to"', () => {
         name: 'applications.board.moveToStage:applications.status.screening',
       })
     );
+    await act(async () => {});
     // Filter hid the destination: the card is simply gone from the board.
     const without = APPS.filter((a) => a.id !== 'a1');
     view.rerender(<ApplicationBoard applications={without} />);
@@ -194,9 +212,8 @@ describe('ApplicationBoard — keyboard "Move to"', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
-  it('survives a hostile record id (quote / bracket) in the post-move focus lookup', () => {
+  it('survives a hostile record id (quote / bracket) in the post-move focus lookup', async () => {
     view.unmount();
-    mockMutate.mockImplementation((_vars, o) => o?.onSuccess?.());
     const id = 'x"] [y';
     const hostile = [makeApp({ id, status: 'applied', title: 'Hostile Role' })];
     const v = render(<ApplicationBoard applications={hostile} />);
@@ -208,11 +225,51 @@ describe('ApplicationBoard — keyboard "Move to"', () => {
         name: 'applications.board.moveToStage:applications.status.screening',
       })
     );
+    await act(async () => {});
     const moved = hostile.map((a) => ({ ...a, status: 'screening' as const }));
     expect(() => v.rerender(<ApplicationBoard applications={moved} />)).not.toThrow();
     const open = Array.from(document.querySelectorAll<HTMLElement>('[data-board-card]'))
       .find((el) => el.dataset.boardCard === id)
       ?.querySelector('[data-board-open]');
     expect(document.activeElement).toBe(open);
+  });
+});
+
+describe('ApplicationBoard — focus handoff waits for the refetch', () => {
+  it('keeps the handoff through unrelated re-renders until the data reflects the move', async () => {
+    fireEvent.click(
+      screen.getByRole('button', { name: 'applications.board.moveToAria:Applied Role' })
+    );
+    fireEvent.click(
+      screen.getByRole('menuitem', {
+        name: 'applications.board.moveToStage:applications.status.screening',
+      })
+    );
+    await act(async () => {});
+    // Delayed refetch: unrelated re-renders with a fresh array of STALE data.
+    view.rerender(<ApplicationBoard applications={[...APPS]} />);
+    view.rerender(<ApplicationBoard applications={[...APPS]} />);
+    expect(document.activeElement).toBe(document.body);
+    // The refetch finally lands.
+    const moved = APPS.map((a) => (a.id === 'a1' ? { ...a, status: 'screening' as const } : a));
+    view.rerender(<ApplicationBoard applications={moved} />);
+    expect(document.activeElement).toBe(
+      document.querySelector(
+        '[data-board-column="screening"] [data-board-card="a1"] [data-board-open]'
+      )
+    );
+  });
+});
+
+describe('ApplicationBoard — deep-linked closed application', () => {
+  it('opens the Closed column for a highlighted rejected application, only then', () => {
+    expect(card('r1')).toBeNull();
+    view.rerender(<ApplicationBoard applications={APPS} highlightId="r1" />);
+    expect(card('r1')).not.toBeNull();
+  });
+
+  it('leaves Closed collapsed when the highlight is a funnel application', () => {
+    view.rerender(<ApplicationBoard applications={APPS} highlightId="a1" />);
+    expect(card('r1')).toBeNull();
   });
 });

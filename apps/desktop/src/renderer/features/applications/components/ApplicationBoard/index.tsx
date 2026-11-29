@@ -17,6 +17,8 @@ import { ClosedPicker } from './ClosedPicker';
 interface ApplicationBoardProps {
   /** Already filtered + sorted by the page, so the board shows what the list shows. */
   applications: readonly Application[];
+  /** A deep-linked application: its column is opened even when that is the collapsed Closed one. */
+  highlightId?: string | null;
 }
 
 /**
@@ -24,7 +26,7 @@ interface ApplicationBoardProps {
  * `useSetApplicationStatus` mutation the list row's dropdown uses, whether it is
  * dragged onto a column or moved with the card's keyboard-reachable menu.
  */
-export function ApplicationBoard({ applications }: ApplicationBoardProps) {
+export function ApplicationBoard({ applications, highlightId }: ApplicationBoardProps) {
   const { t } = useTranslation();
   const setStatus = useSetApplicationStatus();
   const columns = useMemo(() => groupByColumn(applications), [applications]);
@@ -38,23 +40,35 @@ export function ApplicationBoard({ applications }: ApplicationBoardProps) {
   // unmounts the focused node, so focus is handed to the card's new home.
   const [focusAfter, setFocusAfter] = useState<{ id: string; status: string } | null>(null);
 
-  // Set once the first post-move render has been seen: focus gets ONE chance
-  // after the move settles, found or not, so a card that never lands in a
-  // visible destination (hidden by a filter) cannot steal focus on a later refetch.
-  const focusSeen = useRef(false);
+  // A deep-link to a rejected/ghosted application must not stay hidden in the collapsed
+  // Closed column. Expands once per highlight target, so a manual collapse sticks.
+  const expandedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!highlightId || expandedFor.current === highlightId) return;
+    const target = applications.find((a) => a.id === highlightId);
+    if (!target) return;
+    expandedFor.current = highlightId;
+    if (boardColumnOf(target.status) === BOARD_CLOSED_COLUMN) setClosedCollapsed(false);
+  }, [highlightId, applications]);
+
+  // The handoff waits for the data to REFLECT the move: until the application's
+  // column equals the destination the effect leaves `focusAfter` alone, so a
+  // re-render before the refetch (the page passes a fresh array every render)
+  // cannot clear it early. If the card vanished (a filter hid it) there is
+  // nothing to focus and it clears.
   useEffect(() => {
     if (!focusAfter) return;
-    // Compare the attribute instead of building a selector: an id is record data, and a
-    // quote or bracket in it would make `querySelector` throw and take the page down.
-    const card = Array.from(document.querySelectorAll<HTMLElement>('[data-board-card]')).find(
-      (el) => el.dataset.boardCard === focusAfter.id
-    );
-    const inDestination =
-      card?.closest('[data-board-column]')?.getAttribute('data-board-column') ===
-      boardColumnOf(focusAfter.status);
-    if (inDestination) card?.querySelector<HTMLElement>('[data-board-open]')?.focus();
-    if (inDestination || focusSeen.current) setFocusAfter(null);
-    focusSeen.current = true;
+    const app = applications.find((a) => a.id === focusAfter.id);
+    if (app && boardColumnOf(app.status) !== boardColumnOf(focusAfter.status)) return;
+    if (app) {
+      // Compare the attribute instead of building a selector: an id is record data, and a
+      // quote or bracket in it would make `querySelector` throw and take the page down.
+      const card = Array.from(document.querySelectorAll<HTMLElement>('[data-board-card]')).find(
+        (el) => el.dataset.boardCard === focusAfter.id
+      );
+      card?.querySelector<HTMLElement>('[data-board-open]')?.focus();
+    }
+    setFocusAfter(null);
   }, [focusAfter, applications]);
 
   const move = (app: Application, status: string) => {
@@ -62,16 +76,15 @@ export function ApplicationBoard({ applications }: ApplicationBoardProps) {
     if (status === app.status) return;
     setStatusError(false);
     if (boardColumnOf(status) === BOARD_CLOSED_COLUMN) setClosedCollapsed(false);
-    setStatus.mutate(
-      { id: app.id, status },
-      {
-        onSuccess: () => {
-          focusSeen.current = false;
-          setFocusAfter({ id: app.id, status });
-        },
-        onError: () => setStatusError(true),
-      }
-    );
+    // `mutateAsync` per call: TanStack v5 runs `mutate`'s per-call callbacks only for the
+    // LATEST call, so an earlier concurrent move's failure would otherwise be silent.
+    setStatus
+      .mutateAsync({ id: app.id, status })
+      .then(() => setFocusAfter({ id: app.id, status }))
+      .catch(() => {
+        setFocusAfter(null);
+        setStatusError(true);
+      });
   };
 
   const dropOn = (columnId: string) => {

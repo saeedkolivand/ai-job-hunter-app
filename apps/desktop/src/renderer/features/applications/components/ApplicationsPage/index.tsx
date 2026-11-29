@@ -271,7 +271,10 @@ export function ApplicationsPage() {
 
         <div className="space-y-4 pt-4">
           {view === 'board' && !isLoading && !isError && sections.length > 0 && (
-            <ApplicationBoard applications={sections.flatMap((s) => s.apps)} />
+            <ApplicationBoard
+              applications={sections.flatMap((s) => s.apps)}
+              highlightId={highlightId}
+            />
           )}
           {view === 'list' &&
             sections.map(({ stage, apps }) => {

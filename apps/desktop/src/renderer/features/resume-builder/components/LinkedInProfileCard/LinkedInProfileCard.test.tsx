@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { mockGenerate, mockImport, mockNavigate, resetCardMocks, stub } from './card.test-support';
@@ -99,12 +99,13 @@ describe('LinkedInProfileCard', () => {
     expect(screen.getByText('build.linkedin.copied')).toBeInTheDocument();
   });
 
-  it('shows a generation error', async () => {
+  it('shows a fixed localized error, never the raw provider message', async () => {
     mockGenerate.mockRejectedValue(new Error('provider down'));
     const user = await open();
     await user.type(screen.getByLabelText('build.linkedin.targetRole'), 'EM');
     await user.click(screen.getByRole('button', { name: 'build.linkedin.generate' }));
-    expect(await screen.findByText('provider down')).toBeInTheDocument();
+    expect(await screen.findByText('build.linkedin.streamError')).toBeInTheDocument();
+    expect(screen.queryByText('provider down')).toBeNull();
   });
 
   it('shows the raw answer, copyable, when nothing could be parsed', async () => {
@@ -148,5 +149,29 @@ describe('LinkedInProfileCard', () => {
     resolveFetch({ text: 'Fetched', platform: 'linkedin' });
     expect(await screen.findByText('build.linkedin.fetchKept')).toBeInTheDocument();
     expect(screen.getByLabelText('build.linkedin.current')).toHaveValue('my own text');
+  });
+
+  it('a fetch that outlives a collapse + reopen does not overwrite newly pasted text', async () => {
+    let resolveFetch: (v: unknown) => void = () => {};
+    mockImport.mockReturnValue(
+      new Promise((res) => {
+        resolveFetch = res;
+      })
+    );
+    const user = await open();
+    await user.click(screen.getByRole('button', { name: 'build.linkedin.fetch' }));
+    await user.type(
+      screen.getByPlaceholderText('resumeInput.profileUrlPlaceholder'),
+      'https://www.linkedin.com/in/jane'
+    );
+    await user.click(screen.getByRole('button', { name: 'resumeInput.profileUrlImport' }));
+    const toggle = screen.getByRole('button', { name: /build\.linkedin\.title/ });
+    await user.click(toggle);
+    await user.click(toggle);
+    await user.type(screen.getByLabelText('build.linkedin.current'), 'new paste');
+    await act(async () => {
+      resolveFetch({ text: 'Fetched', platform: 'linkedin' });
+    });
+    expect(screen.getByLabelText('build.linkedin.current')).toHaveValue('new paste');
   });
 });
