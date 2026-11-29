@@ -403,6 +403,7 @@ const R2_ALLOW: &[&str] = &[
     "pipeline/completion.rs",
     "platform/config.rs", // sole owner: resolves the data dir from the AppHandle at bootstrap
     "platform/accent_watcher.rs", // Windows live-accent watcher: holds the AppHandle + emits SYSTEM_ACCENT_CHANGED from the WinRT ColorValuesChanged callback (bootstrap shell-reach, like platform/config.rs). TODO(arch): inject an emitter port.
+    "platform/webview_recovery.rs", // Main-window crash reload (#1578): installs a handler on the `tauri::WebviewWindow` at setup (bootstrap shell-reach, like accent_watcher.rs); its crash-loop guard is pure.
 ];
 
 const TAURI_MARKERS: &[&str] = &["tauri::", "tauri_plugin", "AppHandle", ".emit("];
