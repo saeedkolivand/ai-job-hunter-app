@@ -61,7 +61,7 @@ export function rankDimensions(groups: readonly InsightsOutcomeGroup[]): RankedD
       best,
       worst,
       gap: best.rate - worst.rate,
-      ratio: worst.rate > 0 ? Math.round((best.rate / worst.rate) * 10) / 10 : null,
+      ratio: worst.rate > 0 ? best.rate / worst.rate : null,
     });
   }
   // Array.prototype.sort is stable: equal gaps keep display order.

@@ -55,9 +55,10 @@ describe('rankDimensions', () => {
     expect(r?.gap).toBeCloseTo(0.4);
   });
 
-  it('rounds the ratio to one decimal', () => {
-    const [r] = rankDimensions([g('board', 'a', 0.5), g('board', 'b', 0.3)]);
-    expect(r?.ratio).toBe(1.7);
+  it('keeps the ratio unrounded so 1.47 stays under the 1.5x copy threshold', () => {
+    const [r] = rankDimensions([g('board', 'a', 0.44), g('board', 'b', 0.3)]);
+    expect(r?.ratio).toBeCloseTo(1.4667, 3);
+    expect(r?.ratio).toBeLessThan(1.5);
   });
 });
 
@@ -74,7 +75,7 @@ describe('rankDimensions noise rules', () => {
 
   it('keeps a modest ratio (1.2) so the UI can use plain copy', () => {
     const [r] = rankDimensions([g('board', 'a', 0.6), g('board', 'b', 0.5)]);
-    expect(r?.ratio).toBe(1.2);
+    expect(r?.ratio).toBeCloseTo(1.2);
   });
 
   it('excludes groups under the decided floor', () => {

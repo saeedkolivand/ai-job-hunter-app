@@ -252,7 +252,7 @@ describe('InsightsPage', () => {
     expect(screen.getByText('Tailored applications get 5× more replies')).toBeInTheDocument();
     expect(screen.getByText('50% vs 10%')).toBeInTheDocument();
     expect(screen.getByText('adzuna: 30%')).toBeInTheDocument();
-    expect(screen.getByText('vs remoteok 20%')).toBeInTheDocument();
+    expect(screen.getByText('vs remoteok: 20%')).toBeInTheDocument();
   });
 
   it('says the worst group got no replies when its rate is zero', () => {

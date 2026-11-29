@@ -15,7 +15,7 @@ export function SummaryCards({ items }: { items: RankedDimension[] }) {
         const label = (key: string) => groupLabel(t, i18n.language, dimension, key);
         const others = groups
           .slice(1)
-          .map((g) => `${label(g.key)} ${pct(g.rate)}%`)
+          .map((g) => t('insights.summary.headline', { label: label(g.key), percent: pct(g.rate) }))
           .join(' · ');
         return (
           <li key={dimension}>

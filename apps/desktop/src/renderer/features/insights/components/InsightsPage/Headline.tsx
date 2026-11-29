@@ -44,7 +44,7 @@ export function Headline({
             {takeaway.ratio !== null && takeaway.ratio >= 1.5
               ? t('insights.takeaway.ratio', {
                   best: label(takeaway.best.key),
-                  ratio: takeaway.ratio,
+                  ratio: Math.round(takeaway.ratio * 10) / 10,
                 })
               : takeaway.worst.rate === 0
                 ? t('insights.takeaway.zero', {
