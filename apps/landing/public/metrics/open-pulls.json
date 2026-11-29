@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "number": 1598,
+    "title": "ui: tailored results open on the preview with details behind toggles",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1598",
+    "draft": false,
+    "created_at": "2026-11-29T11:53:01Z",
+    "updated_at": "2026-11-29T11:53:02Z",
+    "merged_at": null,
+    "closed_at": null,
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  }
+]
