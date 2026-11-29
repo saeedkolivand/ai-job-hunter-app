@@ -2199,6 +2199,23 @@
           "fixFailed": "Couldn't regenerate that section. {{detail}}",
           "resolveFailed": "Couldn't record that decision. {{detail}}"
         }
+      },
+      "toolbar": {
+        "matchChip_one": "Match {{score}}% · {{count}} gap",
+        "matchChip_other": "Match {{score}}% · {{count}} gaps",
+        "reviewChip": "Review before sending ({{count}})",
+        "customize": "Customize",
+        "exportPdf": "Export PDF",
+        "exportFormat": "Choose export format",
+        "actions": "More actions",
+        "editText": "Edit text",
+        "done": "Done",
+        "atsView": "ATS view",
+        "scorePanel": "Match details",
+        "reviewPanel": "Review notes",
+        "matchLoading": "Match …",
+        "matchFailed": "Match failed",
+        "matchNeutral": "Match score"
       }
     },
     "referral": {

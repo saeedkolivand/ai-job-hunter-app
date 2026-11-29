@@ -1,10 +1,9 @@
 /**
- * GenerationOutput — tabs wiring, aria-selected and tabpanel ARIA linkage.
+ * GenerationOutput — output switch wiring and the Job ad side panel.
  * Mocks, props builder and helpers live in `harness.tsx` (see its header).
  */
-import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TEST_IDS } from '@ajh/test-ids';
@@ -12,23 +11,20 @@ import { TEST_IDS } from '@ajh/test-ids';
 import {
   clickJobAdTab,
   clickSourceSubTab,
-  GenerationOutput,
-  makeProps,
   renderOutput,
   resetHarness,
 } from './GenerationOutput/harness';
 
 beforeEach(resetHarness);
 
-const tab = (name: string) => screen.getByRole('tab', { name: `autopilot.apply.${name}` });
-const queryTab = (name: string) => screen.queryByRole('tab', { name: `autopilot.apply.${name}` });
-const expectSelected = (name: string, selected: boolean) =>
-  expect(tab(name)).toHaveAttribute('aria-selected', String(selected));
+const radio = (name: string) => screen.getByRole('radio', { name: `autopilot.apply.${name}` });
+const queryRadio = (name: string) =>
+  screen.queryByRole('radio', { name: `autopilot.apply.${name}` });
 
 describe('GenerationOutput', () => {
   // ── 1. Job ad tab shows jobDesc read-only ────────────────────────────────────
 
-  describe('Job ad tab', () => {
+  describe('Job ad panel', () => {
     it('shows the jobDesc text in an editable TextArea after clicking the Job ad tab then the source sub-tab', async () => {
       const user = userEvent.setup();
       renderOutput();
@@ -40,8 +36,8 @@ describe('GenerationOutput', () => {
       // The job description text must be visible in the editable TextArea.
       expect(screen.getByDisplayValue('Full job description text')).toBeInTheDocument();
 
-      // The doc EditableOutput must NOT be mounted while the Job ad tab is active.
-      expect(screen.queryByTestId(TEST_IDS.documents.editableOutput)).not.toBeInTheDocument();
+      // The preview is not replaced — the panel sits BESIDE it.
+      expect(screen.getByTestId(TEST_IDS.documents.pdfPreview)).toBeInTheDocument();
     });
 
     it('shows the summary empty-state Generate button and calls generate on click', async () => {
@@ -99,211 +95,74 @@ describe('GenerationOutput', () => {
       expect(setLanguage).toHaveBeenCalledWith('de');
     });
 
-    it('hides the editable doc output while Job ad tab is active', async () => {
+    it('closed by default; the toggle opens and closes it, with aria-expanded and aria-controls only while open', async () => {
       const user = userEvent.setup();
       renderOutput();
+      const toggle = screen.getByRole('button', { name: 'autopilot.apply.tabs.jobAd' });
 
-      // EditableOutput is present initially (doc view).
-      expect(screen.getByTestId(TEST_IDS.documents.editableOutput)).toBeInTheDocument();
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(toggle).not.toHaveAttribute('aria-controls');
+      expect(document.getElementById('tailor-panel-jobAd')).not.toBeInTheDocument();
 
-      await clickJobAdTab(user);
+      await user.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(toggle.getAttribute('aria-controls')).toBe('tailor-panel-jobAd');
+      expect(document.getElementById('tailor-panel-jobAd')).toBeInTheDocument();
 
-      // EditableOutput must be gone after switching to job-ad view.
-      expect(screen.queryByTestId(TEST_IDS.documents.editableOutput)).not.toBeInTheDocument();
+      await user.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(document.getElementById('tailor-panel-jobAd')).not.toBeInTheDocument();
     });
   });
 
-  // ── 2./3. Copy + Export are disabled on the Job ad tab ───────────────────────
-
-  describe.each([
-    ['Copy button', /autopilot\.apply\.copy/i],
-    ['Export button', /aiGenerate\.export/i],
-  ])('%s', (_label, name) => {
-    it('is enabled on the doc tab when output is non-empty', () => {
-      renderOutput();
-      expect(screen.getByRole('button', { name })).not.toBeDisabled();
-    });
-
-    it('is disabled after switching to the Job ad tab', async () => {
-      const user = userEvent.setup();
-      renderOutput();
-
-      await clickJobAdTab(user);
-
-      expect(screen.getByRole('button', { name })).toBeDisabled();
-    });
-  });
-
-  // ── 4. Doc tab drives setActiveOut ───────────────────────────────────────────
-
-  describe('Doc tab wiring', () => {
+  describe('Doc switch wiring', () => {
     it.each([
       ['cover', 'resume'],
       ['resume', 'cover'],
     ] as const)(
-      'calls setActiveOut("%s") when its tab is clicked from the %s tab (target="both")',
+      'calls setActiveOut("%s") when its option is clicked from the %s view (target="both")',
       async (clicked, active) => {
         const user = userEvent.setup();
         const setActiveOut = vi.fn();
         renderOutput({ target: 'both', activeOut: active, setActiveOut });
 
-        await user.click(tab(`target.${clicked}`));
+        await user.click(radio(`target.${clicked}`));
 
         expect(setActiveOut).toHaveBeenCalledTimes(1);
         expect(setActiveOut).toHaveBeenCalledWith(clicked);
       }
     );
 
-    it('does not render the Cover tab when target="resume"', () => {
+    it('marks the active document as checked', () => {
+      renderOutput({ target: 'both', activeOut: 'cover' });
+      expect(radio('target.cover')).toHaveAttribute('aria-checked', 'true');
+      expect(radio('target.resume')).toHaveAttribute('aria-checked', 'false');
+    });
+
+    it('does not render the Cover option when target="resume"', () => {
       renderOutput({ target: 'resume', activeOut: 'resume' });
-      expect(queryTab('target.cover')).not.toBeInTheDocument();
+      expect(queryRadio('target.cover')).not.toBeInTheDocument();
     });
 
-    // The reported bug's visible half. The tab LIST used to be built from
-    // `activeOut` (`target === 'both' ? [...] : [activeOut]`), which for a
-    // cover-only run — whose `activeOut` was an uncorrected `'resume'` — put a
-    // single tab on screen labelled "Resume", showing the résumé. Passed the
-    // INCONSISTENT prop pair the old code actually produced, so it fails
-    // against a build that reads `activeOut` again.
-    it('does not render the Resume tab for a cover-only run with nothing saved', () => {
+    // The reported bug's visible half: the list used to be built from `activeOut`,
+    // which for a cover-only run (uncorrected `resume`) showed a single option
+    // labelled "Resume". Passed the INCONSISTENT prop pair the old code produced.
+    it('does not render the Resume option for a cover-only run with nothing saved', () => {
       renderOutput({ target: 'cover', activeOut: 'resume', hasResume: false });
-      expect(queryTab('target.resume')).not.toBeInTheDocument();
-      // …and the letter's own tab IS there — otherwise this would pass just as
-      // happily against a build that rendered no document tabs at all.
-      expect(tab('target.cover')).toBeInTheDocument();
+      expect(queryRadio('target.resume')).not.toBeInTheDocument();
+      expect(radio('target.cover')).toBeInTheDocument();
     });
 
-    it('keeps the Resume tab for a cover-only run on a posting that already has one', () => {
+    it('keeps the Resume option for a cover-only run on a posting that already has one', () => {
       renderOutput({ target: 'cover', activeOut: 'cover', hasResume: true });
-      expect(tab('target.cover')).toBeInTheDocument();
-      // The saved document from an earlier run stays viewable and exportable.
-      expect(tab('target.resume')).toBeInTheDocument();
-    });
-  });
-
-  // ── 5. aria-selected reflects active tab (tab pattern) ───────────────────────
-
-  describe('aria-selected state', () => {
-    it('tabs are grouped in a tablist', () => {
-      renderOutput({ target: 'both', activeOut: 'resume' });
-      expect(screen.getByRole('tablist')).toBeInTheDocument();
+      expect(radio('target.cover')).toBeInTheDocument();
+      expect(radio('target.resume')).toBeInTheDocument();
     });
 
-    it('active doc tab has aria-selected="true", inactive tabs have aria-selected="false"', () => {
-      renderOutput({ target: 'both', activeOut: 'resume' });
-
-      // Resume tab is active — aria-selected must be true.
-      expectSelected('target.resume', true);
-      // Cover tab and Job ad tab are inactive.
-      expectSelected('target.cover', false);
-      expectSelected('tabs.jobAd', false);
-    });
-
-    it('Job ad tab has aria-selected="true" after being clicked', async () => {
-      const user = userEvent.setup();
-      renderOutput({ target: 'both', activeOut: 'resume' });
-
-      await clickJobAdTab(user);
-
-      expectSelected('tabs.jobAd', true);
-      // Doc tabs must now be unselected.
-      expectSelected('target.resume', false);
-    });
-
-    it('switching back to a doc tab sets its aria-selected="true" and Job ad tab to "false"', async () => {
-      const user = userEvent.setup();
-      renderOutput({ target: 'both', activeOut: 'resume' });
-
-      // Switch to job ad view, then back to the resume tab.
-      await clickJobAdTab(user);
-      await user.click(tab('target.resume'));
-
-      expectSelected('target.resume', true);
-      expectSelected('tabs.jobAd', false);
-    });
-  });
-
-  // ── 9. Tabpanel ARIA linkage ──────────────────────────────────────────────
-  // The single `role="tabpanel"` region must carry `id`, `aria-labelledby`,
-  // and `aria-controls` wired to the ACTIVE tab. The active tab must carry a
-  // matching `aria-controls` pointing to the panel id.
-
-  describe('Tabpanel ARIA linkage', () => {
-    it('tabpanel has role="tabpanel" with a non-empty id', () => {
-      renderOutput({ target: 'both', activeOut: 'resume' });
-      const panel = screen.getByRole('tabpanel');
-      expect(panel).toBeInTheDocument();
-      expect(panel.id).toBeTruthy();
-    });
-
-    it.each(['resume', 'cover'] as const)(
-      'tabpanel id is "tailor-panel-%s" when that tab is active',
-      (activeOut) => {
-        renderOutput({ target: 'both', activeOut });
-        expect(screen.getByRole('tabpanel').id).toBe(`tailor-panel-${activeOut}`);
-      }
-    );
-
-    it('tabpanel id is "tailor-panel-jobad" when the Job ad tab is active', async () => {
-      const user = userEvent.setup();
-      renderOutput({ target: 'both', activeOut: 'resume' });
-
-      await clickJobAdTab(user);
-
-      expect(screen.getByRole('tabpanel').id).toBe('tailor-panel-jobad');
-    });
-
-    it('tabpanel aria-labelledby matches the id of the active tab', () => {
-      renderOutput({ target: 'both', activeOut: 'resume' });
-      const panel = screen.getByRole('tabpanel');
-      const labelledBy = panel.getAttribute('aria-labelledby');
-      expect(labelledBy).toBe('tailor-tab-resume');
-      // The tab element with that id must exist.
-      expect(document.getElementById('tailor-tab-resume')).toBeInTheDocument();
-    });
-
-    it.each([
-      ['resume', 'target.resume', 'resume'],
-      ['cover', 'target.cover', 'cover'],
-      ['resume', 'tabs.jobAd', 'jobad'],
-    ] as const)(
-      'with the %s tab active, the %s tab aria-controls points to "tailor-panel-%s"',
-      (activeOut, name, panel) => {
-        renderOutput({ target: 'both', activeOut });
-        expect(tab(name).getAttribute('aria-controls')).toBe(`tailor-panel-${panel}`);
-      }
-    );
-
-    it('tabpanel aria-labelledby updates to the job ad tab id after switching to job ad view', async () => {
-      const user = userEvent.setup();
-      renderOutput({ target: 'both', activeOut: 'resume' });
-
-      await clickJobAdTab(user);
-
-      const panel = screen.getByRole('tabpanel');
-      expect(panel.getAttribute('aria-labelledby')).toBe('tailor-tab-jobad');
-    });
-
-    it('tabpanel aria-labelledby updates when switching from resume to cover tab', async () => {
-      const user = userEvent.setup();
-      // doc-tab switches update `activeOut` via setActiveOut — needs a stateful
-      // wrapper that mirrors the parent's controlled-prop round-trip.
-      function ActiveOutWrapper() {
-        const [activeOut, setActiveOut] = React.useState<'resume' | 'cover'>('resume');
-        return <GenerationOutput {...makeProps({ target: 'both', activeOut, setActiveOut })} />;
-      }
-      render(<ActiveOutWrapper />);
-
-      await user.click(tab('target.cover'));
-
-      const panel = screen.getByRole('tabpanel');
-      expect(panel.getAttribute('aria-labelledby')).toBe('tailor-tab-cover');
-      expect(panel.id).toBe('tailor-panel-cover');
-    });
-
-    it('tabpanel has tabIndex={0} for keyboard reachability', () => {
-      renderOutput({ target: 'both', activeOut: 'resume' });
-      expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
+    it('labels the scrollport region with the active document', () => {
+      renderOutput({ target: 'both', activeOut: 'cover' });
+      const region = screen.getByRole('region', { name: 'autopilot.apply.target.cover' });
+      expect(region).toHaveAttribute('tabindex', '0');
     });
   });
 });

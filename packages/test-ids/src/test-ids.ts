@@ -158,6 +158,9 @@ export const TEST_IDS = {
     jobAdViewScoreMatch: 'job-ad-view-score-match',
     jobAdViewScoreCoverage: 'job-ad-view-score-coverage',
     jobAdViewScoreSemantic: 'job-ad-view-score-semantic',
+    /** Results toolbar chips that toggle the Score / Review panels. */
+    matchChip: 'match-chip',
+    reviewChip: 'review-chip',
     /** Résumé result's compact score strip (GenerationOutput) — root + the
      *  coverage metric's value cell. Shares its `MatchScore` predicates/row
      *  with the Score tab above (see `MatchScoreMetric.tsx`) but is its own

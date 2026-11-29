@@ -60,6 +60,8 @@ interface EditableOutputProps {
    * suggestions.
    */
   sourceResume?: string;
+  /** Initial view; defaults to 'preview'. Read once on mount. */
+  defaultView?: 'preview' | 'edit' | 'source';
 }
 
 /**
@@ -124,6 +126,7 @@ export function EditableOutput({
   isPending = false,
   onBlur,
   sourceResume,
+  defaultView = 'preview',
 }: EditableOutputProps) {
   const { t } = useTranslation();
   const selectedModel = useSelectedModel();
@@ -132,7 +135,7 @@ export function EditableOutput({
   // matches the document instead of forcing English.
   const rewriteLocale = meta?.targetLanguage ?? 'en';
 
-  const [view, setView] = useState<'preview' | 'edit' | 'source'>('preview');
+  const [view, setView] = useState<'preview' | 'edit' | 'source'>(defaultView);
   // Anchor for the rewrite popover's PORTAL mode. Rendered inline, the popover
   // was clipped by two `overflow-hidden` ancestors (this component's own root and
   // the Documents generation card's fixed-height box): the result and the whole

@@ -7,16 +7,18 @@
  */
 import { type HTMLAttributes, type ReactNode, useState } from 'react';
 import { type Mock, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
 
 import { TEST_IDS } from '@ajh/test-ids';
 import type * as AjhUi from '@ajh/ui';
 
 import { GenerationOutput as GenerationOutputImpl } from '../GenerationOutput';
+import { GenerationScoreStrip as GenerationScoreStripImpl } from '../GenerationScoreStrip';
 
 // Plain binding (not `export { x }` of an import — vite-node leaves those undefined here).
 export const GenerationOutput = GenerationOutputImpl;
+export const GenerationScoreStrip = GenerationScoreStripImpl;
 
 // Echo every key verbatim — no i18next runtime needed in jsdom.
 vi.mock('@ajh/translations', () => ({
@@ -201,9 +203,30 @@ export function makeProps(overrides: Partial<Parameters<typeof GenerationOutput>
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/** Click the top-level "Job ad" tab (its label is the echoed i18n key). */
+/** Toggle a toolbar panel button by its (echoed i18n key) name. */
+export async function togglePanel(user: ReturnType<typeof userEvent.setup>, name: string | RegExp) {
+  await user.click(screen.getByRole('button', { name }));
+}
+
+/** Open the Job ad side panel (a toolbar toggle; its label is the echoed i18n key). */
 export async function clickJobAdTab(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('tab', { name: 'autopilot.apply.tabs.jobAd' }));
+  await togglePanel(user, 'autopilot.apply.tabs.jobAd');
+}
+
+/** Open the Customize panel (template / accent / letter-layout strips). */
+export async function openCustomize(user: ReturnType<typeof userEvent.setup>) {
+  await togglePanel(user, 'autopilot.apply.toolbar.customize');
+}
+
+/** Pick an entry from the toolbar's actions menu. */
+export async function pickAction(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole('button', { name: 'autopilot.apply.toolbar.actions' }));
+  await user.click(screen.getByRole('menuitem', { name }));
+}
+
+/** Swap the preview for the editor via the actions menu (needs `editable: true`). */
+export async function startEditing(user: ReturnType<typeof userEvent.setup>) {
+  await pickAction(user, 'autopilot.apply.toolbar.editText');
 }
 
 /** Click the JobAdView "Job ad" source SUB-TAB (a SegmentedControl radio). */
@@ -232,3 +255,16 @@ export function ControlledWrapper(initialProps: Parameters<typeof GenerationOutp
 /** Renders the component with the default props plus `overrides`. */
 export const renderOutput = (overrides: Parameters<typeof makeProps>[0] = {}) =>
   render(<GenerationOutput {...makeProps(overrides)} />);
+
+/** Synchronous `startEditing` for fake-timer tests (userEvent needs real timers). */
+export function startEditingSync() {
+  fireEvent.click(screen.getByRole('button', { name: 'autopilot.apply.toolbar.actions' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'autopilot.apply.toolbar.editText' }));
+}
+
+/** `renderOutput` plus the Customize panel opened — the strips are closed by default. */
+export function renderCustomized(overrides: Parameters<typeof makeProps>[0] = {}) {
+  const result = renderOutput(overrides);
+  fireEvent.click(screen.getByRole('button', { name: 'autopilot.apply.toolbar.customize' }));
+  return result;
+}
