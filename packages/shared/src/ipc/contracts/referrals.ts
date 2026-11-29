@@ -5,6 +5,14 @@ export type ReferralChannel = 'email' | 'linkedin_message' | 'connection_note';
 export type ReferralStatus = 'draft' | 'sent' | 'replied';
 
 /**
+ * What a stored row is for. `referral` is the referral helper; the other four
+ * are Outreach drafts (cold intro to a recruiter / hiring manager, follow-up
+ * after applying, thank-you after an interview).
+ */
+export type ReferralPurpose =
+  'referral' | 'recruiter' | 'hiring_manager' | 'follow_up' | 'thank_you';
+
+/**
  * A locally-stored "referral contact": a person the user wants to ask for a
  * referral at a target company. Every detail is entered MANUALLY by the user —
  * there is no LinkedIn scraping or profile fetch. `linkedinUrl` is just an
@@ -30,6 +38,8 @@ export interface ReferralContact {
   status: ReferralStatus;
   /** Free-form notes about the contact. */
   notes?: string;
+  /** Rows saved before purposes existed read back as `referral`. */
+  purpose: ReferralPurpose;
   createdAt: number;
   updatedAt: number;
 }
@@ -54,12 +64,14 @@ export interface ReferralUpsertRequest {
   channel?: ReferralChannel;
   status?: ReferralStatus;
   notes?: string;
+  /** Omitted: an update keeps the stored purpose, a new row is stored as `referral`. */
+  purpose?: ReferralPurpose;
 }
 
 export interface ReferralsContract {
   /** All referral contacts, optionally filtered to one job's `jobUrl`. */
   list(jobUrl?: string): Promise<ReferralContact[]>;
-  /** Create or update a contact; resolves to the stored record. */
+  /** Create or update a contact, resolving to the stored record (an omitted `purpose` keeps the stored one on update, `referral` on insert). */
   upsert(req: ReferralUpsertRequest): Promise<ReferralContact>;
   /** Permanently delete one referral contact by id — the drafts on it go with it. */
   remove(id: string): Promise<void>;

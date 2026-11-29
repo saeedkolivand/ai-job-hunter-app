@@ -1,29 +1,24 @@
-import {
-  ArrowDownWideNarrow,
-  ChevronDown,
-  ChevronRight,
-  ClipboardList,
-  Plus,
-  Search,
-} from 'lucide-react';
+import { ChevronDown, ChevronRight, ClipboardList, Plus, Search } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { APPLICATION_STAGES } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
-import { Button, Dropdown, EmptyState, ErrorState, Input, RowSkeleton, transition } from '@ajh/ui';
+import { Button, EmptyState, ErrorState, RowSkeleton, transition } from '@ajh/ui';
 
 import { PageShell } from '@/components/layout/PageShell';
+import { ApplicationBoard } from '@/features/applications/components/ApplicationBoard';
 import { ApplicationRow } from '@/features/applications/components/ApplicationRow';
+import { ApplicationsToolbar } from '@/features/applications/components/ApplicationsToolbar';
 import {
   PipelineStrip,
   PipelineStripSkeleton,
 } from '@/features/applications/components/PipelineStrip';
 import { StatusNoteModal } from '@/features/applications/components/StatusNoteModal';
 import { TrackJobModal } from '@/features/applications/components/TrackJobModal';
+import { toApplicationView } from '@/features/applications/lib/board';
 import {
-  APPLICATION_SORTS,
   sortApplications,
   stagesForGroup,
   toApplicationSort,
@@ -41,6 +36,7 @@ export function ApplicationsPage() {
   const { applications: appsSlice, setApplications, toggleApplicationSection } = useSessionStore();
   const { collapsedSections, filter, stageGroup } = appsSlice;
   const sort = toApplicationSort(appsSlice.sort);
+  const view = toApplicationView(appsSlice.view);
 
   const [trackOpen, setTrackOpen] = useState(false);
 
@@ -176,6 +172,17 @@ export function ApplicationsPage() {
     })).filter((s) => s.apps.length > 0);
   }, [filtered, activeStages, sort]);
 
+  // The board shows one merged Closed column, so sort the flattened input (a stable sort:
+  // funnel columns keep their per-stage order) rather than leave the sections' grouping.
+  const boardApps = useMemo(
+    () =>
+      sortApplications(
+        sections.flatMap((s) => s.apps),
+        sort
+      ),
+    [sections, sort]
+  );
+
   /** Clears BOTH filters — the escape hatch from an empty filtered result. */
   const showAll = () => setApplications({ stageGroup: null, filter: '' });
 
@@ -188,36 +195,13 @@ export function ApplicationsPage() {
         : '';
 
   const actions = (
-    <div className="flex flex-wrap items-center gap-2">
-      <Input
-        prefix={<Search size={12} />}
-        value={filter}
-        onChange={(e) => setApplications({ filter: e.target.value })}
-        placeholder={t('applications.filterPlaceholder')}
-        className="w-40 text-foreground/75 placeholder:text-foreground/30"
-        variant="default"
-        wrapperClassName="h-8"
-        allowClear
-      />
-      {/* `role="group"` + aria-label rather than a <label for>: a <label> pointing
-          at the Dropdown's <button> would REPLACE its accessible name (the current
-          sort) instead of adding context to it. */}
-      <div role="group" aria-label={t('applications.sort.label')} className="w-44">
-        <Dropdown
-          options={APPLICATION_SORTS.map((s) => ({
-            value: s,
-            label: t(`applications.sort.${s}` as const),
-          }))}
-          value={sort}
-          onChange={(value) => setApplications({ sort: value })}
-          icon={<ArrowDownWideNarrow size={12} />}
-        />
-      </div>
-      <Button variant="primary" onClick={() => setTrackOpen(true)}>
-        <Plus size={12} />
-        {t('applications.trackButton')}
-      </Button>
-    </div>
+    <ApplicationsToolbar
+      filter={filter}
+      sort={sort}
+      view={view}
+      onChange={setApplications}
+      onTrack={() => setTrackOpen(true)}
+    />
   );
 
   return (
@@ -297,65 +281,69 @@ export function ApplicationsPage() {
         )}
 
         <div className="space-y-4 pt-4">
-          {sections.map(({ stage, apps }) => {
-            const rows = (
-              <div className="space-y-2">
-                {apps.map((app) => (
-                  <ApplicationRow
-                    key={app.id}
-                    application={app}
-                    highlighted={app.id === highlightId}
-                    showStageTag={showStageTag}
-                    onStatusChanged={() => setNoteHintId(app.id)}
-                    showNoteHint={app.id === noteHintId}
-                    onAddNote={() => {
-                      setNoteHintId(null);
-                      setNoteError(false);
-                      setNotePromptId(app.id);
-                    }}
-                  />
-                ))}
-              </div>
-            );
+          {view === 'board' && !isLoading && !isError && sections.length > 0 && (
+            <ApplicationBoard applications={boardApps} highlightId={highlightId} />
+          )}
+          {view === 'list' &&
+            sections.map(({ stage, apps }) => {
+              const rows = (
+                <div className="space-y-2">
+                  {apps.map((app) => (
+                    <ApplicationRow
+                      key={app.id}
+                      application={app}
+                      highlighted={app.id === highlightId}
+                      showStageTag={showStageTag}
+                      onStatusChanged={() => setNoteHintId(app.id)}
+                      showNoteHint={app.id === noteHintId}
+                      onAddNote={() => {
+                        setNoteHintId(null);
+                        setNoteError(false);
+                        setNotePromptId(app.id);
+                      }}
+                    />
+                  ))}
+                </div>
+              );
 
-            // Filtered view → ONE flat list; the selected strip card above already
-            // names the scope, and a per-row Tag names the stage when it varies.
-            if (!stage) return <div key="flat">{rows}</div>;
+              // Filtered view → ONE flat list; the selected strip card above already
+              // names the scope, and a per-row Tag names the stage when it varies.
+              if (!stage) return <div key="flat">{rows}</div>;
 
-            const collapsed = collapsedSections.includes(stage.id);
-            return (
-              <div key={stage.id}>
-                {/* Section header — collapsible; Button from @ajh/ui satisfies no-raw-button rule */}
-                <Button
-                  variant="unstyled"
-                  onClick={() => toggleApplicationSection(stage.id)}
-                  className="mb-2 flex w-full items-center gap-2 rounded-lg px-1 py-1 text-left text-xs font-semibold uppercase tracking-wider text-foreground/70 transition-colors hover:text-foreground/90"
-                  aria-expanded={!collapsed}
-                >
-                  {collapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
-                  {t(`applications.stages.${stage.id}` as const)}
-                  <span className="ml-auto rounded-full bg-foreground/10 px-1.5 py-0.5 text-xs font-normal normal-case tracking-normal text-foreground/70">
-                    {apps.length}
-                  </span>
-                </Button>
+              const collapsed = collapsedSections.includes(stage.id);
+              return (
+                <div key={stage.id}>
+                  {/* Section header — collapsible; Button from @ajh/ui satisfies no-raw-button rule */}
+                  <Button
+                    variant="unstyled"
+                    onClick={() => toggleApplicationSection(stage.id)}
+                    className="mb-2 flex w-full items-center gap-2 rounded-lg px-1 py-1 text-left text-xs font-semibold uppercase tracking-wider text-foreground/70 transition-colors hover:text-foreground/90"
+                    aria-expanded={!collapsed}
+                  >
+                    {collapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
+                    {t(`applications.stages.${stage.id}` as const)}
+                    <span className="ml-auto rounded-full bg-foreground/10 px-1.5 py-0.5 text-xs font-normal normal-case tracking-normal text-foreground/70">
+                      {apps.length}
+                    </span>
+                  </Button>
 
-                <AnimatePresence initial={false}>
-                  {!collapsed && (
-                    <motion.div
-                      key="section-content"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={transition.fast}
-                      className="overflow-hidden"
-                    >
-                      {rows}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
+                  <AnimatePresence initial={false}>
+                    {!collapsed && (
+                      <motion.div
+                        key="section-content"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={transition.fast}
+                        className="overflow-hidden"
+                      >
+                        {rows}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
         </div>
       </PageShell>
 

@@ -283,6 +283,8 @@ interface ApplicationsSlice {
   stageGroup: string | null;
   /** Active list sort key (`updated` | `company` | `nextAction`). */
   sort: string;
+  /** Applications layout (`list` | `board`); remembered for the session like sort/filter. */
+  view?: string;
 }
 
 // Defaults

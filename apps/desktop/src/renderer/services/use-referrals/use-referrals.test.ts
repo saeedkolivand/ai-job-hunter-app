@@ -46,6 +46,7 @@ describe('useReferrals', () => {
         personName: 'Alice',
         channel: 'email',
         status: 'draft',
+        purpose: 'referral',
         createdAt: 1000,
         updatedAt: 1000,
       },
@@ -84,6 +85,7 @@ describe('useUpsertReferral', () => {
       personName: 'Bob',
       channel: 'linkedin_message',
       status: 'sent',
+      purpose: 'referral',
       createdAt: 2000,
       updatedAt: 2000,
     };
@@ -99,6 +101,7 @@ describe('useUpsertReferral', () => {
         personName: 'Bob',
         channel: 'linkedin_message',
         status: 'sent',
+        purpose: 'referral',
       });
     });
 
@@ -117,6 +120,7 @@ describe('useUpsertReferral', () => {
       personName: 'P',
       channel: 'email',
       status: 'draft',
+      purpose: 'referral',
       createdAt: 1,
       updatedAt: 1,
     });
@@ -135,6 +139,7 @@ describe('useUpsertReferral', () => {
         personName: 'P',
         channel: 'email',
         status: 'draft',
+        purpose: 'referral',
       });
     });
 
@@ -155,6 +160,7 @@ describe('useRemoveReferral', () => {
     personName: 'Alice',
     channel: 'email',
     status: 'draft',
+    purpose: 'referral',
     createdAt: 1000,
     updatedAt: 1000,
   });

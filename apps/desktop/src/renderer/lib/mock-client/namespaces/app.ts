@@ -33,7 +33,12 @@ export const appNamespaces = (): Pick<
   },
 
   insights: {
-    outcomes: async () => ({ groups: [], nudge: null, generatedAt: 0 }),
+    outcomes: async () => ({
+      groups: [],
+      nudge: null,
+      skillGaps: { sample: 0, resumeMissing: false, enoughData: false, gaps: [] },
+      generatedAt: 0,
+    }),
   },
 
   updater: {

@@ -24,12 +24,16 @@ The full feature list. For a short summary and quick start, see the [root README
 
 - **Job search & matching**: Keyword search over your scraped postings, with vector similarity and LLM reranking _re-ordering_ the results when semantic ranking is enabled (off by default); separately, each posting is scored against your résumé.
 - **Résumé analysis**: ATS scoring, skill-gap detection, language-mismatch warnings, and improvement recommendations.
+- **Skill gaps (Insights)**: keywords that keep recurring in the job ads of your rejected or ghosted applications but are missing from your default résumé. Deterministic, computed locally on read, and hidden until there are enough applications to mean something (`insights/gaps.rs`).
+- **LinkedIn profile suggestions (Résumé builder)**: suggested headline, About and per-role bullets drawn from your default résumé and a target role, compared against your current profile (pasted, or fetched from your own LinkedIn URL). Copy-only; nothing is written to LinkedIn.
 
 </details>
 
 <details>
 <summary><strong>🤖 Autopilot &amp; application tracking</strong></summary>
 
+- **Applications board**: switch the Applications page between **List** and **Board** (kanban). Columns follow the application funnel with a collapsed Closed column; move a card by dragging or with the keyboard "Move to" menu.
+- **Outreach drafts**: next to the referral helper, a separate **Outreach** modal drafts messages to a recruiter, a hiring manager, a follow-up or a thank-you, grounded in your résumé. Drafts are saved per purpose on the referrals store; an email address typed there is only used to open your mail app and is not saved.
 - **Autopilot workflows**: define a search (board, query, location, schedule, filters); it finds and scores matching jobs.
 - **Dedup + New/Applied badges**: re-running a workflow merges results by URL: prior finds are kept, genuinely new ones are badged **New**, and jobs you've marked as applied are badged **Applied** (generating documents alone doesn't count as applying).
 - **One-click tailoring**: from any found job, click **Tailor** to seed the AI Generate workspace, open the posting, and mark it applied on any board. Generate a tailored résumé + cover letter and **résumé-grounded answers** to common application questions, with optional company research.
@@ -43,7 +47,8 @@ The full feature list. For a short summary and quick start, see the [root README
 - **Now on the Chrome Web Store and Firefox Add-ons**: <a href="https://chromewebstore.google.com/detail/ai-job-hunter-%E2%80%94-job-impor/oaoekkgkhmgdfnpmfkpphgiikliaicll" target="_blank" rel="noopener noreferrer">Install for Chrome</a> · <a href="https://addons.mozilla.org/en-US/firefox/addon/ai-job-hunter/" target="_blank" rel="noopener noreferrer">Install for Firefox</a>.
 - MV3 extension for **Chrome & Firefox**: while browsing any job board, click the extension button to import the job into your saved applications.
 - **One-click import**: click **"Import this job"** on any board page; the extension automatically captures the rendered DOM when possible (bypassing bot-walls on logged-in boards like LinkedIn/Indeed) and falls back to URL-only on restricted pages.
-- **Assisted autofill** (opt-in, default off): fill empty contact fields on any application with your saved profile; enabled only in Settings → Browser extension.
+- **Assisted autofill** (opt-in, default off): "Fill this form" fills empty contact fields with your saved profile, the answer tools fill a saved answer into a field you pick, and the extension can attach your résumé; enabled only in Settings → Browser extension.
+- **Answer drafting** (opt-in, separate toggle, billable AI): "Help me answer…" drafts a paste-ready answer to an application question from your résumé and the matched job; copy-only, never filled automatically ([ADR-044](knowledge/decision-records/adr-044-extension-answer-tools-side-panel-and-popup.md)).
 - **Transport**: native messaging (primary) with loopback WebSocket fallback. Paired with mutual HMAC-SHA256 authentication (token used only as an HMAC key, never transmitted). Zero remote backend, zero analytics.
 - See <a href="../apps/extension/README.md" target="_blank" rel="noopener noreferrer">apps/extension/README.md</a> for setup, dev pairing, and architecture. Try it locally: see the extension's <a href="../apps/extension/README.md#local-development--testing" target="_blank" rel="noopener noreferrer">Local development & testing</a> guide.
 

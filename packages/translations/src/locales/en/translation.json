@@ -46,6 +46,33 @@
     "back": "Back"
   },
   "build": {
+    "linkedin": {
+      "copyLabel": "Copy {{section}}",
+      "copyFailed": "Could not copy to the clipboard.",
+      "rawLabel": "Model answer (could not be split into sections)",
+      "fetchKept": "Your own text was kept; the fetched profile was not applied.",
+      "title": "LinkedIn profile",
+      "subtitle": "Suggest a headline, About section and role bullets for your own LinkedIn profile from your default résumé. Nothing is written to LinkedIn; copy what you like.",
+      "noResume": "Set a default résumé first. The suggestions are built from it.",
+      "setResume": "Go to résumés",
+      "targetRole": "Target role",
+      "targetRolePlaceholder": "e.g. Engineering Manager",
+      "current": "Your current LinkedIn headline and About",
+      "currentPlaceholder": "Paste your current headline and About text (optional)",
+      "fetch": "Fetch from my profile URL",
+      "fetchError": "Could not fetch your profile: {{error}}. You can paste the text instead.",
+      "fetchFailed": "The request failed",
+      "generate": "Suggest profile text",
+      "stop": "Stop",
+      "failed": "Could not generate suggestions",
+      "streamError": "The model stream failed. Try again.",
+      "headline": "Headline",
+      "about": "About",
+      "role": "Role",
+      "copy": "Copy",
+      "copied": "Copied",
+      "trimmed": "Shortened to fit LinkedIn's {{limit}} character limit."
+    },
     "title": "Resume Builder",
     "subtitle": "Answer a few questions and we'll build a résumé from your answers.",
     "remove": "Remove",
@@ -1205,7 +1232,7 @@
         "tempCover": "Cover letter & application email",
         "tempAnswers": "Application answers",
         "tempQuestions": "Interview questions & feedback",
-        "tempReferral": "Referral message",
+        "tempReferral": "Referral and outreach messages",
         "useSuggested": "Use suggested",
         "suggested": "Suggested",
         "mayLagRam": "A large context window may lag on your available RAM",
@@ -2231,6 +2258,39 @@
         "invite": "Connection note"
       }
     },
+    "outreach": {
+      "open": "Write to a contact",
+      "title": "Outreach",
+      "close": "Close",
+      "privacy": "Stored locally on this device (and on the sync server you configure, if you turn on self-hosted sync). You're entering this person's details yourself — nothing is looked up. Drafting a message sends this person's name, role, your notes, and the company to your selected AI provider.",
+      "purpose": {
+        "label": "What is this message for?",
+        "recruiter": "Recruiter",
+        "hiring_manager": "Hiring manager",
+        "follow_up": "Follow-up",
+        "thank_you": "Thank-you"
+      },
+      "personName": "Person's name",
+      "personNamePlaceholder": "e.g. Jordan Lee",
+      "personRole": "Their role (optional)",
+      "personRolePlaceholder": "e.g. Talent Partner",
+      "email": "Their email address (optional)",
+      "emailPlaceholder": "Only used to open your mail app — not saved",
+      "linkedinUrl": "LinkedIn URL (optional)",
+      "linkedinUrlPlaceholder": "Paste a profile link if you have one",
+      "notes": "Notes (optional)",
+      "notesPlaceholder": "e.g. how you found them, anything to mention…",
+      "notesThankYou": "What you discussed (optional)",
+      "notesThankYouPlaceholder": "e.g. the migration project, team structure, next steps…",
+      "mailto": "Open in mail app",
+      "savedTitle": "Saved outreach",
+      "savedAddAnother": "Saved to your list below — the form is ready for the next message.",
+      "deleteConfirmTitle": "Delete this outreach?",
+      "deleteConfirmDesc": "This removes the saved contact and its drafts from this job. This action cannot be undone.",
+      "generateError": "Could not draft the message. Please try again.",
+      "improveError": "Could not revise the draft. Please try again.",
+      "needsJobUrl": "Outreach needs this job's link, and this application has none."
+    },
     "loading": "Loading…",
     "empty": {
       "title": "No autopilots yet",
@@ -2389,6 +2449,14 @@
       "untailored": "{{untailored}} of them have no generation recorded in the app.",
       "nearCopy": "{{nearCopy}} of the {{letters}} newest cover letters compared are near-identical to another one.",
       "advice": "Tailoring each application to its posting tends to be worth the extra minutes. This is only a heads-up, nothing is blocked."
+    },
+    "skillGaps": {
+      "title": "Skill gaps",
+      "framing": "Keywords these ads asked for that your current default résumé doesn't mention. Change it and this updates. Not proof of why you were rejected.",
+      "missingIn": "appears in {{missing}} of {{sample}} rejected or ghosted ads",
+      "notEnoughData": "Not enough data yet. Only {{sample}} rejected or ghosted applications have a saved job description, too few to show a pattern.",
+      "noResume": "Set a default résumé to see which keywords from your rejected or ghosted applications it is missing.",
+      "none": "No missing keyword recurs across these ads."
     },
     "dimension": {
       "board": "By job board",
@@ -3810,6 +3878,21 @@
       "updated": "Last updated",
       "company": "Company (A–Z)",
       "nextAction": "Next action"
+    },
+    "view": {
+      "label": "Applications view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "columnAria": "{{stage}}, {{count}} applications",
+      "closed": "Closed",
+      "toggleClosed": "Show or hide closed applications",
+      "moveToStage": "Move to {{stage}}",
+      "moveToAria": "Move {{title}} to another stage",
+      "pickerTitle": "Close this application as…",
+      "pickerDesc": "Choose how this pursuit ended.",
+      "pickerCancel": "Cancel"
     },
     "note": {
       "title": "Add a note",

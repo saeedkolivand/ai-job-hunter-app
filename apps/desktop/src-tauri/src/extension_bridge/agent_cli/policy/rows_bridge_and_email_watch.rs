@@ -160,7 +160,8 @@ pub(super) const BRIDGE_AND_EMAIL_WATCH: &[PolicyEntry] = &[
         }),
     },
     // commands/insights.rs — outcome insights + volume nudge: derived on read from
-    // the user's own application/generation rows, nothing written, no egress.
+    // the user's own application/generation rows, nothing written, no egress. It also reads
+    // the default résumé text to compute the skill gaps; only keywords leave, never the text.
     PolicyEntry {
         path: "commands::insights::insights_outcomes",
         effect: Effect::Read,

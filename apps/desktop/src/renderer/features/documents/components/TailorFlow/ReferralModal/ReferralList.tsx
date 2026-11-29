@@ -9,6 +9,12 @@ import { useRemoveReferral, useUpsertReferral } from '@/services';
 
 interface Props {
   contacts: ReferralContact[];
+  /** Overrides for the Outreach modal, which reuses this list; the referral modal passes none. */
+  title?: string;
+  deleteConfirmTitle?: string;
+  deleteConfirmDescription?: string;
+  /** Names a row's purpose in its sub-line (Outreach rows differ by purpose). */
+  purposeLabel?: (purpose: ReferralContact['purpose']) => string;
 }
 
 const STATUSES: ReferralStatus[] = ['draft', 'sent', 'replied'];
@@ -50,7 +56,13 @@ function SavedDrafts({ contact }: { contact: ReferralContact }) {
  * Edits persist through {@link useUpsertReferral}; delete is optimistic via
  * {@link useRemoveReferral}.
  */
-export function ReferralList({ contacts }: Props) {
+export function ReferralList({
+  contacts,
+  title,
+  deleteConfirmTitle,
+  deleteConfirmDescription,
+  purposeLabel,
+}: Props) {
   const { t } = useTranslation();
   const upsert = useUpsertReferral();
   const remove = useRemoveReferral();
@@ -64,7 +76,7 @@ export function ReferralList({ contacts }: Props) {
   return (
     <div className="space-y-2">
       <p className="text-[11px] font-medium text-foreground/70">
-        {t('autopilot.referral.savedTitle')} ({contacts.length})
+        {title ?? t('autopilot.referral.savedTitle')} ({contacts.length})
       </p>
       {contacts.map((c) => (
         <div key={c.id} className="surface-card space-y-2 rounded-lg px-3 py-2.5">
@@ -77,6 +89,7 @@ export function ReferralList({ contacts }: Props) {
                 ) : null}
               </p>
               <p className="truncate text-[10px] text-foreground/40">
+                {purposeLabel ? `${purposeLabel(c.purpose)} · ` : ''}
                 {channelLabel(c.channel)} · {c.companyName}
               </p>
             </div>
@@ -114,6 +127,8 @@ export function ReferralList({ contacts }: Props) {
                 channel: c.channel,
                 status,
                 notes: c.notes,
+                // Re-send the purpose: omitting it would demote an Outreach row to 'referral'.
+                purpose: c.purpose,
               })
             }
             options={STATUSES.map((s) => ({
@@ -135,8 +150,8 @@ export function ReferralList({ contacts }: Props) {
           if (pendingDelete) remove.mutate(pendingDelete);
           setPendingDelete(null);
         }}
-        title={t('autopilot.referral.deleteConfirmTitle')}
-        description={t('autopilot.referral.deleteConfirmDesc')}
+        title={deleteConfirmTitle ?? t('autopilot.referral.deleteConfirmTitle')}
+        description={deleteConfirmDescription ?? t('autopilot.referral.deleteConfirmDesc')}
         confirmText={t('autopilot.referral.delete')}
         variant="danger"
         zIndex={CONFIRM_Z_INDEX}

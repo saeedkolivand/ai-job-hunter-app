@@ -11,6 +11,7 @@
 use serde::Serialize;
 
 mod build;
+mod gaps;
 mod group;
 mod nudge;
 mod outcome;
@@ -18,6 +19,7 @@ mod outcome;
 mod tests;
 
 pub use build::{build_inputs, AppInput, GenerationFacts};
+pub use gaps::{eligible_descriptions, skill_gaps, GapResume, SkillGap, SkillGaps};
 pub use outcome::{classify, effective_status, ever_reached_positive};
 
 /// An application counts as "no reply" once it has sat at `applied` longer than this.
@@ -25,6 +27,17 @@ pub const NO_REPLY_AFTER_DAYS: u64 = 21;
 /// Fewer decided (non-pending) applications than this and a group reports counts
 /// only, never a rate: a rate over three applications is noise dressed as a fact.
 pub const MIN_GROUP_SAMPLE: u32 = 5;
+/// A keyword missing from fewer eligible ads than this is one posting's quirk, not a pattern.
+pub const MIN_GAP_ADS: u32 = 2;
+/// Most keywords the report lists (the most frequent first).
+pub const MAX_SKILL_GAPS: usize = 20;
+/// Most ads the skill-gap math compares (the most recently applied first): bounds its cost.
+pub const MAX_GAP_ADS: usize = 200;
+/// Most bytes of one ad the skill-gap math reads (a prefix, cut on a char boundary): bounds
+/// the distinct keywords one hostile description can add to the aggregate.
+pub const MAX_GAP_AD_BYTES: usize = 20_000;
+/// Byte cap on a listed keyword; a longer token is dropped, not truncated.
+pub const MAX_GAP_KEYWORD_BYTES: usize = 40;
 /// Volume nudge: applications that became `applied` within the trailing window
 /// must reach this count before the nudge can fire at all.
 pub const NUDGE_MIN_APPLICATIONS: u32 = 10;
@@ -146,6 +159,8 @@ pub struct VolumeNudge {
 pub struct InsightsReport {
     pub groups: Vec<OutcomeGroup>,
     pub nudge: Option<VolumeNudge>,
+    /// Filled by the command, which owns the store reads; [`report`] leaves it empty.
+    pub skill_gaps: SkillGaps,
     pub generated_at: u64,
 }
 
@@ -154,6 +169,7 @@ pub fn report(inputs: &[AppInput], now: u64) -> InsightsReport {
     InsightsReport {
         groups: group::groups(inputs),
         nudge: nudge::volume_nudge(inputs, now),
+        skill_gaps: SkillGaps::default(),
         generated_at: now,
     }
 }

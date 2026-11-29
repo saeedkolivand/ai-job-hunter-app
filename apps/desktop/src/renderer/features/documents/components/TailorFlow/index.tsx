@@ -6,14 +6,15 @@ import { TEST_IDS } from '@ajh/test-ids';
 import { transition } from '@ajh/ui';
 
 import { useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
-import type { LetterLayoutId, TemplateId } from '@/lib/generate';
 
 import { ApplicationQuestionsModal } from './ApplicationQuestionsModal';
 import { ConfiguringNotices } from './ConfiguringNotices';
 import { GeneratingPanel } from './GeneratingPanel';
 import { InterviewQuestionsModal } from './InterviewQuestionsModal';
+import type { TailorFlowPersistence } from './lib/tailor-persistence';
 import { type TailorFlowStage, toRunState } from './lib/tailor-stage';
 import type { TailorWizardState } from './lib/tailor-state';
+import { OutreachModal } from './OutreachModal';
 import { ProjectsRestoredNotice } from './ProjectsRestoredNotice';
 import { ReferralModal } from './ReferralModal';
 import { ResultsPanel } from './ResultsPanel';
@@ -26,6 +27,7 @@ import { useTailorPipeline } from './useTailorPipeline';
 import { WeakAnalysisNotice } from './WeakAnalysisNotice';
 
 export type { TailorWizardState };
+export type { TailorFlowPersistence };
 
 /**
  * Imperative surface a host can drive: it reads the derived `stage` + the
@@ -38,38 +40,8 @@ export interface TailorFlowController {
   interviewQuestionsCount: number;
   openQuestions: () => void;
   openReferral: () => void;
+  openOutreach: () => void;
   openInterviewQuestions: () => void;
-}
-
-/**
- * Wizard / template / ATS persistence is INJECTED by the host so each surface
- * (autopilot apply, application detail) owns its own store slice. The flow stays
- * stateless about WHERE these values live.
- */
-export interface TailorFlowPersistence {
-  wizardStep: number;
-  wizardForm: TailorWizardState | null;
-  templateId: TemplateId;
-  atsMode: boolean;
-  /** Per-export document accent (6-hex); undefined = template palette. */
-  accent?: string;
-  /** Per-export cover-letter layout; undefined → the backend renders classic. */
-  letterLayoutId?: LetterLayoutId;
-  /** The staged run this session started/reconnected to — reconnect target
-   *  for `useTailorPipeline`, survives navigating away and back. */
-  runId: string | null;
-  runJobId: string | null;
-  setWizardStep: (v: number) => void;
-  setWizardForm: (v: TailorWizardState) => void;
-  setTemplateId: (v: TemplateId) => void;
-  setAtsMode: (v: boolean) => void;
-  setAccent: (v: string | undefined) => void;
-  setLetterLayoutId: (v: LetterLayoutId) => void;
-  /** Persists (or clears, with `null`) the reconnect target as ONE atomic
-   *  write — a single host-store update instead of two, so a host that
-   *  keys the write on the ids together (see `ApplicationApplySlice.applyRun`)
-   *  never observes a run/job id pair from two different applications. */
-  setRun: (ids: { runId: string; jobId: string } | null) => void;
 }
 
 export interface TailorFlowProps {
@@ -107,6 +79,8 @@ export interface TailorFlowProps {
    * Autopilot callers that don't pass this prop are unaffected.
    */
   onJobDescChange?: (text: string) => void;
+  /** When the application was sent (ms) — lets an Outreach follow-up say how long ago. */
+  appliedAt?: number;
 }
 
 /**
@@ -134,6 +108,7 @@ export function TailorFlow({
   applicationId,
   initialSummary,
   onJobDescChange,
+  appliedAt,
 }: TailorFlowProps) {
   const model = useSelectedModel();
   const { canUse, reason } = useCanUseAI();
@@ -150,6 +125,7 @@ export function TailorFlow({
   );
 
   const [referralOpen, setReferralOpen] = useState(false);
+  const [outreachOpen, setOutreachOpen] = useState(false);
   const [questionsOpen, setQuestionsOpen] = useState(false);
   const [interviewOpen, setInterviewOpen] = useState(false);
   // "Edit settings" forces the configuring stage even though output exists; cleared
@@ -251,6 +227,7 @@ export function TailorFlow({
       interviewQuestionsCount,
       openQuestions: () => setQuestionsOpen(true),
       openReferral: () => setReferralOpen(true),
+      openOutreach: () => setOutreachOpen(true),
       openInterviewQuestions: () => setInterviewOpen(true),
     });
   }, [stage, questionsCount, interviewQuestionsCount, onController]);
@@ -407,6 +384,16 @@ export function TailorFlow({
           job={job}
           resume={methods.getValues('resume')}
           onClose={() => setReferralOpen(false)}
+        />
+      )}
+
+      {outreachOpen && (
+        <OutreachModal
+          job={job}
+          resume={methods.getValues('resume')}
+          appliedAt={appliedAt}
+          jobDesc={jobDesc}
+          onClose={() => setOutreachOpen(false)}
         />
       )}
     </div>

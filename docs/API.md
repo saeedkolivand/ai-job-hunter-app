@@ -3232,7 +3232,8 @@ outcomes(): Promise<InsightsOutcomesReport>;
 
 Outcome of every application the user sent, grouped by board, tailored vs
 not, cover letter vs none, target language, month and export template, plus
-the volume nudge when it fires. The outcome groups never count withdrawn or
+the volume nudge when it fires and the skill gaps (keywords recurring in rejected or
+ghosted ads that the default résumé lacks). The outcome groups never count withdrawn or
 saved applications, and count pending ones but keep them out of every rate.
 The nudge measures sending volume, so its window counts every application sent
 in it, a later-withdrawn one included.
@@ -3326,6 +3327,40 @@ export interface InsightsVolumeNudge {
   triggers: InsightsNudgeTrigger[];
 }
 
+/** A keyword that recurs in the ads of rejected or ghosted applications and is missing from the default résumé. */
+export interface InsightsSkillGap {
+  /** Readable lowercase keyword, at most `MAX_GAP_KEYWORD_BYTES` bytes (Rust `insights` module). */
+  keyword: string;
+  /** How many of the compared ads contain it. At least `MIN_GAP_ADS` (Rust `insights` module). */
+  count: number;
+}
+
+/**
+ * Keywords the job ads of the user's rejected or ghosted applications asked for that their
+ * default résumé does not mention. Recomputed on every read with the same deterministic
+ * keyword coverage as the Jobs-page ATS sub-score (no model call, nothing stored). A pattern
+ * across ads, not proof of why any one application was rejected.
+ */
+export interface InsightsSkillGaps {
+  /**
+   * Rejected or ghosted applications (including `applied` past the no-reply window) with a
+   * stored job description that were compared; `0` when `resumeMissing`.
+   */
+  sample: number;
+  /** There is no default résumé with text, so nothing could be compared. */
+  resumeMissing: boolean;
+  /**
+   * `sample` reached `MIN_GROUP_SAMPLE` (Rust `insights` module). When false, an empty
+   * `gaps` means too little data; when true, it means no keyword recurs.
+   */
+  enoughData: boolean;
+  /**
+   * Empty while `sample` is below `MIN_GROUP_SAMPLE` (Rust `insights` module). Otherwise at
+   * most `MAX_SKILL_GAPS` entries, most frequent first, then keyword ascending.
+   */
+  gaps: InsightsSkillGap[];
+}
+
 /** The whole outcome-insights report. */
 export interface InsightsOutcomesReport {
   /** Every group of every dimension that has at least one counted application. */
@@ -3337,6 +3372,8 @@ export interface InsightsOutcomesReport {
    * thresholds are the named constants in the Rust `insights` module.
    */
   nudge: InsightsVolumeNudge | null;
+  /** Keywords recurring in rejected or ghosted ads that the default résumé lacks. */
+  skillGaps: InsightsSkillGaps;
   /** When the report was computed (ms since epoch). */
   generatedAt: number;
 }
@@ -4049,7 +4086,7 @@ All referral contacts, optionally filtered to one job's `jobUrl`.
 upsert(req: ReferralUpsertRequest): Promise<ReferralContact>;
 ```
 
-Create or update a contact; resolves to the stored record.
+Create or update a contact, resolving to the stored record (an omitted `purpose` keeps the stored one on update, `referral` on insert).
 
 #### `referrals.remove`
 
@@ -4081,6 +4118,14 @@ export type ReferralChannel = 'email' | 'linkedin_message' | 'connection_note';
 export type ReferralStatus = 'draft' | 'sent' | 'replied';
 
 /**
+ * What a stored row is for. `referral` is the referral helper; the other four
+ * are Outreach drafts (cold intro to a recruiter / hiring manager, follow-up
+ * after applying, thank-you after an interview).
+ */
+export type ReferralPurpose =
+  'referral' | 'recruiter' | 'hiring_manager' | 'follow_up' | 'thank_you';
+
+/**
  * A locally-stored "referral contact": a person the user wants to ask for a
  * referral at a target company. Every detail is entered MANUALLY by the user —
  * there is no LinkedIn scraping or profile fetch. `linkedinUrl` is just an
@@ -4106,6 +4151,8 @@ export interface ReferralContact {
   status: ReferralStatus;
   /** Free-form notes about the contact. */
   notes?: string;
+  /** Rows saved before purposes existed read back as `referral`. */
+  purpose: ReferralPurpose;
   createdAt: number;
   updatedAt: number;
 }
@@ -4130,6 +4177,8 @@ export interface ReferralUpsertRequest {
   channel?: ReferralChannel;
   status?: ReferralStatus;
   notes?: string;
+  /** Omitted: an update keeps the stored purpose, a new row is stored as `referral`. */
+  purpose?: ReferralPurpose;
 }
 ```
 

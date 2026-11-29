@@ -8,41 +8,22 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
     CatalogueEntry {
         command: "referrals_list",
         description: "All referral contacts, optionally filtered to one job's `jobUrl`.",
-        args: &[CatalogueArg {
-            name: "jobUrl",
-            required: false,
-            fields: None,
-        }],
+        args: &[
+            CatalogueArg { name: "jobUrl", required: false, fields: None },
+        ],
     },
     CatalogueEntry {
         command: "referrals_remove",
         description: "Permanently delete one referral contact by id — the drafts on it go with it.",
-        args: &[CatalogueArg {
-            name: "id",
-            required: true,
-            fields: None,
-        }],
+        args: &[
+            CatalogueArg { name: "id", required: true, fields: None },
+        ],
     },
     CatalogueEntry {
         command: "referrals_upsert",
-        description: "Create or update a contact; resolves to the stored record.",
-        args: &[CatalogueArg {
-            name: "req",
-            required: true,
-            fields: Some(&[
-                "id",
-                "jobUrl",
-                "companyName",
-                "personName",
-                "personRole",
-                "linkedinUrl",
-                "emailDraft",
-                "messageDraft",
-                "inviteNoteDraft",
-                "channel",
-                "status",
-                "notes",
-            ]),
-        }],
+        description: "Create or update a contact, resolving to the stored record (an omitted `purpose` keeps the stored one on update, `referral` on insert).",
+        args: &[
+            CatalogueArg { name: "req", required: true, fields: Some(&["id", "jobUrl", "companyName", "personName", "personRole", "linkedinUrl", "emailDraft", "messageDraft", "inviteNoteDraft", "channel", "status", "notes", "purpose"]) },
+        ],
     },
 ];

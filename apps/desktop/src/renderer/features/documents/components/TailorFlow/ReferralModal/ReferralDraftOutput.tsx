@@ -1,17 +1,25 @@
 import { Check, Copy, Save, Wand2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { useTranslation } from '@ajh/translations';
 import { Button, Input, StreamingText } from '@ajh/ui';
 
 import { CONNECTION_NOTE_LIMIT } from '@/lib/generate';
 
-import type { useReferralDraft } from './useReferralDraft';
-
 /** Preset improve instructions — key matches i18n `improvePresets.*`. */
 const IMPROVE_PRESETS = ['warmer', 'shorter', 'moreSpecific', 'fixGrammar'] as const;
 
+/** The slice of a draft hook this view reads — satisfied by `useReferralDraft` and `useOutreachDraft`. */
+interface DraftGen {
+  draft: string;
+  generating: boolean;
+  canGenerate: boolean;
+}
+
 interface ReferralDraftOutputProps {
-  gen: ReturnType<typeof useReferralDraft>;
+  gen: DraftGen;
+  /** Extra actions beside Copy/Save (the Outreach modal's mail-client button). */
+  extraActions?: ReactNode;
   isNote: boolean;
   overLimit: boolean;
   copied: boolean;
@@ -29,6 +37,7 @@ interface ReferralDraftOutputProps {
 /** Draft output — generated message, Improve with AI affordance, and actions. */
 export function ReferralDraftOutput({
   gen,
+  extraActions,
   isNote,
   overLimit,
   copied,
@@ -69,6 +78,7 @@ export function ReferralDraftOutput({
             {copied ? <Check size={12} /> : <Copy size={12} />}
             {copied ? t('autopilot.referral.copied') : t('autopilot.referral.copy')}
           </Button>
+          {extraActions}
           <Button variant="glass" loading={saving} disabled={!canSave || saving} onClick={onSave}>
             {saved ? <Check size={12} /> : <Save size={12} />}
             {saved ? t('autopilot.referral.saved') : t('autopilot.referral.save')}
@@ -111,7 +121,8 @@ export function ReferralDraftOutput({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
-                  onImprove(improveInstruction);
+                  // Same predicate as the Apply button: a disabled action is not reachable by Enter.
+                  if (gen.canGenerate && improveInstruction.trim()) onImprove(improveInstruction);
                 }
               }}
             />

@@ -7,7 +7,7 @@ use super::CatalogueEntry;
 pub(super) const ENTRIES: &[CatalogueEntry] = &[
     CatalogueEntry {
         command: "insights_outcomes",
-        description: "Outcome of every application the user sent, grouped by board, tailored vs not, cover letter vs none, target language, month and export template, plus the volume nudge when it fires.",
+        description: "Outcome of every application the user sent, grouped by board, tailored vs not, cover letter vs none, target language, month and export template, plus the volume nudge when it fires and the skill gaps (keywords recurring in rejected or ghosted ads that the default résumé lacks).",
         args: &[],
     },
 ];

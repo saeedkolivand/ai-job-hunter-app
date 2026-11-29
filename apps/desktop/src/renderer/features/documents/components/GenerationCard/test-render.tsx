@@ -1,6 +1,6 @@
 import { type Mock, vi } from 'vitest';
 
-import type { AiGenerationRecord } from '@ajh/shared/ipc';
+import type { AiGenerationRecord, ReferralContact } from '@ajh/shared/ipc';
 import type * as AjhUi from '@ajh/ui';
 
 import { _registerClient } from '@/lib/app-client';
@@ -56,8 +56,9 @@ vi.mock('@/services/use-contact-profile', () => ({
 
 // The card now display-joins referrals and toasts on copy/mark-sent; stub these
 // so it renders without a QueryClient/Notification provider tree.
+export const referralRows: { current: ReferralContact[] } = { current: [] };
 vi.mock('@/services/use-referrals/use-referrals', () => ({
-  useReferrals: () => ({ data: [] }),
+  useReferrals: () => ({ data: referralRows.current }),
   useUpsertReferral: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 

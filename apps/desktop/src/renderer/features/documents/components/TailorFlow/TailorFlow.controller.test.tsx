@@ -61,6 +61,7 @@ describe('TailorFlow — controller seam', () => {
     const controller = renderWithController()();
     expect(typeof controller?.openQuestions).toBe('function');
     expect(typeof controller?.openReferral).toBe('function');
+    expect(typeof controller?.openOutreach).toBe('function');
   });
 
   const MODALS = [

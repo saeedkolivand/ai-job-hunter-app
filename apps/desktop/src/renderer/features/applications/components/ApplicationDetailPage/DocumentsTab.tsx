@@ -1,4 +1,4 @@
-import { HelpCircle, MessagesSquare, UserPlus } from 'lucide-react';
+import { HelpCircle, MessagesSquare, Send, UserPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { AiGenerationRecord, Application, AutopilotFoundJob } from '@ajh/shared';
@@ -222,6 +222,17 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
         >
           <UserPlus size={13} /> {t('autopilot.referral.open')}
         </Button>
+        <Button
+          variant="glass"
+          // Saved contacts and the session draft are keyed by job URL (the referral helper is too),
+          // so a URL-less application would share one '' bucket with every other: no Outreach there.
+          disabled={!controller || application.jobUrl.trim() === ''}
+          title={application.jobUrl.trim() === '' ? t('autopilot.outreach.needsJobUrl') : undefined}
+          onClick={() => controller?.openOutreach()}
+          className="shrink-0 gap-1.5 text-brand-soft"
+        >
+          <Send size={13} /> {t('autopilot.outreach.open')}
+        </Button>
       </div>
 
       {/* Shared tailoring body — full-height, matching the autopilot apply flow */}
@@ -239,6 +250,7 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
           applicationId={application.id}
           initialSummary={application.jobSummary ?? undefined}
           onJobDescChange={handleJobDescChange}
+          appliedAt={application.appliedAt}
         />
       </div>
     </div>

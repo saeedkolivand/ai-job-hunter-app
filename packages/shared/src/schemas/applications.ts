@@ -21,6 +21,9 @@ export const ReferralUpsertSchema = z.object({
   channel: z.enum(['email', 'linkedin_message', 'connection_note']).default('email'),
   status: z.enum(['draft', 'sent', 'replied']).default('draft'),
   notes: z.string().optional(),
+  // What the row is for. Deliberately NO default: omitted on an update keeps the stored
+  // purpose, omitted on an insert stores `referral` (resolved atomically in SQL).
+  purpose: z.enum(['referral', 'recruiter', 'hiring_manager', 'follow_up', 'thank_you']).optional(),
 });
 // Note: the `ReferralUpsertRequest` type is declared in the referrals IPC
 // contract (single source for that name); this schema validates the same shape.

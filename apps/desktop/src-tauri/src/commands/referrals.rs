@@ -3,7 +3,7 @@ use tauri::{AppHandle, Manager};
 
 use crate::db::now_ms;
 use crate::ipc_contracts::referrals::ReferralUpsertRequest;
-use crate::referrals::{make_referral_id, ReferralContact, ReferralStore};
+use crate::referrals::{make_referral_id, ReferralContact, ReferralStore, ALLOWED_PURPOSES};
 
 #[tauri::command]
 pub async fn referrals_list(app: AppHandle, job_url: Option<String>) -> Value {
@@ -32,6 +32,15 @@ pub async fn referrals_upsert(app: AppHandle, req: ReferralUpsertRequest) -> Val
         return json!({ "error": "invalid status" });
     }
 
+    // Absent purpose is legal: the store keeps the stored one (update) or uses `referral` (insert).
+    if req
+        .purpose
+        .as_deref()
+        .is_some_and(|p| !ALLOWED_PURPOSES.contains(&p))
+    {
+        return json!({ "error": "invalid purpose" });
+    }
+
     let now = now_ms();
 
     // An absent id inserts a fresh row (new id + created_at = now); a present id
@@ -57,12 +66,13 @@ pub async fn referrals_upsert(app: AppHandle, req: ReferralUpsertRequest) -> Val
         channel: req.channel,
         status: req.status,
         notes: req.notes.unwrap_or_default(),
+        purpose: req.purpose.unwrap_or_default(),
         created_at: now,
         updated_at: now,
     };
 
-    match store.upsert(&rec) {
-        Ok(()) => serde_json::to_value(rec).unwrap_or(json!({ "error": "serialize failed" })),
+    match store.save(&rec) {
+        Ok(saved) => serde_json::to_value(saved).unwrap_or(json!({ "error": "serialize failed" })),
         Err(e) => json!({ "error": e }),
     }
 }

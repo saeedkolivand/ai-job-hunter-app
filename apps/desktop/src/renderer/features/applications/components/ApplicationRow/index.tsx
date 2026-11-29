@@ -6,6 +6,7 @@ import { type Application, APPLICATION_STAGES } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 import { ActionMenu, Button, cn, ConfirmModal, Dropdown, Tag } from '@ajh/ui';
 
+import { BoardTag } from '@/features/applications/components/BoardTag';
 import { isStale, nextActionLabel, staleDays } from '@/features/applications/lib/stale';
 import { useFormatRelativeTime } from '@/hooks/use-format-relative-time';
 import { formatSalaryRange } from '@/lib/format-salary';
@@ -90,7 +91,6 @@ export function ApplicationRow({
         when: formatRelative(application.updatedAt),
       });
 
-  const board = application.board.trim();
   const salary = formatSalaryRange(
     application.salaryMin,
     application.salaryMax,
@@ -230,11 +230,7 @@ export function ApplicationRow({
               the same size anyway. */}
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-foreground/70">
             <span className="truncate">{application.company}</span>
-            {board && (
-              <span className="shrink-0 rounded-full border border-[var(--border-soft)] bg-foreground/[0.04] px-1.5 py-0.5 text-xs font-semibold uppercase leading-none tracking-wider text-foreground/70">
-                {t(`jobs.boards.${board}`, { defaultValue: board })}
-              </span>
-            )}
+            <BoardTag board={application.board} />
             {salary && (
               <span className="shrink-0 text-xs font-semibold text-foreground/70">{salary}</span>
             )}

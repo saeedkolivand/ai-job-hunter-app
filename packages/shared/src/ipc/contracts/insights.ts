@@ -74,6 +74,40 @@ export interface InsightsVolumeNudge {
   triggers: InsightsNudgeTrigger[];
 }
 
+/** A keyword that recurs in the ads of rejected or ghosted applications and is missing from the default résumé. */
+export interface InsightsSkillGap {
+  /** Readable lowercase keyword, at most `MAX_GAP_KEYWORD_BYTES` bytes (Rust `insights` module). */
+  keyword: string;
+  /** How many of the compared ads contain it. At least `MIN_GAP_ADS` (Rust `insights` module). */
+  count: number;
+}
+
+/**
+ * Keywords the job ads of the user's rejected or ghosted applications asked for that their
+ * default résumé does not mention. Recomputed on every read with the same deterministic
+ * keyword coverage as the Jobs-page ATS sub-score (no model call, nothing stored). A pattern
+ * across ads, not proof of why any one application was rejected.
+ */
+export interface InsightsSkillGaps {
+  /**
+   * Rejected or ghosted applications (including `applied` past the no-reply window) with a
+   * stored job description that were compared; `0` when `resumeMissing`.
+   */
+  sample: number;
+  /** There is no default résumé with text, so nothing could be compared. */
+  resumeMissing: boolean;
+  /**
+   * `sample` reached `MIN_GROUP_SAMPLE` (Rust `insights` module). When false, an empty
+   * `gaps` means too little data; when true, it means no keyword recurs.
+   */
+  enoughData: boolean;
+  /**
+   * Empty while `sample` is below `MIN_GROUP_SAMPLE` (Rust `insights` module). Otherwise at
+   * most `MAX_SKILL_GAPS` entries, most frequent first, then keyword ascending.
+   */
+  gaps: InsightsSkillGap[];
+}
+
 /** The whole outcome-insights report. */
 export interface InsightsOutcomesReport {
   /** Every group of every dimension that has at least one counted application. */
@@ -85,6 +119,8 @@ export interface InsightsOutcomesReport {
    * thresholds are the named constants in the Rust `insights` module.
    */
   nudge: InsightsVolumeNudge | null;
+  /** Keywords recurring in rejected or ghosted ads that the default résumé lacks. */
+  skillGaps: InsightsSkillGaps;
   /** When the report was computed (ms since epoch). */
   generatedAt: number;
 }
@@ -93,7 +129,8 @@ export interface InsightsContract {
   /**
    * Outcome of every application the user sent, grouped by board, tailored vs
    * not, cover letter vs none, target language, month and export template, plus
-   * the volume nudge when it fires. The outcome groups never count withdrawn or
+   * the volume nudge when it fires and the skill gaps (keywords recurring in rejected or
+   * ghosted ads that the default résumé lacks). The outcome groups never count withdrawn or
    * saved applications, and count pending ones but keep them out of every rate.
    * The nudge measures sending volume, so its window counts every application sent
    * in it, a later-withdrawn one included.

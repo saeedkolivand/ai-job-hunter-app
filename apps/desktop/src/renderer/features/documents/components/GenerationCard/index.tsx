@@ -78,7 +78,8 @@ export function GenerationCard({ gen, selected = false, onToggleSelect }: Genera
   });
   const { exporting, doExport } = exportState;
 
-  const contacts = referrals.data ?? [];
+  // This section is the referral roster; Outreach rows (other purposes) live in the Outreach modal.
+  const contacts = (referrals.data ?? []).filter((c) => c.purpose === 'referral');
   const hasOutput = Boolean(resumeDraft || coverDraft);
 
   return (
