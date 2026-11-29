@@ -9,7 +9,9 @@
 //! alphabetically, which would bias an aggregate toward early-alphabet keywords.
 //!
 //! Cost shape: one keyword extraction per eligible application, each over a description the
-//! store already clamped, for at most [`MAX_GAP_ADS`] applications (the most recent), and one
+//! store already clamped, further cut to [`MAX_GAP_AD_BYTES`] each, for at most
+//! [`MAX_GAP_ADS`] applications (the most recent), so the aggregate holds at most
+//! `MAX_GAP_ADS * MAX_GAP_AD_BYTES` bytes of text worth of distinct keywords, and one
 //! résumé extraction per distinct (JD language, aligned) pair within a call. Below
 //! [`MIN_GROUP_SAMPLE`] eligible applications nothing is extracted at all. Counts are keyed by
 //! the readable keyword so one word is one entry whatever language each ad was stemmed in.
@@ -23,8 +25,8 @@ use std::collections::{HashMap, HashSet};
 use serde::Serialize;
 
 use super::{
-    classify, effective_status, ever_reached_positive, Outcome, MAX_GAP_ADS, MAX_GAP_KEYWORD_BYTES,
-    MAX_SKILL_GAPS, MIN_GAP_ADS, MIN_GROUP_SAMPLE,
+    classify, effective_status, ever_reached_positive, Outcome, MAX_GAP_ADS, MAX_GAP_AD_BYTES,
+    MAX_GAP_KEYWORD_BYTES, MAX_SKILL_GAPS, MIN_GAP_ADS, MIN_GROUP_SAMPLE,
 };
 use crate::applications::{Application, ApplicationStatus, StatusEvent};
 use crate::documents::keywords::{
@@ -106,8 +108,19 @@ pub fn eligible_descriptions<'a, 'h>(
     eligible.truncate(MAX_GAP_ADS);
     eligible
         .into_iter()
-        .map(|(_, a)| a.job_description.as_str())
+        .map(|(_, a)| clamp_ad(&a.job_description))
         .collect()
+}
+
+/// The first [`MAX_GAP_AD_BYTES`] of `ad`, cut on a char boundary. Descriptions are
+/// attacker-controlled: without it one ad of distinct tokens would put every token in the
+/// aggregate map before the minimum-count filter.
+fn clamp_ad(ad: &str) -> &str {
+    let mut end = ad.len().min(MAX_GAP_AD_BYTES);
+    while !ad.is_char_boundary(end) {
+        end -= 1;
+    }
+    &ad[..end]
 }
 
 /// The skill gaps of `resume` over `descriptions` (see the module doc).

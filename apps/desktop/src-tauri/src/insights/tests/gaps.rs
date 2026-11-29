@@ -5,8 +5,8 @@ use serde_json::json;
 use super::support::*;
 use crate::applications::{Application, EVENT_SOURCE_EMAIL};
 use crate::insights::{
-    eligible_descriptions, skill_gaps, GapResume, SkillGap, MAX_GAP_ADS, MAX_GAP_KEYWORD_BYTES,
-    MAX_SKILL_GAPS, MIN_GROUP_SAMPLE,
+    eligible_descriptions, skill_gaps, GapResume, SkillGap, MAX_GAP_ADS, MAX_GAP_AD_BYTES,
+    MAX_GAP_KEYWORD_BYTES, MAX_SKILL_GAPS, MIN_GROUP_SAMPLE,
 };
 
 const JD_BACKEND: &str = "We are hiring a backend engineer. You will build services with \
@@ -271,4 +271,20 @@ fn word_forms_sharing_a_stem_in_one_ad_are_one_keyword_counted_once() {
     // The display map keeps the smallest form of a stem, so the ad contributes one entry.
     assert_eq!(count_of(&gaps, "developer"), Some(5));
     assert_eq!(count_of(&gaps, "developers"), None);
+}
+
+#[test]
+fn only_the_first_bytes_of_an_ad_contribute_keywords() {
+    // Multi-byte filler so the cut must land on a char boundary, not just a byte index.
+    let filler = "é".repeat(MAX_GAP_AD_BYTES);
+    let jd = format!("Kubernetes {filler} Terraform");
+    let apps: Vec<Application> = (0..5)
+        .map(|i| app(&format!("a{i}"), "rejected", Some(NOW - 5 * DAY), &jd))
+        .collect();
+    let ads = eligible_descriptions(&apps, |_| Some(&[][..]), NOW);
+    assert!(ads.iter().all(|ad| ad.len() <= MAX_GAP_AD_BYTES));
+    let gaps = gaps_of(&ads, "Wrote COBOL.");
+    assert_eq!(count_of(&gaps, "kubernetes"), Some(5));
+    // Only after the cap, in every ad: must not be counted.
+    assert_eq!(count_of(&gaps, "terraform"), None);
 }
