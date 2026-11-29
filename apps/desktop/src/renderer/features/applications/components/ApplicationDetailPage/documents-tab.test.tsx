@@ -212,6 +212,22 @@ describe('ApplicationDetailPage — Documents tab toolbar', () => {
     expect(screen.getByRole('button', { name: /autopilot\.referral\.open/i })).toBeInTheDocument();
   });
 
+  it('explains why Outreach is unavailable for an application without a job URL', () => {
+    setLoaded(makeApp({ jobUrl: '' }), [], []);
+    render(<ApplicationDetailPage />);
+    const btn = screen.getByRole('button', { name: /autopilot\.outreach\.open/i });
+    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute('title', 'autopilot.outreach.needsJobUrl');
+  });
+
+  it('gives no unavailable-title to Outreach when the application has a job URL', () => {
+    setLoaded(makeApp({ jobUrl: 'https://acme.com/job/1' }), [], []);
+    render(<ApplicationDetailPage />);
+    expect(screen.getByRole('button', { name: /autopilot\.outreach\.open/i })).not.toHaveAttribute(
+      'title'
+    );
+  });
+
   it('offers "Mark as applied" only for a saved application once generation is done, and sets applied', () => {
     state.controllerStage = 'done';
     setLoaded(makeApp({ id: 'app-1', status: 'saved' }), [], []);

@@ -13,7 +13,7 @@
 
 import { truncateResume } from '../../context-manager/index.js';
 import { type PromptTarget, resolveProfile } from '../../provider/index.js';
-import { neutralizeFenceTag } from '../emphasis/index.js';
+import { buildJobAdBlock, neutralizeFenceTag } from '../emphasis/index.js';
 import { stripLinkBlock } from '../links/index.js';
 import { antiAiTellProse, HUMANIZE_PROSE } from '../natural-voice/index.js';
 import type { ReferralFormat } from '../referral/referral.js';
@@ -46,6 +46,8 @@ export interface OutreachPromptParams {
   notes?: string;
   /** Whole days since the application was sent, when known (follow-up only). */
   daysSinceApplied?: number;
+  /** The job description (scraped or user-edited). UNTRUSTED: fenced as data, context only. */
+  jobDesc?: string;
 }
 
 export interface OutreachImproveParams extends OutreachPromptParams {
@@ -115,6 +117,13 @@ const PURPOSES: Record<OutreachPurpose, PurposeSpec> = {
   },
 };
 
+/** The caller's explicit cap, or the "no hard cap" default, for the non-note formats. */
+function capClause(limit?: number): string {
+  return limit === undefined
+    ? 'No hard character cap, but'
+    : `The WHOLE message MUST be ${limit} characters or fewer (a hard limit), and`;
+}
+
 /** Per-format shape + any hard limit, stated in the system prompt. */
 function formatRule(format: ReferralFormat, limit?: number): string {
   const cap = limit ?? CONNECTION_NOTE_LIMIT;
@@ -123,12 +132,12 @@ function formatRule(format: ReferralFormat, limit?: number): string {
       return `- This is a LinkedIn connection-request note. It has an ABSOLUTE hard limit of ${cap} characters for the ENTIRE note. This is a platform limit, not a style preference. Going over is a hard failure: count characters and keep the whole note at or under ${cap} characters.
 - One or two short sentences. No greeting line and no sign-off block (there is no room).`;
     case 'linkedin_message':
-      return `- A concise LinkedIn direct message. No hard character cap, but keep it tight, roughly 3 to 5 short sentences a busy person reads in one glance.
+      return `- A concise LinkedIn direct message. ${capClause(limit)} keep it tight, roughly 3 to 5 short sentences a busy person reads in one glance.
 - A brief greeting by first name, the point of the message, and a short thank-you.`;
     case 'email':
     default:
       return `- A short email. Start with a "Subject:" line on its own (concise and specific), then a blank line, then the body.
-- Body: a brief greeting by name, the point of the message, and a short sign-off. Keep the whole email well under a screen.`;
+- Body: a brief greeting by name, the point of the message, and a short sign-off. Keep the whole email well under a screen.${limit === undefined ? '' : ` The whole email MUST be ${limit} characters or fewer (a hard limit).`}`;
   }
 }
 
@@ -184,10 +193,17 @@ function build(
   const format = outreachFormats(params.purpose).includes(params.format)
     ? params.format
     : 'linkedin_message';
-  const { depth, truncation } = resolveProfile(target);
+  const { depth, truncation, jobAdChars } = resolveProfile(target);
   const resumeBody = fenceResumeBody(truncateResume(stripLinkBlock(params.resume), truncation));
   const ctx = contextBlock(params, format);
   const noun = FORMAT_NOUN[format];
+  // Scraped text: fenced + capped by the shared job-ad primitive, separate from the résumé.
+  const jobAd = params.jobDesc?.trim();
+  const jobAdBlock = jobAd
+    ? `
+${buildJobAdBlock(jobAd, jobAdChars)}
+`
+    : '';
 
   const guidance =
     depth === 'brief'
@@ -220,7 +236,7 @@ ${HUMANIZE_PROSE}`;
   const user = `<candidate_resume>
 ${resumeBody}
 </candidate_resume>
-${draftBlock}
+${jobAdBlock}${draftBlock}
 Every factual claim about the candidate MUST be traceable to a line in <candidate_resume>. Never invent experience, skills, or a shared history with the recipient.
 
 ${ctx.text}

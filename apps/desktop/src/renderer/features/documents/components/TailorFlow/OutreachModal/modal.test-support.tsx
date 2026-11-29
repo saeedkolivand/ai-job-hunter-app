@@ -17,10 +17,14 @@ export const mockGenerateOutreach = vi.fn<(p: Record<string, unknown>) => Promis
 export const mockGenerateOutreachImprove = vi.fn<(p: Record<string, unknown>) => Promise<string>>();
 
 /** Per-test rows the mocked `useReferrals` returns for the job. */
-export const stub: { contacts: ReferralContact[] } = { contacts: [] };
+export const stub: { contacts: ReferralContact[]; pending: boolean } = {
+  contacts: [],
+  pending: false,
+};
 
 export async function resetOutreachMocks() {
   stub.contacts = [];
+  stub.pending = false;
   mockUpsertMutate.mockReset();
   mockGenerateOutreach.mockReset().mockResolvedValue('Hi Rita, I saw the Senior Engineer role.');
   mockGenerateOutreachImprove.mockReset().mockResolvedValue('Hi Rita, warmer note.');
@@ -30,7 +34,7 @@ export async function resetOutreachMocks() {
 
 export const servicesModule: Record<string, unknown> = {
   useReferrals: () => ({ data: stub.contacts }),
-  useUpsertReferral: () => ({ mutate: mockUpsertMutate, isPending: false }),
+  useUpsertReferral: () => ({ mutate: mockUpsertMutate, isPending: stub.pending }),
   useRemoveReferral: () => ({ mutate: vi.fn(), isPending: false }),
 };
 

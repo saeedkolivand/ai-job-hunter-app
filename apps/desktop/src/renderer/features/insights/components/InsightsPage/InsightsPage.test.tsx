@@ -283,7 +283,7 @@ describe('InsightsPage', () => {
       render(<InsightsPage />);
     };
 
-    it('lists each keyword with how many ads miss it, under the honest framing', () => {
+    it('lists each keyword with how many ads contain it, under the honest framing', () => {
       withGaps({
         sample: 8,
         resumeMissing: false,
@@ -297,12 +297,10 @@ describe('InsightsPage', () => {
       expect(within(section).getByText(/not proof of why you were rejected/i)).toBeInTheDocument();
       const kubernetes = rowOf(section, 'kubernetes');
       expect(
-        within(kubernetes).getByText('missing in 6 of 8 rejected or ghosted applications')
+        within(kubernetes).getByText('appears in 6 of 8 rejected or ghosted ads')
       ).toBeInTheDocument();
       expect(
-        within(rowOf(section, 'terraform')).getByText(
-          'missing in 2 of 8 rejected or ghosted applications'
-        )
+        within(rowOf(section, 'terraform')).getByText('appears in 2 of 8 rejected or ghosted ads')
       ).toBeInTheDocument();
     });
 

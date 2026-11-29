@@ -2287,7 +2287,9 @@
       "savedAddAnother": "Saved to your list below — the form is ready for the next message.",
       "deleteConfirmTitle": "Delete this outreach?",
       "deleteConfirmDesc": "This removes the saved contact and its drafts from this job. This action cannot be undone.",
-      "streamError": "The connection to the AI provider was interrupted. Please try again."
+      "generateError": "Could not draft the message. Please try again.",
+      "improveError": "Could not revise the draft. Please try again.",
+      "needsJobUrl": "Outreach needs this job's link, and this application has none."
     },
     "loading": "Loading…",
     "empty": {
@@ -2451,7 +2453,7 @@
     "skillGaps": {
       "title": "Skill gaps",
       "framing": "Keywords these ads asked for that your current default résumé doesn't mention. Change it and this updates. Not proof of why you were rejected.",
-      "missingIn": "missing in {{missing}} of {{sample}} rejected or ghosted applications",
+      "missingIn": "appears in {{missing}} of {{sample}} rejected or ghosted ads",
       "notEnoughData": "Not enough data yet. Only {{sample}} rejected or ghosted applications have a saved job description, too few to show a pattern.",
       "noResume": "Set a default résumé to see which keywords from your rejected or ghosted applications it is missing.",
       "none": "No missing keyword recurs across these ads."

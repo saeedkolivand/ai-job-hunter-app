@@ -224,7 +224,10 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
         </Button>
         <Button
           variant="glass"
-          disabled={!controller}
+          // Saved contacts and the session draft are keyed by job URL (the referral helper is too),
+          // so a URL-less application would share one '' bucket with every other: no Outreach there.
+          disabled={!controller || application.jobUrl.trim() === ''}
+          title={application.jobUrl.trim() === '' ? t('autopilot.outreach.needsJobUrl') : undefined}
           onClick={() => controller?.openOutreach()}
           className="shrink-0 gap-1.5 text-brand-soft"
         >

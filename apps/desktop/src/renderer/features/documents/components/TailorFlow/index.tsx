@@ -392,6 +392,7 @@ export function TailorFlow({
           job={job}
           resume={methods.getValues('resume')}
           appliedAt={appliedAt}
+          jobDesc={jobDesc}
           onClose={() => setOutreachOpen(false)}
         />
       )}

@@ -2212,7 +2212,7 @@
       "privacy": "Wird lokal auf diesem Gerät gespeichert (und auf dem von Ihnen eingerichteten Sync-Server, wenn Sie die selbst gehostete Synchronisierung einschalten). Sie geben die Daten dieser Person selbst ein — nichts wird von LinkedIn abgerufen. Jederzeit entfernbar. Beim Entwerfen einer Nachricht werden Name, Rolle und Unternehmen dieser Person an Ihren ausgewählten KI-Anbieter gesendet.",
       "personName": "Name der Person",
       "personNamePlaceholder": "z. B. Jordan Lee",
-      "personRole": "Ihre Rolle (optional)",
+      "personRole": "Rolle der Person (optional)",
       "personRolePlaceholder": "z. B. Engineering Manager",
       "linkedinUrl": "LinkedIn-URL (optional)",
       "linkedinUrlPlaceholder": "Profil-Link einfügen, falls vorhanden",
@@ -2276,7 +2276,7 @@
       },
       "personName": "Name der Person",
       "personNamePlaceholder": "z. B. Jordan Lee",
-      "personRole": "Ihre Rolle (optional)",
+      "personRole": "Rolle der Person (optional)",
       "personRolePlaceholder": "z. B. Talent Partner",
       "email": "E-Mail-Adresse (optional)",
       "emailPlaceholder": "Wird nur zum Öffnen Ihrer Mail-App verwendet — nicht gespeichert",
@@ -2291,7 +2291,9 @@
       "savedAddAnother": "Unten in Ihrer Liste gespeichert — das Formular ist bereit für die nächste Nachricht.",
       "deleteConfirmTitle": "Diese Nachricht löschen?",
       "deleteConfirmDesc": "Dadurch werden der gespeicherte Kontakt und seine Entwürfe für diesen Job entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "streamError": "Die Verbindung zum KI-Anbieter wurde unterbrochen. Bitte versuchen Sie es erneut."
+      "generateError": "Die Nachricht konnte nicht entworfen werden. Bitte versuchen Sie es erneut.",
+      "improveError": "Der Entwurf konnte nicht überarbeitet werden. Bitte versuchen Sie es erneut.",
+      "needsJobUrl": "Für die Kontaktaufnahme wird der Link zur Stelle benötigt, diese Bewerbung hat keinen."
     },
     "loading": "Laden…",
     "empty": {
@@ -2455,7 +2457,7 @@
     "skillGaps": {
       "title": "Kompetenzlücken",
       "framing": "Schlüsselwörter, die diese Anzeigen verlangten und die Ihr aktueller Standard-Lebenslauf nicht erwähnt. Ändern Sie ihn, aktualisiert sich diese Ansicht. Kein Beweis dafür, warum Sie abgelehnt wurden.",
-      "missingIn": "fehlt in {{missing}} von {{sample}} abgelehnten oder unbeantworteten Bewerbungen",
+      "missingIn": "kommt in {{missing}} von {{sample}} Anzeigen abgelehnter oder unbeantworteter Bewerbungen vor",
       "notEnoughData": "Noch nicht genug Daten. Nur {{sample}} abgelehnte oder unbeantwortete Bewerbungen haben eine gespeicherte Stellenbeschreibung, zu wenige für ein Muster.",
       "noResume": "Legen Sie einen Standard-Lebenslauf fest, um zu sehen, welche Schlüsselwörter Ihrer abgelehnten oder unbeantworteten Bewerbungen ihm fehlen.",
       "none": "Kein fehlendes Schlüsselwort kehrt in diesen Anzeigen wieder."

@@ -124,6 +124,48 @@ describe('useOutreachDraft — survives unmount', () => {
     expect(readOutreachSeed(BASE.jobUrl)?.draft ?? '').toBe('');
   });
 
+  it('a draft written for one recipient is not shown for another', async () => {
+    const h = renderHook((p: typeof BASE) => useOutreachDraft(p), { initialProps: BASE });
+    await act(async () => h.result.current.generate());
+    expect(h.result.current.draft).not.toBe('');
+    h.rerender({ ...BASE, personName: 'Bob' });
+    expect(h.result.current.draft).toBe('');
+    h.rerender(BASE);
+    expect(h.result.current.draft).not.toBe('');
+  });
+
+  it('drops tokens flushed after a cancel', async () => {
+    let onToken: (t: string) => void = () => {};
+    mockGenerateOutreach.mockImplementation((p) => {
+      onToken = (p.onToken as typeof onToken) ?? onToken;
+      return new Promise<string>(() => {});
+    });
+    const h = mount();
+    await act(async () => {
+      void h.result.current.generate();
+    });
+    await act(async () => onToken('Hi '));
+    act(() => h.result.current.abort());
+    await act(async () => onToken('tail'));
+    expect(h.result.current.draft).toBe('Hi ');
+    expect(h.result.current.generating).toBe(false);
+  });
+
+  it('shows a fixed localized error when generating fails', async () => {
+    mockGenerateOutreach.mockRejectedValueOnce(new Error('Stream error: raw provider text'));
+    const h = mount();
+    await act(async () => h.result.current.generate());
+    expect(h.result.current.error).toBe('autopilot.outreach.generateError');
+  });
+
+  it('passes the job description to the generator', async () => {
+    const h = renderHook(() => useOutreachDraft({ ...BASE, jobDesc: 'Build Rust APIs' }));
+    await act(async () => h.result.current.generate());
+    expect(mockGenerateOutreach).toHaveBeenCalledWith(
+      expect.objectContaining({ jobDesc: 'Build Rust APIs' })
+    );
+  });
+
   it('keeps a failed rewrite from destroying the draft', async () => {
     const h = mount();
     await act(async () => h.result.current.generate());
@@ -131,6 +173,8 @@ describe('useOutreachDraft — survives unmount', () => {
     mockGenerateOutreachImprove.mockRejectedValueOnce(new Error('boom'));
     await act(async () => h.result.current.improve('warmer'));
     expect(h.result.current.draft).toBe(original);
-    expect(h.result.current.error).toBe('boom');
+    // A fixed localized key, never the raw provider message.
+    expect(h.result.current.error).toBe('autopilot.outreach.improveError');
+    expect(h.result.current.error).not.toContain('boom');
   });
 });

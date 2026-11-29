@@ -25,6 +25,8 @@ interface Props {
   resume: string;
   /** When the application was sent (ms), if known — lets a follow-up say how long ago. */
   appliedAt?: number;
+  /** The effective job description, handed to the prompt as untrusted context. */
+  jobDesc?: string;
   onClose: () => void;
 }
 
@@ -53,7 +55,7 @@ function draftField(channel: ReferralChannel): 'emailDraft' | 'messageDraft' | '
  * (ADR-011); drafts are résumé-grounded and saved on the referral store tagged with
  * their purpose. The referral helper stays separate (`ReferralModal`).
  */
-export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
+export function OutreachModal({ job, resume, appliedAt, jobDesc, onClose }: Props) {
   const { t } = useTranslation();
   const model = useSelectedModel();
   const { canUse, reason } = useCanUseAI();
@@ -85,6 +87,7 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
     personName,
     personRole,
     notes,
+    jobDesc,
     daysSinceApplied,
     companyName: job.company,
     jobTitle: job.title,
@@ -111,10 +114,12 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
     setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
   };
 
+  const saving = upsert.isPending;
   const save = () => {
     const draft = gen.draft.trim();
     const name = personName.trim();
-    if (!name || !draft || overLimit) return;
+    // A partial stream is not a draft: saving mid-stream would persist a prefix and reset() would abort the rest.
+    if (!name || !draft || overLimit || gen.generating || saving) return;
     // Dedup within THIS purpose only: re-saving the same person for the same kind of
     // message updates that row; a different purpose (or a referral) is a different row.
     const existing = outreach.find(
@@ -135,9 +140,10 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
         jobUrl: job.url,
         companyName: job.company,
         personName: name,
-        personRole: personRole.trim() || undefined,
-        linkedinUrl: linkedinUrl.trim() || undefined,
-        notes: notes.trim() || undefined,
+        // The upsert overwrites the whole row: an empty field keeps the stored value.
+        personRole: personRole.trim() || existing?.personRole,
+        linkedinUrl: linkedinUrl.trim() || existing?.linkedinUrl,
+        notes: notes.trim() || existing?.notes,
         channel,
         status: 'draft',
         // Explicit: an omitted purpose would be a silent default.
@@ -166,7 +172,10 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
     setImproveInstruction('');
   };
 
-  const canSave = personName.trim().length > 0 && gen.draft.trim().length > 0 && !overLimit;
+  const canSave =
+    personName.trim().length > 0 && gen.draft.trim().length > 0 && !overLimit && !gen.generating;
+  // While a save is pending, no new run may start (its onSuccess reset would wipe it).
+  const locked = { ...gen, canGenerate: gen.canGenerate && !saving };
   const setters = {
     personName: setPersonName,
     personRole: setPersonRole,
@@ -244,6 +253,7 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
           values={{ personName, personRole, email, linkedinUrl, notes }}
           onChange={(field, value) => setters[field](value)}
           thankYou={purpose === 'thank_you'}
+          disabled={saving}
         />
 
         <WizardField label={t('autopilot.referral.channel.label')}>
@@ -274,7 +284,7 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
           <Button
             variant="primary"
             loading={gen.generating}
-            disabled={!gen.canGenerate}
+            disabled={!locked.canGenerate}
             onClick={() => void gen.generate()}
             className="w-full justify-center"
           >
@@ -295,7 +305,7 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
 
         {(gen.draft || gen.generating) && (
           <ReferralDraftOutput
-            gen={gen}
+            gen={locked}
             extraActions={
               mailto && (
                 <Button
@@ -313,7 +323,7 @@ export function OutreachModal({ job, resume, appliedAt, onClose }: Props) {
             copied={copied}
             onCopy={() => void copy()}
             saved={saved}
-            saving={upsert.isPending}
+            saving={saving}
             canSave={canSave}
             onSave={save}
             improveInstruction={improveInstruction}

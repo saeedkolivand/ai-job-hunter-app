@@ -14,6 +14,8 @@ interface Params {
   personName: string;
   personRole: string;
   notes: string;
+  /** The effective (user-edited) job description; fenced as untrusted data in the prompt. */
+  jobDesc?: string;
   /** Whole days since the application was sent, when known. */
   daysSinceApplied?: number;
   companyName: string;
@@ -23,9 +25,6 @@ interface Params {
   model: string;
   canUse: boolean;
 }
-
-/** The backend's raw transport failure (`Stream error: …`) is not user-facing; localize it. */
-const STREAM_ERROR_PREFIX = 'Stream error';
 
 // The latest started run. Module-level (not a per-mount ref) so the stream outlives
 // the modal (AGENTS.md rule 16); late writes from a superseded/reset run are dropped.
@@ -48,13 +47,19 @@ export function readOutreachSeed(jobUrl: string) {
 export function useOutreachDraft(p: Params) {
   const { t } = useTranslation();
   const slice = useOutreachDraftStore((s) => s.outreachDraft);
+  // The recipient is part of a draft's identity: a draft written for Rita is never Bob's.
+  const recipient = p.personName.trim();
   const mine =
-    slice.jobUrl === p.jobUrl && slice.purpose === p.purpose && slice.channel === p.channel;
+    slice.jobUrl === p.jobUrl &&
+    slice.purpose === p.purpose &&
+    slice.channel === p.channel &&
+    slice.personName === recipient;
   const draft = mine ? slice.draft : '';
   const generating = mine && slice.generating;
   const error = mine ? slice.error : null;
   const write = (c: AbortController, patch: Partial<typeof slice>) => {
-    if (current === c) store().setOutreachDraft(patch);
+    // An aborted run (cancel / supersede / reset) must not write even a flushed stream tail.
+    if (current === c && !c.signal.aborted) store().setOutreachDraft(patch);
   };
 
   const canGenerate =
@@ -84,18 +89,12 @@ export function useOutreachDraft(p: Params) {
     store().resetOutreachDraft();
   }, [p.purpose, p.channel, p.jobUrl]);
 
-  const errorText = (err: unknown, fallback: string) => {
-    if (!(err instanceof Error)) return fallback;
-    return err.message.startsWith(STREAM_ERROR_PREFIX)
-      ? t('autopilot.outreach.streamError')
-      : err.message;
-  };
-
   const base = () => ({
     purpose: p.purpose,
     personName: p.personName.trim(),
     personRole: p.personRole.trim() || undefined,
     notes: p.notes.trim() || undefined,
+    jobDesc: p.jobDesc,
     daysSinceApplied: p.daysSinceApplied,
     companyName: p.companyName,
     jobTitle: p.jobTitle,
@@ -129,9 +128,10 @@ export function useOutreachDraft(p: Params) {
         signal: controller.signal,
       });
       write(controller, { draft: text });
-    } catch (err) {
+    } catch {
       if (!controller.signal.aborted) {
-        write(controller, { error: errorText(err, 'Failed to draft the message') });
+        // Fixed localized text: the raw provider message is never shown.
+        write(controller, { error: t('autopilot.outreach.generateError') });
       }
     } finally {
       write(controller, { generating: false });
@@ -165,11 +165,12 @@ export function useOutreachDraft(p: Params) {
         signal: controller.signal,
       });
       write(controller, { draft: text });
-    } catch (err) {
+    } catch {
       if (!controller.signal.aborted) {
-        write(controller, { error: errorText(err, 'Failed to improve the draft') });
+        write(controller, { error: t('autopilot.outreach.improveError') });
       }
-      write(controller, { draft: snapshot });
+      // Restore even after an abort (which the write guard drops): the user's draft survives.
+      if (current === controller) store().setOutreachDraft({ draft: snapshot });
     } finally {
       write(controller, { generating: false });
     }

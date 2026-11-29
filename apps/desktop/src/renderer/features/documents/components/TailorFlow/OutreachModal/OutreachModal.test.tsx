@@ -138,6 +138,66 @@ describe('OutreachModal — generate and save', () => {
     expect(req?.purpose).toBe('recruiter');
   });
 
+  it('keeps the existing linkedin url and notes when updating with those fields left empty', async () => {
+    stub.contacts = [
+      row({
+        id: 'same',
+        personName: 'Rita',
+        purpose: 'recruiter',
+        linkedinUrl: 'https://li/rita',
+        notes: 'met at a meetup',
+        personRole: 'Talent Partner',
+      }),
+    ];
+    open();
+    pickPurpose('recruiter');
+    await draftFor('Rita');
+    fireEvent.click(screen.getByRole('button', { name: SAVE }));
+    const [req] = mockUpsertMutate.mock.calls[0] ?? [];
+    expect(req).toMatchObject({
+      id: 'same',
+      linkedinUrl: 'https://li/rita',
+      notes: 'met at a meetup',
+      personRole: 'Talent Partner',
+    });
+  });
+
+  it('cannot save a half-streamed draft', async () => {
+    mockGenerateOutreach.mockImplementation((p) => {
+      (p.onToken as (t: string) => void)('Hi Ri');
+      return new Promise<string>(() => {});
+    });
+    open();
+    fireEvent.change(screen.getByPlaceholderText('autopilot.outreach.personNamePlaceholder'), {
+      target: { value: 'Rita' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /autopilot\.referral\.generate/ }));
+    await screen.findByText('Hi Ri');
+    const save = screen.getByRole('button', { name: SAVE });
+    expect(save).toBeDisabled();
+    fireEvent.click(save);
+    expect(mockUpsertMutate).not.toHaveBeenCalled();
+  });
+
+  it('locks Generate and the contact fields while a save is pending', async () => {
+    open();
+    await draftFor('Rita');
+    stub.pending = true;
+    fireEvent.change(screen.getByPlaceholderText('autopilot.outreach.notesPlaceholder'), {
+      target: { value: 'x' },
+    });
+    expect(screen.getByPlaceholderText('autopilot.outreach.personNamePlaceholder')).toBeDisabled();
+    expect(screen.getByRole('button', { name: /autopilot\.referral\.generate/ })).toBeDisabled();
+  });
+
+  it('passes the job description to the draft', async () => {
+    render(<OutreachModal job={JOB} resume={RESUME} jobDesc="Build Rust APIs" onClose={vi.fn()} />);
+    await draftFor('Rita');
+    expect(mockGenerateOutreach).toHaveBeenCalledWith(
+      expect.objectContaining({ jobDesc: 'Build Rust APIs' })
+    );
+  });
+
   it('clears the form after a successful save', async () => {
     mockUpsertMutate.mockImplementation((_r, o) => o?.onSuccess?.());
     open();

@@ -17,12 +17,14 @@ interface Props {
   onChange: (field: keyof OutreachFieldValues, value: string) => void;
   /** A thank-you's notes are "what you discussed"; every other purpose's are free notes. */
   thankYou: boolean;
+  /** Locked while a save is in flight so the form cannot change under it. */
+  disabled?: boolean;
 }
 
 const INPUT_CLASS = 'w-full shadow-none';
 
 /** The typed person details of the Outreach modal. Every value is user-entered (ADR-011). */
-export function OutreachFields({ values, onChange, thankYou }: Props) {
+export function OutreachFields({ values, onChange, thankYou, disabled }: Props) {
   const { t } = useTranslation();
   const notesKey = thankYou ? 'notesThankYou' : 'notes';
   const input = (
@@ -36,6 +38,7 @@ export function OutreachFields({ values, onChange, thankYou }: Props) {
       <Input
         id={id}
         type={type}
+        disabled={disabled}
         variant="default"
         className={INPUT_CLASS}
         value={values[field]}
@@ -53,6 +56,7 @@ export function OutreachFields({ values, onChange, thankYou }: Props) {
       <WizardField label={t(`autopilot.outreach.${notesKey}`)} htmlFor="outreach-notes">
         <TextArea
           id="outreach-notes"
+          disabled={disabled}
           variant="default"
           className={INPUT_CLASS}
           value={values.notes}
