@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { nextStep } from './next-step';
 
@@ -47,4 +47,22 @@ describe('nextStep', () => {
       expect(nextStep({ status, nextActionAt: TODAY - DAY }, true, NOW).kind).toBe('none');
     }
   );
+});
+
+describe('nextStep across a DST change', () => {
+  it('a 23-hour day does not pull a follow-up due tomorrow into today', () => {
+    vi.stubEnv('TZ', 'America/New_York'); // 2026-03-08 is 23h long there
+    try {
+      const now = new Date(2026, 2, 8, 12).getTime();
+      const tomorrowMidnight = new Date(2026, 2, 9).getTime();
+      expect(nextStep({ status: 'applied', nextActionAt: tomorrowMidnight }, true, now).kind).toBe(
+        'none'
+      );
+      expect(
+        nextStep({ status: 'applied', nextActionAt: tomorrowMidnight - 1 }, true, now).kind
+      ).toBe('followUp');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

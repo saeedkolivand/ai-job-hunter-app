@@ -19,7 +19,7 @@ const bind = (f: { value: string; onChange: (v: string) => void; onBlur: () => v
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-0.5">
-      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground/60">
+      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground/70">
         {label}
       </dt>
       <dd className="text-base text-foreground/90">{children}</dd>

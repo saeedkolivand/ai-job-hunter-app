@@ -3956,7 +3956,8 @@
           },
           "referral": {
             "title": "Um Empfehlung bitten",
-            "desc": "Eine Nachricht entwerfen, in der du jemanden dort um eine Empfehlung bittest."
+            "desc": "Eine Nachricht entwerfen, in der du jemanden dort um eine Empfehlung bittest.",
+            "needsJobUrl": "Empfehlungen brauchen den Link zu dieser Stelle, und diese Bewerbung hat keinen."
           },
           "outreach": {
             "title": "Kontaktaufnahme",

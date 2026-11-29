@@ -29,7 +29,7 @@ export function ReachTab({ application, matchingGenerations, request }: Props) {
   const [open, setOpen] = useOpenTool<ReachTool>(request);
   const { job, resume, jobDesc } = useDetailAssistantInputs(application, matchingGenerations);
   // Saved contacts and the session draft are keyed by job URL, so a URL-less application
-  // would share one '' bucket with every other: no Outreach there.
+  // would share one '' bucket with every other: no Referral or Outreach there.
   const noUrl = application.jobUrl.trim() === '';
 
   const cards: ToolCardSpec<ReachTool>[] = [
@@ -42,6 +42,8 @@ export function ReachTab({ application, matchingGenerations, request }: Props) {
       key: 'referral',
       title: t('applications.detail.tools.reach.referral.title'),
       desc: t('applications.detail.tools.reach.referral.desc'),
+      disabled: noUrl,
+      hint: t('applications.detail.tools.reach.referral.needsJobUrl'),
     },
     {
       key: 'outreach',

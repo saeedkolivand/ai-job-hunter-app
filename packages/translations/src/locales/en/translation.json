@@ -3952,7 +3952,8 @@
           },
           "referral": {
             "title": "Ask for a referral",
-            "desc": "Draft a message asking someone you know there to refer you."
+            "desc": "Draft a message asking someone you know there to refer you.",
+            "needsJobUrl": "Referrals need this job's link, and this application has none."
           },
           "outreach": {
             "title": "Outreach",

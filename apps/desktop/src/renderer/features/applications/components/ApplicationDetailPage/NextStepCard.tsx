@@ -8,7 +8,7 @@ export function NextStepCard({ copy, onAction }: { copy: NextStepCopy; onAction:
   const { t } = useTranslation();
   return (
     <GlassCard className="space-y-2" aria-labelledby="appdetail-next-step-title">
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground/60">
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground/70">
         {t('applications.detail.nextStep.label')}
       </p>
       <h2 id="appdetail-next-step-title" className="text-xl font-semibold text-foreground/90">

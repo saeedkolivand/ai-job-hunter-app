@@ -9,8 +9,6 @@ export interface NextStep {
   overdue: boolean;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 function startOfDay(ms: number): number {
   const d = new Date(ms);
   d.setHours(0, 0, 0, 0);
@@ -35,7 +33,10 @@ export function nextStep(
       if (!app.nextActionAt) return step('setFollowUp');
       const today = startOfDay(now);
       // Due = today or earlier; overdue = the due DAY has passed (same rule as `nextActionLabel`).
-      return app.nextActionAt < today + DAY_MS
+      // Next local midnight by calendar date, not +24h: a DST day is 23 or 25 hours long.
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      return app.nextActionAt < tomorrow.getTime()
         ? step('followUp', app.nextActionAt < today)
         : step('none');
     }

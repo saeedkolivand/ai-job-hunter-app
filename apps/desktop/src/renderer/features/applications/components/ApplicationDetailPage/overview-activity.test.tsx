@@ -15,8 +15,10 @@ const SEE = { name: 'applications.detail.overview.seeTimeline' };
 const HIDE = { name: 'applications.detail.overview.hideTimeline' };
 const ACCEPT = { name: 'applications.detail.timeline.acceptAria' };
 
-const five = [1, 2, 3, 4, 5].map((n) =>
-  makeEvent({ eventId: n, at: n * 1000, toStatus: n === 5 ? 'interviewing' : 'applied' })
+// Distinct day + status per event, so selection AND order are both observable.
+const STATUSES = ['saved', 'applied', 'screening', 'interviewing', 'offer'] as const;
+const five = STATUSES.map((toStatus, i) =>
+  makeEvent({ eventId: i + 1, at: new Date(2026, 0, i + 1, 12).getTime(), toStatus })
 );
 
 describe('ApplicationDetailPage — Overview recent activity', () => {
@@ -25,8 +27,11 @@ describe('ApplicationDetailPage — Overview recent activity', () => {
     setLoaded(makeApp(), five);
     render(<ApplicationDetailPage />);
 
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
-    expect(screen.getByText('applications.status.interviewing')).toBeInTheDocument();
+    const items = screen.getAllByRole('listitem').map((li) => li.textContent ?? '');
+    expect(items).toHaveLength(3);
+    ['offer', 'interviewing', 'screening'].forEach((s, i) =>
+      expect(items[i]).toContain(`applications.status.${s}`)
+    );
   });
 
   it('"See full timeline" shows the whole list in place of the recent three, with no nested scroller', () => {

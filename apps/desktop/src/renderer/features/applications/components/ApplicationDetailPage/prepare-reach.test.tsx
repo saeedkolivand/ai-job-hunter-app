@@ -81,16 +81,19 @@ describe('ApplicationDetailPage — Reach out tab', () => {
     expect(state.assistantProps.outreach).toMatchObject({ resume: 'My résumé text' });
   });
 
-  it('keeps Outreach disabled, with the reason shown, when the application has no job URL', () => {
+  it('keeps Referral and Outreach disabled, with the reason shown, when the application has no job URL', () => {
     state.tab = 'reach';
     renderLoaded({ jobUrl: '' });
 
-    expect(
-      screen.getByRole('button', {
-        name: /tools\.open: applications\.detail\.tools\.reach\.outreach\.title/,
-      })
-    ).toBeDisabled();
+    for (const tool of ['referral', 'outreach']) {
+      expect(
+        screen.getByRole('button', {
+          name: new RegExp(`tools\\.open: applications\\.detail\\.tools\\.reach\\.${tool}\\.title`),
+        })
+      ).toBeDisabled();
+    }
     expect(screen.getByText('autopilot.outreach.needsJobUrl')).toBeVisible();
+    expect(screen.getByText('applications.detail.tools.reach.referral.needsJobUrl')).toBeVisible();
   });
 
   it('closing a tool removes its modal', () => {

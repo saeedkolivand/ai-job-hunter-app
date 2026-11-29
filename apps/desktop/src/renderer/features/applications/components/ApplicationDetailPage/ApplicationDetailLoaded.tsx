@@ -1,6 +1,6 @@
 import { CheckCircle2, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { type Application, APPLICATION_STAGES, type StatusEvent } from '@ajh/shared';
@@ -199,6 +199,36 @@ export function ApplicationDetailLoaded({
   const matchLevel =
     applicationApply.applyForId === application.id ? applicationApply.applyMatchLevel : null;
 
+  // Exhaustive: a new DetailTab fails typecheck until it has a panel.
+  const panels: Record<DetailTab, () => ReactNode> = {
+    overview: () => (
+      <OverviewTab
+        application={application}
+        events={events}
+        fields={overviewFields}
+        nextState={nextState}
+        copy={copy}
+        onNextStep={runNextStep}
+        onNotePrompt={onNotePrompt}
+        matchLevel={matchLevel}
+        focusFollowUp={focusFollowUp}
+      />
+    ),
+    documents: () => (
+      <DocumentsTab application={application} matchingGenerations={matchingGenerations} />
+    ),
+    prepare: () => (
+      <PrepareTab application={application} matchingGenerations={matchingGenerations} />
+    ),
+    reach: () => (
+      <ReachTab
+        application={application}
+        matchingGenerations={matchingGenerations}
+        request={reachRequest}
+      />
+    ),
+  };
+
   return (
     <div className="flex h-full flex-col">
       <DetailHeader
@@ -250,38 +280,7 @@ export function ApplicationDetailLoaded({
                 transition={transition.fast}
                 className="h-full"
               >
-                {tab === 'overview' && (
-                  <OverviewTab
-                    application={application}
-                    events={events}
-                    fields={overviewFields}
-                    nextState={nextState}
-                    copy={copy}
-                    onNextStep={runNextStep}
-                    onNotePrompt={onNotePrompt}
-                    matchLevel={matchLevel}
-                    focusFollowUp={focusFollowUp}
-                  />
-                )}
-
-                {tab === 'documents' && (
-                  <DocumentsTab
-                    application={application}
-                    matchingGenerations={matchingGenerations}
-                  />
-                )}
-
-                {tab === 'prepare' && (
-                  <PrepareTab application={application} matchingGenerations={matchingGenerations} />
-                )}
-
-                {tab === 'reach' && (
-                  <ReachTab
-                    application={application}
-                    matchingGenerations={matchingGenerations}
-                    request={reachRequest}
-                  />
-                )}
+                {panels[tab]()}
               </motion.div>
             </AnimatePresence>
           </div>
