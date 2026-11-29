@@ -2429,7 +2429,6 @@
   },
   "insights": {
     "title": "Auswertung",
-    "subtitle": "Wie Ihre Bewerbungen bisher verlaufen sind.",
     "errorTitle": "Die Auswertung konnte nicht geladen werden",
     "errorDescription": "Beim Lesen Ihrer Bewerbungen ist etwas schiefgelaufen. Versuchen Sie es erneut.",
     "updated": "Aktualisiert {{time}}",
@@ -2443,16 +2442,19 @@
     "notEnoughData": "Noch nicht genug Daten",
     "counts": "{{positive}} positiv · {{rejected}} abgelehnt · {{noReply}} keine Antwort · {{pending}} offen",
     "headline": {
-      "rate": "{{percent}} % positive Antwortquote",
       "noRate": "Noch nicht genug entschiedene Bewerbungen für eine Quote",
-      "counts": "{{positive}} von {{decided}} entschiedenen Bewerbungen erhielten eine positive Antwort. {{pending}} noch offen.",
-      "definition": "Eine positive Antwort bedeutet, dass die Bewerbung das Screening oder eine spätere Phase erreicht hat. Bewerbungen, die noch im Status „Beworben“ innerhalb der Wartefrist liegen, zählen als offen und fließen in keine Quote ein."
+      "counts": "{{positive}} von {{decided}} entschieden · {{pending}} offen",
+      "definition": "Eine positive Antwort bedeutet, dass die Bewerbung das Screening oder eine spätere Phase erreicht hat. Bewerbungen, die noch im Status „Beworben“ innerhalb der Wartefrist liegen, zählen als offen und fließen in keine Quote ein.",
+      "value": "{{percent}} %",
+      "label": "positive Antwortquote"
     },
     "nudge": {
-      "title": "{{applications}} Bewerbungen in den letzten {{hours}} Stunden",
       "untailored": "{{untailored}} davon wurde in der App keine Generierung erfasst.",
       "nearCopy": "{{nearCopy}} der {{letters}} verglichenen neuesten Anschreiben sind einem anderen fast identisch.",
-      "advice": "Jede Bewerbung auf die jeweilige Stelle zuzuschneiden lohnt sich meist. Das ist nur ein Hinweis, nichts wird blockiert."
+      "advice": "Jede Bewerbung auf die jeweilige Stelle zuzuschneiden lohnt sich meist. Das ist nur ein Hinweis, nichts wird blockiert.",
+      "line": "{{applications}} Bewerbungen in {{hours}} Stunden",
+      "lineUntailored": "{{applications}} Bewerbungen in {{hours}} Stunden, {{untailored}} nicht angepasst",
+      "why": "Warum das wichtig ist"
     },
     "skillGaps": {
       "title": "Kompetenzlücken",
@@ -2460,7 +2462,10 @@
       "missingIn": "kommt in {{missing}} von {{sample}} Anzeigen abgelehnter oder unbeantworteter Bewerbungen vor",
       "notEnoughData": "Noch nicht genug Daten. Nur {{sample}} abgelehnte oder unbeantwortete Bewerbungen haben eine gespeicherte Stellenbeschreibung, zu wenige für ein Muster.",
       "noResume": "Legen Sie einen Standard-Lebenslauf fest, um zu sehen, welche Schlüsselwörter Ihrer abgelehnten oder unbeantworteten Bewerbungen ihm fehlen.",
-      "none": "Kein fehlendes Schlüsselwort kehrt in diesen Anzeigen wieder."
+      "none": "Kein fehlendes Schlüsselwort kehrt in diesen Anzeigen wieder.",
+      "top": "Häufigste fehlende Schlüsselwörter: {{keywords}}.",
+      "showAll": "Alle {{count}} Kompetenzen anzeigen",
+      "hideAll": "Kompetenzen ausblenden"
     },
     "dimension": {
       "board": "Nach Jobbörse",
@@ -2484,6 +2489,20 @@
         "included": "Mit Anschreiben",
         "none": "Ohne Anschreiben"
       }
+    },
+    "takeaway": {
+      "ratio": "{{best}}: {{ratio}}× mehr Antworten",
+      "best": "{{best}} schneidet am besten ab",
+      "zero": "{{best}} erhielt Antworten, {{worst}} keine",
+      "rates": "{{bestRate}} % gegenüber {{worstRate}} %"
+    },
+    "summary": {
+      "headline": "{{label}}: {{percent}} %",
+      "others": "gegenüber {{others}}"
+    },
+    "breakdowns": {
+      "show": "Alle Aufschlüsselungen anzeigen",
+      "hide": "Aufschlüsselungen ausblenden"
     }
   },
   "atsView": {

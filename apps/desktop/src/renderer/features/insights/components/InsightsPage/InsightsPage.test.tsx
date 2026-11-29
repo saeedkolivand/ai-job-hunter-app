@@ -1,13 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
-import type {
-  InsightsOutcomeCounts,
-  InsightsOutcomeGroup,
-  InsightsOutcomesReport,
-  InsightsSkillGaps,
-} from '@ajh/shared';
+import type { InsightsOutcomesReport } from '@ajh/shared';
 
+import { counts, group, report, rowOf } from './fixtures';
 import { InsightsPage } from './index';
 
 interface HookState {
@@ -22,60 +18,8 @@ vi.mock('@/services', () => ({
   useInsightsOutcomes: () => ({ ...mockState, refetch }),
 }));
 
-const counts = (c: Partial<InsightsOutcomeCounts>): InsightsOutcomeCounts => ({
-  positiveReply: 0,
-  rejected: 0,
-  noReply: 0,
-  pending: 0,
-  ...c,
-});
-
-const group = (
-  dimension: InsightsOutcomeGroup['dimension'],
-  key: string,
-  c: InsightsOutcomeCounts,
-  positiveRate: number | null
-): InsightsOutcomeGroup => ({
-  dimension,
-  key,
-  counts: c,
-  rates:
-    positiveRate === null
-      ? null
-      : { positiveReply: positiveRate, rejected: 0, noReply: 1 - positiveRate },
-});
-
-const report = (over: Partial<InsightsOutcomesReport> = {}): InsightsOutcomesReport => ({
-  groups: [
-    group(
-      'board',
-      'adzuna',
-      counts({ positiveReply: 2, rejected: 2, noReply: 4, pending: 1 }),
-      0.25
-    ),
-    group('board', 'remoteok', counts({ positiveReply: 1, noReply: 1 }), null),
-    group('tailored', 'tailored', counts({ positiveReply: 3, noReply: 3 }), 0.5),
-    group(
-      'month',
-      '2026-10',
-      counts({ positiveReply: 3, rejected: 2, noReply: 5, pending: 1 }),
-      0.3
-    ),
-  ],
-  nudge: null,
-  skillGaps: { sample: 0, resumeMissing: false, enoughData: false, gaps: [] },
-  generatedAt: 0,
-  ...over,
-});
-
-/** The listitem row of `label` inside `section`; throws (so the test fails loudly) when absent. */
-const rowOf = (section: HTMLElement, label: string): HTMLElement => {
-  const row = within(section)
-    .getAllByRole('listitem')
-    .find((li) => within(li).queryByText(label) !== null);
-  if (!row) throw new Error(`no row labelled ${label}`);
-  return row;
-};
+const openBreakdowns = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'See all breakdowns' }));
 
 describe('InsightsPage', () => {
   beforeEach(() => {
@@ -104,14 +48,15 @@ describe('InsightsPage', () => {
     expect(screen.getByText('No application outcomes to show')).toBeInTheDocument();
   });
 
-  it('shows the headline totals and the positive-reply definition', () => {
+  it('shows the hero rate and totals, with the definition only inside the breakdowns', () => {
     mockState = { data: report() };
     render(<InsightsPage />);
     // month totals: 3 positive of 10 decided, 1 pending
-    expect(screen.getByText('30% positive reply rate')).toBeInTheDocument();
-    expect(
-      screen.getByText('3 of 10 decided applications got a positive reply. 1 still pending.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('30%')).toBeInTheDocument();
+    expect(screen.getByText('positive reply rate')).toBeInTheDocument();
+    expect(screen.getByText('3 of 10 decided · 1 pending')).toBeInTheDocument();
+    expect(screen.queryByText(/reached screening or later/)).not.toBeInTheDocument();
+    openBreakdowns();
     expect(screen.getByText(/reached screening or later/)).toBeInTheDocument();
   });
 
@@ -123,12 +68,15 @@ describe('InsightsPage', () => {
     };
     render(<InsightsPage />);
     expect(screen.getByText('Not enough decided applications for a rate yet')).toBeInTheDocument();
-    expect(screen.queryByText(/% positive reply rate/)).not.toBeInTheDocument();
+    expect(screen.queryByText('positive reply rate')).not.toBeInTheDocument();
+    expect(screen.queryByText('Why this matters')).not.toBeInTheDocument();
   });
 
   it('renders a bar and counts for a rated group, counts only for a rate-less one', () => {
     mockState = { data: report() };
     render(<InsightsPage />);
+    expect(screen.queryByRole('region', { name: 'By job board' })).not.toBeInTheDocument();
+    openBreakdowns();
     const boards = screen.getByRole('region', { name: 'By job board' });
 
     const adzuna = rowOf(boards, 'adzuna');
@@ -151,6 +99,7 @@ describe('InsightsPage', () => {
   it('labels tailored groups and skips dimensions with no groups', () => {
     mockState = { data: report() };
     render(<InsightsPage />);
+    openBreakdowns();
     expect(screen.getByText('Tailored')).toBeInTheDocument();
     expect(screen.queryByText('By language')).not.toBeInTheDocument();
   });
@@ -165,6 +114,7 @@ describe('InsightsPage', () => {
       }),
     };
     render(<InsightsPage />);
+    openBreakdowns();
     const section = screen.getByRole('region', { name: 'By language' });
     const rows = within(section).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
@@ -185,6 +135,7 @@ describe('InsightsPage', () => {
       }),
     };
     render(<InsightsPage />);
+    openBreakdowns();
     const section = screen.getByRole('region', { name: 'By résumé template' });
     expect(within(section).getByText('Template not recorded')).toBeInTheDocument();
     expect(
@@ -200,6 +151,7 @@ describe('InsightsPage', () => {
       }),
     };
     render(<InsightsPage />);
+    openBreakdowns();
     expect(screen.getByText('Unknown')).toBeInTheDocument();
     expect(screen.queryByText('Language not recorded')).not.toBeInTheDocument();
   });
@@ -219,7 +171,10 @@ describe('InsightsPage', () => {
       }),
     };
     render(<InsightsPage />);
-    const nudge = screen.getByRole('region', { name: '5 applications in the last 24 hours' });
+    const nudge = screen.getByRole('region', {
+      name: '5 applications in 24 hours, 3 not tailored',
+    });
+    fireEvent.click(within(nudge).getByRole('button', { name: 'Why this matters' }));
     expect(
       within(nudge).getByText('3 of them have no generation recorded in the app.')
     ).toBeInTheDocument();
@@ -229,7 +184,7 @@ describe('InsightsPage', () => {
   it('keeps the cached report with an out-of-date note and a retry when a refresh fails', () => {
     mockState = { data: report(), isError: true };
     render(<InsightsPage />);
-    expect(screen.getByText('30% positive reply rate')).toBeInTheDocument();
+    expect(screen.getByText('30%')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/Out of date/);
     expect(screen.queryByText('Insights could not be loaded')).not.toBeInTheDocument();
     screen.getByRole('button', { name: 'Refresh' }).click();
@@ -245,7 +200,7 @@ describe('InsightsPage', () => {
   it('shows no nudge when the report has none', () => {
     mockState = { data: report() };
     render(<InsightsPage />);
-    expect(screen.queryByText(/applications in the last/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/applications in d+ hours/)).not.toBeInTheDocument();
   });
 
   it('shows the volume nudge with its real counts and the advice, as plain labelled content', () => {
@@ -262,8 +217,14 @@ describe('InsightsPage', () => {
       }),
     };
     render(<InsightsPage />);
-    const nudge = screen.getByRole('region', { name: '12 applications in the last 24 hours' });
-    expect(within(nudge).getByText('12 applications in the last 24 hours')).toBeInTheDocument();
+    const nudge = screen.getByRole('region', { name: '12 applications in 24 hours' });
+    // one line first, details only behind the disclosure
+    expect(within(nudge).getByText('12 applications in 24 hours')).toBeInTheDocument();
+    expect(within(nudge).queryByText(/Tailoring each application/)).not.toBeInTheDocument();
+    const why = within(nudge).getByRole('button', { name: 'Why this matters' });
+    expect(why).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(why);
+    expect(why).toHaveAttribute('aria-expanded', 'true');
     expect(
       within(nudge).getByText(
         '6 of the 8 newest cover letters compared are near-identical to another one.'
@@ -272,59 +233,60 @@ describe('InsightsPage', () => {
     expect(within(nudge).getByText(/Tailoring each application/)).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     // only the trigger that held is described
-    expect(within(nudge).queryByText(/no tailored/)).not.toBeInTheDocument();
-    expect(within(nudge).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(nudge).queryByText(/no generation recorded/)).not.toBeInTheDocument();
   });
 
-  describe('skill gaps', () => {
-    const gapsSection = () => screen.getByRole('region', { name: 'Skill gaps' });
-    const withGaps = (skillGaps: InsightsSkillGaps) => {
-      mockState = { data: report({ skillGaps }) };
-      render(<InsightsPage />);
-    };
-
-    it('lists each keyword with how many ads contain it, under the honest framing', () => {
-      withGaps({
-        sample: 8,
-        resumeMissing: false,
-        enoughData: true,
-        gaps: [
-          { keyword: 'kubernetes', count: 6 },
-          { keyword: 'terraform', count: 2 },
+  it('renders the takeaway and one summary card per further dimension', () => {
+    mockState = {
+      data: report({
+        groups: [
+          group('tailored', 'tailored', counts({ positiveReply: 5, noReply: 5 }), 0.5),
+          group('tailored', 'untailored', counts({ positiveReply: 1, noReply: 9 }), 0.1),
+          group('board', 'adzuna', counts({ positiveReply: 3, noReply: 7 }), 0.3),
+          group('board', 'remoteok', counts({ positiveReply: 2, noReply: 8 }), 0.2),
+          group('month', '2026-10', counts({ positiveReply: 6, noReply: 14 }), 0.3),
         ],
-      });
-      const section = gapsSection();
-      expect(within(section).getByText(/not proof of why you were rejected/i)).toBeInTheDocument();
-      const kubernetes = rowOf(section, 'kubernetes');
-      expect(
-        within(kubernetes).getByText('appears in 6 of 8 rejected or ghosted ads')
-      ).toBeInTheDocument();
-      expect(
-        within(rowOf(section, 'terraform')).getByText('appears in 2 of 8 rejected or ghosted ads')
-      ).toBeInTheDocument();
-    });
+      }),
+    };
+    render(<InsightsPage />);
+    expect(screen.getByText('Tailored applications get 5× more replies')).toBeInTheDocument();
+    expect(screen.getByText('50% vs 10%')).toBeInTheDocument();
+    expect(screen.getByText('adzuna: 30%')).toBeInTheDocument();
+    expect(screen.getByText('vs remoteok: 20%')).toBeInTheDocument();
+  });
 
-    it('says there is not enough data below the minimum sample', () => {
-      withGaps({ sample: 3, resumeMissing: false, enoughData: false, gaps: [] });
-      const section = gapsSection();
-      expect(within(section).getByText(/Not enough data yet/)).toBeInTheDocument();
-      expect(within(section).queryByRole('listitem')).not.toBeInTheDocument();
-    });
+  it('says the worst group got no replies when its rate is zero', () => {
+    mockState = {
+      data: report({
+        groups: [
+          group('tailored', 'tailored', counts({ positiveReply: 5, noReply: 5 }), 0.5),
+          group('tailored', 'untailored', counts({ noReply: 10 }), 0),
+        ],
+      }),
+    };
+    render(<InsightsPage />);
+    expect(screen.getByText('Tailored got replies, Not tailored got none')).toBeInTheDocument();
+  });
 
-    it('says no keyword recurs when there is enough data but no pattern', () => {
-      withGaps({ sample: 9, resumeMissing: false, enoughData: true, gaps: [] });
-      const section = gapsSection();
-      expect(
-        within(section).getByText('No missing keyword recurs across these ads.')
-      ).toBeInTheDocument();
-      expect(within(section).queryByText(/Not enough data yet/)).not.toBeInTheDocument();
-    });
+  it('uses plain copy when the ratio is under 1.5x', () => {
+    mockState = {
+      data: report({
+        groups: [
+          group('tailored', 'tailored', counts({ positiveReply: 7, noReply: 3 }), 0.7),
+          group('tailored', 'untailored', counts({ positiveReply: 5, noReply: 5 }), 0.5),
+        ],
+      }),
+    };
+    render(<InsightsPage />);
+    expect(screen.getByText('Tailored does best')).toBeInTheDocument();
+    expect(screen.getByText('70% vs 50%')).toBeInTheDocument();
+    expect(screen.queryByText(/more replies/)).not.toBeInTheDocument();
+  });
 
-    it('asks for a default résumé when there is none', () => {
-      withGaps({ sample: 0, resumeMissing: true, enoughData: false, gaps: [] });
-      const section = gapsSection();
-      expect(within(section).getByText(/Set a default résumé/)).toBeInTheDocument();
-      expect(within(section).queryByText(/Not enough data yet/)).not.toBeInTheDocument();
-    });
+  it('shows no takeaway or summary cards when no dimension has two rated groups', () => {
+    mockState = { data: report() };
+    render(<InsightsPage />);
+    expect(screen.queryByText(/more replies/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/ vs /)).not.toBeInTheDocument();
   });
 });
