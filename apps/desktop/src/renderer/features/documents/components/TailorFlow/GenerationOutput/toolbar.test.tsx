@@ -137,8 +137,9 @@ describe('Export', () => {
     rerender(<GenerationOutput {...makeProps({ setExportOpen, onExport, exportOpen: true })} />);
     const formats = await screen.findAllByRole('button', { name: /aiGenerate.download/ });
     expect(formats).toHaveLength(3);
-    await user.click(formats[1] as HTMLElement);
+    await user.click(formats[1] as HTMLElement); // EXPORT_FORMATS order: pdf, docx, txt
     expect(onExport).toHaveBeenCalledTimes(1);
+    expect(onExport).toHaveBeenCalledWith('docx');
   });
 
   it('both export buttons are disabled with no output', () => {
