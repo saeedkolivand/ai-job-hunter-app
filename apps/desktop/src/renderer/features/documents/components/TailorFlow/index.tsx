@@ -22,6 +22,8 @@ import { useTailorForm } from './useTailorForm';
 import { useTailorPipeline } from './useTailorPipeline';
 import { WeakAnalysisNotice } from './WeakAnalysisNotice';
 
+const NOTICE_CLASS = 'mx-8 mb-4 shrink-0';
+
 export type { TailorWizardState };
 export type { TailorFlowPersistence };
 
@@ -255,6 +257,8 @@ export function TailorFlow({
         onExport={(fmt) => void gen.exportAs(fmt)}
         atsViewPath={gen.atsViewPath}
         runState={runState}
+        weakAnalysis={gen.weakAnalysis}
+        projectsRestored={gen.projectsRestored}
         // No live/reconnected session — a cold redisplay from `latestGeneration`,
         // so there is no interactive fix/resolve UI wired for it (see
         // `pipelineReview`'s `runId` gate). Tells the needsReview hint to say
@@ -283,9 +287,12 @@ export function TailorFlow({
         {liveAnnouncement}
       </span>
 
-      {gen.weakAnalysis && (stage === 'generating' || stage === 'done') && <WeakAnalysisNotice />}
-      {gen.projectsRestored && (stage === 'generating' || stage === 'done') && (
-        <ProjectsRestoredNotice />
+      {/* Once the run is done these two fold into ResultsPanel's Review panel. */}
+      {gen.weakAnalysis && stage === 'generating' && (
+        <WeakAnalysisNotice className={NOTICE_CLASS} />
+      )}
+      {gen.projectsRestored && stage === 'generating' && (
+        <ProjectsRestoredNotice className={NOTICE_CLASS} />
       )}
 
       {/* Stage body */}

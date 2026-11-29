@@ -8,7 +8,16 @@ import userEvent from '@testing-library/user-event';
 
 import { TEST_IDS } from '@ajh/test-ids';
 
-import { clickJobAdTab, pickTemplate, renderOutput, resetHarness } from './harness';
+import {
+  clickJobAdTab,
+  openCustomize,
+  pickTemplate,
+  renderCustomized,
+  renderOutput,
+  resetHarness,
+} from './harness';
+
+const scrollport = () => screen.getByRole('region', { name: /^autopilot.apply.target./ });
 
 beforeEach(resetHarness);
 
@@ -22,17 +31,28 @@ describe('GenerationOutput', () => {
       ['resume tab', { activeOut: 'resume' }],
       ['cover tab', { target: 'both', activeOut: 'cover' }],
     ] as const)('renders the template picker on the %s (doc view)', (_tab, overrides) => {
-      renderOutput(overrides);
+      renderCustomized(overrides);
       expect(screen.getByTestId(TEST_IDS.documents.templatePicker)).toBeInTheDocument();
     });
 
-    it('is absent after switching to the job-ad view', async () => {
+    it('is absent until the Customize panel is opened, and again once it is closed', async () => {
       const user = userEvent.setup();
       renderOutput({ activeOut: 'resume' });
-
-      await clickJobAdTab(user);
-
       expect(screen.queryByTestId(TEST_IDS.documents.templatePicker)).not.toBeInTheDocument();
+
+      await openCustomize(user);
+      expect(screen.getByTestId(TEST_IDS.documents.templatePicker)).toBeInTheDocument();
+
+      await openCustomize(user);
+      expect(screen.queryByTestId(TEST_IDS.documents.templatePicker)).not.toBeInTheDocument();
+    });
+
+    it('stays available while the Job ad panel is open (panels are independent)', async () => {
+      const user = userEvent.setup();
+      renderOutput({ activeOut: 'resume' });
+      await openCustomize(user);
+      await clickJobAdTab(user);
+      expect(screen.getByTestId(TEST_IDS.documents.templatePicker)).toBeInTheDocument();
     });
 
     it.each([
@@ -64,7 +84,13 @@ describe('GenerationOutput', () => {
       const user = userEvent.setup();
       const onTemplateChange = vi.fn();
       const onAtsModeChange = vi.fn();
-      renderOutput({ activeOut: 'resume', templateId, onTemplateChange, onAtsModeChange, atsMode });
+      renderCustomized({
+        activeOut: 'resume',
+        templateId,
+        onTemplateChange,
+        onAtsModeChange,
+        atsMode,
+      });
 
       await pickTemplate(user, picked);
 
@@ -111,12 +137,12 @@ describe('GenerationOutput', () => {
 
     it('the tabpanel owns the vertical scroll', () => {
       renderOutput({ target: 'both', activeOut: 'resume' });
-      expect(screen.getByRole('tabpanel').className).toMatch(SCROLLS);
+      expect(scrollport().className).toMatch(SCROLLS);
     });
 
     it('the tabpanel is bounded by its host, with no intrinsic min-height', () => {
       renderOutput({ target: 'both', activeOut: 'resume' });
-      const panel = screen.getByRole('tabpanel');
+      const panel = scrollport();
       expect(panel.className).toContain('min-h-0');
       expect(panel.className).toContain('flex-1');
       // An arbitrary min-height (e.g. `min-h-[32rem]`) makes the panel taller than
@@ -126,7 +152,7 @@ describe('GenerationOutput', () => {
 
     it('the root is height-bounded so the caller never has to scroll it', () => {
       renderOutput({ target: 'both', activeOut: 'resume' });
-      const root = screen.getByRole('tabpanel').parentElement;
+      const root = scrollport().parentElement;
       expect(root).not.toBeNull();
       expect(root?.className).toContain('min-h-0');
       expect(root?.className).toContain('flex-1');
@@ -141,13 +167,13 @@ describe('GenerationOutput', () => {
       const region = screen.getByTestId(TEST_IDS.documents.documentRegion);
       expect(region.className).toMatch(/min-h-\[\d+rem\]/);
       expect(region.className).toContain('flex-1');
-      expect(screen.getByRole('tabpanel').contains(region)).toBe(true);
+      expect(scrollport().contains(region)).toBe(true);
     });
 
     it('nothing between the root and the tabpanel is a second scroll container', () => {
       const { container } = renderOutput({ target: 'both', activeOut: 'resume' });
       for (
-        let el = screen.getByRole('tabpanel').parentElement;
+        let el = scrollport().parentElement;
         el !== null && el !== container;
         el = el.parentElement
       ) {
@@ -155,24 +181,21 @@ describe('GenerationOutput', () => {
       }
     });
 
-    it('keeps the tabs and the Copy/Export actions outside the scrollport', () => {
+    it('keeps the toolbar (output switch, Export, actions menu) outside the scrollport', () => {
       renderOutput({ target: 'both', activeOut: 'resume' });
-      const panel = screen.getByRole('tabpanel');
-      expect(panel.contains(screen.getByRole('tablist'))).toBe(false);
-      expect(panel.contains(screen.getByRole('button', { name: /autopilot\.apply\.copy/i }))).toBe(
-        false
-      );
-      expect(panel.contains(screen.getByRole('button', { name: /aiGenerate\.export/i }))).toBe(
-        false
-      );
+      const panel = scrollport();
+      expect(panel.contains(screen.getByRole('radiogroup'))).toBe(false);
+      for (const name of ['autopilot.apply.toolbar.exportPdf', 'autopilot.apply.toolbar.actions']) {
+        expect(panel.contains(screen.getByRole('button', { name }))).toBe(false);
+      }
     });
 
     it('scrolls the template / accent / letter-layout strips WITH the document', () => {
       // Pinning these costs more permanent chrome than a small window can spare:
       // the document collapses to nothing and the last strip is clipped out of
       // reach behind the root's overflow-hidden. They belong in the scrollport.
-      renderOutput({ target: 'both', activeOut: 'cover' });
-      const panel = screen.getByRole('tabpanel');
+      renderCustomized({ target: 'both', activeOut: 'cover' });
+      const panel = scrollport();
       expect(panel.contains(screen.getByTestId(TEST_IDS.documents.templatePicker))).toBe(true);
       expect(
         panel.contains(screen.getByTestId(`${TEST_IDS.generation.letterLayoutOption}-classic`))

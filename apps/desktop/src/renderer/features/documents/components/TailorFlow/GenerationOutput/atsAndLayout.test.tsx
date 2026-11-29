@@ -10,18 +10,18 @@ import { TEST_IDS } from '@ajh/test-ids';
 
 import { TEMPLATES } from '@/lib/generate';
 
-import { GenerationOutput, makeProps, renderOutput, resetHarness } from './harness';
+import { GenerationOutput, makeProps, renderCustomized, resetHarness } from './harness';
 
 beforeEach(resetHarness);
 
-type Overrides = Parameters<typeof renderOutput>[0];
+type Overrides = Parameters<typeof renderCustomized>[0];
 const cover = (o: Overrides = {}): Overrides => ({ target: 'both', activeOut: 'cover', ...o });
 const resume = (o: Overrides = {}): Overrides => ({ activeOut: 'resume', ...o });
 
 /** Renders with `onAtsModeChange` spied, runs `act`, returns the spy. */
 async function withAtsSpy(overrides: Overrides, act: () => Promise<void>) {
   const onAtsModeChange = vi.fn();
-  renderOutput({ ...overrides, onAtsModeChange });
+  renderCustomized({ ...overrides, onAtsModeChange });
   await act();
   return onAtsModeChange;
 }
@@ -37,7 +37,7 @@ describe('GenerationOutput', () => {
     it.each(['atelier', 'lebenslauf'] as const)(
       'renders a switch when the design-tier template %s is active on the resume tab',
       (templateId) => {
-        renderOutput(resume({ templateId }));
+        renderCustomized(resume({ templateId }));
         expect(screen.getByRole('switch')).toBeInTheDocument();
       }
     );
@@ -47,7 +47,7 @@ describe('GenerationOutput', () => {
       'a single-column template (e.g. "classic")',
       'another single-column template ("classic")',
     ])('does NOT render a switch for %s', () => {
-      renderOutput(resume({ templateId: 'classic' }));
+      renderCustomized(resume({ templateId: 'classic' }));
       expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     });
 
@@ -56,7 +56,7 @@ describe('GenerationOutput', () => {
     it.each(['awesome', 'deedy'] as const)(
       'sets the toggle hint to the decorative-only copy for %s (not the false photo hint)',
       (id) => {
-        renderOutput(resume({ templateId: id }));
+        renderCustomized(resume({ templateId: id }));
         // The accessible DESCRIPTION, not the hover title: a `title` on the
         // role-less wrapper is never read out, so this is what a screen-reader
         // user actually hears about which document the switch changes.
@@ -70,7 +70,7 @@ describe('GenerationOutput', () => {
       // The template picker still shows on the cover tab; the résumé's two columns
       // are not what the cover tab's toggle would be about, and the default
       // (classic) letter layout has no decoration to drop.
-      renderOutput(cover({ templateId: 'atelier' }));
+      renderCustomized(cover({ templateId: 'atelier' }));
       expect(screen.getByTestId(TEST_IDS.documents.templatePicker)).toBeInTheDocument();
       expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     });
@@ -83,7 +83,7 @@ describe('GenerationOutput', () => {
     it.each(['banded', 'sidebar', 'monogram'] as const)(
       'renders on the cover tab for the decorated layout %s under an ATS-tier template',
       (letterLayoutId) => {
-        renderOutput(cover({ templateId: 'classic', letterLayoutId }));
+        renderCustomized(cover({ templateId: 'classic', letterLayoutId }));
         expect(screen.getByRole('switch')).toHaveAccessibleDescription(
           'aiGenerate.atsModeHintLetter'
         );
@@ -93,13 +93,13 @@ describe('GenerationOutput', () => {
     it.each(['classic', 'refined', 'navy'] as const)(
       'is absent on the cover tab for the undecorated layout %s',
       (letterLayoutId) => {
-        renderOutput(cover({ templateId: 'classic', letterLayoutId }));
+        renderCustomized(cover({ templateId: 'classic', letterLayoutId }));
         expect(screen.queryByRole('switch')).not.toBeInTheDocument();
       }
     );
 
     it('uses the résumé hint (not the letter one) back on the résumé tab', () => {
-      renderOutput({
+      renderCustomized({
         target: 'both',
         activeOut: 'resume',
         templateId: 'atelier',
@@ -124,7 +124,7 @@ describe('GenerationOutput', () => {
     });
 
     it('reflects atsMode on the cover tab via aria-checked', () => {
-      renderOutput(cover({ templateId: 'classic', letterLayoutId: 'monogram', atsMode: true }));
+      renderCustomized(cover({ templateId: 'classic', letterLayoutId: 'monogram', atsMode: true }));
       expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
     });
 
@@ -156,7 +156,7 @@ describe('GenerationOutput', () => {
     // live region cannot announce its own first render), which is what the
     // "empty while hidden" half of this pair pins.
     it('announces the toggle becoming available, via an always-mounted live region', () => {
-      const { rerender } = renderOutput(cover({ templateId: 'classic' }));
+      const { rerender } = renderCustomized(cover({ templateId: 'classic' }));
       const region = screen.getByRole('status');
       expect(region).toHaveTextContent('');
 
@@ -169,7 +169,7 @@ describe('GenerationOutput', () => {
     });
 
     it.each([false, true])('reflects atsMode=%s via aria-checked', (atsMode) => {
-      renderOutput(resume({ templateId: 'atelier', atsMode }));
+      renderCustomized(resume({ templateId: 'atelier', atsMode }));
       expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', String(atsMode));
     });
 
@@ -205,18 +205,18 @@ describe('GenerationOutput', () => {
     const pick = (id: string) => userEvent.setup().click(screen.getByTestId(letterOption(id)));
 
     it('renders on the cover tab', () => {
-      renderOutput(cover());
+      renderCustomized(cover());
       expect(screen.getByTestId(letterOption('classic'))).toBeInTheDocument();
     });
 
     it('is absent on the résumé tab', () => {
-      renderOutput({ target: 'both', activeOut: 'resume' });
+      renderCustomized({ target: 'both', activeOut: 'resume' });
       expect(screen.queryByTestId(letterOption('classic'))).not.toBeInTheDocument();
     });
 
     it('forwards a layout pick to onLetterLayoutChange', async () => {
       const onLetterLayoutChange = vi.fn();
-      renderOutput(cover({ onLetterLayoutChange }));
+      renderCustomized(cover({ onLetterLayoutChange }));
       await pick('refined');
       expect(onLetterLayoutChange).toHaveBeenCalledWith('refined');
     });

@@ -1,4 +1,4 @@
-import { Check, History, RefreshCw, Settings2, X } from 'lucide-react';
+import { Check, Settings2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import type { PipelineRunSummary } from '@ajh/shared/ipc';
@@ -14,6 +14,8 @@ import { GenerationOutput } from './GenerationOutput';
 import { PIPELINE_STEP_KEYS } from './lib/pipeline-steps';
 import type { TailorTarget } from './lib/tailor-target';
 import { NeedsReviewNotice } from './NeedsReviewNotice';
+import { ProjectsRestoredNotice } from './ProjectsRestoredNotice';
+import { WeakAnalysisNotice } from './WeakAnalysisNotice';
 
 /** How a TERMINAL staged run ended — the only states this panel ever shows
  *  (a busy session renders `GeneratingPanel` instead). */
@@ -117,6 +119,10 @@ interface Props {
    *  says the run needs reopening instead of implying an action available
    *  right here. */
   cold?: boolean;
+  /** Analysis fell back to keyword-matched requirements — a Review-panel note. */
+  weakAnalysis?: boolean;
+  /** The draft re-added the source résumé's Projects section — a Review-panel note. */
+  projectsRestored?: boolean;
   /** A start failure, or the terminal error text for `runState === 'error'`. */
   error?: string | null;
   stoppedReason?: string | null;
@@ -172,6 +178,8 @@ export function ResultsPanel({
   atsViewPath,
   runState,
   cold = false,
+  weakAnalysis = false,
+  projectsRestored = false,
   error,
   stoppedReason,
   runs = [],
@@ -192,12 +200,22 @@ export function ResultsPanel({
   // caveat banner instead of a claim it can't back up.
   const cleanFinish = runState === 'done' && (!suffix || suffix === 'done');
   const [runsOpen, setRunsOpen] = useState(false);
+  // Warnings fold into the toolbar's Review panel (count = chip). Errors and the
+  // cancelled hint are NOT here — they stay visible in the banner above.
+  const reviewNotices = [
+    ...(runState === 'needsReview'
+      ? [{ id: 'needsReview', node: <NeedsReviewNotice openClaims={openClaims} cold={cold} /> }]
+      : []),
+    ...(weakAnalysis ? [{ id: 'weakAnalysis', node: <WeakAnalysisNotice /> }] : []),
+    ...(projectsRestored ? [{ id: 'projectsRestored', node: <ProjectsRestoredNotice /> }] : []),
+  ];
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Status banner — visible without a click, unlike the quality badge
-          inside GenerationOutput, so needsReview/cancelled/error never hide
-          behind a small chip. Omitted on a clean finish (nothing to say). */}
+      {/* Status banner — the status tag, stopped reason, cancelled hint and the failed
+          alert stay visible without a click. The needsReview / weak-analysis /
+          projects-restored notice bodies live in GenerationOutput's Review panel
+          (needsReview opens it by default). Omitted on a clean finish. */}
       {showBanner && (
         <div className="flex shrink-0 flex-col gap-1.5 px-8 pt-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -210,7 +228,6 @@ export function ResultsPanel({
               </span>
             )}
           </div>
-          {runState === 'needsReview' && <NeedsReviewNotice openClaims={openClaims} cold={cold} />}
           {runState === 'cancelled' && (
             <p className="text-[11px] leading-relaxed text-foreground/50">
               {t('autopilot.apply.wizard.results.cancelledHint')}
@@ -291,33 +308,19 @@ export function ResultsPanel({
           jobUrl={jobUrl}
           resumeId={resumeId}
           jobAdSummary={jobAdSummary}
+          reviewNotices={reviewNotices}
+          onRegenerate={onRegenerate}
+          onShowRuns={runs.length > 0 ? () => setRunsOpen(true) : undefined}
         />
       </div>
 
-      <div className="flex shrink-0 items-center justify-between border-t border-[var(--border-clear)] px-8 py-4">
-        <div className="flex items-center gap-1.5">
-          <Button
-            variant="ghost"
-            onClick={onEditSettings}
-            className="gap-1.5 text-foreground/50 hover:text-foreground/80"
-          >
-            <Settings2 size={13} /> {t('autopilot.apply.wizard.results.edit')}
-          </Button>
-          {/* Run telemetry, behind a click — mirrors the quality badge's own
-              modal (QualityReportPanel/FabricationReview) instead of staying
-              permanently mounted chrome on every clean finish. */}
-          {runs.length > 0 && (
-            <Button
-              variant="ghost"
-              onClick={() => setRunsOpen(true)}
-              className="gap-1.5 text-foreground/50 hover:text-foreground/80"
-            >
-              <History size={13} /> {t('pipeline.runs.title')}
-            </Button>
-          )}
-        </div>
-        <Button variant="glass" onClick={onRegenerate} className="gap-1.5">
-          <RefreshCw size={13} /> {t('autopilot.apply.wizard.results.regenerate')}
+      <div className="flex shrink-0 items-center border-t border-[var(--border-clear)] px-8 py-4">
+        <Button
+          variant="ghost"
+          onClick={onEditSettings}
+          className="gap-1.5 text-foreground/70 hover:text-foreground/90"
+        >
+          <Settings2 size={13} /> {t('autopilot.apply.wizard.results.edit')}
         </Button>
       </div>
 

@@ -1,11 +1,12 @@
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { PipelineRunSummary } from '@ajh/shared/ipc';
 import type * as AjhTranslations from '@ajh/translations';
 
+import type { GenerationOutputProps } from './GenerationOutput/types';
 import { ResultsPanel } from './ResultsPanel';
 
 // Echo every key verbatim — no i18next runtime needed in jsdom. Only
@@ -16,10 +17,23 @@ vi.mock('@ajh/translations', async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-// The viewer itself is covered by GenerationOutput.test.tsx; here it is a marker
-// so the assertions are about ResultsPanel's own layout shape only.
+// The viewer itself is covered by GenerationOutput's own suites; here it is a stub
+// that renders the notices ResultsPanel hands it and records the props, so the
+// assertions are about ResultsPanel's own wiring (which notices, which actions).
+const output = vi.hoisted((): { props: Partial<GenerationOutputProps> } => ({ props: {} }));
 vi.mock('./GenerationOutput', () => ({
-  GenerationOutput: () => <div data-testid="generation-output-stub" />,
+  GenerationOutput: (props: typeof output.props) => {
+    output.props = props;
+    return (
+      <div data-testid="generation-output-stub">
+        {(props.reviewNotices ?? []).map((n) => (
+          <div key={n.id} data-testid={`notice-${n.id}`}>
+            {n.node}
+          </div>
+        ))}
+      </div>
+    );
+  },
 }));
 
 // The list itself is covered by PipelineRunsList.test.tsx; here it is a marker
@@ -115,26 +129,30 @@ describe('ResultsPanel layout', () => {
     expect(body?.className).toContain('flex-1');
   });
 
-  it('keeps the regenerate / edit-settings footer pinned below the body', () => {
+  it('keeps the edit-settings footer pinned below the body', () => {
     render(<ResultsPanel {...makeProps()} />);
 
     const footer = screen
-      .getByRole('button', { name: 'autopilot.apply.wizard.results.regenerate' })
+      .getByRole('button', { name: 'autopilot.apply.wizard.results.edit' })
       .closest('div');
     expect(footer).not.toBeNull();
     expect(footer?.className).toContain('shrink-0');
     expect(footer?.contains(screen.getByTestId('generation-output-stub'))).toBe(false);
   });
 
-  it('forwards the footer actions to their callbacks', () => {
+  it('forwards edit-settings from the footer and hands Regenerate to the actions menu', () => {
     const props = makeProps();
     render(<ResultsPanel {...props} />);
 
-    screen.getByRole('button', { name: 'autopilot.apply.wizard.results.regenerate' }).click();
     screen.getByRole('button', { name: 'autopilot.apply.wizard.results.edit' }).click();
-
-    expect(props.onRegenerate).toHaveBeenCalledTimes(1);
     expect(props.onEditSettings).toHaveBeenCalledTimes(1);
+
+    // Regenerate moved out of the footer into GenerationOutput's actions menu.
+    expect(
+      screen.queryByRole('button', { name: 'autopilot.apply.wizard.results.regenerate' })
+    ).not.toBeInTheDocument();
+    output.props.onRegenerate?.();
+    expect(props.onRegenerate).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -231,29 +249,64 @@ describe('ResultsPanel — status banner', () => {
   });
 });
 
-describe('ResultsPanel — run history (M1: behind a click, not permanently mounted)', () => {
-  it('renders nothing extra when there is no run history', () => {
+describe('ResultsPanel — run history (M1: behind an action, not permanently mounted)', () => {
+  it('offers no Runs action and mounts no list when there is no run history', () => {
     render(<ResultsPanel {...makeProps()} runs={[]} />);
-    expect(screen.queryByText('pipeline.runs.title')).not.toBeInTheDocument();
+    expect(output.props.onShowRuns).toBeUndefined();
     expect(screen.queryByTestId('pipeline-runs-list-stub')).not.toBeInTheDocument();
   });
 
-  it('shows a trigger button, not the list itself, when run history exists', () => {
+  it('offers the Runs action but keeps the list closed until it is used', () => {
     render(<ResultsPanel {...makeProps()} runs={[run()]} />);
-    expect(screen.getByRole('button', { name: 'pipeline.runs.title' })).toBeInTheDocument();
-    // The list is portalled by ModalShell but stays closed (empty) until clicked.
+    expect(output.props.onShowRuns).toBeTypeOf('function');
     expect(screen.queryByText('1 runs')).not.toBeInTheDocument();
   });
 
-  it('opens the run-history modal on click, and closes it again', async () => {
+  it('opens the run-history modal from the action, and closes it again', async () => {
     const user = userEvent.setup();
     render(<ResultsPanel {...makeProps()} runs={[run(), run({ runId: 'run-0' })]} />);
 
-    await user.click(screen.getByRole('button', { name: 'pipeline.runs.title' }));
+    act(() => {
+      output.props.onShowRuns?.();
+    });
     expect(screen.getByTestId('pipeline-runs-list-stub')).toHaveTextContent('2 runs');
 
     await user.click(screen.getByRole('button', { name: 'common.close' }));
     expect(screen.queryByTestId('pipeline-runs-list-stub')).not.toBeInTheDocument();
+  });
+});
+
+describe('ResultsPanel — review notices (folded into the toolbar chip)', () => {
+  const ids = () => (output.props.reviewNotices ?? []).map((n) => n.id);
+
+  it('has none on a clean run', () => {
+    render(<ResultsPanel {...makeProps()} />);
+    expect(ids()).toEqual([]);
+  });
+
+  it('collects every active warning: needs-review, weak analysis, projects restored', () => {
+    render(<ResultsPanel {...makeProps()} runState="needsReview" weakAnalysis projectsRestored />);
+    expect(ids()).toEqual(['needsReview', 'weakAnalysis', 'projectsRestored']);
+  });
+
+  it('counts only the notices that are active', () => {
+    render(<ResultsPanel {...makeProps()} runState="done" weakAnalysis />);
+    expect(ids()).toEqual(['weakAnalysis']);
+  });
+
+  it('keeps the failed alert and the cancelled hint OUT of the panel — they stay visible', () => {
+    const { rerender } = render(<ResultsPanel {...makeProps()} runState="error" error="Boom" />);
+    expect(ids()).toEqual([]);
+    expect(screen.getByRole('alert')).toHaveTextContent('Boom');
+
+    rerender(<ResultsPanel {...makeProps()} runState="cancelled" />);
+    expect(ids()).toEqual([]);
+    expect(screen.getByText('autopilot.apply.wizard.results.cancelledHint')).toBeInTheDocument();
+  });
+
+  it('still shows the needsReview status tag above the preview (the notice body moved)', () => {
+    render(<ResultsPanel {...makeProps()} runState="needsReview" />);
+    expect(screen.getByText('pipeline.status.needsReview')).toBeInTheDocument();
   });
 });
 

@@ -8,7 +8,13 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 
 import { TEST_IDS } from '@ajh/test-ids';
 
-import { ControlledWrapper, GenerationOutput, makeProps, resetHarness } from './harness';
+import {
+  ControlledWrapper,
+  GenerationOutput,
+  makeProps,
+  resetHarness,
+  startEditingSync,
+} from './harness';
 
 beforeEach(resetHarness);
 
@@ -20,8 +26,12 @@ describe('GenerationOutput', () => {
   // auto-commits via a ~700 ms debounce — no manual Save button.
 
   describe('Edit → debounce → preview flow', () => {
-    const renderControlled = (output: string) =>
+    // The editor replaces the preview only after Edit text — start there, then
+    // the editor's own preview slot still renders the committed text.
+    const renderControlled = (output: string) => {
       render(<ControlledWrapper {...makeProps({ activeOut: 'resume', output, editable: true })} />);
+      startEditingSync();
+    };
     /** Types into the (mock) editor — a synchronous `input` event inside `act`. */
     const typeText = (text: string) => {
       const editBox = screen.getByTestId(TEST_IDS.documents.editableInput);
@@ -134,6 +144,7 @@ describe('GenerationOutput', () => {
       }
 
       render(<TabSwitchWrapper />);
+      startEditingSync();
 
       // 1. Type on the resume tab — scheduleCommit('resume', 'Typed resume') fires.
       typeText('Typed resume');
@@ -147,7 +158,7 @@ describe('GenerationOutput', () => {
       // 3. Switch to cover tab before the 700 ms window — triggers flush().
       //    flush() must commit ('resume', 'Typed resume') — not ('cover', anything).
       void act(() => {
-        screen.getByRole('tab', { name: 'autopilot.apply.target.cover' }).click();
+        screen.getByRole('radio', { name: 'autopilot.apply.target.cover' }).click();
       });
 
       // 4. Advance past the original debounce window; the timer was cancelled by flush.
@@ -158,7 +169,7 @@ describe('GenerationOutput', () => {
 
       // 5. Switch BACK to resume to verify its committed value.
       void act(() => {
-        screen.getByRole('tab', { name: 'autopilot.apply.target.resume' }).click();
+        screen.getByRole('radio', { name: 'autopilot.apply.target.resume' }).click();
       });
 
       // Resume must show the typed value — committed by the flush at tab-switch time.
