@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { type Application, APPLICATION_STAGES } from '@ajh/shared';
@@ -11,6 +12,8 @@ interface BoardCardProps {
   /** Closed-column cards carry their own status, since the column hides it. */
   showStatus: boolean;
   dragging: boolean;
+  /** The deep-linked application: marked like the list row and scrolled into view. */
+  highlighted?: boolean;
   onMove: (status: string) => void;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -21,6 +24,7 @@ export function BoardCard({
   application,
   showStatus,
   dragging,
+  highlighted = false,
   onMove,
   onDragStart,
   onDragEnd,
@@ -28,6 +32,11 @@ export function BoardCard({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const title = application.title || t('applications.row.noTitle');
+
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (highlighted) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [highlighted]);
 
   const open = () => {
     void navigate({
@@ -39,7 +48,9 @@ export function BoardCard({
 
   return (
     <article
+      ref={ref}
       draggable
+      data-highlighted={highlighted ? 'true' : undefined}
       data-board-card={application.id}
       onDragStart={(e) => {
         // WebKit-based webviews refuse to start a drag without payload data.
@@ -50,7 +61,8 @@ export function BoardCard({
       onDragEnd={onDragEnd}
       className={cn(
         'surface-card flex cursor-grab items-start gap-2 rounded-xl px-3 py-2 transition-colors hover:bg-foreground/[0.03]',
-        dragging && 'opacity-50'
+        dragging && 'opacity-50',
+        highlighted && 'ring-2 ring-brand/60'
       )}
     >
       <div className="min-w-0 flex-1 space-y-1">

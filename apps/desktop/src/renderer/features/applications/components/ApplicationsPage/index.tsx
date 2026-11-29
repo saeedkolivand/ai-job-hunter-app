@@ -172,6 +172,17 @@ export function ApplicationsPage() {
     })).filter((s) => s.apps.length > 0);
   }, [filtered, activeStages, sort]);
 
+  // The board shows one merged Closed column, so sort the flattened input (a stable sort:
+  // funnel columns keep their per-stage order) rather than leave the sections' grouping.
+  const boardApps = useMemo(
+    () =>
+      sortApplications(
+        sections.flatMap((s) => s.apps),
+        sort
+      ),
+    [sections, sort]
+  );
+
   /** Clears BOTH filters — the escape hatch from an empty filtered result. */
   const showAll = () => setApplications({ stageGroup: null, filter: '' });
 
@@ -271,10 +282,7 @@ export function ApplicationsPage() {
 
         <div className="space-y-4 pt-4">
           {view === 'board' && !isLoading && !isError && sections.length > 0 && (
-            <ApplicationBoard
-              applications={sections.flatMap((s) => s.apps)}
-              highlightId={highlightId}
-            />
+            <ApplicationBoard applications={boardApps} highlightId={highlightId} />
           )}
           {view === 'list' &&
             sections.map(({ stage, apps }) => {

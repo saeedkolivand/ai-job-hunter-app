@@ -14,6 +14,7 @@ interface BoardColumnProps {
   collapsed?: boolean;
   onToggle?: () => void;
   draggingId: string | null;
+  highlightId?: string | null;
   isOver: boolean;
   onOver: (over: boolean) => void;
   onDropHere: () => void;
@@ -30,6 +31,7 @@ export function BoardColumn({
   collapsed,
   onToggle,
   draggingId,
+  highlightId,
   isOver,
   onOver,
   onDropHere,
@@ -87,6 +89,7 @@ export function BoardColumn({
               application={app}
               showStatus={collapsed !== undefined}
               dragging={draggingId === app.id}
+              highlighted={highlightId === app.id}
               onMove={(status) => onMove(app, status)}
               onDragStart={() => onDragStart(app.id)}
               onDragEnd={onDragEnd}

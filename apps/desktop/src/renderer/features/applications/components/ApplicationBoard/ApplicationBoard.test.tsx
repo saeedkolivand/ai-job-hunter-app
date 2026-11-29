@@ -273,3 +273,41 @@ describe('ApplicationBoard — deep-linked closed application', () => {
     expect(card('r1')).toBeNull();
   });
 });
+
+describe('ApplicationBoard — deep-link marker', () => {
+  it('marks the highlighted card like the list row and scrolls it into view', () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    view.rerender(<ApplicationBoard applications={APPS} highlightId="a1" />);
+    expect(card('a1')).toHaveClass('ring-2', 'ring-brand/60');
+    expect(card('a1')).toHaveAttribute('data-highlighted', 'true');
+    expect(card('s1')).not.toHaveClass('ring-2');
+    expect(scroll).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ApplicationBoard — concurrent moves', () => {
+  it('a failed move does not cancel another move’s pending focus handoff', async () => {
+    let failA: (e: Error) => void = () => {};
+    mockMutate
+      .mockImplementationOnce(
+        () =>
+          new Promise((_res, rej) => {
+            failA = rej;
+          })
+      )
+      .mockResolvedValueOnce({});
+    drag('s1', 'screening'); // A: pending, will fail
+    drag('a1', 'offer'); // B: succeeds, refetch still pending
+    await act(async () => {});
+    await act(async () => {
+      failA(new Error('A failed'));
+    });
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    const moved = APPS.map((a) => (a.id === 'a1' ? { ...a, status: 'offer' as const } : a));
+    view.rerender(<ApplicationBoard applications={moved} />);
+    expect(document.activeElement).toBe(
+      document.querySelector('[data-board-column="offer"] [data-board-card="a1"] [data-board-open]')
+    );
+  });
+});

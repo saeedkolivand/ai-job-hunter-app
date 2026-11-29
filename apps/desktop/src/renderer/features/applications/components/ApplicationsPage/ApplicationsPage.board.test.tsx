@@ -112,4 +112,25 @@ describe('ApplicationsPage — board view', () => {
     expect(boardCards()).toHaveLength(1);
     expect(document.querySelector('[data-board-card="a2"]')).not.toBeNull();
   });
+
+  it('sorts the merged Closed column by the active sort, not grouped by status', () => {
+    useSessionStore.setState((s) => ({
+      applications: { ...s.applications, view: 'board', sort: 'updated' },
+    }));
+    mockUseApplications.mockReturnValue({
+      data: [
+        makeApp({ id: 'r300', status: 'rejected', updatedAt: 300 }),
+        makeApp({ id: 'g200', status: 'ghosted', updatedAt: 200 }),
+        makeApp({ id: 'r100', status: 'rejected', updatedAt: 100 }),
+      ],
+      isLoading: false,
+      isError: false,
+    });
+    render(<ApplicationsPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'applications.board.toggleClosed' }));
+    const order = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-board-column="closed"] [data-board-card]')
+    ).map((el) => el.dataset.boardCard);
+    expect(order).toEqual(['r300', 'g200', 'r100']);
+  });
 });

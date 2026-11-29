@@ -81,10 +81,8 @@ export function ApplicationBoard({ applications, highlightId }: ApplicationBoard
     setStatus
       .mutateAsync({ id: app.id, status })
       .then(() => setFocusAfter({ id: app.id, status }))
-      .catch(() => {
-        setFocusAfter(null);
-        setStatusError(true);
-      });
+      // A failed move never installed a handoff, and must not clear a concurrent move's.
+      .catch(() => setStatusError(true));
   };
 
   const dropOn = (columnId: string) => {
@@ -99,6 +97,7 @@ export function ApplicationBoard({ applications, highlightId }: ApplicationBoard
     id,
     applications: columns.get(id) ?? [],
     draggingId,
+    highlightId,
     isOver: overColumn === id,
     onOver: (over: boolean) => setOverColumn((cur) => (over ? id : cur === id ? null : cur)),
     onDropHere: () => dropOn(id),
