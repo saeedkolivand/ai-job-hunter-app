@@ -167,16 +167,14 @@ export function neutralizeFenceTag(text: string, tagName: string): string {
   // Ignorables: whitespace, soft hyphen, zero-width space/joiners, word joiner, BOM.
   const z = '[\\s\\u00ad\\u200b-\\u200d\\u2060\\ufeff]*';
   const name = [...tagName].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(z);
-  // Opener/slash/closer accept full-width + small-form variants. The attribute
-  // run `[^<>…]*` also stops at an opener so a long run of unclosed `</tag `
-  // can't rescan to end-of-text from every start (quadratic). The slash group is
-  // `(?:slash Z*)?` (not `slash? Z*`) so no two adjacent quantifiers overlap.
-  const pattern = new RegExp(
-    `[<＜﹤]${z}(?:([/／])${z})?${name}(?![\\w-])[^<＜﹤>＞﹥]*[>＞﹥]`,
-    'gi'
-  );
+  // Only the opener + optional slash + name is rewritten, whatever follows it
+  // (attributes, `/>`, a stray `<`, or no `>` at all): once `<` is split from the
+  // name nothing after it can form the tag. Opener/slash accept full-width and
+  // small-form variants. Linear: `(?:slash Z*)?` (not `slash? Z*`) keeps
+  // adjacent quantifiers from overlapping.
+  const pattern = new RegExp(`[<＜﹤]${z}(?:([/／])${z})?${name}(?![\\w-])`, 'gi');
   return text.replace(pattern, (_match, slash: string | undefined) =>
-    slash ? `< /${tagName}>` : `< ${tagName}>`
+    slash ? `< /${tagName}` : `< ${tagName}`
   );
 }
 
