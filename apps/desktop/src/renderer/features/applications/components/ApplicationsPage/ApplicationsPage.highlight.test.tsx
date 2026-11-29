@@ -13,7 +13,7 @@
  *  - Fake timers control the 3.5 s flash-clear timeout.
  */
 
-import React from 'react';
+import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 
