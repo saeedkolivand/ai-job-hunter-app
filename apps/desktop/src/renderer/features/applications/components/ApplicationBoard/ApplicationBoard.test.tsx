@@ -193,4 +193,26 @@ describe('ApplicationBoard — keyboard "Move to"', () => {
     view.rerender(<ApplicationBoard applications={moved} />);
     expect(document.activeElement).toBe(document.body);
   });
+
+  it('survives a hostile record id (quote / bracket) in the post-move focus lookup', () => {
+    view.unmount();
+    mockMutate.mockImplementation((_vars, o) => o?.onSuccess?.());
+    const id = 'x"] [y';
+    const hostile = [makeApp({ id, status: 'applied', title: 'Hostile Role' })];
+    const v = render(<ApplicationBoard applications={hostile} />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'applications.board.moveToAria:Hostile Role' })
+    );
+    fireEvent.click(
+      screen.getByRole('menuitem', {
+        name: 'applications.board.moveToStage:applications.status.screening',
+      })
+    );
+    const moved = hostile.map((a) => ({ ...a, status: 'screening' as const }));
+    expect(() => v.rerender(<ApplicationBoard applications={moved} />)).not.toThrow();
+    const open = Array.from(document.querySelectorAll<HTMLElement>('[data-board-card]'))
+      .find((el) => el.dataset.boardCard === id)
+      ?.querySelector('[data-board-open]');
+    expect(document.activeElement).toBe(open);
+  });
 });

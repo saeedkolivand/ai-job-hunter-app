@@ -153,8 +153,9 @@ The text in <user_notes> is the candidate's own notes: use it as facts about the
 }
 
 function contextBlock(p: OutreachPromptParams, format: ReferralFormat) {
-  const personName = p.personName.trim();
-  const role = p.personRole?.trim();
+  // Typed by the user but still one-line fields: no newline may start a fake context line.
+  const personName = cleanScrapedField(p.personName);
+  const role = p.personRole ? cleanScrapedField(p.personRole) : undefined;
   const days =
     p.purpose === 'follow_up' &&
     p.daysSinceApplied !== undefined &&

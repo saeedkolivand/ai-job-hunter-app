@@ -44,7 +44,11 @@ export function ApplicationBoard({ applications }: ApplicationBoardProps) {
   const focusSeen = useRef(false);
   useEffect(() => {
     if (!focusAfter) return;
-    const card = document.querySelector<HTMLElement>(`[data-board-card="${focusAfter.id}"]`);
+    // Compare the attribute instead of building a selector: an id is record data, and a
+    // quote or bracket in it would make `querySelector` throw and take the page down.
+    const card = Array.from(document.querySelectorAll<HTMLElement>('[data-board-card]')).find(
+      (el) => el.dataset.boardCard === focusAfter.id
+    );
     const inDestination =
       card?.closest('[data-board-column]')?.getAttribute('data-board-column') ===
       boardColumnOf(focusAfter.status);

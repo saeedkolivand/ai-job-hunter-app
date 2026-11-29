@@ -21,6 +21,19 @@ describe('buildMailto', () => {
     );
   });
 
+  it('rejects control characters (NUL, DEL, U+0085) in the recipient and the subject', () => {
+    const nul = String.fromCharCode(0);
+    const nel = String.fromCharCode(0x85);
+    const del = String.fromCharCode(0x7f);
+    const body = '\n\nbody';
+    expect(buildMailto(`a@b.co${nul}`, `Subject: x${body}`)).toBeUndefined();
+    expect(buildMailto(`a${nel}@b.co`, `Subject: x${body}`)).toBeUndefined();
+    expect(buildMailto('a@b.co', `Subject: hi${nul}there${body}`)).toBeUndefined();
+    expect(buildMailto('a@b.co', `Subject: hi${nel}there${body}`)).toBeUndefined();
+    expect(buildMailto('a@b.co', `Subject: hi${del}${body}`)).toBeUndefined();
+    expect(buildMailto('a@b.co', `Subject: fine${body}`)).toBeDefined();
+  });
+
   it.each([
     ['no recipient', '  ', 'Subject: x\n\nbody'],
     ['no body', 'a@b.co', 'Subject: only a subject'],
