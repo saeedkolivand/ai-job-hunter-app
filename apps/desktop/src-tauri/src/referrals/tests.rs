@@ -328,3 +328,29 @@ fn import_and_sync_coerce_an_unknown_purpose_to_referral() {
     crate::data_store::SyncSection::upsert_record(&synced, "bad-1", &payload).unwrap();
     assert_eq!(synced.get("bad-1").unwrap().purpose, "referral");
 }
+
+#[test]
+fn save_returns_the_resolved_row_and_errors_when_it_cannot_be_read_back() {
+    let dir = TempDir::new().unwrap();
+    let store = ReferralStore::open(dir.path()).unwrap();
+    let mut rec = make_contact("ref-1", "https://acme.com/jobs/1");
+    rec.purpose = "thank_you".into();
+    store.save(&rec).unwrap();
+    rec.purpose = String::new(); // request omitted `purpose`
+    assert_eq!(store.save(&rec).unwrap().purpose, "thank_you");
+
+    // A row that vanishes right after the write: an error, and no duplicate row.
+    store
+        .conn
+        .lock()
+        .execute_batch(
+            "CREATE TRIGGER vanish AFTER INSERT ON referrals
+             BEGIN DELETE FROM referrals WHERE id = NEW.id; END;",
+        )
+        .unwrap();
+    let before = store.list().len();
+    assert!(store
+        .save(&make_contact("ref-2", "https://acme.com/jobs/2"))
+        .is_err());
+    assert_eq!(store.list().len(), before);
+}

@@ -112,15 +112,28 @@ pub fn eligible_descriptions<'a, 'h>(
         .collect()
 }
 
+/// A character the keyword tokenizer keeps inside a token (`documents::keywords`).
+fn is_word_char(c: char) -> bool {
+    c.is_alphanumeric() || matches!(c, '+' | '#' | '/')
+}
+
 /// The first [`MAX_GAP_AD_BYTES`] of `ad`, cut on a char boundary. Descriptions are
 /// attacker-controlled: without it one ad of distinct tokens would put every token in the
-/// aggregate map before the minimum-count filter.
+/// aggregate map before the minimum-count filter. A cut that lands inside a word drops that
+/// trailing partial word (`Kuber` from `Kubernetes` would surface as a fake keyword).
 fn clamp_ad(ad: &str) -> &str {
-    let mut end = ad.len().min(MAX_GAP_AD_BYTES);
+    if ad.len() <= MAX_GAP_AD_BYTES {
+        return ad;
+    }
+    let mut end = MAX_GAP_AD_BYTES;
     while !ad.is_char_boundary(end) {
         end -= 1;
     }
-    &ad[..end]
+    let cut = &ad[..end];
+    if ad[end..].chars().next().is_some_and(is_word_char) {
+        return cut.trim_end_matches(is_word_char);
+    }
+    cut
 }
 
 /// The skill gaps of `resume` over `descriptions` (see the module doc).
@@ -140,10 +153,11 @@ pub fn skill_gaps(descriptions: &[&str], resume: Option<GapResume<'_>>) -> Skill
     }
 
     let mut resume_by_lang: HashMap<(&'static str, bool), HashSet<String>> = HashMap::new();
-    // Readable keyword -> ads missing it. Keyed by the readable form, not the stem: ads in
-    // different languages stem the same word differently (or not at all when unaligned), and
-    // each must land in one bucket.
-    let mut missing: HashMap<String, u32> = HashMap::new();
+    // Identity the comparison used (aligned flag, stem or raw token) -> ads missing it, with
+    // how often each readable form of it appeared. Counting by identity keeps `developer` and
+    // `developers` (one stem) together; the labels are merged afterwards so a word from ads
+    // in different languages (stem vs raw token) still lands under one keyword.
+    let mut missing: HashMap<(bool, String), (u32, HashMap<String, u32>)> = HashMap::new();
     for jd in descriptions {
         let stemmer = make_stemmer(jd);
         let aligned = languages_align(jd, resume.locale);
@@ -165,18 +179,31 @@ pub fn skill_gaps(descriptions: &[&str], resume: Option<GapResume<'_>>) -> Skill
                     keywords_normalized(resume.text)
                 }
             });
-        // A set, so an ad counts once per readable keyword.
-        let ad_gaps: HashSet<&String> = job_kw
-            .difference(resume_kw)
-            .map(|stem| display.get(stem).unwrap_or(stem))
-            .filter(|readable| readable.len() <= MAX_GAP_KEYWORD_BYTES)
-            .collect();
-        for readable in ad_gaps {
-            *missing.entry(readable.clone()).or_insert(0) += 1;
+        // `job_kw` is a set, so an ad counts once per identity.
+        for stem in job_kw.difference(resume_kw) {
+            let readable = display.get(stem).unwrap_or(stem);
+            if readable.len() > MAX_GAP_KEYWORD_BYTES {
+                continue;
+            }
+            let (count, labels) = missing.entry((aligned, stem.clone())).or_default();
+            *count += 1;
+            *labels.entry(readable.clone()).or_insert(0) += 1;
+        }
+    }
+    // One stable label per identity (most frequent form, ties alphabetical), then identities
+    // sharing a label are summed.
+    let mut by_label: HashMap<String, u32> = HashMap::new();
+    for (count, labels) in missing.into_values() {
+        let label = labels
+            .into_iter()
+            .max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)))
+            .map(|(label, _)| label);
+        if let Some(label) = label {
+            *by_label.entry(label).or_insert(0) += count;
         }
     }
 
-    let mut gaps: Vec<SkillGap> = missing
+    let mut gaps: Vec<SkillGap> = by_label
         .into_iter()
         .filter(|(_, count)| *count >= MIN_GAP_ADS)
         .map(|(keyword, count)| SkillGap { keyword, count })

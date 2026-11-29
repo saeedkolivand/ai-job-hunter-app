@@ -71,10 +71,8 @@ pub async fn referrals_upsert(app: AppHandle, req: ReferralUpsertRequest) -> Val
         updated_at: now,
     };
 
-    match store.upsert(&rec) {
-        // Re-read so the reply carries the resolved purpose, not the request's blank.
-        Ok(()) => serde_json::to_value(store.get(&rec.id).unwrap_or(rec))
-            .unwrap_or(json!({ "error": "serialize failed" })),
+    match store.save(&rec) {
+        Ok(saved) => serde_json::to_value(saved).unwrap_or(json!({ "error": "serialize failed" })),
         Err(e) => json!({ "error": e }),
     }
 }

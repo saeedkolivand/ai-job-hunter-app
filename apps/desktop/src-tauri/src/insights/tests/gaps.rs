@@ -288,3 +288,29 @@ fn only_the_first_bytes_of_an_ad_contribute_keywords() {
     // Only after the cap, in every ad: must not be counted.
     assert_eq!(count_of(&gaps, "terraform"), None);
 }
+
+#[test]
+fn a_cut_inside_a_word_drops_the_partial_word_but_a_boundary_cut_keeps_it() {
+    let filler = "a ".repeat(MAX_GAP_AD_BYTES / 2 - 2);
+    // The cap lands inside "Kubernetes" (4 bytes of it fit after the filler).
+    let mid_word = format!("{filler}Kubernetes ops");
+    let apps = vec![app("a", "rejected", Some(NOW - 5 * DAY), &mid_word)];
+    let ad = eligible_descriptions(&apps, |_| Some(&[][..]), NOW)[0];
+    assert!(ad.len() <= MAX_GAP_AD_BYTES);
+    assert!(!ad.contains("Kube"), "partial word kept");
+    // The cap lands exactly after a whole word: nothing is dropped.
+    let whole = format!("{filler}Kube ops");
+    let apps = vec![app("b", "rejected", Some(NOW - 5 * DAY), &whole)];
+    let ad = eligible_descriptions(&apps, |_| Some(&[][..]), NOW)[0];
+    assert!(ad.ends_with("Kube"));
+}
+
+#[test]
+fn inflections_of_one_stem_are_one_keyword_with_their_ads_summed() {
+    let mut jds = vec!["Hiring a developer to ship Terraform services."; 2];
+    jds.extend(vec!["Hiring developers to ship Terraform services."; 3]);
+    let gaps = gaps_of(&jds, "Wrote COBOL.");
+    // 2 + 3 ads, labelled by the most frequent form; neither form is listed on its own.
+    assert_eq!(count_of(&gaps, "developers"), Some(5));
+    assert_eq!(count_of(&gaps, "developer"), None);
+}

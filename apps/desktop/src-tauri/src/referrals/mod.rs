@@ -222,6 +222,15 @@ impl ReferralStore {
         .ok()
     }
 
+    /// [`ReferralStore::upsert`], then the stored row (so the caller sees the resolved
+    /// `purpose` and `created_at`). A row that cannot be read back is an error, not a
+    /// guess: the write already happened under a known id, so a retry upserts the same row.
+    pub fn save(&self, rec: &ReferralContact) -> AppResult<ReferralContact> {
+        self.upsert(rec)?;
+        self.get(&rec.id)
+            .ok_or_else(|| "referral saved but could not be read back".into())
+    }
+
     pub fn remove(&self, id: &str) -> AppResult<()> {
         let conn = self.conn.lock();
         conn.execute("DELETE FROM referrals WHERE id = ?1", params![id])
