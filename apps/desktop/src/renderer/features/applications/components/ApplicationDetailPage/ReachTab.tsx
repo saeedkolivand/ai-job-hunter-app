@@ -4,7 +4,7 @@ import { useTranslation } from '@ajh/translations';
 import {
   OutreachModal,
   ReferralModal,
-} from '@/features/documents/components/TailorFlow/assistants';
+} from '@/components/assistants';
 
 import { useDetailAssistantInputs } from './application-job';
 import { ApplyByEmailTab } from './ApplyByEmailTab';

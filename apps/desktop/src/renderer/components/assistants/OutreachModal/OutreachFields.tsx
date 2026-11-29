@@ -1,7 +1,7 @@
 import { useTranslation } from '@ajh/translations';
 import { Input, TextArea } from '@ajh/ui';
 
-import { WizardField } from '../WizardField';
+import { WizardField } from '@/components/generation/WizardField';
 
 export interface OutreachFieldValues {
   personName: string;

@@ -1,6 +1,6 @@
 import type { AiGenerationRecord, Application, AutopilotFoundJob } from '@ajh/shared';
 
-import { useJobDescription } from '@/features/documents/components/TailorFlow/useJobDescription';
+import { useJobDescription } from '@/components/assistants';
 import { useDefaultResumeId } from '@/hooks/useDefaultResumeId';
 import { useActiveModelCapabilities, useDocumentText } from '@/services';
 import { useSessionStore } from '@/store/session-store';

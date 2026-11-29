@@ -1,11 +1,11 @@
 import type { AiGenerationRecord, Application } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 
-import { useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
 import {
   ApplicationQuestionsModal,
   useApplicationAnswers,
-} from '@/features/documents/components/TailorFlow/assistants';
+} from '@/components/assistants';
+import { useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
 
 import { useDetailAssistantInputs } from './application-job';
 import { BriefTab } from './BriefTab';
