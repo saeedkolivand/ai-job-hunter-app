@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.165.1](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.165.0...v0.165.1) (2026-11-29)
+
+### 🎨 UI/UX
+
+* application page opens on an overview with one next step ([#1597](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1597)) ([78034b8](https://github.com/saeedkolivand/ai-job-hunter-app/commit/78034b8996a9bdea2ca7cbd3a39e173be456e19d))
+* calmer insights page with one takeaway and details behind disclosures ([#1596](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1596)) ([ae207a8](https://github.com/saeedkolivand/ai-job-hunter-app/commit/ae207a870ccbf757846eb5ad283114875e5e4ca6))
+* tailored results open on the preview with details behind toggles ([#1598](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1598)) ([05c93f0](https://github.com/saeedkolivand/ai-job-hunter-app/commit/05c93f0c16d9f6dd32560fcbe94e09607ca55422))
+
+### ♻️ Refactors
+
+* move the shared assistant modals out of features/documents ([#1600](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1600)) ([04a5e53](https://github.com/saeedkolivand/ai-job-hunter-app/commit/04a5e531d20a16a0674e25e58d57ea386a923bcd)), closes [#1597](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1597) [#1599](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1599)
+
 ## [0.165.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.164.1...v0.165.0) (2026-11-29)
 
 ### ✨ Features
