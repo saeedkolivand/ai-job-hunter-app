@@ -5,7 +5,7 @@
  * Tests import the component ONLY from here — never from '../GenerationOutput' directly — so the
  * mocks are registered before it loads regardless of import sorting.
  */
-import React, { useState } from 'react';
+import { type HTMLAttributes, type ReactNode, useState } from 'react';
 import { type Mock, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
@@ -40,7 +40,7 @@ vi.mock('@/components/ui/ExternalLink', () => ({
     href,
     children,
     ...rest
-  }: { href: string; children: React.ReactNode } & React.HTMLAttributes<HTMLAnchorElement>) => (
+  }: { href: string; children: ReactNode } & HTMLAttributes<HTMLAnchorElement>) => (
     <a href={href} {...rest}>
       {children}
     </a>
@@ -90,7 +90,7 @@ vi.mock('@/components/generation/EditableOutput', () => ({
     onChange?: (v: string) => void;
     onBlur?: () => void;
     isPending?: boolean;
-    previewSlot?: React.ReactNode;
+    previewSlot?: ReactNode;
   }) => (
     <div data-testid={TEST_IDS.documents.editableOutput}>
       {value}

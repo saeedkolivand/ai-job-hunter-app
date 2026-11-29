@@ -16,7 +16,6 @@
  *  - noUncheckedIndexedAccess: all array accesses are guarded.
  */
 
-import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 

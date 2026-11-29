@@ -27,7 +27,6 @@
  *  5. mousedown  button:2 detail:2 (right-click)        → toggleMaximize NOT called
  *                                                          (button !== 0 guard).
  */
-import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

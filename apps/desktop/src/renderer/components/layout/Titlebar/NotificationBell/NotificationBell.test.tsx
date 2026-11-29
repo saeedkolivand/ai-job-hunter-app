@@ -19,7 +19,6 @@
  *  - Mark-all-read / Clear-all: call their mutations; mark-all disabled when 0 unread.
  *  - XSS guard: title/body rendered as text, not injected HTML.
  */
-import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
