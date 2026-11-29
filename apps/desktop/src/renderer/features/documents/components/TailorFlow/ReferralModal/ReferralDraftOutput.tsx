@@ -121,7 +121,8 @@ export function ReferralDraftOutput({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
-                  onImprove(improveInstruction);
+                  // Same predicate as the Apply button: a disabled action is not reachable by Enter.
+                  if (gen.canGenerate && improveInstruction.trim()) onImprove(improveInstruction);
                 }
               }}
             />

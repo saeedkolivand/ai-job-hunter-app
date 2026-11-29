@@ -11,6 +11,7 @@ import type * as AjhUi from '@ajh/ui';
 import { OutreachModal } from './index';
 import {
   mockGenerateOutreach,
+  mockGenerateOutreachImprove,
   mockUpsertMutate,
   resetOutreachMocks,
   row,
@@ -188,6 +189,28 @@ describe('OutreachModal — generate and save', () => {
     });
     expect(screen.getByPlaceholderText('autopilot.outreach.personNamePlaceholder')).toBeDisabled();
     expect(screen.getByRole('button', { name: /autopilot\.referral\.generate/ })).toBeDisabled();
+  });
+
+  it('Enter in the improve box does nothing while a save is pending, and works afterwards', async () => {
+    open();
+    await draftFor('Rita');
+    const box = screen.getByLabelText('autopilot.referral.improveInstruction');
+    fireEvent.change(box, { target: { value: 'warmer' } });
+    stub.pending = true;
+    fireEvent.change(screen.getByPlaceholderText('autopilot.outreach.notesPlaceholder'), {
+      target: { value: 'x' },
+    });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(mockGenerateOutreachImprove).not.toHaveBeenCalled();
+
+    stub.pending = false;
+    fireEvent.change(screen.getByPlaceholderText('autopilot.outreach.notesPlaceholder'), {
+      target: { value: 'xy' },
+    });
+    fireEvent.keyDown(screen.getByLabelText('autopilot.referral.improveInstruction'), {
+      key: 'Enter',
+    });
+    expect(mockGenerateOutreachImprove).toHaveBeenCalledTimes(1);
   });
 
   it('passes the job description to the draft', async () => {

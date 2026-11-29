@@ -167,7 +167,8 @@ export function OutreachModal({ job, resume, appliedAt, jobDesc, onClose }: Prop
 
   const submitImprove = (instruction: string) => {
     const trimmed = instruction.trim();
-    if (!trimmed) return;
+    // A pending save's onSuccess reset would discard a rewrite started now.
+    if (!trimmed || saving) return;
     void gen.improve(trimmed);
     setImproveInstruction('');
   };
