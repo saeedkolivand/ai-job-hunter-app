@@ -1,48 +1,54 @@
 import { Info } from 'lucide-react';
-import { useId } from 'react';
 
 import type { InsightsVolumeNudge } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 
+import { Disclosure } from './Disclosure';
+
 /**
- * Calm heads-up about application volume. Plain labelled content, not a live
- * region: it is inserted already filled, so nothing would announce it. Not
- * dismissable, nothing persisted, never blocks anything. The advice is the takeaway.
+ * Calm heads-up about application volume: one line, details behind a toggle. Plain
+ * content, not a live region (it is inserted already filled). Not dismissable,
+ * nothing persisted, never blocks anything.
  */
 export function VolumeNudge({ nudge }: { nudge: InsightsVolumeNudge }) {
   const { t } = useTranslation();
-  const headingId = useId();
+  const untailored = nudge.triggers.includes('untailored');
+  const counts = {
+    applications: nudge.applications,
+    hours: nudge.windowHours,
+    untailored: nudge.untailored,
+  };
+  const line = t(untailored ? 'insights.nudge.lineUntailored' : 'insights.nudge.line', counts);
   return (
     <section
-      aria-labelledby={headingId}
-      className="flex items-start gap-3 rounded-xl border border-[var(--border-clear)] bg-brand/5 px-4 py-3"
+      aria-label={line}
+      className="space-y-1 rounded-xl border border-[var(--border-clear)] bg-brand/5 px-4 py-3"
     >
-      <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-brand-soft" />
-      <div className="min-w-0 space-y-1 text-[12px] text-foreground/70">
-        <h2 id={headingId} className="text-[12px] font-semibold text-foreground/85">
-          {t('insights.nudge.title', {
-            applications: nudge.applications,
-            hours: nudge.windowHours,
-          })}
-        </h2>
-        {nudge.triggers.includes('untailored') && (
-          <p>
-            {t('insights.nudge.untailored', {
-              untailored: nudge.untailored,
-              applications: nudge.applications,
-            })}
-          </p>
-        )}
-        {nudge.triggers.includes('nearCopyLetters') && (
-          <p>
-            {t('insights.nudge.nearCopy', {
-              nearCopy: nudge.nearCopyLetters,
-              letters: nudge.letters,
-            })}
-          </p>
-        )}
-        <p className="pt-1 text-[13px] text-foreground/85">{t('insights.nudge.advice')}</p>
-      </div>
+      <p className="flex items-center gap-2 text-sm font-medium text-foreground/85">
+        <Info size={16} aria-hidden="true" className="shrink-0 text-brand-soft" />
+        {line}
+      </p>
+      <Disclosure label={t('insights.nudge.why')}>
+        <div className="space-y-1 text-[12px] text-foreground/70">
+          {untailored && (
+            <p>
+              {t('insights.nudge.untailored', {
+                untailored: nudge.untailored,
+                applications: nudge.applications,
+              })}
+            </p>
+          )}
+          {nudge.triggers.includes('nearCopyLetters') && (
+            <p>
+              {t('insights.nudge.nearCopy', {
+                nearCopy: nudge.nearCopyLetters,
+                letters: nudge.letters,
+              })}
+            </p>
+          )}
+          <p className="pt-1 text-[13px] text-foreground/85">{t('insights.nudge.advice')}</p>
+        </div>
+      </Disclosure>
     </section>
   );
 }

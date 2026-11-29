@@ -1,5 +1,6 @@
 import { TrendingUp } from 'lucide-react';
 
+import type { InsightsOutcomeGroup } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 import { CardSkeleton, EmptyState, ErrorState, RefreshButton } from '@ajh/ui';
 
@@ -7,11 +8,23 @@ import { PageShell } from '@/components/layout/PageShell';
 import { useFormatRelativeTime } from '@/hooks/use-format-relative-time';
 import { useInsightsOutcomes } from '@/services';
 
-import { DIMENSIONS, groupsOf, headlineOf } from '../../lib/insights';
-import { DimensionSection } from './DimensionSection';
+import { headlineOf } from '../../lib/insights';
+import { takeawayOf } from '../../lib/takeaway';
+import { Breakdowns } from './Breakdowns';
 import { Headline } from './Headline';
 import { SkillGaps } from './SkillGaps';
+import { SummaryCards } from './SummaryCards';
 import { VolumeNudge } from './VolumeNudge';
+
+function Insights({ groups }: { groups: InsightsOutcomeGroup[] }) {
+  const { takeaway, rest } = takeawayOf(groups);
+  return (
+    <>
+      <Headline headline={headlineOf(groups)} takeaway={takeaway} />
+      <SummaryCards items={rest.slice(0, 3)} />
+    </>
+  );
+}
 
 function InsightsPage() {
   const { t } = useTranslation();
@@ -20,13 +33,19 @@ function InsightsPage() {
   const refresh = () => void refetch();
 
   return (
-    <PageShell title={t('insights.title')} subtitle={t('insights.subtitle')}>
+    <PageShell
+      title={t('insights.title')}
+      subtitle={
+        data ? t('insights.updated', { time: formatRelative(data.generatedAt) }) : undefined
+      }
+      actions={
+        data ? (
+          <RefreshButton onRefresh={refresh}>{t('insights.refresh')}</RefreshButton>
+        ) : undefined
+      }
+    >
       {data ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3 text-[12px] text-foreground/70">
-            <span>{t('insights.updated', { time: formatRelative(data.generatedAt) })}</span>
-            <RefreshButton onRefresh={refresh}>{t('insights.refresh')}</RefreshButton>
-          </div>
+        <div className="space-y-5">
           {isError && (
             <p role="status" className="text-[12px] text-foreground/80">
               {t('insights.stale')}
@@ -40,17 +59,10 @@ function InsightsPage() {
               description={t('insights.empty.description')}
             />
           ) : (
-            <>
-              <Headline headline={headlineOf(data.groups)} />
-              {DIMENSIONS.map((dimension) => {
-                const groups = groupsOf(data.groups, dimension);
-                return groups.length > 0 ? (
-                  <DimensionSection key={dimension} dimension={dimension} groups={groups} />
-                ) : null;
-              })}
-            </>
+            <Insights groups={data.groups} />
           )}
           <SkillGaps skillGaps={data.skillGaps} />
+          {data.groups.length > 0 && <Breakdowns groups={data.groups} />}
         </div>
       ) : isLoading ? (
         <div className="space-y-3">
