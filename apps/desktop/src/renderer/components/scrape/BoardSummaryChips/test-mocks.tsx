@@ -9,7 +9,7 @@
  * factory never awaits a module that itself imports the mocked package.
  */
 
-import React from 'react';
+import type React from 'react';
 
 export function translationsMock() {
   return {

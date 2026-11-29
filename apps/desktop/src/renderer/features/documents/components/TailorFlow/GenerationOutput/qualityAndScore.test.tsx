@@ -2,7 +2,6 @@
  * GenerationOutput — quality badge (seeded report + staleness) and the résumé Score strip.
  * Mocks, props builder and helpers live in `harness.tsx` (see its header).
  */
-import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

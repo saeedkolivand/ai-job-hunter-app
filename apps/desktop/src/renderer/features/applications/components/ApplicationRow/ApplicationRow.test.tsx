@@ -18,7 +18,7 @@
  * the critical guard from commit 38290332.
  */
 
-import React from 'react';
+import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
