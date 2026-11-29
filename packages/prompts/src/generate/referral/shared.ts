@@ -23,12 +23,19 @@ export const MAX_INSTRUCTION_CHARS = 1000;
 /** Cap on a scraped single-line field (company / job title) interpolated into a prompt. */
 export const MAX_SCRAPED_FIELD_CHARS = 200;
 
-/** A scraped one-line field: newlines collapsed to spaces, trimmed, bounded. Plain input is unchanged. */
+/** A scraped one-line field: every whitespace run (newlines, \v, \f, U+2028/9) collapsed to spaces, trimmed, bounded. Plain input is unchanged. */
 export function cleanScrapedField(value: string): string {
-  return value
-    .replace(/\s*[\r\n]+\s*/g, ' ')
-    .trim()
-    .slice(0, MAX_SCRAPED_FIELD_CHARS);
+  return value.replace(/\s+/g, ' ').trim().slice(0, MAX_SCRAPED_FIELD_CHARS);
+}
+
+/**
+ * The effective body cap: a connection note can never exceed LinkedIn's cap,
+ * whatever the caller passes; other formats take the caller's cap unchanged.
+ */
+export function connectionNoteLimit(format: string, charLimit?: number): number | undefined {
+  return format === 'connection_note'
+    ? Math.min(charLimit ?? CONNECTION_NOTE_LIMIT, CONNECTION_NOTE_LIMIT)
+    : charLimit;
 }
 
 /** The résumé body with any forged `<candidate_resume>` tag defused so it cannot close the fence. */

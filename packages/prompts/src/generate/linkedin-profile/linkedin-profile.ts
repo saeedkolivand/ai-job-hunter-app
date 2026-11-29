@@ -52,7 +52,7 @@ ABSOLUTE RULES (never break these):
 4. Write in the same language as the résumé. Keep the section markers below in English exactly as written.
 5. Hard length limits (LinkedIn platform limits, not style): the headline is at most ${LINKEDIN_HEADLINE_LIMIT} characters, the About section at most ${LINKEDIN_ABOUT_LIMIT} characters. Count and stay under them.
 6. First person for the About section, no buzzword filler, no emoji, no hashtags.
-7. Output EXACTLY the format below. No preamble, no commentary, no markdown headings.
+7. Output EXACTLY the format below. No preamble, no commentary, no bold, no markdown (write each marker as plain text exactly as shown, in capitals).
 
 OUTPUT FORMAT:
 ${LINKEDIN_MARKERS.headline}
@@ -115,13 +115,20 @@ export interface ParsedLinkedInProfile {
 /** Cut `text` to `limit` chars at a word boundary (hard cut if there is none). */
 function trimToLimit(text: string, limit: number): { text: string; trimmed: boolean } {
   if (text.length <= limit) return { text, trimmed: false };
-  const cut = text.slice(0, limit);
+  let cut = text.slice(0, limit);
+  // The next char is whitespace: the cut already ends on a whole word.
+  if (/\s/.test(text.charAt(limit))) return { text: cut.trimEnd(), trimmed: true };
   const lastSpace = cut.search(/\s\S*$/);
-  const base = lastSpace > 0 ? cut.slice(0, lastSpace) : cut;
-  return { text: base.trimEnd(), trimmed: true };
+  if (lastSpace > 0) return { text: cut.slice(0, lastSpace).trimEnd(), trimmed: true };
+  // Hard cut: never leave half of a surrogate pair at the end.
+  if (/[\ud800-\udbff]$/.test(cut)) cut = cut.slice(0, -1);
+  return { text: cut.trimEnd(), trimmed: true };
 }
 
 const BULLET = /^\s*(?:[-*•]|\d+[.)])\s+/;
+// A marker only counts in its exact uppercase form at the start of a line, after
+// stray markdown (`**`, `__`, `#`) and with an ASCII or full-width colon.
+const MARKER = /^[\s*_#]*(HEADLINE|ABOUT|ROLE)[*_]*[:：][*_]*\s*(.*)$/;
 
 /**
  * Split the model output into headline / About / roles. Lenient: a missing
@@ -136,23 +143,32 @@ export function parseLinkedInProfile(raw: string): ParsedLinkedInProfile {
 
   for (const line of raw.split(/\r?\n/)) {
     const trimmed = line.trim();
-    const upper = trimmed.toUpperCase();
-    if (upper.startsWith(LINKEDIN_MARKERS.headline)) {
-      section = 'headline';
-      headline.push(trimmed.slice(LINKEDIN_MARKERS.headline.length));
-    } else if (upper.startsWith(LINKEDIN_MARKERS.about)) {
-      section = 'about';
-      about.push(trimmed.slice(LINKEDIN_MARKERS.about.length));
-    } else if (upper.startsWith(LINKEDIN_MARKERS.role)) {
-      section = 'role';
-      roles.push({ title: trimmed.slice(LINKEDIN_MARKERS.role.length).trim(), bullets: [] });
+    const marker = MARKER.exec(line);
+    if (marker) {
+      const rest = (marker[2] ?? '').replace(/[*_]+$/, '').trim();
+      if (marker[1] === 'HEADLINE') {
+        section = 'headline';
+        headline.push(rest);
+      } else if (marker[1] === 'ABOUT') {
+        section = 'about';
+        about.push(rest);
+      } else {
+        section = 'role';
+        roles.push({ title: rest, bullets: [] });
+      }
     } else if (section === 'headline') {
       headline.push(trimmed);
     } else if (section === 'about') {
       about.push(line.trimEnd());
     } else if (section === 'role' && trimmed) {
-      const bullet = trimmed.replace(BULLET, '').trim();
-      if (bullet) roles[roles.length - 1]?.bullets.push(bullet);
+      const last = roles[roles.length - 1];
+      if (BULLET.test(line)) {
+        const bullet = trimmed.replace(BULLET, '').trim();
+        if (bullet) last?.bullets.push(bullet);
+      } else if (/^\s/.test(line) && last && last.bullets.length) {
+        // An indented non-bullet line wraps the previous bullet; other chatter is dropped.
+        last.bullets[last.bullets.length - 1] += ` ${trimmed}`;
+      }
     }
   }
 

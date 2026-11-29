@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from '@ajh/translations';
 import { Button, TextArea } from '@ajh/ui';
@@ -23,17 +23,27 @@ export function CurrentProfileField({ value, onChange }: Props) {
   const [showUrl, setShowUrl] = useState(false);
   const [url, setUrl] = useState('');
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [kept, setKept] = useState(false);
+  // Latest box value, readable after an await (the closure's `value` is stale by then).
+  const latest = useRef(value);
+  useEffect(() => {
+    latest.current = value;
+  }, [value]);
 
   const fetchProfile = async () => {
     if (!isSupportedProfileUrl(url) || profileImport.isPending) return;
     setFetchError(null);
+    setKept(false);
+    const startValue = latest.current;
     try {
       const result = await profileImport.mutateAsync(url.trim());
       if ('error' in result) {
         setFetchError(result.error);
         return;
       }
-      onChange(result.text);
+      // Never overwrite text the user typed or pasted while the fetch was in flight.
+      if (latest.current === startValue) onChange(result.text);
+      else setKept(true);
       setShowUrl(false);
       setUrl('');
     } catch {
@@ -71,6 +81,11 @@ export function CurrentProfileField({ value, onChange }: Props) {
         isPending={profileImport.isPending}
         isValid={isSupportedProfileUrl(url)}
       />
+      {kept && (
+        <p role="status" className="text-xs text-foreground/60">
+          {t('build.linkedin.fetchKept')}
+        </p>
+      )}
       {fetchError && (
         <p role="alert" className="text-xs text-red-300/90">
           {t('build.linkedin.fetchError', { error: fetchError })}

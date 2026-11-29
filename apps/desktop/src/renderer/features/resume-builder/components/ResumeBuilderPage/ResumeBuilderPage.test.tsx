@@ -8,7 +8,9 @@ import { ResumeBuilderPage } from './index';
 
 // ── Module stubs ──────────────────────────────────────────────────────────────
 
-vi.mock('../LinkedInProfileCard', () => ({ LinkedInProfileCard: () => null }));
+vi.mock('../LinkedInProfileCard', () => ({
+  LinkedInProfileCard: () => <div data-testid="linkedin-card-stub" />,
+}));
 
 vi.mock('@ajh/translations', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -91,5 +93,12 @@ describe('ResumeBuilderPage — template reset gate', () => {
     render(<ResumeBuilderPage />);
     await user.click(screen.getByRole('button', { name: 'select-atelier' }));
     expect(mockSetResumeBuilder).toHaveBeenCalledWith({ templateId: 'atelier' });
+  });
+});
+
+describe('ResumeBuilderPage — LinkedIn profile card', () => {
+  it('mounts the LinkedIn profile card', () => {
+    render(<ResumeBuilderPage />);
+    expect(screen.getByTestId('linkedin-card-stub')).toBeInTheDocument();
   });
 });

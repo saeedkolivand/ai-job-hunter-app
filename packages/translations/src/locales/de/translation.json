@@ -47,6 +47,10 @@
   },
   "build": {
     "linkedin": {
+      "copyLabel": "{{section}} kopieren",
+      "copyFailed": "Kopieren in die Zwischenablage nicht möglich.",
+      "rawLabel": "Antwort des Modells (konnte nicht in Abschnitte geteilt werden)",
+      "fetchKept": "Ihr eigener Text wurde beibehalten; das abgerufene Profil wurde nicht übernommen.",
       "title": "LinkedIn-Profil",
       "subtitle": "Schlägt Headline, „Über mich“ und Stichpunkte je Station für Ihr eigenes LinkedIn-Profil vor, basierend auf Ihrem Standard-Lebenslauf. Nichts wird an LinkedIn gesendet; kopieren Sie, was Ihnen gefällt.",
       "noResume": "Legen Sie zuerst einen Standard-Lebenslauf fest. Die Vorschläge basieren darauf.",

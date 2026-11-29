@@ -21,6 +21,7 @@ import {
   buildContract,
   cleanScrapedField,
   CONNECTION_NOTE_LIMIT,
+  connectionNoteLimit,
   fenceResumeBody,
   hardCapClause,
   MAX_DRAFT_CHARS,
@@ -162,10 +163,7 @@ function contextBlock(p: OutreachPromptParams, format: ReferralFormat) {
       ? `\nThe candidate applied ${Math.floor(p.daysSinceApplied)} day(s) ago.`
       : '';
   // A connection note can never exceed LinkedIn's cap, whatever the caller passes.
-  const limit =
-    format === 'connection_note'
-      ? Math.min(p.charLimit ?? CONNECTION_NOTE_LIMIT, CONNECTION_NOTE_LIMIT)
-      : p.charLimit;
+  const limit = connectionNoteLimit(format, p.charLimit);
   return {
     personName,
     limit,

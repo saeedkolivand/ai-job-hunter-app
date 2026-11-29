@@ -27,12 +27,14 @@
 
 import { truncateResume } from '../../context-manager/index.js';
 import { type PromptTarget, resolveProfile } from '../../provider/index.js';
+import { neutralizeFenceTag } from '../emphasis/index.js';
 import { stripLinkBlock } from '../links/index.js';
 import { antiAiTellProse, HUMANIZE_PROSE } from '../natural-voice/index.js';
 import {
   buildContract,
   cleanScrapedField,
   CONNECTION_NOTE_LIMIT,
+  connectionNoteLimit,
   fenceResumeBody,
   hardCapClause,
   MAX_DRAFT_CHARS,
@@ -100,8 +102,7 @@ export function buildReferralPrompt(
   const { depth, truncation } = resolveProfile(target);
   const resumeBody = fenceResumeBody(truncateResume(stripLinkBlock(resume), truncation));
 
-  const limit =
-    format === 'connection_note' ? (params.charLimit ?? CONNECTION_NOTE_LIMIT) : params.charLimit;
+  const limit = connectionNoteLimit(format, params.charLimit);
 
   const formatRule = buildFormatRule(format, limit);
   const role = personRole?.trim();
@@ -191,13 +192,12 @@ export function buildReferralImprovePrompt(
   const { depth, truncation } = resolveProfile(target);
   const resumeBody = fenceResumeBody(truncateResume(stripLinkBlock(resume), truncation));
 
-  const limit =
-    format === 'connection_note' ? (params.charLimit ?? CONNECTION_NOTE_LIMIT) : params.charLimit;
+  const limit = connectionNoteLimit(format, params.charLimit);
 
   const formatRule = buildFormatRule(format, limit);
   const role = personRole?.trim();
   const recipient = role ? `${personName} (${role})` : personName;
-  const draftBody = draft.slice(0, MAX_DRAFT_CHARS);
+  const draftBody = neutralizeFenceTag(draft.slice(0, MAX_DRAFT_CHARS), 'current_draft');
   const instructionBody = instruction.trim().slice(0, MAX_INSTRUCTION_CHARS);
 
   // brief = compact/imperative framing for small local models; full/task get the

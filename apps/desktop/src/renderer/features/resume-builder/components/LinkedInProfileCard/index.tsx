@@ -104,7 +104,9 @@ export function LinkedInProfileCard() {
               {gen.generating && !hasSections && (
                 <StreamingText text={gen.raw} isStreaming autoScroll={false} />
               )}
-              {hasSections && <SuggestionSections parsed={parsed} />}
+              {(hasSections || (!gen.generating && gen.raw.trim() !== '')) && (
+                <SuggestionSections parsed={parsed} raw={gen.generating ? '' : gen.raw} />
+              )}
             </>
           )}
         </div>

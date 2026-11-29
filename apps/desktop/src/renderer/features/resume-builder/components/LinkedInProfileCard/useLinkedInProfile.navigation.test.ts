@@ -87,4 +87,35 @@ describe('useLinkedInProfile — survives unmount', () => {
     useLinkedInProfileStore.getState().setLinkedInProfile({ targetRole: '  ' });
     expect(mount().result.current.canGenerate).toBe(false);
   });
+
+  it('drops a superseded run that resolves late', async () => {
+    const finishers: Array<(t: string) => void> = [];
+    mockGenerate.mockImplementation(
+      () =>
+        new Promise<string>((res) => {
+          finishers.push(res);
+        })
+    );
+    const h = mount();
+    let first: Promise<void> = Promise.resolve();
+    let second: Promise<void> = Promise.resolve();
+    await act(async () => {
+      first = h.result.current.generate();
+    });
+    // Stop, then start again: the first run is superseded while still pending.
+    act(() => h.result.current.abort());
+    await act(async () => {
+      second = h.result.current.generate();
+    });
+    await act(async () => {
+      finishers[1]?.('HEADLINE:\nSecond');
+      await second;
+    });
+    await act(async () => {
+      finishers[0]?.('HEADLINE:\nFirst');
+      await first;
+    });
+    expect(h.result.current.raw).toBe('HEADLINE:\nSecond');
+    expect(h.result.current.generating).toBe(false);
+  });
 });

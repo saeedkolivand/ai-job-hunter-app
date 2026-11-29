@@ -93,7 +93,7 @@ describe('LinkedInProfileCard', () => {
       })
     );
 
-    const copyButtons = screen.getAllByRole('button', { name: 'build.linkedin.copy' });
+    const copyButtons = screen.getAllByRole('button', { name: 'build.linkedin.copyLabel' });
     await user.click(copyButtons[0] as HTMLElement);
     expect(await navigator.clipboard.readText()).toBe('Staff Engineer | Billing');
     expect(screen.getByText('build.linkedin.copied')).toBeInTheDocument();
@@ -105,5 +105,48 @@ describe('LinkedInProfileCard', () => {
     await user.type(screen.getByLabelText('build.linkedin.targetRole'), 'EM');
     await user.click(screen.getByRole('button', { name: 'build.linkedin.generate' }));
     expect(await screen.findByText('provider down')).toBeInTheDocument();
+  });
+
+  it('shows the raw answer, copyable, when nothing could be parsed', async () => {
+    mockGenerate.mockResolvedValue('Sorry, I cannot do that.');
+    const user = await open();
+    await user.type(screen.getByLabelText('build.linkedin.targetRole'), 'EM');
+    await user.click(screen.getByRole('button', { name: 'build.linkedin.generate' }));
+    expect(await screen.findByText('Sorry, I cannot do that.')).toBeInTheDocument();
+    expect(screen.getByText('build.linkedin.rawLabel')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'build.linkedin.copyLabel' }));
+    expect(await navigator.clipboard.readText()).toBe('Sorry, I cannot do that.');
+  });
+
+  it('shows a fixed error when the clipboard write fails', async () => {
+    const user = await open();
+    await user.type(screen.getByLabelText('build.linkedin.targetRole'), 'EM');
+    await user.click(screen.getByRole('button', { name: 'build.linkedin.generate' }));
+    await screen.findByText('Staff Engineer | Billing');
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('denied'));
+    await user.click(
+      screen.getAllByRole('button', { name: 'build.linkedin.copyLabel' })[0] as HTMLElement
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('build.linkedin.copyFailed');
+  });
+
+  it('does not overwrite text typed while a fetch was in flight', async () => {
+    let resolveFetch: (v: unknown) => void = () => {};
+    mockImport.mockReturnValue(
+      new Promise((res) => {
+        resolveFetch = res;
+      })
+    );
+    const user = await open();
+    await user.click(screen.getByRole('button', { name: 'build.linkedin.fetch' }));
+    await user.type(
+      screen.getByPlaceholderText('resumeInput.profileUrlPlaceholder'),
+      'https://www.linkedin.com/in/jane'
+    );
+    await user.click(screen.getByRole('button', { name: 'resumeInput.profileUrlImport' }));
+    await user.type(screen.getByLabelText('build.linkedin.current'), 'my own text');
+    resolveFetch({ text: 'Fetched', platform: 'linkedin' });
+    expect(await screen.findByText('build.linkedin.fetchKept')).toBeInTheDocument();
+    expect(screen.getByLabelText('build.linkedin.current')).toHaveValue('my own text');
   });
 });

@@ -35,7 +35,12 @@ function Section({ id, label, text, copied, onCopy, limit, trimmed }: SectionPro
               {text.length}/{limit}
             </span>
           )}
-          <Button variant="glass" onClick={() => onCopy(id, text)} disabled={!text}>
+          <Button
+            variant="glass"
+            onClick={() => onCopy(id, text)}
+            disabled={!text}
+            aria-label={t('build.linkedin.copyLabel', { section: label })}
+          >
             {copied === id ? <Check size={12} /> : <Copy size={12} />}
             {copied === id ? t('build.linkedin.copied') : t('build.linkedin.copy')}
           </Button>
@@ -54,9 +59,17 @@ function Section({ id, label, text, copied, onCopy, limit, trimmed }: SectionPro
 }
 
 /** The parsed suggestions, one copy-only block per section (nothing is written to LinkedIn). */
-export function SuggestionSections({ parsed }: { parsed: ParsedLinkedInProfile }) {
+export function SuggestionSections({
+  parsed,
+  raw,
+}: {
+  parsed: ParsedLinkedInProfile;
+  /** Shown as-is (still copyable) when nothing parsed, so a malformed answer is never a blank result. */
+  raw: string;
+}) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState<string | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -66,15 +79,38 @@ export function SuggestionSections({ parsed }: { parsed: ParsedLinkedInProfile }
   );
 
   const onCopy = (id: string, text: string) => {
-    void navigator.clipboard.writeText(text).then(() => {
-      setCopied(id);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(null), COPY_FEEDBACK_LONG_MS);
-    });
+    if (timer.current) clearTimeout(timer.current);
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        setCopyFailed(false);
+        setCopied(id);
+        timer.current = setTimeout(() => setCopied(null), COPY_FEEDBACK_LONG_MS);
+      })
+      .catch(() => {
+        setCopied(null);
+        setCopyFailed(true);
+      });
   };
+
+  const empty = !parsed.headline && !parsed.about && parsed.roles.length === 0;
 
   return (
     <div className="space-y-4">
+      {copyFailed && (
+        <p role="alert" className="text-xs text-red-300/90">
+          {t('build.linkedin.copyFailed')}
+        </p>
+      )}
+      {empty && raw.trim() && (
+        <Section
+          id="raw"
+          label={t('build.linkedin.rawLabel')}
+          text={raw.trim()}
+          copied={copied}
+          onCopy={onCopy}
+        />
+      )}
       {parsed.headline && (
         <Section
           id="headline"

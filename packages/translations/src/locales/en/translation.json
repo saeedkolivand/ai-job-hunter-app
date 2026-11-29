@@ -47,6 +47,10 @@
   },
   "build": {
     "linkedin": {
+      "copyLabel": "Copy {{section}}",
+      "copyFailed": "Could not copy to the clipboard.",
+      "rawLabel": "Model answer (could not be split into sections)",
+      "fetchKept": "Your own text was kept; the fetched profile was not applied.",
       "title": "LinkedIn profile",
       "subtitle": "Suggest a headline, About section and role bullets for your own LinkedIn profile from your default résumé. Nothing is written to LinkedIn; copy what you like.",
       "noResume": "Set a default résumé first. The suggestions are built from it.",

@@ -126,4 +126,48 @@ ROLE: Engineer, Globex
     expect(p.aboutTrimmed).toBe(true);
     expect(p.headlineTrimmed).toBe(false);
   });
+
+  it.each([
+    ['**HEADLINE:** Eng', '**ABOUT:**\nBody', '**ROLE:** Dev, Acme\n- Did x'],
+    ['## HEADLINE: Eng', '## ABOUT:\nBody', '## ROLE: Dev, Acme\n- Did x'],
+    ['HEADLINE： Eng', 'ABOUT：\nBody', 'ROLE： Dev, Acme\n- Did x'],
+    ['**HEADLINE**: Eng', '__ABOUT:__\nBody', '**ROLE:** Dev, Acme\n- Did x'],
+  ])('accepts markdown / full-width-colon markers (%s)', (h, a, r) => {
+    const p = parseLinkedInProfile(`${h}\n\n${a}\n\n${r}`);
+    expect(p.headline).toBe('Eng');
+    expect(p.about).toBe('Body');
+    expect(p.roles).toEqual([{ title: 'Dev, Acme', bullets: ['Did x'] }]);
+  });
+
+  it('matches markers only in exact uppercase, so About prose cannot start a role', () => {
+    const p = parseLinkedInProfile(
+      'ABOUT:\nI work hard.\nRole: lead of a team\nAbout: me too\nHeadline: nope'
+    );
+    expect(p.about).toBe('I work hard.\nRole: lead of a team\nAbout: me too\nHeadline: nope');
+    expect(p.roles).toEqual([]);
+    expect(p.headline).toBe('');
+  });
+
+  it('keeps only bullet-shaped lines, joins wrapped bullets and drops trailing chatter', () => {
+    const p = parseLinkedInProfile(
+      'ROLE: Dev, Acme\n- First bullet that is long\n  and wraps here\n- Second\nHope this helps!\n'
+    );
+    expect(p.roles).toEqual([
+      { title: 'Dev, Acme', bullets: ['First bullet that is long and wraps here', 'Second'] },
+    ]);
+  });
+
+  it('keeps a word that exactly fits the cap', () => {
+    const head = 'a'.repeat(LINKEDIN_HEADLINE_LIMIT - 5);
+    const p = parseLinkedInProfile(`HEADLINE: ${head} word next`);
+    expect(p.headline).toBe(`${head} word`);
+    expect(p.headlineTrimmed).toBe(true);
+  });
+
+  it('never splits a surrogate pair on a hard cut', () => {
+    const p = parseLinkedInProfile(`HEADLINE: ${'😀'.repeat(200)}`);
+    expect(p.headline.length).toBeLessThanOrEqual(LINKEDIN_HEADLINE_LIMIT);
+    expect(p.headline).toBe('😀'.repeat(p.headline.length / 2));
+    expect(p.headlineTrimmed).toBe(true);
+  });
 });
