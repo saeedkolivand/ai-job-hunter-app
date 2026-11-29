@@ -12,6 +12,8 @@ import type { Application, StatusEvent } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 import type * as AjhUi from '@ajh/ui';
 
+import type * as Assistants from '@/components/assistants';
+
 import { ApplicationDetailPage as PageUnderTest } from './index';
 import {
   makeApp,
@@ -104,7 +106,8 @@ vi.mock('@/features/documents/components/TailorFlow', () => ({
 
 // The Prepare / Reach out assistants, stubbed to deterministic markers (no QueryClient /
 // AppClientProvider tree); `state.assistantProps` records what each modal was mounted with.
-vi.mock('@/features/documents/components/TailorFlow/assistants', () => ({
+vi.mock('@/components/assistants', async (importOriginal) => ({
+  ...(await importOriginal<typeof Assistants>()),
   useApplicationAnswers: (params: unknown) => {
     state.assistantProps.answers = params;
     return { selected: new Set<string>(), custom: [] };

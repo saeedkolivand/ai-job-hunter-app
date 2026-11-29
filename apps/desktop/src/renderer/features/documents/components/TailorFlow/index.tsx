@@ -5,6 +5,7 @@ import type { AiGenerationRecord, AutopilotFoundJob } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 import { transition } from '@ajh/ui';
 
+import { useJobDescription } from '@/components/assistants';
 import { useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
 
 import { ConfiguringNotices } from './ConfiguringNotices';
@@ -16,7 +17,6 @@ import { ProjectsRestoredNotice } from './ProjectsRestoredNotice';
 import { ResultsPanel } from './ResultsPanel';
 import { TailorWizard } from './TailorWizard';
 import { useJobAdSummary } from './useJobAdSummary';
-import { useJobDescription } from './useJobDescription';
 import { useLiveAnnouncement, useStageFocus } from './useStageEffects';
 import { useTailorForm } from './useTailorForm';
 import { useTailorPipeline } from './useTailorPipeline';

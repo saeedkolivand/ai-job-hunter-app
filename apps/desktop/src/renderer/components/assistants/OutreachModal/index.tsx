@@ -6,6 +6,7 @@ import type { ReferralChannel } from '@ajh/shared/ipc';
 import { useTranslation } from '@ajh/translations';
 import { Button, ModalShell, SegmentedControl } from '@ajh/ui';
 
+import { WizardField } from '@/components/generation/WizardField';
 import { ModelSelector, useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
 import { CONNECTION_NOTE_LIMIT } from '@/lib/generate';
 import { COPY_FEEDBACK_MS, TOOLTIP_HIDE_MS } from '@/lib/timings';
@@ -14,7 +15,6 @@ import type { OutreachPurpose } from '@/store/session-store';
 
 import { ReferralDraftOutput } from '../ReferralModal/ReferralDraftOutput';
 import { ReferralList } from '../ReferralModal/ReferralList';
-import { WizardField } from '../WizardField';
 import { buildMailto } from './mailto';
 import { OutreachFields } from './OutreachFields';
 import { readOutreachSeed, useOutreachDraft } from './useOutreachDraft';

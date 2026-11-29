@@ -6,12 +6,12 @@ import type { ReferralChannel } from '@ajh/shared/ipc';
 import { useTranslation } from '@ajh/translations';
 import { Button, Input, ModalShell, SegmentedControl, TextArea } from '@ajh/ui';
 
+import { WizardField } from '@/components/generation/WizardField';
 import { ModelSelector, useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
 import { CONNECTION_NOTE_LIMIT } from '@/lib/generate';
 import { COPY_FEEDBACK_MS, TOOLTIP_HIDE_MS } from '@/lib/timings';
 import { useReferrals, useUpsertReferral } from '@/services';
 
-import { WizardField } from '../WizardField';
 import { ReferralDraftOutput } from './ReferralDraftOutput';
 import { ReferralList } from './ReferralList';
 import { readReferralSeed, useReferralDraft } from './useReferralDraft';
