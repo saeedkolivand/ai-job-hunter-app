@@ -1,150 +1,141 @@
-import { Banknote, CalendarClock, type LucideIcon, StickyNote, UserRound } from 'lucide-react';
+import { useState } from 'react';
 
+import type { Application, StatusEvent } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
-import { cn, IconBadge, Input, SectionLabel, TextArea } from '@ajh/ui';
+import { Button, GlassCard, TextArea } from '@ajh/ui';
 
 import type { nextActionLabel } from '@/features/applications/lib/stale';
 
-import { FieldError, FieldLabel } from './DetailChrome';
+import { formatEventDate, isProvisionalEvent } from './detail-format';
+import type { NextStepCopy } from './next-step-copy';
+import { NextStepCard } from './NextStepCard';
+import { OverviewFacts } from './OverviewFacts';
+import { TimelineTab } from './TimelineTab';
 import type { OverviewFields } from './useOverviewFields';
 
-/**
- * A flat Overview section on the white detail sheet: an {@link IconBadge} +
- * {@link SectionLabel} header over its fields, separated from the previous
- * section by a hairline (none above the first). Replaces the old nested cards.
- */
-function OverviewSection({
-  icon,
-  label,
-  children,
-}: {
-  icon: LucideIcon;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="space-y-3 border-t border-[var(--border-soft)] py-5 first:border-t-0">
-      <div className="flex items-center gap-2">
-        <IconBadge icon={icon} size="sm" />
-        <SectionLabel>{label}</SectionLabel>
-      </div>
-      {children}
-    </section>
-  );
-}
+const RECENT_COUNT = 3;
 
-/** Label + control (+ optional trailing error/hint) in the overview field grid. */
-function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {children}
-    </div>
-  );
-}
-
-/** The value / change / blur props every save-on-blur overview input shares. */
-const bind = (f: { value: string; onChange: (v: string) => void; onBlur: () => void }) => ({
-  value: f.value,
-  onChange: (e: { target: { value: string } }) => f.onChange(e.target.value),
-  onBlur: f.onBlur,
-});
-
-export function OverviewTab({
-  fields,
-  nextState,
-}: {
+interface Props {
+  application: Application;
+  events: StatusEvent[];
   fields: OverviewFields;
   nextState: ReturnType<typeof nextActionLabel>;
-}) {
+  copy: NextStepCopy;
+  onNextStep: () => void;
+  onNotePrompt: (status: string, changed: boolean) => void;
+  matchLevel: string | null;
+  focusFollowUp: number;
+}
+
+/**
+ * Overview, the page home: the Next step, notes and the latest activity on the left,
+ * key facts on the right (wraps to one column when narrow).
+ */
+export function OverviewTab({
+  application,
+  events,
+  fields,
+  nextState,
+  copy,
+  onNextStep,
+  onNotePrompt,
+  matchLevel,
+  focusFollowUp,
+}: Props) {
   const { t } = useTranslation();
-  const { nextAction, notes, contactName, contactEmail, comp } = fields;
+  // An unconfirmed (email-derived) event needs its Accept / Reject controls, which live in
+  // the full timeline: open it by default then, until the user chooses otherwise.
+  const hasProvisional = events.some(isProvisionalEvent);
+  const [timelineChoice, setTimelineChoice] = useState<boolean | null>(null);
+  // Latch the auto-open: accepting the last provisional event must not collapse the
+  // timeline under the focus TimelineTab moves to its heading.
+  if (hasProvisional && timelineChoice === null) setTimelineChoice(true);
+  const showTimeline = timelineChoice ?? hasProvisional;
+  const recent = [...events]
+    .sort((a, b) => b.at - a.at || b.eventId - a.eventId)
+    .slice(0, RECENT_COUNT);
+  const statusLabel = (status: string) =>
+    status ? t(`applications.status.${status}` as const) : t('applications.detail.created');
 
   return (
-    <div className="@container h-full overflow-y-auto px-6">
-      {/* Follow-up leads the sheet: the one field that drives the
-          backend reminder sweep, so it must not sit last. */}
-      <OverviewSection icon={CalendarClock} label={t('applications.detail.followUpSection')}>
-        <div className="grid gap-4 @md:grid-cols-2">
-          <Field id="appdetail-next-action" label={t('applications.detail.nextActionLabel')}>
-            <Input
-              id="appdetail-next-action"
-              variant="default"
-              type="date"
-              {...bind(nextAction)}
-              className="w-full"
+    <div className="h-full overflow-y-auto px-6 py-5">
+      <div className="flex flex-wrap gap-5">
+        <div className="min-w-0 space-y-5" style={{ flex: '999 1 560px' }}>
+          <NextStepCard copy={copy} onAction={onNextStep} />
+
+          <GlassCard className="space-y-3">
+            <label htmlFor="appdetail-notes" className="text-lg font-semibold text-foreground/90">
+              {t('applications.detail.notesLabel')}
+            </label>
+            <TextArea
+              id="appdetail-notes"
+              variant="glass"
+              rows={4}
+              className="!shadow-none"
+              placeholder={t('applications.detail.notesPlaceholder')}
+              value={fields.notes.value}
+              onChange={(e) => fields.notes.onChange(e.target.value)}
+              onBlur={fields.notes.onBlur}
             />
-            <p
-              className={cn(
-                'text-fine-print',
-                nextState === 'overdue' ? 'text-red-400' : 'text-foreground/70'
-              )}
+          </GlassCard>
+
+          <GlassCard className="space-y-3">
+            <h2 className="text-lg font-semibold text-foreground/90">
+              {t('applications.detail.overview.recent')}
+            </h2>
+            {showTimeline ? null : recent.length === 0 ? (
+              <p className="text-sm text-foreground/70">{t('applications.detail.timelineEmpty')}</p>
+            ) : (
+              <ul className="m-0 list-none space-y-2 p-0">
+                {recent.map((e) => (
+                  <li key={e.eventId} className="flex items-baseline gap-3 text-base">
+                    <span className="w-28 shrink-0 text-sm text-foreground/70">
+                      {formatEventDate(e.at)}
+                    </span>
+                    <span className="text-foreground/90">{statusLabel(e.toStatus)}</span>
+                    {isProvisionalEvent(e) && (
+                      <span className="rounded-full bg-foreground/[0.06] px-2 py-0.5 text-xs text-foreground/70">
+                        {t('applications.detail.timeline.provisionalBadge')}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={showTimeline}
+              aria-controls={showTimeline ? 'appdetail-full-timeline' : undefined}
+              onClick={() => setTimelineChoice(!showTimeline)}
             >
-              {nextState === 'overdue'
-                ? t('applications.detail.followUpOverdueHint')
-                : nextState === 'upcoming'
-                  ? t('applications.detail.followUpUpcomingHint')
-                  : t('applications.detail.followUpNoneHint')}
-            </p>
-          </Field>
-        </div>
-      </OverviewSection>
-
-      <OverviewSection icon={StickyNote} label={t('applications.detail.notesLabel')}>
-        <label htmlFor="appdetail-notes" className="sr-only">
-          {t('applications.detail.notesLabel')}
-        </label>
-        <TextArea
-          id="appdetail-notes"
-          variant="glass"
-          rows={4}
-          className="!shadow-none"
-          placeholder={t('applications.detail.notesPlaceholder')}
-          {...bind(notes)}
-        />
-      </OverviewSection>
-
-      <OverviewSection icon={UserRound} label={t('applications.detail.contactSection')}>
-        <div className="grid gap-4 @md:grid-cols-2">
-          <Field id="appdetail-contact-name" label={t('applications.detail.contactNameLabel')}>
-            <Input
-              id="appdetail-contact-name"
-              variant="default"
-              placeholder={t('applications.detail.contactNamePlaceholder')}
-              {...bind(contactName)}
-            />
-            {contactName.error && (
-              <FieldError>{t('applications.detail.contactSaveError')}</FieldError>
+              {showTimeline
+                ? t('applications.detail.overview.hideTimeline')
+                : t('applications.detail.overview.seeTimeline')}
+            </Button>
+            {showTimeline && (
+              <div id="appdetail-full-timeline">
+                <TimelineTab
+                  application={application}
+                  events={events}
+                  onNotePrompt={onNotePrompt}
+                  embedded
+                />
+              </div>
             )}
-          </Field>
-
-          <Field id="appdetail-contact-email" label={t('applications.detail.contactEmailLabel')}>
-            <Input
-              id="appdetail-contact-email"
-              variant="default"
-              type="email"
-              placeholder={t('applications.detail.contactEmailPlaceholder')}
-              {...bind(contactEmail)}
-            />
-            {contactEmail.error && (
-              <FieldError>{t('applications.detail.email.emailInvalid')}</FieldError>
-            )}
-          </Field>
+          </GlassCard>
         </div>
-      </OverviewSection>
 
-      <OverviewSection icon={Banknote} label={t('applications.detail.compensationSection')}>
-        <div className="grid gap-4 @md:grid-cols-2">
-          <Field id="appdetail-comp" label={t('applications.detail.compLabel')}>
-            <Input
-              id="appdetail-comp"
-              variant="default"
-              placeholder={t('applications.detail.compPlaceholder')}
-              {...bind(comp)}
-            />
-          </Field>
+        <div className="min-w-0" style={{ flex: '1 1 280px' }}>
+          <OverviewFacts
+            application={application}
+            fields={fields}
+            nextState={nextState}
+            matchLevel={matchLevel}
+            focusFollowUp={focusFollowUp}
+          />
         </div>
-      </OverviewSection>
+      </div>
     </div>
   );
 }

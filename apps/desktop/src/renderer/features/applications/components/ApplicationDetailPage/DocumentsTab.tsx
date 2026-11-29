@@ -1,40 +1,31 @@
-import { HelpCircle, MessagesSquare, Send, UserPlus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-import type { AiGenerationRecord, Application, AutopilotFoundJob } from '@ajh/shared';
-import { useTranslation } from '@ajh/translations';
-import { Button, CardSkeleton } from '@ajh/ui';
+import type { AiGenerationRecord, Application } from '@ajh/shared';
+import { CardSkeleton } from '@ajh/ui';
 
-import { MarkAppliedButton } from '@/components/job/MarkAppliedButton';
-import {
-  TailorFlow,
-  type TailorFlowController,
-  type TailorFlowPersistence,
-} from '@/features/documents/components/TailorFlow';
+import { TailorFlow, type TailorFlowPersistence } from '@/features/documents/components/TailorFlow';
 import { useDefaultResumeId } from '@/hooks/useDefaultResumeId';
 import type { RawDoc } from '@/lib/doc-record';
 import { useDocuments, useDocumentText, useUpdateApplication } from '@/services';
 import { useSessionStore } from '@/store/session-store';
+
+import { resolveSeedResume, toFoundJob } from './application-job';
 
 interface DocumentsTabProps {
   application: Application;
   matchingGenerations: AiGenerationRecord[];
 }
 
-const COUNT_BADGE = 'rounded-full bg-brand/15 px-1.5 py-0.5 text-[9px] text-brand-soft';
-
 /**
  * Documents tab — a full-height host for the shared {@link TailorFlow} generator
  * seeded with the user's default résumé, mirroring the autopilot apply flow.
  * Wizard / template / ATS persistence lives on the `applicationApply` session
- * slice (this surface owns it); TailorFlow surfaces a controller so the toolbar
- * can drive its Questions / Referral modals.
+ * slice (this surface owns it). The Questions / Referral / Outreach helpers live on the
+ * Prepare and Reach out tabs.
  */
 export function DocumentsTab({ application, matchingGenerations }: DocumentsTabProps) {
-  const { t } = useTranslation();
   const applicationApply = useSessionStore((s) => s.applicationApply);
   const setApplicationApply = useSessionStore((s) => s.setApplicationApply);
-  const [controller, setController] = useState<TailorFlowController | null>(null);
   const updateApplication = useUpdateApplication();
 
   // Debounce-persist job-ad edits from TailorFlow back to application.jobDescription
@@ -98,10 +89,11 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
 
   // Prefer the autopilot one-shot seed (deep-link from Apply), then the user's
   // default résumé, then the most recent matching generation.
-  const seedResumeText =
-    (applicationApply.applySeedResume ?? '') ||
-    (resumeQuery.data ?? '') ||
-    (matchingGenerations[0]?.resumeText ?? '');
+  const seedResumeText = resolveSeedResume(
+    applicationApply.applySeedResume,
+    resumeQuery.data,
+    matchingGenerations
+  );
 
   // Seed the id ONLY when the seeded text IS the default résumé's text — the
   // autopilot one-shot and a previous generation's output have no saved-document
@@ -120,17 +112,7 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
   const contextId =
     application.jobUrl.trim() === '' ? `app:${application.id}` : `autopilot:${application.jobUrl}`;
 
-  const job: AutopilotFoundJob = {
-    title: application.title,
-    company: application.company,
-    url: application.jobUrl,
-    location: undefined,
-    description: application.jobDescription || undefined,
-    foundAt: application.createdAt,
-    salaryMin: application.salaryMin,
-    salaryMax: application.salaryMax,
-    salaryCurrency: application.salaryCurrency,
-  };
+  const job = toFoundJob(application);
 
   // Self-describing read: only trust `applyRun` when it was written FOR this
   // application. Evaluated at render time (not in an effect), so it's correct
@@ -186,55 +168,6 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Toolbar — Mark as applied + Questions (only on `done`), Interview, Referral */}
-      <div className="flex shrink-0 items-center justify-end gap-2 border-b border-[var(--border-soft)] px-8 py-3">
-        {controller?.stage === 'done' && (
-          <MarkAppliedButton applicationId={application.id} status={application.status} />
-        )}
-        {controller?.stage === 'done' && (
-          <Button
-            variant="glass"
-            onClick={() => controller.openQuestions()}
-            className="shrink-0 gap-1.5 text-brand-soft"
-          >
-            <HelpCircle size={13} /> {t('autopilot.apply.questions.title')}
-            {controller.questionsCount > 0 && (
-              <span className={COUNT_BADGE}>{controller.questionsCount}</span>
-            )}
-          </Button>
-        )}
-        <Button
-          variant="glass"
-          disabled={!controller}
-          onClick={() => controller?.openInterviewQuestions()}
-          className="shrink-0 gap-1.5 text-brand-soft"
-        >
-          <MessagesSquare size={13} /> {t('applications.detail.interview.title')}
-          {controller && controller.interviewQuestionsCount > 0 && (
-            <span className={COUNT_BADGE}>{controller.interviewQuestionsCount}</span>
-          )}
-        </Button>
-        <Button
-          variant="glass"
-          disabled={!controller}
-          onClick={() => controller?.openReferral()}
-          className="shrink-0 gap-1.5 text-brand-soft"
-        >
-          <UserPlus size={13} /> {t('autopilot.referral.open')}
-        </Button>
-        <Button
-          variant="glass"
-          // Saved contacts and the session draft are keyed by job URL (the referral helper is too),
-          // so a URL-less application would share one '' bucket with every other: no Outreach there.
-          disabled={!controller || application.jobUrl.trim() === ''}
-          title={application.jobUrl.trim() === '' ? t('autopilot.outreach.needsJobUrl') : undefined}
-          onClick={() => controller?.openOutreach()}
-          className="shrink-0 gap-1.5 text-brand-soft"
-        >
-          <Send size={13} /> {t('autopilot.outreach.open')}
-        </Button>
-      </div>
-
       {/* Shared tailoring body — full-height, matching the autopilot apply flow */}
       <div className="min-h-0 flex-1">
         <TailorFlow
@@ -246,11 +179,9 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
           jobUrl={application.jobUrl}
           seedGeneration={matchingGenerations[0]}
           persistence={persistence}
-          onController={setController}
           applicationId={application.id}
           initialSummary={application.jobSummary ?? undefined}
           onJobDescChange={handleJobDescChange}
-          appliedAt={application.appliedAt}
         />
       </div>
     </div>

@@ -357,7 +357,7 @@ describe('useMenuNavigation', () => {
         expect(navigate).toHaveBeenCalledWith({
           to: '/applications/$id',
           params: { id: 'app-4' },
-          search: { tab: 'interview' },
+          search: { tab: 'prepare' },
         })
       );
       expect(setAIGenerate).not.toHaveBeenCalled();

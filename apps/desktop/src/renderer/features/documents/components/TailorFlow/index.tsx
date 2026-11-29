@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import type { AiGenerationRecord, AutopilotFoundJob } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
@@ -7,42 +7,23 @@ import { transition } from '@ajh/ui';
 
 import { useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
 
-import { ApplicationQuestionsModal } from './ApplicationQuestionsModal';
 import { ConfiguringNotices } from './ConfiguringNotices';
 import { GeneratingPanel } from './GeneratingPanel';
-import { InterviewQuestionsModal } from './InterviewQuestionsModal';
 import type { TailorFlowPersistence } from './lib/tailor-persistence';
 import { type TailorFlowStage, toRunState } from './lib/tailor-stage';
 import type { TailorWizardState } from './lib/tailor-state';
-import { OutreachModal } from './OutreachModal';
 import { ProjectsRestoredNotice } from './ProjectsRestoredNotice';
-import { ReferralModal } from './ReferralModal';
 import { ResultsPanel } from './ResultsPanel';
 import { TailorWizard } from './TailorWizard';
+import { useJobAdSummary } from './useJobAdSummary';
 import { useJobDescription } from './useJobDescription';
 import { useLiveAnnouncement, useStageFocus } from './useStageEffects';
-import { useTailorAssistants } from './useTailorAssistants';
 import { useTailorForm } from './useTailorForm';
 import { useTailorPipeline } from './useTailorPipeline';
 import { WeakAnalysisNotice } from './WeakAnalysisNotice';
 
 export type { TailorWizardState };
 export type { TailorFlowPersistence };
-
-/**
- * Imperative surface a host can drive: it reads the derived `stage` + the
- * application-question count, and triggers the two modals (which live INSIDE
- * TailorFlow so they can fully unmount without losing the user's picks).
- */
-export interface TailorFlowController {
-  stage: TailorFlowStage;
-  questionsCount: number;
-  interviewQuestionsCount: number;
-  openQuestions: () => void;
-  openReferral: () => void;
-  openOutreach: () => void;
-  openInterviewQuestions: () => void;
-}
 
 export interface TailorFlowProps {
   job: AutopilotFoundJob;
@@ -66,7 +47,6 @@ export interface TailorFlowProps {
    */
   seedGeneration?: AiGenerationRecord;
   persistence: TailorFlowPersistence;
-  onController?: (c: TailorFlowController) => void;
   /** The tracked Application id — used to persist the job summary onto the application record. */
   applicationId?: string;
   /** Persisted job summary from the application record (pre-seeds the summary panel). */
@@ -79,17 +59,14 @@ export interface TailorFlowProps {
    * Autopilot callers that don't pass this prop are unaffected.
    */
   onJobDescChange?: (text: string) => void;
-  /** When the application was sent (ms) — lets an Outreach follow-up say how long ago. */
-  appliedAt?: number;
 }
 
 /**
  * The extracted BODY of the tailoring flow — a derived stage machine
  * (configuring → generating → done) rendering the RHF wizard, the staged
- * quality pipeline's 4-step checklist, or the results panel, plus the
- * Questions + Referral modals. The host owns the slim header and the
- * persistence slice; TailorFlow surfaces a controller so the header can drive
- * its modals and read the derived stage.
+ * quality pipeline's 4-step checklist, or the results panel. The host owns the
+ * slim header and the persistence slice. The application-questions, referral and
+ * outreach helpers live on the application detail page (Prepare / Reach out).
  *
  * Output lives in the staged run record + the job's aggregate document (see
  * `useTailorPipeline`), so the stage is derived, never stored here; the
@@ -104,11 +81,9 @@ export function TailorFlow({
   jobUrl,
   seedGeneration,
   persistence,
-  onController,
   applicationId,
   initialSummary,
   onJobDescChange,
-  appliedAt,
 }: TailorFlowProps) {
   const model = useSelectedModel();
   const { canUse, reason } = useCanUseAI();
@@ -118,16 +93,8 @@ export function TailorFlow({
   // Sticky render-time template/ATS preference (single source of truth shared by
   // the preview and the export — see useTailorPipeline). Render-time only.
 
-  const { methods, researchCompany, resumeId } = useTailorForm(
-    persistence.wizardForm,
-    resumeText,
-    resumeDocId
-  );
+  const { methods, resumeId } = useTailorForm(persistence.wizardForm, resumeText, resumeDocId);
 
-  const [referralOpen, setReferralOpen] = useState(false);
-  const [outreachOpen, setOutreachOpen] = useState(false);
-  const [questionsOpen, setQuestionsOpen] = useState(false);
-  const [interviewOpen, setInterviewOpen] = useState(false);
   // "Edit settings" forces the configuring stage even though output exists; cleared
   // when the next run starts (output is intentionally preserved underneath).
   const [forceConfiguring, setForceConfiguring] = useState(false);
@@ -168,17 +135,14 @@ export function TailorFlow({
     onRunStarted: persistence.setRun,
   });
 
-  const { jobAdSummary, questions, interview } = useTailorAssistants({
-    job,
-    resume: methods.getValues('resume'),
+  // Lazy, résumé-independent AI summary of the job ad (shared by the wizard's
+  // job-ad step and the results job-ad tab). Reuses the flow's detected meta.
+  const jobAdSummary = useJobAdSummary({
     jobDesc,
     model,
-    researchCompany,
-    gen,
     canUse,
     hasDesc,
-    jobUrl,
-    board,
+    meta: gen.meta,
     applicationId,
     initialSummary,
   });
@@ -216,21 +180,6 @@ export function TailorFlow({
     runState,
   });
   const stageBodyRef = useStageFocus(stage);
-
-  // Surface the imperative controller to the host (header triggers + derived stage).
-  const questionsCount = questions.selected.size;
-  const interviewQuestionsCount = interview.questions.length;
-  useEffect(() => {
-    onController?.({
-      stage,
-      questionsCount,
-      interviewQuestionsCount,
-      openQuestions: () => setQuestionsOpen(true),
-      openReferral: () => setReferralOpen(true),
-      openOutreach: () => setOutreachOpen(true),
-      openInterviewQuestions: () => setInterviewOpen(true),
-    });
-  }, [stage, questionsCount, interviewQuestionsCount, onController]);
 
   const stageRegistry: Record<TailorFlowStage, () => ReactNode> = {
     configuring: () => (
@@ -363,37 +312,6 @@ export function TailorFlow({
           cancelled={gen.state === 'cancelled'}
           failed={gen.state === 'error'}
           stoppedReason={gen.stoppedReason}
-        />
-      )}
-
-      {questionsOpen && (
-        <ApplicationQuestionsModal
-          {...questions}
-          model={model}
-          locale={gen.meta?.targetLanguage ?? 'en'}
-          onClose={() => setQuestionsOpen(false)}
-        />
-      )}
-
-      {interviewOpen && (
-        <InterviewQuestionsModal {...interview} onClose={() => setInterviewOpen(false)} />
-      )}
-
-      {referralOpen && (
-        <ReferralModal
-          job={job}
-          resume={methods.getValues('resume')}
-          onClose={() => setReferralOpen(false)}
-        />
-      )}
-
-      {outreachOpen && (
-        <OutreachModal
-          job={job}
-          resume={methods.getValues('resume')}
-          appliedAt={appliedAt}
-          jobDesc={jobDesc}
-          onClose={() => setOutreachOpen(false)}
         />
       )}
     </div>

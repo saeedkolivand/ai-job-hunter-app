@@ -6,13 +6,12 @@
  * this module first registers them for the component under test — no per-file copies.
  *
  * Strategy:
- *  - `useTailorPipeline` and `useApplicationAnswers` are mocked so stage
- *    transitions are fully controlled without any IPC / React Query.
+ *  - `useTailorPipeline` is mocked so stage transitions are fully controlled without
+ *    any IPC / React Query.
  *  - Service hooks (`useExtractText`, `useResolveJobUrl`, `useSelectedModel`,
  *    `useCanUseAI`) are mocked so no QueryClient / AppClient provider is needed.
- *  - Heavy child panels (TailorWizard, GeneratingPanel, ResultsPanel,
- *    ApplicationQuestionsModal, ReferralModal) are stubbed to stable markers so
- *    assertions are cheap and deterministic.
+ *  - Heavy child panels (TailorWizard, GeneratingPanel, ResultsPanel) are stubbed to
+ *    stable markers so assertions are cheap and deterministic.
  *  - `motion/react` is collapsed to plain fragments (no animation overhead).
  *  - `@ajh/translations` returns keys as-is.
  */
@@ -22,7 +21,7 @@ import { render } from '@testing-library/react';
 
 import type { AutopilotFoundJob } from '@ajh/shared';
 
-import { TailorFlow, type TailorFlowController, type TailorFlowPersistence } from './index';
+import { TailorFlow, type TailorFlowPersistence } from './index';
 
 vi.mock('@ajh/translations', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -133,41 +132,6 @@ vi.mock('@/features/documents/components/TailorFlow/useTailorPipeline', () => ({
   useTailorPipeline: () => genMock,
 }));
 
-// ── useApplicationAnswers — controlled mock ───────────────────────────────────
-
-export const answersMock = {
-  selected: new Set<string>(),
-  toggle: vi.fn() as Mock,
-  answers: {} as Record<string, string>,
-  generating: false,
-  error: null,
-  generate: vi.fn() as Mock,
-  canGenerate: false,
-};
-
-vi.mock('@/features/documents/components/TailorFlow/useApplicationAnswers', () => ({
-  useApplicationAnswers: () => answersMock,
-}));
-
-// ── useInterviewQuestions — controlled mock ───────────────────────────────────
-
-const interviewMock = {
-  seedTopics: '',
-  setSeedTopics: vi.fn() as Mock,
-  audiences: ['recruiter', 'hiringManager'],
-  toggleAudience: vi.fn() as Mock,
-  questions: [],
-  generating: false,
-  error: null,
-  generate: vi.fn() as Mock,
-  canGenerate: false,
-  needsResearchKey: false,
-};
-
-vi.mock('@/hooks/use-interview-questions', () => ({
-  useInterviewQuestions: () => interviewMock,
-}));
-
 // ── useJobAdSummary — controlled mock ─────────────────────────────────────────
 
 // Hoisted so the spies are STABLE across hook calls/renders — recreating them
@@ -193,18 +157,6 @@ vi.mock(
   async () => (await import('./TailorFlow.test-stubs')).generatingPanelModule
 );
 vi.mock('./ResultsPanel', async () => (await import('./TailorFlow.test-stubs')).resultsPanelModule);
-vi.mock(
-  './ApplicationQuestionsModal',
-  async () => (await import('./TailorFlow.test-stubs')).questionsModalModule
-);
-vi.mock(
-  './InterviewQuestionsModal',
-  async () => (await import('./TailorFlow.test-stubs')).interviewModalModule
-);
-vi.mock(
-  './ReferralModal',
-  async () => (await import('./TailorFlow.test-stubs')).referralModalModule
-);
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -257,7 +209,6 @@ export function makePersistence(overrides: Partial<MockedPersistence> = {}): Moc
 
 export function renderFlow(opts: {
   persistence?: TailorFlowPersistence;
-  onController?: (c: TailorFlowController) => void;
   job?: AutopilotFoundJob;
   onJobDescChange?: (text: string) => void;
 }) {
@@ -271,7 +222,6 @@ export function renderFlow(opts: {
       contextId="autopilot:https://acme.com/jobs/1"
       jobUrl="https://acme.com/jobs/1"
       persistence={persistence}
-      onController={opts.onController}
       onJobDescChange={opts.onJobDescChange}
     />
   );
@@ -304,8 +254,6 @@ export function resetState() {
   genMock.cancel.mockClear();
   jobAdSummaryMock.generate.mockClear();
   jobAdSummaryMock.setLanguage.mockClear();
-  answersMock.selected = new Set<string>();
-  answersMock.generate.mockClear();
   // Reset useResolveJobUrl state.
   resolveJobUrlState.data = undefined;
   resolveJobUrlState.isLoading = false;

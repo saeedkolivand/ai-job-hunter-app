@@ -22,7 +22,7 @@ type JobDeepLinkDestination = 'generate-for-job' | 'open-job' | 'prep-for-job';
 /** Where a job deep link actually lands, once resolved against the live
  *  Applications list. Exported (pure, no React) for direct unit testing. */
 export type JobDeepLinkTarget =
-  | { kind: 'application'; id: string; tab?: 'documents' | 'interview' }
+  | { kind: 'application'; id: string; tab?: 'documents' | 'prepare' }
   | { kind: 'generate-prefill'; url: string }
   | { kind: 'jobs-search'; url: string };
 
@@ -38,8 +38,8 @@ export type JobDeepLinkTarget =
  * runs in the renderer, per ADR-050 §PR2 decision 4).
  * `open-job`: an existing job lands on its detail page; no job falls back to
  * the jobs list with the URL as the search term.
- * `prep-for-job`: an existing job lands on its Interview-prep tab (where
- * `InterviewPrepTab` actually lives — `ApplicationDetailPage`'s `interview`
+ * `prep-for-job`: an existing job lands on its Prepare tab (where
+ * `InterviewPrepTab` actually lives — `ApplicationDetailPage`'s `prepare`
  * tab); no job falls back to the same prefilled-generate target as
  * `generate-for-job` — `InterviewPrepTab` sources its résumé + job
  * description from the application/its generations, so without a matching
@@ -59,7 +59,7 @@ export function resolveJobDeepLinkTarget(
     if (destination === 'generate-for-job')
       return { kind: 'application', id: match.id, tab: 'documents' };
     if (destination === 'prep-for-job')
-      return { kind: 'application', id: match.id, tab: 'interview' };
+      return { kind: 'application', id: match.id, tab: 'prepare' };
     return { kind: 'application', id: match.id };
   }
   return destination === 'open-job'

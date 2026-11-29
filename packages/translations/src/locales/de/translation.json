@@ -3725,11 +3725,9 @@
       "statusTitle": "Status",
       "tabs": {
         "overview": "Übersicht",
-        "timeline": "Verlauf",
-        "brief": "Briefing & Antworten",
         "documents": "Dokumente",
-        "email": "Bewerbung per E-Mail",
-        "interview": "Interview-Vorbereitung"
+        "prepare": "Vorbereiten",
+        "reach": "Kontakt"
       },
       "email": {
         "recipientNameLabel": "Empfängername",
@@ -3795,7 +3793,7 @@
       "markApplied": "Als beworben markieren",
       "markAppliedError": "Konnte nicht als beworben markiert werden. Bitte erneut versuchen.",
       "markedApplied": "Als beworben markiert",
-      "jobLink": "Job-Link",
+      "jobPosting": "Stellenanzeige",
       "interview": {
         "title": "Fragen, die Sie stellen",
         "hint": "Clevere Fragen für Ihr Interview, aus Stelle + Unternehmensrecherche.",
@@ -3867,7 +3865,86 @@
       "followUpUpcomingHint": "Sie werden erinnert, sobald dieses Datum erreicht ist.",
       "followUpNoneHint": "Legen Sie ein Datum fest, um an den nächsten Schritt erinnert zu werden.",
       "contactSaveError": "Dieser Kontakt konnte nicht gespeichert werden.",
-      "compensationSection": "Vergütung"
+      "compensationSection": "Vergütung",
+      "nextStep": {
+        "label": "Nächster Schritt",
+        "tailor": {
+          "title": "Lebenslauf für diese Stelle anpassen",
+          "reason": "Du hast diese Stelle gespeichert, aber noch keine Unterlagen vorbereitet.",
+          "action": "Unterlagen anpassen"
+        },
+        "markApplied": {
+          "title": "Als beworben markieren",
+          "reason": "Deine Unterlagen sind fertig. Sobald du die Bewerbung abgeschickt hast, trage sie hier ein.",
+          "action": "Als beworben markieren"
+        },
+        "followUp": {
+          "title": "Bei der Bewerbung nachhaken",
+          "reason": "Dein Nachfasstermin ist da. Eine kurze, höfliche Nachricht hält dich im Gedächtnis.",
+          "reasonOverdue": "Dein Nachfasstermin ist verstrichen. Eine kurze, höfliche Nachricht hält dich im Gedächtnis.",
+          "action": "Nachfrage schreiben"
+        },
+        "setFollowUp": {
+          "title": "Nachfasstermin festlegen",
+          "reason": "Wähle einen Tag zum Nachhaken, damit diese Bewerbung nicht einschläft.",
+          "action": "Termin festlegen"
+        },
+        "prepare": {
+          "title": "Auf das Gespräch vorbereiten",
+          "reason": "Übe wahrscheinliche Fragen, informiere dich über das Unternehmen und entwirf deine Antworten.",
+          "action": "Vorbereiten öffnen"
+        },
+        "none": {
+          "title": "Gerade nichts zu tun",
+          "waiting": "Warten auf Antwort. Dein Nachfasstermin ist am {{date}}.",
+          "offer": "Du hast ein Angebot. Nimm dir die Zeit, die du für die Entscheidung brauchst.",
+          "ghosted": "Noch keine Antwort. Ändere den Status, sobald sie sich melden.",
+          "closed": "Diese Bewerbung ist abgeschlossen."
+        }
+      },
+      "overview": {
+        "recent": "Letzte Aktivität",
+        "seeTimeline": "Gesamten Verlauf anzeigen",
+        "hideTimeline": "Gesamten Verlauf ausblenden",
+        "facts": "Details",
+        "matchLabel": "Match",
+        "appliedLabel": "Beworben",
+        "notSet": "Nicht festgelegt",
+        "editDetails": "Details bearbeiten",
+        "hideDetails": "Details ausblenden"
+      },
+      "tools": {
+        "open": "Öffnen",
+        "close": "Schließen",
+        "prepare": {
+          "interview": {
+            "title": "Interviewfragen",
+            "desc": "Fragen an deine Gesprächspartner und Übungsantworten mit Feedback."
+          },
+          "brief": {
+            "title": "Unternehmensbriefing",
+            "desc": "Die Stellenbeschreibung und was wir über das Unternehmen wissen."
+          },
+          "questions": {
+            "title": "Bewerbungsfragen",
+            "desc": "Antworten auf typische Fragen aus Bewerbungsformularen entwerfen."
+          }
+        },
+        "reach": {
+          "email": {
+            "title": "Bewerbung per E-Mail",
+            "desc": "Eine kurze Bewerbungs-E-Mail an einen Kontakt im Unternehmen schreiben."
+          },
+          "referral": {
+            "title": "Um Empfehlung bitten",
+            "desc": "Eine Nachricht entwerfen, in der du jemanden dort um eine Empfehlung bittest."
+          },
+          "outreach": {
+            "title": "Kontaktaufnahme",
+            "desc": "Recruiter oder Fachbereich anschreiben, nachfassen oder Danke sagen."
+          }
+        }
+      }
     },
     "pipeline": {
       "aria": "Nach Pipeline-Phase filtern",

@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render as rtlRender, screen } from '@testing-library/react';
 
 import type { Application } from '@ajh/shared';
 
@@ -18,6 +18,13 @@ import {
   setLoaded,
   state,
 } from './test-support';
+
+/** Render, then reveal the editable fields behind the Overview's "Edit details" disclosure. */
+function render(ui: React.ReactElement) {
+  const result = rtlRender(ui);
+  fireEvent.click(screen.getByRole('button', { name: 'applications.detail.overview.editDetails' }));
+  return result;
+}
 
 /** Type `value` into the labelled field and blur it (the save-on-blur gesture). */
 function editField(label: string, value: string) {
@@ -238,35 +245,35 @@ describe('ApplicationDetailPage — follow-up promotion', () => {
     render(<ApplicationDetailPage />);
   };
 
-  it('shows an overdue chip in the header (persists across tabs) when the date has passed', () => {
-    state.tab = 'documents';
+  it('shows the overdue follow-up in the facts column when the date has passed', () => {
+    state.tab = 'overview';
     renderWith(makeApp({ nextActionAt: NOW - 86_400_000 }));
 
     expect(screen.getByText('applications.detail.followUpOverdue')).toBeInTheDocument();
     expect(screen.queryByText('applications.detail.followUpDue')).not.toBeInTheDocument();
   });
 
-  it('shows an upcoming chip when the date is still in the future', () => {
-    state.tab = 'documents';
+  it('shows the upcoming follow-up when the date is still in the future', () => {
+    state.tab = 'overview';
     renderWith(makeApp({ nextActionAt: NOW + 86_400_000 }));
 
     expect(screen.getByText('applications.detail.followUpDue')).toBeInTheDocument();
     expect(screen.queryByText('applications.detail.followUpOverdue')).not.toBeInTheDocument();
   });
 
-  it('shows no chip at all when no reminder is set', () => {
+  it('no longer puts a follow-up chip in the header on other tabs', () => {
     state.tab = 'documents';
-    renderWith(makeApp({ nextActionAt: undefined }));
+    setLoaded(makeApp({ nextActionAt: NOW - 86_400_000 }));
+    rtlRender(<ApplicationDetailPage />);
 
-    expect(screen.queryByText('applications.detail.followUpDue')).not.toBeInTheDocument();
     expect(screen.queryByText('applications.detail.followUpOverdue')).not.toBeInTheDocument();
+    expect(screen.queryByText('applications.detail.followUpDue')).not.toBeInTheDocument();
   });
 
-  it('leads the Overview sheet with its own Follow-up section carrying the date field', () => {
+  it('keeps the follow-up date field (behind Edit details) with its overdue hint', () => {
     state.tab = 'overview';
     renderWith(makeApp({ nextActionAt: NOW - 86_400_000 }));
 
-    expect(screen.getByText('applications.detail.followUpSection')).toBeInTheDocument();
     // The field itself still lives under its established label (deep links + the
     // save-on-blur tests above depend on it).
     expect(screen.getByLabelText('applications.detail.nextActionLabel')).toBeInTheDocument();

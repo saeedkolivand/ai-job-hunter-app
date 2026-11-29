@@ -165,6 +165,13 @@ outcomes `rejected`, `ghosted`, `withdrawn`. Terminal: `accepted`/`rejected`/`wi
 _Avoid_: JobStatus (already taken — the async-execution lifecycle of a background job:
 queued/running/streaming/…); "stage" and "status" are used interchangeably for this.
 
+**Next step**:
+The one action an Application page suggests first: tailor, mark applied, follow up, prepare for
+the interview, or nothing once the Application is closed. Derived on every render from the
+Application status, whether it has a **Generation**, and its follow-up date; never stored. Not the
+Dashboard tile, which nudges app setup (résumé, AI provider, first job), not one Application.
+_Avoid_: next action (that is the stored follow-up date the user sets)
+
 **Generation** (a.k.a. Document):
 A produced artifact for an Application — a tailored résumé and/or cover letter, plus its
 mode/languages/answers/brief. Formerly the `ai_generations` row doubled as "the

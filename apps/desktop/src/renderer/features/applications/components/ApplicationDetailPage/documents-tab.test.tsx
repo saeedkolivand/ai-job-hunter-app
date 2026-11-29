@@ -1,11 +1,11 @@
 /**
- * ApplicationDetailPage — Documents tab: generation matching, apply-run isolation, toolbar, résumé seeding
+ * ApplicationDetailPage — Documents tab: generation matching, apply-run isolation, résumé seeding
  *
  * Shared mocks + fixtures live in ./test-support.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 import { TEST_IDS } from '@ajh/test-ids';
 
@@ -14,13 +14,10 @@ import {
   makeApp,
   makeGen,
   mockSessionState,
-  mockSetStatusMutate,
   mockUseAiGenerations,
   setLoaded,
   state,
 } from './test-support';
-
-const MARK_APPLIED = /applications\.detail\.markApplied$/i;
 
 beforeEach(() => {
   state.tab = 'documents';
@@ -194,82 +191,22 @@ describe('ApplicationDetailPage — F2: applyRun is read only for the CURRENT ap
 // ApplicationDetailPage — Documents tab toolbar
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe('ApplicationDetailPage — Documents tab toolbar', () => {
+describe('ApplicationDetailPage — Documents tab', () => {
   it('renders the TailorFlow stub on the Documents tab', () => {
     renderLoaded();
     expect(screen.getByTestId(TEST_IDS.documents.tailorFlow)).toBeInTheDocument();
   });
 
-  it('does NOT render the Questions button when controller stage is not "done"', () => {
-    // onController is never called because TailorFlow is stubbed (never fires).
-    // controller stays null → Questions button is hidden.
-    renderLoaded();
-    // The referral button IS always visible; questions button only shows on done.
-    expect(
-      screen.queryByRole('button', { name: /autopilot\.apply\.questions\.title/i })
-    ).not.toBeInTheDocument();
-    // Referral button always present.
-    expect(screen.getByRole('button', { name: /autopilot\.referral\.open/i })).toBeInTheDocument();
-  });
-
-  it('explains why Outreach is unavailable for an application without a job URL', () => {
-    setLoaded(makeApp({ jobUrl: '' }), [], []);
-    render(<ApplicationDetailPage />);
-    const btn = screen.getByRole('button', { name: /autopilot\.outreach\.open/i });
-    expect(btn).toBeDisabled();
-    expect(btn).toHaveAttribute('title', 'autopilot.outreach.needsJobUrl');
-  });
-
-  it('gives no unavailable-title to Outreach when the application has a job URL', () => {
-    setLoaded(makeApp({ jobUrl: 'https://acme.com/job/1' }), [], []);
-    render(<ApplicationDetailPage />);
-    expect(screen.getByRole('button', { name: /autopilot\.outreach\.open/i })).not.toHaveAttribute(
-      'title'
-    );
-  });
-
-  it('offers "Mark as applied" only for a saved application once generation is done, and sets applied', () => {
-    state.controllerStage = 'done';
-    setLoaded(makeApp({ id: 'app-1', status: 'saved' }), [], []);
-    render(<ApplicationDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: /applications\.detail\.markApplied/i }));
-    expect(mockSetStatusMutate).toHaveBeenCalledWith(
-      { id: 'app-1', status: 'applied' },
-      expect.anything()
-    );
-  });
-
-  it('hides "Mark as applied" while the stage is not done', () => {
-    setLoaded(makeApp({ status: 'saved' }), [], []);
-    render(<ApplicationDetailPage />);
-    expect(screen.queryByRole('button', { name: MARK_APPLIED })).not.toBeInTheDocument();
-  });
-
-  it('hides "Mark as applied" once the application is already applied', () => {
-    state.controllerStage = 'done';
-    setLoaded(makeApp({ status: 'applied' }), [], []);
-    render(<ApplicationDetailPage />);
-    expect(screen.queryByRole('button', { name: MARK_APPLIED })).not.toBeInTheDocument();
-  });
-
-  it('disables "Mark as applied" while the status call is pending', () => {
-    state.controllerStage = 'done';
-    state.setStatusPending = true;
-    setLoaded(makeApp({ status: 'saved' }), [], []);
-    render(<ApplicationDetailPage />);
-    expect(screen.getByRole('button', { name: MARK_APPLIED })).toBeDisabled();
-  });
-
-  it('shows an error when marking as applied fails', () => {
-    state.controllerStage = 'done';
-    // The hook turns a resolved `{ error }` into a rejection, so onError fires.
-    mockSetStatusMutate.mockImplementationOnce((_v: unknown, o?: { onError?: () => void }) =>
-      o?.onError?.()
-    );
-    setLoaded(makeApp({ status: 'saved' }), [], []);
-    render(<ApplicationDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: MARK_APPLIED }));
-    expect(screen.getByRole('alert')).toHaveTextContent('applications.detail.markAppliedError');
+  it('no longer carries the helper-button row (those tools moved to Prepare / Reach out)', () => {
+    renderLoaded({ status: 'saved' });
+    for (const name of [
+      /autopilot.referral.open/i,
+      /autopilot.outreach.open/i,
+      /autopilot.apply.questions.title/i,
+      /applications.detail.interview.title/i,
+    ]) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
   });
 });
 

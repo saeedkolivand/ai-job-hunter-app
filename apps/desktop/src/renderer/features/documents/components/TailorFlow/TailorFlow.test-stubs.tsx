@@ -115,25 +115,3 @@ export const resultsPanelModule = {
     </div>
   ),
 };
-
-/** A modal stub: a marker plus a "close-<name>" button wired to `onClose`. */
-const modalStub = (testId: string, name: string) =>
-  function ModalStub({ onClose }: { onClose: () => void }) {
-    return (
-      <div data-testid={testId}>
-        <div role="button" tabIndex={0} onClick={onClose}>
-          close-{name}
-        </div>
-      </div>
-    );
-  };
-
-export const questionsModalModule = {
-  ApplicationQuestionsModal: modalStub(TEST_IDS.documents.questionsModal, 'questions'),
-};
-export const interviewModalModule = {
-  InterviewQuestionsModal: modalStub(TEST_IDS.documents.interviewModal, 'interview'),
-};
-export const referralModalModule = {
-  ReferralModal: modalStub(TEST_IDS.documents.referralModal, 'referral'),
-};

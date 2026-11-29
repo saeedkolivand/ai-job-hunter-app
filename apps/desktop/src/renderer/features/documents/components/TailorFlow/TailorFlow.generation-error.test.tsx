@@ -82,35 +82,6 @@ vi.mock('@/services', () => ({
   useActiveModelCapabilities: () => ({ data: { supportsWebSearch: false }, isSuccess: true }),
 }));
 
-// ── Sibling assistants — irrelevant to this failure path ─────────────────────
-
-vi.mock('@/features/documents/components/TailorFlow/useApplicationAnswers', () => ({
-  useApplicationAnswers: () => ({
-    selected: new Set<string>(),
-    toggle: vi.fn(),
-    answers: {},
-    generating: false,
-    error: null,
-    generate: vi.fn(),
-    canGenerate: false,
-  }),
-}));
-
-vi.mock('@/hooks/use-interview-questions', () => ({
-  useInterviewQuestions: () => ({
-    seedTopics: '',
-    setSeedTopics: vi.fn(),
-    audiences: ['recruiter', 'hiringManager'],
-    toggleAudience: vi.fn(),
-    questions: [],
-    generating: false,
-    error: null,
-    generate: vi.fn(),
-    canGenerate: false,
-    needsResearchKey: false,
-  }),
-}));
-
 vi.mock('./useJobAdSummary', () => ({
   useJobAdSummary: () => ({
     summary: '',
@@ -157,10 +128,6 @@ vi.mock('./GeneratingPanel', () => ({
 vi.mock('./ResultsPanel', () => ({
   ResultsPanel: () => <div data-testid={TEST_IDS.documents.resultsPanel} />,
 }));
-
-vi.mock('./ApplicationQuestionsModal', () => ({ ApplicationQuestionsModal: () => null }));
-vi.mock('./InterviewQuestionsModal', () => ({ InterviewQuestionsModal: () => null }));
-vi.mock('./ReferralModal', () => ({ ReferralModal: () => null }));
 
 // ── Import after all mocks ────────────────────────────────────────────────────
 

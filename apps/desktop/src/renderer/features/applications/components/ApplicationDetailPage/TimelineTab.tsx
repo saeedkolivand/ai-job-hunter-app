@@ -12,11 +12,17 @@ import { formatEventDate, timelineEventColor } from './detail-format';
 import { TabScroll } from './DetailChrome';
 import { TimelineEventBody } from './TimelineEventBody';
 
+function EmbeddedWrap({ children }: { children: React.ReactNode }) {
+  return <div className="space-y-4">{children}</div>;
+}
+
 interface TimelineTabProps {
   application: Application;
   events: StatusEvent[];
   /** Ask the page (which outlives a refetch) to open the optional-note prompt. */
   onNotePrompt: (status: string, changed: boolean) => void;
+  /** Rendered inside another scrolling surface (the Overview): no own scroller or padding. */
+  embedded?: boolean;
 }
 
 /**
@@ -46,7 +52,8 @@ function useInFlightIds() {
  * of the "must be used within NotificationProvider" requirement those calls
  * carry.
  */
-export function TimelineTab({ application, events, onNotePrompt }: TimelineTabProps) {
+export function TimelineTab({ application, events, onNotePrompt, embedded }: TimelineTabProps) {
+  const Wrapper = embedded ? EmbeddedWrap : TabScroll;
   const { t } = useTranslation();
   const notify = useNotification();
   const formatRelative = useFormatRelativeTime(t, 'resumes.relativeTime');
@@ -133,7 +140,7 @@ export function TimelineTab({ application, events, onNotePrompt }: TimelineTabPr
     status ? t(`applications.status.${status}` as const) : t('applications.detail.created');
 
   return (
-    <TabScroll>
+    <Wrapper>
       <div className="flex items-center justify-between gap-2">
         <span
           ref={timelineHeadingRef}
@@ -177,6 +184,6 @@ export function TimelineTab({ application, events, onNotePrompt }: TimelineTabPr
           }))}
         />
       )}
-    </TabScroll>
+    </Wrapper>
   );
 }
