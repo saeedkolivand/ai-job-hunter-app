@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.165.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.164.1...v0.165.0) (2026-11-29)
+
+### ✨ Features
+
+* applications board, skill gaps, outreach drafts and linkedin profile suggestions ([#1593](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1593)) ([617415e](https://github.com/saeedkolivand/ai-job-hunter-app/commit/617415e100476ac1817f953a8d56b6c754c35375)), closes [#1588](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1588) [#1588](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1588) [#1587](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1587) [#1584](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1584) [#1587](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1587) [#1589](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1589) [#1584](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1584) [#1588](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1588) [#1587](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1587) [#1587](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1587) [#1589](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1589)
+
+### 🐛 Bug Fixes
+
+* **desktop:** get main green again (r2 allowlist, rustfmt, react import lint) ([#1594](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1594)) ([d7f7ade](https://github.com/saeedkolivand/ai-job-hunter-app/commit/d7f7adec7409bb3a65f45c73562df08c6eb5d248)), closes [#1579](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1579)
+* **prompts:** neutralize forged fence tags with attributes, zero-width or full-width forms ([#1595](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1595)) ([cdbd7d2](https://github.com/saeedkolivand/ai-job-hunter-app/commit/cdbd7d226482ecee3b59fe41ea04bfd9076b5d8e)), closes [#1592](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1592) [#1592](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1592)
+
 ## [0.164.1](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.164.0...v0.164.1) (2026-11-27)
 
 ### 🐛 Bug Fixes
