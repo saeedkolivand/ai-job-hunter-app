@@ -1,10 +1,10 @@
 /**
- * ApplicationDetailPage — job description: Brief tab recovery panel + Documents tab debounced persist
+ * ApplicationDetailPage — job description: Prepare tab brief recovery panel + Documents tab debounced persist
  */
 
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { ApplicationDetailPage, renderLoaded } from './test-render';
@@ -21,16 +21,25 @@ import {
 // ApplicationDetailPage — Brief & answers tab
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Open the Prepare tab's Company brief tool (the old Brief tab content). */
+function renderBrief(overrides: Parameters<typeof renderLoaded>[0]) {
+  const app = renderLoaded(overrides);
+  fireEvent.click(
+    screen.getByRole('button', { name: /applications.detail.tools.prepare.brief.title/ })
+  );
+  return app;
+}
+
 describe('ApplicationDetailPage — Brief & answers tab', () => {
   beforeEach(() => {
-    state.tab = 'brief';
+    state.tab = 'prepare';
   });
 
   // The generic briefEmpty EmptyState early-return was removed: an empty
   // brief/answers/JD stub now renders the JD recovery panel (paste/fetch) instead
   // of vanishing — that panel IS the empty experience for a partial import.
   it('renders the JD recovery panel (paste TextArea + notFound prompt) for an empty stub', () => {
-    renderLoaded({ brief: '', answers: [], jobDescription: '' });
+    renderBrief({ brief: '', answers: [], jobDescription: '' });
     // The recovery prompt + paste field are shown; the old EmptyState is gone.
     // useResolveJobUrl mock defaults isFetching=false so jdLoading=false → panel visible.
     expect(screen.getByText('jobUrlImport.notFound')).toBeInTheDocument();
@@ -40,7 +49,7 @@ describe('ApplicationDetailPage — Brief & answers tab', () => {
 
   it('shows loading skeleton while auto-resolve is in-flight (jdLoading gate)', () => {
     state.resolveFetching = true;
-    renderLoaded({ brief: '', answers: [], jobDescription: '' });
+    renderBrief({ brief: '', answers: [], jobDescription: '' });
     // While resolve is fetching, the not-found/paste recovery panel must NOT show —
     // that would be a false-empty flash before the description arrives.
     expect(screen.queryByText('jobUrlImport.notFound')).not.toBeInTheDocument();
@@ -54,7 +63,7 @@ describe('ApplicationDetailPage — Brief & answers tab', () => {
 
   it('typing into the paste TextArea updates it and enables the Save button', async () => {
     const user = userEvent.setup();
-    renderLoaded({ brief: '', answers: [], jobDescription: '' });
+    renderBrief({ brief: '', answers: [], jobDescription: '' });
 
     const paste = screen.getByPlaceholderText('applications.detail.jdPlaceholder');
     const save = screen.getByRole('button', { name: /applications\.detail\.jdSave/i });
@@ -69,7 +78,7 @@ describe('ApplicationDetailPage — Brief & answers tab', () => {
 
   it('clicking Save persists the pasted JD via the update mutation', async () => {
     const user = userEvent.setup();
-    renderLoaded({ id: 'app-jd-save', brief: '', answers: [], jobDescription: '' });
+    renderBrief({ id: 'app-jd-save', brief: '', answers: [], jobDescription: '' });
 
     await user.type(screen.getByPlaceholderText('applications.detail.jdPlaceholder'), 'New JD');
     await user.click(screen.getByRole('button', { name: /applications\.detail\.jdSave/i }));
@@ -86,7 +95,7 @@ describe('ApplicationDetailPage — Brief & answers tab', () => {
     mockImportJobUrlMutate.mockImplementation((_url, opts) => {
       opts?.onSuccess?.({ description: 'Fetched JD body' });
     });
-    renderLoaded({ id: 'app-jd-fetch', brief: '', answers: [], jobDescription: '' });
+    renderBrief({ id: 'app-jd-fetch', brief: '', answers: [], jobDescription: '' });
 
     await user.click(screen.getByRole('button', { name: /applications\.detail\.jdFetch/i }));
 
@@ -99,12 +108,12 @@ describe('ApplicationDetailPage — Brief & answers tab', () => {
 
   it('shows the fetch-failed message when the JD fetch errors', () => {
     state.importIsError = true;
-    renderLoaded({ brief: '', answers: [], jobDescription: '' });
+    renderBrief({ brief: '', answers: [], jobDescription: '' });
     expect(screen.getByText('jobUrlImport.failed')).toBeInTheDocument();
   });
 
   it('renders the brief text and all answers when both are present', () => {
-    renderLoaded({
+    renderBrief({
       brief: 'Great company.',
       answers: [
         { id: 'qa1', question: 'Q1?', answer: 'A1.' },

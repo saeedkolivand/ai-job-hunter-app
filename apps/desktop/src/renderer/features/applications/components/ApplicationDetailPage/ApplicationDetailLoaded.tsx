@@ -1,26 +1,29 @@
-import { CalendarClock, ExternalLink, FileText, Trash2 } from 'lucide-react';
+import { CheckCircle2, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { type Application, APPLICATION_STAGES, type StatusEvent } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
-import { ActionMenu, Button, ConfirmModal, Dropdown, Tabs, Tag, transition } from '@ajh/ui';
+import { ConfirmModal, Tabs, transition } from '@ajh/ui';
 
+import { DETAIL_TABS, type DetailTab } from '@/features/applications/lib/detail-tabs';
+import { nextStep } from '@/features/applications/lib/next-step';
 import { nextActionLabel } from '@/features/applications/lib/stale';
-import { DETAIL_TABS, type DetailTab, Route } from '@/routes/applications.$id';
+import { Route } from '@/routes/applications.$id';
 import { useOpenExternal, useRemoveApplication, useSetApplicationStatus } from '@/services';
 import { useAiGenerations } from '@/services/use-ai-generations';
 import { useSessionStore } from '@/store/session-store';
 
-import { ApplyByEmailTab } from './ApplyByEmailTab';
-import { BriefTab } from './BriefTab';
-import { formatEventDate, isHttpUrl } from './detail-format';
-import { BackButton, PanelShell } from './DetailChrome';
+import { PanelShell } from './DetailChrome';
+import { DetailHeader } from './DetailHeader';
 import { DocumentsTab } from './DocumentsTab';
-import { InterviewPrepTab } from './InterviewPrepTab';
+import { nextStepCopy } from './next-step-copy';
 import { OverviewTab } from './OverviewTab';
-import { TimelineTab } from './TimelineTab';
+import { PrepareTab } from './PrepareTab';
+import { ReachTab, type ReachTool } from './ReachTab';
+import { seedFollowUpOutreach } from './seed-follow-up';
+import type { ToolRequest } from './ToolCards';
 import { useOverviewFields } from './useOverviewFields';
 
 const STATUS_OPTIONS = APPLICATION_STAGES.map((s) => ({ value: s.id, label: s.id }));
@@ -135,90 +138,115 @@ export function ApplicationDetailLoaded({
     (g) => g.applicationId === application.id
   );
 
+  // Next step: derived on every render, never stored. Its action is the header's one
+  // primary button and the Overview card's button.
+  const step = nextStep(application, matchingGenerations.length > 0);
+  const copy = nextStepCopy(t, step, application);
+  const [focusFollowUp, setFocusFollowUp] = useState(0);
+  const [reachRequest, setReachRequest] = useState<ToolRequest<ReachTool>>();
+
+  const changeTab = (next: DetailTab) => {
+    setFocusFollowUp(0);
+    setReachRequest(undefined);
+    setTab(next);
+  };
+  const runNextStep = () => {
+    switch (step.kind) {
+      case 'tailor':
+        return setTab('documents');
+      case 'markApplied':
+        return handleStatusChange('applied');
+      case 'followUp':
+        // Outreach needs a job URL (its drafts are keyed by it); without one just open Reach out.
+        if (application.jobUrl.trim() !== '') {
+          seedFollowUpOutreach(application.jobUrl);
+          setReachRequest((prev) => ({ tool: 'outreach', id: (prev?.id ?? 0) + 1 }));
+        }
+        return setTab('reach');
+      case 'setFollowUp':
+        setFocusFollowUp((n) => n + 1);
+        return setTab('overview');
+      case 'prepare':
+        return setTab('prepare');
+      case 'none':
+        return;
+    }
+  };
+
+  const menuItems = [
+    ...(application.status === 'saved'
+      ? [
+          {
+            label: t('applications.detail.markApplied'),
+            icon: <CheckCircle2 size={14} />,
+            onSelect: () => handleStatusChange('applied'),
+          },
+        ]
+      : []),
+    {
+      label: t('applications.row.deleteKeepDocs'),
+      icon: <Trash2 size={14} />,
+      onSelect: () => openDelete(true),
+    },
+    {
+      label: t('applications.row.deleteAll'),
+      icon: <Trash2 size={14} />,
+      destructive: true,
+      onSelect: () => openDelete(false),
+    },
+  ];
+
+  const matchLevel =
+    applicationApply.applyForId === application.id ? applicationApply.applyMatchLevel : null;
+
+  // Exhaustive: a new DetailTab fails typecheck until it has a panel.
+  const panels: Record<DetailTab, () => ReactNode> = {
+    overview: () => (
+      <OverviewTab
+        application={application}
+        events={events}
+        fields={overviewFields}
+        nextState={nextState}
+        copy={copy}
+        onNextStep={runNextStep}
+        onNotePrompt={onNotePrompt}
+        matchLevel={matchLevel}
+        focusFollowUp={focusFollowUp}
+      />
+    ),
+    documents: () => (
+      <DocumentsTab application={application} matchingGenerations={matchingGenerations} />
+    ),
+    prepare: () => (
+      <PrepareTab application={application} matchingGenerations={matchingGenerations} />
+    ),
+    reach: () => (
+      <ReachTab
+        application={application}
+        matchingGenerations={matchingGenerations}
+        request={reachRequest}
+      />
+    ),
+  };
+
   return (
     <div className="flex h-full flex-col">
-      {/* Slim header (persists across all tabs) */}
-      <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border-soft)] px-8 py-4">
-        <BackButton onBack={onBack} backLabel={backLabel} />
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <FileText size={14} className="shrink-0 text-brand-soft" />
-            <span className="truncate text-base font-semibold text-foreground/90">
-              {application.title || t('applications.row.noTitle')}
-            </span>
-            {application.board && (
-              <span className="shrink-0 rounded-full border border-[var(--border-soft)] bg-foreground/[0.04] px-2 py-0.5 text-[9px] uppercase tracking-wider text-foreground/55">
-                {application.board}
-              </span>
-            )}
-            {applicationApply.applyMatchLevel && (
-              <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-medium text-brand-soft">
-                {t(`autopilot.wizard.filter.matchLevel.${applicationApply.applyMatchLevel}`)}{' '}
-                {t('autopilot.apply.match')}
-              </span>
-            )}
-            {/* Follow-up reminder, promoted out of the Overview tab so it is
-                visible from every tab (and tinted when it has already passed). */}
-            {nextState !== 'none' && application.nextActionAt && (
-              <Tag
-                color={nextState === 'overdue' ? 'error' : 'processing'}
-                icon={<CalendarClock size={9} />}
-                className="shrink-0 rounded-full px-2 py-0.5 text-[9px] uppercase tracking-wider"
-              >
-                {t(
-                  nextState === 'overdue'
-                    ? 'applications.detail.followUpOverdue'
-                    : 'applications.detail.followUpDue',
-                  { date: formatEventDate(application.nextActionAt) }
-                )}
-              </Tag>
-            )}
-          </div>
-          {application.company && (
-            <div className="truncate text-[11px] text-foreground/40">{application.company}</div>
-          )}
-          {statusError && (
-            <p role="alert" className="text-fine-print text-red-400">
-              {t('applications.row.statusError')}
-            </p>
-          )}
-        </div>
-
-        <div className="shrink-0">
-          <Dropdown
-            options={stageOptions}
-            value={application.status}
-            onChange={handleStatusChange}
-            tone="primary"
-          />
-        </div>
-        {isHttpUrl(application.jobUrl) && (
-          <Button
-            variant="glass"
-            onClick={() => openExternal.mutate(application.jobUrl)}
-            className="shrink-0 gap-1.5"
-          >
-            <ExternalLink size={13} /> {t('applications.detail.jobLink')}
-          </Button>
-        )}
-        <ActionMenu
-          label={t('applications.row.actions')}
-          items={[
-            {
-              label: t('applications.row.deleteKeepDocs'),
-              icon: <Trash2 size={14} />,
-              onSelect: () => openDelete(true),
-            },
-            {
-              label: t('applications.row.deleteAll'),
-              icon: <Trash2 size={14} />,
-              destructive: true,
-              onSelect: () => openDelete(false),
-            },
-          ]}
-        />
-      </div>
+      <DetailHeader
+        application={application}
+        onBack={onBack}
+        backLabel={backLabel}
+        stageOptions={stageOptions}
+        onStatusChange={handleStatusChange}
+        statusError={statusError}
+        // One primary per view: on Overview the Next step card carries the action.
+        primary={
+          copy.actionLabel && tab !== 'overview'
+            ? { label: copy.actionLabel, onClick: runNextStep }
+            : null
+        }
+        menuItems={menuItems}
+        onOpenPosting={() => openExternal.mutate(application.jobUrl)}
+      />
 
       {/* Bordered tabbed panel */}
       <div className="min-h-0 flex-1 p-4">
@@ -230,7 +258,7 @@ export function ApplicationDetailLoaded({
               ariaControls: `appdetail-panel-${tb}`,
             }))}
             value={tab}
-            onChange={setTab}
+            onChange={changeTab}
             ariaLabel={t('applications.detail.tabsLabel')}
             size="sm"
             idBase="appdetail-tab"
@@ -252,40 +280,7 @@ export function ApplicationDetailLoaded({
                 transition={transition.fast}
                 className="h-full"
               >
-                {tab === 'overview' && (
-                  <OverviewTab fields={overviewFields} nextState={nextState} />
-                )}
-
-                {tab === 'timeline' && (
-                  <TimelineTab
-                    application={application}
-                    events={events}
-                    onNotePrompt={onNotePrompt}
-                  />
-                )}
-
-                {tab === 'brief' && <BriefTab application={application} />}
-
-                {tab === 'documents' && (
-                  <DocumentsTab
-                    application={application}
-                    matchingGenerations={matchingGenerations}
-                  />
-                )}
-
-                {tab === 'email' && (
-                  <ApplyByEmailTab
-                    application={application}
-                    matchingGenerations={matchingGenerations}
-                  />
-                )}
-
-                {tab === 'interview' && (
-                  <InterviewPrepTab
-                    application={application}
-                    matchingGenerations={matchingGenerations}
-                  />
-                )}
+                {panels[tab]()}
               </motion.div>
             </AnimatePresence>
           </div>

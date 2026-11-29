@@ -28,7 +28,7 @@ import type { TemplateId } from '@/lib/generate';
 
 // ── Controllable state ────────────────────────────────────────────────────────
 
-type Tab = 'overview' | 'timeline' | 'brief' | 'documents';
+type Tab = 'overview' | 'documents' | 'prepare' | 'reach';
 
 export const state: {
   /** The active tab returned by `Route.useSearch()`. */
@@ -43,9 +43,13 @@ export const state: {
   documentText: string | undefined;
   /** Captured from the TailorFlow stub so the debounce tests can simulate a job-ad edit. */
   capturedOnJobDescChange: ((text: string) => void) | undefined;
-  /** Stage the stubbed TailorFlow reports through `onController` (undefined = never). */
-  controllerStage: 'done' | undefined;
   setStatusPending: boolean;
+  /** Props the stubbed Referral / Outreach modals were last mounted with. */
+  assistantProps: Record<string, unknown>;
+  /** `useActiveModelCapabilities().data.supportsWebSearch` — the research-company default. */
+  supportsWebSearch: boolean;
+  /** Description `useResolveJobUrl` returns for the posting (the URL upgrade of a short JD). */
+  resolvedDescription: string | undefined;
 } = {
   tab: 'overview',
   from: undefined,
@@ -54,8 +58,10 @@ export const state: {
   docsData: [],
   documentText: undefined,
   capturedOnJobDescChange: undefined,
-  controllerStage: undefined,
   setStatusPending: false,
+  assistantProps: {},
+  supportsWebSearch: false,
+  resolvedDescription: undefined,
 };
 
 export const mockNotify: Record<
@@ -71,6 +77,8 @@ export const mockNotify: Record<
 };
 export const mockNavigate: Mock = vi.fn();
 export const mockSetApplicationApply: Mock = vi.fn();
+/** `seedFollowUpOutreach` — the real store seeding is covered in ./seed-follow-up.test. */
+export const mockSeedFollowUp: Mock = vi.fn();
 
 export const mockSessionState: {
   applicationApply: {
@@ -219,10 +227,14 @@ export function resetMocks() {
   state.docsData = [];
   state.documentText = undefined;
   state.capturedOnJobDescChange = undefined;
-  state.controllerStage = undefined;
   state.setStatusPending = false;
+  state.assistantProps = {};
+  state.supportsWebSearch = false;
+  state.resolvedDescription = undefined;
   mockSessionState.autopilot.lastAppliedId = null;
   mockSessionState.applicationApply.applySeedResume = null;
+  mockSessionState.applicationApply.applyForId = null;
+  mockSessionState.applicationApply.applyWizardForm = null;
   mockUseApplication.mockReset();
   mockUseAiGenerations.mockReset();
   // `mockReset` (not `mockClear`): the contact-rejection tests install an
@@ -233,6 +245,7 @@ export function resetMocks() {
     options?.onSuccess?.({});
   });
   mockSetApplicationApply.mockClear();
+  mockSeedFollowUp.mockClear();
   mockRemoveMutateAsync.mockClear();
   mockNavigate.mockClear();
   mockImportJobUrlMutate.mockReset();

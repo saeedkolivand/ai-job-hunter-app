@@ -40,7 +40,7 @@ describe('resolveJobDeepLinkTarget', () => {
     expect(resolveJobDeepLinkTarget('prep-for-job', URL, applications)).toEqual({
       kind: 'application',
       id: 'app-1',
-      tab: 'interview',
+      tab: 'prepare',
     });
   });
 

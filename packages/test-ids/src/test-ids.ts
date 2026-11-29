@@ -141,9 +141,6 @@ export const TEST_IDS = {
     /** The persistently-mounted sr-only live region (CR-7) — distinct from
      *  the visual banners' own `role="status"`, which also exist. */
     liveAnnouncer: 'live-announcer',
-    questionsModal: 'questions-modal',
-    interviewModal: 'interview-modal',
-    referralModal: 'referral-modal',
     modalShell: 'modal-shell',
     editableOutput: 'editable-output',
     editableInput: 'editable-input',

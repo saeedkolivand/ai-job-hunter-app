@@ -216,8 +216,8 @@ vi.mock('@/features/documents/components/TailorFlow', () => ({
 
 import { ApplicationDetailPage } from '@/features/applications/components/ApplicationDetailPage';
 import { ApplicationsPage } from '@/features/applications/components/ApplicationsPage';
+import { normalizeDetailTab } from '@/features/applications/lib/detail-tabs';
 import { AutopilotPage } from '@/features/autopilot/components/AutopilotPage';
-import { DETAIL_TABS } from '@/routes/applications.$id';
 
 // ── Mock @/routes/applications.index Route (useSearch) ───────────────────────
 // ApplicationsPage imports Route from @/routes/applications.index for useSearch.
@@ -240,10 +240,7 @@ vi.mock('@/routes/autopilot.index', () => ({
 type SearchValidator = (s: Record<string, unknown>) => Record<string, unknown>;
 
 /** The tab named by the `?tab=` param, or undefined for an unknown value (the real validateSearch's coercion). */
-const tabOf = (s: Record<string, unknown>): (typeof DETAIL_TABS)[number] | undefined =>
-  (DETAIL_TABS as readonly string[]).includes(s.tab as string)
-    ? (s.tab as (typeof DETAIL_TABS)[number])
-    : undefined;
+const tabOf = (s: Record<string, unknown>) => normalizeDetailTab(s.tab);
 
 const tabSearch: SearchValidator = (s) => ({ tab: tabOf(s) });
 
@@ -408,24 +405,23 @@ describe('Route Outlet nesting — regression guard', () => {
   /**
    * Case 4: /applications/abc?tab=GARBAGE exercises the REAL validateSearch on
    * the $id route. Unknown tab values are coerced to undefined by validateSearch;
-   * ApplicationDetailPage then defaults to the first tab via `?? DETAIL_TABS[0]`
-   * (currently `documents`).
+   * ApplicationDetailPage then defaults to the first tab (Overview) via `?? DETAIL_TABS[0]`.
    *
    * This test is the only one that exercises the real validateSearch coercion —
    * unit tests mock the router and cannot reach it.
    */
-  it('navigating to /applications/$id?tab=GARBAGE coerces to the default (first) tab via validateSearch', async () => {
+  it('navigating to /applications/$id?tab=GARBAGE coerces to the default (Overview) tab via validateSearch', async () => {
     renderApplicationsAt('/applications/abc?tab=GARBAGE', { validateSearch: tabSearch });
 
-    // ApplicationDetailPage should mount and default to the first tab (documents).
+    // ApplicationDetailPage should mount and default to the first tab (Overview).
     await waitFor(() => {
       expect(screen.getByText('applications.detail.back')).toBeInTheDocument();
     });
 
-    // The first tab (documents) must be the active one (aria-selected="true").
+    // The first tab (Overview) must be the active one (aria-selected="true").
     // t() returns keys so the tab label is the i18n key literal.
     const defaultTab = screen.getByRole('tab', {
-      name: /applications\.detail\.tabs\.documents/i,
+      name: /applications\.detail\.tabs.overview/i,
     });
     expect(defaultTab).toHaveAttribute('aria-selected', 'true');
 

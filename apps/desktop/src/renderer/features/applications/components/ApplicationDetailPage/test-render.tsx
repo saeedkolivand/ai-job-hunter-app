@@ -5,9 +5,8 @@
  * state the mocks read lives in ./test-support.
  */
 
-import { useEffect } from 'react';
 import { beforeEach, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import type { Application, StatusEvent } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
@@ -22,6 +21,7 @@ import {
   mockNotify,
   mockRejectStatusEventMutate,
   mockRemoveMutateAsync,
+  mockSeedFollowUp,
   mockSessionState,
   mockSetStatusMutate,
   mockUpdateApplicationMutate,
@@ -49,11 +49,14 @@ vi.mock('@ajh/ui', async (importOriginal) => ({
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => mockNavigate }));
 
 vi.mock('@/routes/applications.$id', () => ({
-  DETAIL_TABS: ['overview', 'timeline', 'brief', 'documents'] as const,
   Route: {
     useParams: () => ({ id: 'app-1' }),
     useSearch: () => ({ tab: state.tab, from: state.from }),
   },
+}));
+
+vi.mock('./seed-follow-up', () => ({
+  seedFollowUpOutreach: (url: string) => mockSeedFollowUp(url),
 }));
 
 vi.mock('@/store/session-store', () => ({
@@ -73,9 +76,7 @@ vi.mock('@/features/documents/components/TailorFlow', () => ({
     onJobDescChange,
     persistence,
     resumeDocId,
-    onController,
   }: {
-    onController?: (c: unknown) => void;
     seedGeneration?: { id: string };
     onJobDescChange?: (text: string) => void;
     persistence?: {
@@ -86,15 +87,6 @@ vi.mock('@/features/documents/components/TailorFlow', () => ({
     resumeDocId?: string;
   }) => {
     state.capturedOnJobDescChange = onJobDescChange;
-    useEffect(() => {
-      if (state.controllerStage) {
-        onController?.({
-          stage: state.controllerStage,
-          questionsCount: 0,
-          interviewQuestionsCount: 0,
-        });
-      }
-    }, [onController]);
     return (
       <div
         data-testid={TEST_IDS.documents.tailorFlow}
@@ -108,6 +100,31 @@ vi.mock('@/features/documents/components/TailorFlow', () => ({
       />
     );
   },
+}));
+
+// The Prepare / Reach out assistants, stubbed to deterministic markers (no QueryClient /
+// AppClientProvider tree); `state.assistantProps` records what each modal was mounted with.
+vi.mock('@/features/documents/components/TailorFlow/assistants', () => ({
+  useApplicationAnswers: (params: unknown) => {
+    state.assistantProps.answers = params;
+    return { selected: new Set<string>(), custom: [] };
+  },
+  ApplicationQuestionsModal: ({ onClose }: { onClose: () => void }) => (
+    <div data-testid="questions-modal" data-hasclose={String(typeof onClose === 'function')} />
+  ),
+  ReferralModal: (props: { job: { url: string }; resume: string; onClose: () => void }) => {
+    state.assistantProps.referral = props;
+    return <div data-testid="referral-modal" />;
+  },
+  OutreachModal: (props: { job: { url: string }; resume: string; onClose: () => void }) => {
+    state.assistantProps.outreach = props;
+    return <div data-testid="outreach-modal" />;
+  },
+}));
+
+vi.mock('@/components/ui/ModelSelector', () => ({
+  useSelectedModel: () => 'test-model',
+  useCanUseAI: () => ({ canUse: true, reason: '' }),
 }));
 
 vi.mock('@/features/documents/components/GenerationCard', () => ({
@@ -134,8 +151,12 @@ vi.mock('@/services', () => ({
     isPending: false,
     isError: state.importIsError,
   }),
+  useActiveModelCapabilities: () => ({
+    data: { supportsWebSearch: state.supportsWebSearch },
+    isSuccess: true,
+  }),
   useResolveJobUrl: () => ({
-    data: undefined,
+    data: state.resolvedDescription ? { description: state.resolvedDescription } : undefined,
     isFetching: state.resolveFetching,
     isError: false,
     isFetched: false,
@@ -155,9 +176,13 @@ export function renderLoaded(overrides: Partial<Application> = {}) {
   return app;
 }
 
-/** Open the Timeline tab with `events` (default: a plain `makeApp`). */
+/** Open the Overview with `events` and expand "See full timeline" (default: a plain `makeApp`). */
 export function renderTimeline(events: StatusEvent[], appOverrides: Partial<Application> = {}) {
-  state.tab = 'timeline';
+  state.tab = 'overview';
   setLoaded(makeApp(appOverrides), events);
-  return render(<ApplicationDetailPage />);
+  const result = render(<ApplicationDetailPage />);
+  // An unconfirmed event opens the timeline by itself; otherwise expand it.
+  const toggle = screen.queryByRole('button', { name: 'applications.detail.overview.seeTimeline' });
+  if (toggle) fireEvent.click(toggle);
+  return result;
 }

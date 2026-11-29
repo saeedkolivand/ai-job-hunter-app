@@ -3740,11 +3740,9 @@
       "statusTitle": "Status",
       "tabs": {
         "overview": "Overview",
-        "timeline": "Timeline",
-        "brief": "Brief & answers",
         "documents": "Documents",
-        "email": "Apply by email",
-        "interview": "Interview prep"
+        "prepare": "Prepare",
+        "reach": "Reach out"
       },
       "email": {
         "recipientNameLabel": "Recipient name",
@@ -3810,7 +3808,7 @@
       "markApplied": "Mark as applied",
       "markAppliedError": "Could not mark as applied. Try again.",
       "markedApplied": "Marked as applied",
-      "jobLink": "Job link",
+      "jobPosting": "Job posting",
       "interview": {
         "title": "Questions to ask",
         "hint": "Smart questions to ask your interviewer, from the job + company research.",
@@ -3882,7 +3880,87 @@
       "followUpUpcomingHint": "You will be reminded when this date arrives.",
       "followUpNoneHint": "Set a date to get a reminder for the next step.",
       "contactSaveError": "This contact could not be saved.",
-      "compensationSection": "Compensation"
+      "compensationSection": "Compensation",
+      "nextStep": {
+        "label": "Next step",
+        "tailor": {
+          "title": "Tailor your résumé for this job",
+          "reason": "You saved this job but have not prepared any documents yet.",
+          "action": "Tailor documents"
+        },
+        "markApplied": {
+          "title": "Mark it as applied",
+          "reason": "Your documents are ready. Once you have sent the application, record it here.",
+          "action": "Mark as applied"
+        },
+        "followUp": {
+          "title": "Follow up on your application",
+          "reason": "Your follow-up date has arrived. A short, polite message keeps you on their radar.",
+          "reasonOverdue": "Your follow-up date has passed. A short, polite message keeps you on their radar.",
+          "action": "Write a follow-up"
+        },
+        "setFollowUp": {
+          "title": "Set a follow-up date",
+          "reason": "Pick a day to check back so this application does not go quiet.",
+          "action": "Set follow-up date"
+        },
+        "prepare": {
+          "title": "Prepare for the interview",
+          "reason": "Practice likely questions, read up on the company and draft your answers.",
+          "action": "Open Prepare"
+        },
+        "none": {
+          "title": "Nothing to do right now",
+          "waiting": "Waiting for a reply. Your follow-up is set for {{date}}.",
+          "offer": "You have an offer. Take the time you need to decide.",
+          "ghosted": "No reply yet. Change the status if they get back to you.",
+          "closed": "This application is closed."
+        }
+      },
+      "overview": {
+        "recent": "Recent activity",
+        "seeTimeline": "See full timeline",
+        "hideTimeline": "Hide full timeline",
+        "facts": "Details",
+        "matchLabel": "Match",
+        "appliedLabel": "Applied",
+        "notSet": "Not set",
+        "editDetails": "Edit details",
+        "hideDetails": "Hide details"
+      },
+      "tools": {
+        "open": "Open",
+        "close": "Close",
+        "prepare": {
+          "interview": {
+            "title": "Interview questions",
+            "desc": "Questions to ask your interviewer, and practice answers with feedback."
+          },
+          "brief": {
+            "title": "Company brief",
+            "desc": "The job description and what we know about the company."
+          },
+          "questions": {
+            "title": "Application questions",
+            "desc": "Draft answers to the questions application forms ask."
+          }
+        },
+        "reach": {
+          "email": {
+            "title": "Apply by email",
+            "desc": "Write a short application email to a contact at the company."
+          },
+          "referral": {
+            "title": "Ask for a referral",
+            "desc": "Draft a message asking someone you know there to refer you.",
+            "needsJobUrl": "Referrals need this job's link, and this application has none."
+          },
+          "outreach": {
+            "title": "Outreach",
+            "desc": "Message a recruiter or hiring manager, follow up, or say thanks."
+          }
+        }
+      }
     },
     "pipeline": {
       "aria": "Filter by pipeline stage",

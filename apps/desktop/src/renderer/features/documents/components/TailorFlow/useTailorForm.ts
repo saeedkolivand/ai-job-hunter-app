@@ -39,10 +39,6 @@ export function useTailorForm(
     mode: 'onChange',
   });
 
-  // The research toggle is an RHF field; the questions/interview assistants
-  // need its live value (the staged run itself takes no such field —
-  // see the shared schema's doc comment on `ResumePipelineRunRequest`).
-  const researchCompany = useWatch({ control: methods.control, name: 'researchCompany' });
   // The form field: which saved document backs the text about to be GENERATED.
   // It must keep matching the visible text, because `useTailorPipeline` sends
   // `resumeText: ''` whenever it is set — a mismatched id would silently generate
@@ -89,5 +85,5 @@ export function useTailorForm(
     methods.setValue('researchCompany', value, { shouldDirty: false });
   }, [caps.isSuccess, supportsWebSearch, researchDirty, methods]);
 
-  return { methods, researchCompany, resumeId };
+  return { methods, resumeId };
 }

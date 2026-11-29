@@ -144,23 +144,6 @@ describe('ApplicationDetailPage — ?tab= behaviour', () => {
     expect(overviewTab).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('validateSearch returns undefined for an unknown tab value', () => {
-    // Unit-test the validateSearch logic inline (the route mock replaces the
-    // real module, so we mirror the source logic directly).
-    const DETAIL_TABS_INLINE = ['overview', 'timeline', 'brief', 'documents'] as const;
-    const validateSearch = (s: Record<string, unknown>): { tab?: string } => ({
-      tab: (DETAIL_TABS_INLINE as readonly string[]).includes(s.tab as string)
-        ? (s.tab as string)
-        : undefined,
-    });
-
-    expect(validateSearch({ tab: 'documents' })).toEqual({ tab: 'documents' });
-    expect(validateSearch({ tab: 'overview' })).toEqual({ tab: 'overview' });
-    expect(validateSearch({ tab: 'invalid' })).toEqual({ tab: undefined });
-    expect(validateSearch({ tab: '' })).toEqual({ tab: undefined });
-    expect(validateSearch({})).toEqual({ tab: undefined });
-  });
-
   // `setTab` passes a FUNCTIONAL search updater `(prev) => ({ ...prev, tab })` so
   // the origin `from` param is preserved across tab switches. These tests assert
   // both the `replace: true` shape and that the updater merges `tab` onto `prev`
@@ -178,16 +161,16 @@ describe('ApplicationDetailPage — ?tab= behaviour', () => {
     {
       name: 'clicking a tab calls navigate with a functional search updater that sets tab + preserves from',
       id: 'app-nav-1',
-      tab: 'timeline',
+      tab: 'prepare',
       prev: { from: 'jobs' },
-      want: { from: 'jobs', tab: 'timeline' },
+      want: { from: 'jobs', tab: 'prepare' },
     },
     {
-      name: 'clicking the brief tab sets tab: "brief" via the functional updater',
+      name: 'clicking the reach tab sets tab: "reach" via the functional updater',
       id: 'app-nav-2',
-      tab: 'brief',
+      tab: 'reach',
       prev: {},
-      want: { tab: 'brief' },
+      want: { tab: 'reach' },
     },
     {
       name: 'clicking the documents tab sets tab: "documents" via the functional updater',
@@ -210,10 +193,10 @@ describe('ApplicationDetailPage — ?tab= behaviour', () => {
   });
 
   it('renders the active tabpanel with the correct id for the current tab', () => {
-    state.tab = 'timeline';
+    state.tab = 'prepare';
     renderLoaded();
     // The tabpanel id is `appdetail-panel-<tab>`.
-    const panel = document.getElementById('appdetail-panel-timeline');
+    const panel = document.getElementById('appdetail-panel-prepare');
     expect(panel).toBeInTheDocument();
   });
 });
