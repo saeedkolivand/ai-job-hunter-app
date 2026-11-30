@@ -1,5 +1,77 @@
 [
   {
+    "sha": "4122458a5d9b193788d135e0df5abadc59f45d6b",
+    "commit": {
+      "message": "chore: sync landing download version to v0.165.1",
+      "author": {
+        "date": "2026-11-29T13:31:10Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "6c16279cb1b6eb1a561df272a3c44e00cdefb827",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.165.1 [skip ci]",
+      "author": {
+        "date": "2026-11-29T13:30:41Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "53114ad3486777fad7f457d06c8532b63988245a",
+    "commit": {
+      "message": "chore(release): 0.165.1 [skip ci]",
+      "author": {
+        "date": "2026-11-29T12:34:28Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "04a5e531d20a16a0674e25e58d57ea386a923bcd",
+    "commit": {
+      "message": "refactor: move the shared assistant modals out of features/documents (#1600)",
+      "author": {
+        "date": "2026-11-29T12:32:17Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "05c93f0c16d9f6dd32560fcbe94e09607ca55422",
+    "commit": {
+      "message": "ui: tailored results open on the preview with details behind toggles (#1598)",
+      "author": {
+        "date": "2026-11-29T12:22:46Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "5e8ebb0a079a4625943c270a2fa1d8e766a507bd",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-11-29T11:53:04Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "78034b8996a9bdea2ca7cbd3a39e173be456e19d",
     "commit": {
       "message": "ui: application page opens on an overview with one next step (#1597)",
@@ -1125,78 +1197,6 @@
     },
     "author": {
       "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "700f9da401b35acaf79d81d27553c3be7b03987c",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-12T03:28:44Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "c15a47dddd5f27624993ab6edf389b11dc6d75ec",
-    "commit": {
-      "message": "fix(net): refuse link-local and metadata addresses in every form and allow same-host redirects (#1521)",
-      "author": {
-        "date": "2026-11-12T03:03:35Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "5d858ee46542f15fb7de516e089aef29d5445e0c",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-12T02:17:33Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "20c810ce5209ef057856c52418659f4f272f8f86",
-    "commit": {
-      "message": "ci: restore green checks after the react-i18next 18, jsdom 31 and zip advisory changes (#1520)",
-      "author": {
-        "date": "2026-11-12T01:54:27Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "0f22d57b5940735ce641d9bf39e8389db306e27f",
-    "commit": {
-      "message": "feat(research): fall back on billing or auth search failures and add a searxng-compatible backend (#1518)",
-      "author": {
-        "date": "2026-11-12T01:51:46Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "76aa70bb41d52bc0c554dea5c6ab96b1830c6aef",
-    "commit": {
-      "message": "chore: bump the javascript group across 1 directory with 27 updates (#1517)",
-      "author": {
-        "date": "2026-11-12T01:18:06Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
     }
   }
 ]
