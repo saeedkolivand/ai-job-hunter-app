@@ -4,6 +4,7 @@ export const ROUTES = {
   GENERATE: '/ai-generate',
   BUILD: '/build',
   JOBS: '/jobs',
+  COMPANIES: '/companies',
   AUTOPILOT: '/autopilot',
   BEST_MATCHES: '/best-matches',
   RESUMES: '/documents',

@@ -1,0 +1,79 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import type { CompanyInput, ContactInput } from '@ajh/shared';
+
+import { useAppClient } from '@/providers/AppClientProvider';
+
+import { keys } from '../query-client';
+
+/**
+ * On-demand contact lookup for one company website. Keyed by website so the
+ * result survives navigation; `enabled` is flipped by the "Find contacts" click.
+ * `staleTime: Infinity` + `retry: false`: a lookup crawls a third-party site and
+ * may spend a Hunter credit, so it never re-runs on its own.
+ */
+export const useCompanyContactsLookup = (
+  website: string,
+  companyName: string,
+  enabled: boolean
+) => {
+  const api = useAppClient();
+  return useQuery({
+    queryKey: keys.companyContacts.lookup(website),
+    queryFn: () => api.companyContacts.lookup(website, companyName),
+    enabled: enabled && website.length > 0,
+    staleTime: Infinity,
+    retry: false,
+  });
+};
+
+/** Every saved company with its contacts. */
+export const useSavedCompanies = () => {
+  const api = useAppClient();
+  return useQuery({
+    queryKey: keys.companyContacts.list,
+    queryFn: () => api.companyContacts.list(),
+  });
+};
+
+/** Save a contact (and its company). Invalidates the saved list on success. */
+export const useSaveCompanyContact = () => {
+  const api = useAppClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { company: CompanyInput; contact: ContactInput }) =>
+      api.companyContacts.save(v.company, v.contact),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.companyContacts.list }),
+  });
+};
+
+/** Delete one saved contact. */
+export const useDeleteCompanyContact = () => {
+  const api = useAppClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api.companyContacts.deleteContact(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.companyContacts.list }),
+  });
+};
+
+/** Delete a saved company and its contacts. */
+export const useDeleteSavedCompany = () => {
+  const api = useAppClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api.companyContacts.deleteCompany(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.companyContacts.list }),
+  });
+};
+
+/** Update a saved contact's notes. */
+export const useUpdateContactNotes = () => {
+  const api = useAppClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { contactId: number; notes: string }) =>
+      api.companyContacts.updateNotes(v.contactId, v.notes),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.companyContacts.list }),
+  });
+};

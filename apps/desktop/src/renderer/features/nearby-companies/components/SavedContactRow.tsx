@@ -1,0 +1,98 @@
+import { Link2, Mail, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+
+import type { SavedCompanyContact } from '@ajh/shared';
+import { TEST_IDS } from '@ajh/test-ids';
+import { useTranslation } from '@ajh/translations';
+import { Button, TextArea, useNotification } from '@ajh/ui';
+
+import { safeHttpUrl, safeMailto } from '@/lib/safe-http-url';
+import { useUpdateContactNotes } from '@/services';
+
+interface Props {
+  contact: SavedCompanyContact;
+  onOpenExternal: (url: string) => void;
+  onDelete: () => void;
+}
+
+/** One saved contact with an editable notes field (saved on blur) and delete. */
+export function SavedContactRow({ contact, onOpenExternal, onDelete }: Props) {
+  const { t } = useTranslation();
+  const notify = useNotification();
+  const updateNotes = useUpdateContactNotes();
+  const [notes, setNotes] = useState(contact.notes);
+  const mailto = safeMailto(contact.email);
+  const sourceUrl = safeHttpUrl(contact.sourceUrl);
+  const label = contact.name || contact.email || t('companies.contacts.unnamed');
+
+  const saveNotes = async () => {
+    if (notes === contact.notes) return;
+    try {
+      await updateNotes.mutateAsync({ contactId: contact.id, notes });
+    } catch {
+      notify.error({ message: t('companies.saved.notesFailed') });
+    }
+  };
+
+  return (
+    <li
+      data-testid={TEST_IDS.companies.savedContact}
+      className="rounded-md bg-white/[0.03] px-2.5 py-2"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm text-foreground/90">
+            {label}
+            {contact.role && (
+              <span className="ml-1.5 text-xs text-foreground/55">{contact.role}</span>
+            )}
+          </p>
+          {contact.name && contact.email && (
+            <p className="truncate text-xs text-foreground/65">{contact.email}</p>
+          )}
+          {sourceUrl && (
+            <Button
+              variant="unstyled"
+              onClick={() => onOpenExternal(sourceUrl)}
+              className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-foreground/55 underline underline-offset-2 hover:text-foreground/80"
+            >
+              <Link2 size={10} aria-hidden="true" />
+              {t('companies.contacts.viewSource')}
+            </Button>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5">
+          {mailto && (
+            <a
+              href={mailto}
+              className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs text-foreground/80 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+            >
+              <Mail size={12} aria-hidden="true" />
+              {t('companies.contacts.sendEmail')}
+            </a>
+          )}
+          <Button
+            size="sm"
+            variant="ghost"
+            data-testid={TEST_IDS.companies.deleteContact}
+            aria-label={`${t('companies.saved.deleteContact')}: ${label}`}
+            onClick={onDelete}
+          >
+            <Trash2 size={12} aria-hidden="true" />
+            {t('companies.saved.deleteContact')}
+          </Button>
+        </div>
+      </div>
+      <TextArea
+        data-testid={TEST_IDS.companies.notes}
+        aria-label={`${t('companies.saved.notes')}: ${label}`}
+        placeholder={t('companies.saved.notesPlaceholder')}
+        rows={2}
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        onBlur={() => void saveNotes()}
+        className="mt-2 text-xs"
+      />
+    </li>
+  );
+}

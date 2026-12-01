@@ -47,6 +47,7 @@ export const HEADED_SECTIONS = [
       { to: ROUTES.DASHBOARD, labelKey: 'nav.dashboard', tourId: 'dashboard' },
       { to: ROUTES.APPLICATIONS, labelKey: 'nav.applications', tourId: 'applications' },
       { to: ROUTES.JOBS, labelKey: 'nav.jobs', tourId: 'jobs' },
+      { to: ROUTES.COMPANIES, labelKey: 'nav.companies', tourId: 'companies' },
       { to: ROUTES.ANALYZE, labelKey: 'nav.analyze', tourId: 'analyze' },
       { to: ROUTES.GENERATE, labelKey: 'nav.generate', tourId: 'generate' },
       { to: ROUTES.BUILD, labelKey: 'nav.build', tourId: 'build' },

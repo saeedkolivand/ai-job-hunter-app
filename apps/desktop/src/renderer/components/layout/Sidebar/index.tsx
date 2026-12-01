@@ -1,6 +1,7 @@
 import {
   Activity,
   Briefcase,
+  Building2,
   ClipboardList,
   FilePlus2,
   FileText,
@@ -42,6 +43,7 @@ const NAV_ICONS: Record<NavTourId, LucideIcon> = {
   dashboard: LayoutDashboard,
   applications: ClipboardList,
   jobs: Briefcase,
+  companies: Building2,
   analyze: Gauge,
   generate: Wand2,
   build: FilePlus2,

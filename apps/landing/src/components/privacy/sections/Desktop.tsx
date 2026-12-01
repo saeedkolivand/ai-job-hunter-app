@@ -151,7 +151,11 @@ export function Desktop() {
         <b>Exa</b> search for AI-assisted company research, a <b>Photon</b> lookup as a
         location-autocomplete fallback when the offline index has no match, opt-in <b>Clearbit</b>{' '}
         company-logo lookups, and — if you enable email-confirmation watching — a connection to your{' '}
-        <b>IMAP</b> provider.
+        <b>IMAP</b> provider. The nearby-companies search sends the coordinates you pick to the{' '}
+        <b>OpenStreetMap Overpass</b> service; a contact lookup fetches one of the{' '}
+        <b>company websites</b>
+        you choose, and the optional <b>Hunter.io</b> lookup sends the company's domain to
+        Hunter.io. Saved contacts stay on this device.
       </div>
     </>
   );

@@ -153,6 +153,8 @@ const EGRESS: &[Egress] = &[
     // ── Nearby-companies search — user-initiated, one request per submit.
     Egress { host: "overpass-api.de", public_name: Some("OpenStreetMap Overpass"), note: "Nearby-companies search; sends the chosen center coordinates + radius. commands/nearby_companies.rs." },
 
+    Egress { host: "tile.openstreetmap.org", public_name: Some("OpenStreetMap tiles"), note: "Map view of nearby-companies results; tiles reveal the viewed area and the user IP. CSP img-src only (renderer-fetched, not net::http). tauri.conf.json." },
+
     Egress { host: "hunter.io", public_name: None, note: "Fallback source-link text on a contact mapped from Hunter that cites no page; never fetched by the app. company_contacts/lookup/hunter.rs." },
 
     Egress { host: "www.openstreetmap.org", public_name: None, note: "Per-company OpenStreetMap object link composed into nearby-companies results and opened in the user's browser, never fetched by net::http. commands/nearby_companies.rs." },
