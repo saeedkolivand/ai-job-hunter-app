@@ -1,5 +1,17 @@
 [
   {
+    "sha": "9196c1b436ad7ec941b1a93c42491583c35e7b30",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-11-30T13:33:27Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "4122458a5d9b193788d135e0df5abadc59f45d6b",
     "commit": {
       "message": "chore: sync landing download version to v0.165.1",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "7ddf4bd578dbb173242a54da13f6181c682ffffc",
-    "commit": {
-      "message": "fix(applications): generating documents saves the job instead of marking it applied (#1524)",
-      "author": {
-        "date": "2026-11-12T04:39:24Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
     }
   }
 ]
