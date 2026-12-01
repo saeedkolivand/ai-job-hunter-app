@@ -12,14 +12,14 @@ export interface CompanyRecord {
   createdAt: number;
 }
 
-/** A saved company contact. */
+/** A saved company contact. `source` is where the address came from (`osm` = the company's OpenStreetMap tags). */
 export interface SavedCompanyContact {
   id: number;
   companyId: number;
   name: string;
   role: string;
   email: string;
-  source: 'website' | 'hunter' | 'manual';
+  source: 'website' | 'hunter' | 'manual' | 'osm' | 'registry' | 'wikidata';
   sourceUrl: string;
   notes: string;
   createdAt: number;

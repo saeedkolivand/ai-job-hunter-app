@@ -21,6 +21,10 @@ export interface NearbyCompany {
   address?: string;
   /** Only ever an `http(s)://` URL. */
   website?: string;
+  /** Contact email from the OSM `email` / `contact:email` tag (first of a `;` list); omitted when absent or malformed. */
+  email?: string;
+  /** Phone from the OSM `phone` / `contact:phone` tag (first of a `;` list); omitted when absent. */
+  phone?: string;
   /** Link to the object's OpenStreetMap page. */
   osmUrl: string;
 }

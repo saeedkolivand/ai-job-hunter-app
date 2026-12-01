@@ -1,13 +1,15 @@
-import { ExternalLink, Globe, MapPin, Search } from 'lucide-react';
+import { Check, Copy, ExternalLink, Globe, Mail, MapPin, Phone, Search } from 'lucide-react';
+import { useState } from 'react';
 
 import type { NearbyCompany, NearbyCompanyCategory } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
-import { Button, cn } from '@ajh/ui';
+import { Button, cn, useNotification } from '@ajh/ui';
 
-import { safeHttpUrl } from '@/lib/safe-http-url';
+import { safeHttpUrl, safeMailto } from '@/lib/safe-http-url';
+import { useSaveCompanyContact } from '@/services';
 
-import { categoryLabel } from '../lib/helpers';
+import { categoryLabel, safeTel } from '../lib/helpers';
 
 interface Props {
   rowId: string;
@@ -35,6 +37,44 @@ export function CompanyRow({
   const { t } = useTranslation();
   const website = safeHttpUrl(company.website);
   const osm = safeHttpUrl(company.osmUrl);
+  const mailto = safeMailto(company.email);
+  const tel = safeTel(company.phone);
+  const notify = useNotification();
+  const save = useSaveCompanyContact();
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(company.email ?? '');
+      setCopied(true);
+    } catch {
+      notify.error({ message: t('companies.contacts.copyFailed') });
+    }
+  };
+  const saveEmail = async () => {
+    try {
+      await save.mutateAsync({
+        company: {
+          name: company.name,
+          website: company.website ?? '',
+          address: company.address ?? '',
+          lat: company.lat,
+          lon: company.lon,
+          category: company.category,
+          osmUrl: company.osmUrl,
+        },
+        contact: {
+          email: company.email,
+          source: 'osm',
+          sourceUrl: company.osmUrl,
+          name: '',
+          role: '',
+        },
+      });
+    } catch {
+      notify.error({ message: t('companies.contacts.saveFailed') });
+    }
+  };
 
   return (
     <li
@@ -67,6 +107,57 @@ export function CompanyRow({
               <MapPin size={11} aria-hidden="true" />
               {company.address}
             </p>
+          )}
+          {(mailto || tel) && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground/75">
+              {mailto && (
+                <span className="inline-flex items-center gap-1">
+                  <Mail size={11} aria-hidden="true" />
+                  <a
+                    href={mailto}
+                    className="underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+                  >
+                    {company.email}
+                  </a>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    data-testid={TEST_IDS.companies.copyEmail}
+                    onClick={() => void copyEmail()}
+                  >
+                    {copied ? (
+                      <Check size={12} aria-hidden="true" />
+                    ) : (
+                      <Copy size={12} aria-hidden="true" />
+                    )}
+                    {copied ? t('companies.contacts.copied') : t('companies.contacts.copyEmail')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    data-testid={TEST_IDS.companies.saveEmail}
+                    disabled={save.isPending || save.isSuccess}
+                    onClick={() => void saveEmail()}
+                  >
+                    {save.isSuccess
+                      ? `${t('companies.contacts.saved')} ✓`
+                      : t('companies.contacts.saveContact')}
+                  </Button>
+                </span>
+              )}
+              {tel && (
+                <span className="inline-flex items-center gap-1">
+                  <Phone size={11} aria-hidden="true" />
+                  <a
+                    href={tel}
+                    className="underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+                  >
+                    {company.phone}
+                  </a>
+                </span>
+              )}
+              <span className="text-foreground/55">{t('companies.contacts.fromOsm')}</span>
+            </div>
           )}
         </div>
         <div

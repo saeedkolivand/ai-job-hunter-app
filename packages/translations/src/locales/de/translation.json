@@ -68,13 +68,20 @@
       "attribution": "OpenStreetMap-Mitwirkende"
     },
     "contacts": {
+      "fromOsm": "Von OpenStreetMap",
+      "copyEmail": "E-Mail kopieren",
+      "copied": "Kopiert",
+      "saveContact": "Kontakt speichern",
+      "saved": "Gespeichert",
+      "saveFailed": "Der Kontakt konnte nicht gespeichert werden.",
+      "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen.",
       "viewSource": "Quelle ansehen",
       "sendEmail": "E-Mail senden",
       "unnamed": "Unbenannter Kontakt"
     },
     "saved": {
       "emptyTitle": "Noch keine gespeicherten Kontakte",
-      "emptyDescription": "Nutzen Sie „Kontakte finden“ bei einer Firma und speichern Sie die Personen, die Sie erreichen möchten.",
+      "emptyDescription": "Speichern Sie Kontakte über die OpenStreetMap-E-Mail einer Firma in den Suchergebnissen.",
       "loadFailed": "Gespeicherte Kontakte konnten nicht geladen werden.",
       "contactsCount_one": "{{count}} Kontakt",
       "contactsCount_other": "{{count}} Kontakte",

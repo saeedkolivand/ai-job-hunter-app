@@ -68,13 +68,20 @@
       "attribution": "OpenStreetMap contributors"
     },
     "contacts": {
+      "fromOsm": "From OpenStreetMap",
+      "copyEmail": "Copy email",
+      "copied": "Copied",
+      "saveContact": "Save contact",
+      "saved": "Saved",
+      "saveFailed": "Could not save the contact.",
+      "copyFailed": "Could not copy to the clipboard.",
       "viewSource": "View source",
       "sendEmail": "Send email",
       "unnamed": "Unnamed contact"
     },
     "saved": {
       "emptyTitle": "No saved contacts yet",
-      "emptyDescription": "Use \"Find contacts\" on a company and save the people you want to reach.",
+      "emptyDescription": "Save a contact from a company's OpenStreetMap email in the search results.",
       "loadFailed": "Saved contacts could not be loaded.",
       "contactsCount_one": "{{count}} contact",
       "contactsCount_other": "{{count}} contacts",

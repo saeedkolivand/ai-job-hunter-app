@@ -34,3 +34,10 @@ export function isOverpassBusy(err: unknown): boolean {
 export function companyKey(c: NearbyCompany): string {
   return `${c.name}|${c.lat.toFixed(5)}|${c.lon.toFixed(5)}`;
 }
+
+/** `tel:` URL only for digits, `+`, spaces and dashes (>= 3 digits), else `null`. */
+export function safeTel(phone: string | null | undefined): string | null {
+  const p = phone?.trim();
+  if (!p || !/^\+?[\d -]+$/.test(p) || (p.match(/\d/g)?.length ?? 0) < 3) return null;
+  return `tel:${p.replace(/ /g, '')}`;
+}

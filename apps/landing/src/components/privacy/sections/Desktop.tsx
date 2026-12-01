@@ -152,7 +152,8 @@ export function Desktop() {
         location-autocomplete fallback when the offline index has no match, opt-in <b>Clearbit</b>{' '}
         company-logo lookups, and — if you enable email-confirmation watching — a connection to your{' '}
         <b>IMAP</b> provider. The nearby-companies search sends the coordinates you pick to the{' '}
-        <b>OpenStreetMap Overpass</b> service. Saved contacts stay on this device.
+        <b>OpenStreetMap Overpass</b> service. Saved contacts stay on this device and travel only to
+        your own sync server if you enabled sync.
       </div>
     </>
   );

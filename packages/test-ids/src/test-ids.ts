@@ -38,6 +38,8 @@ export const TEST_IDS = {
     savedCompany: 'companies-saved-company',
     savedContact: 'companies-saved-contact',
     notes: 'companies-notes',
+    saveEmail: 'companies-save-email',
+    copyEmail: 'companies-copy-email',
     deleteContact: 'companies-delete-contact',
     deleteCompany: 'companies-delete-company',
   },
