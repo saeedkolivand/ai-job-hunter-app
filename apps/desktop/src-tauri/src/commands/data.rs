@@ -4,6 +4,9 @@
 //! restores via `DataStore::import` (REPLACE semantics). Secrets and ephemeral
 //! caches are intentionally excluded — see `data_store.rs`.
 
+mod validate;
+use validate::validate_sections;
+
 use parking_lot::Mutex;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
@@ -66,6 +69,7 @@ const ARRAY_SECTIONS: &[&str] = &[
     "spend",
     "dedupTombstones",
     "discoveredCompanies",
+    "companyContacts",
     "postingHistory",
 ];
 
@@ -80,34 +84,6 @@ const OBJECT_SECTIONS: &[&str] = &[
     "aiProviderConfig",
     "pipelineRuns",
 ];
-
-/// Structurally validate every section that is present in `stores`, returning
-/// `Err(message)` for the first section whose top-level shape does not match what
-/// its store's `import` requires. Runs BEFORE any store is mutated so a malformed
-/// bundle aborts the restore without clearing a store. Only checks presence +
-/// top-level shape (array vs object); deep per-record validation happens
-/// atomically inside each store's transactional `import`.
-fn validate_sections(stores: &Value) -> crate::error::AppResult<()> {
-    for key in ARRAY_SECTIONS {
-        if let Some(section) = stores.get(*key) {
-            if !section.is_array() {
-                return Err(crate::error::AppError::Validation(format!(
-                    "section '{key}' must be a JSON array"
-                )));
-            }
-        }
-    }
-    for key in OBJECT_SECTIONS {
-        if let Some(section) = stores.get(*key) {
-            if !section.is_object() {
-                return Err(crate::error::AppError::Validation(format!(
-                    "section '{key}' must be a JSON object"
-                )));
-            }
-        }
-    }
-    Ok(())
-}
 
 /// Collect a bundle of every store's exported data.
 pub(crate) fn build_bundle(app: &AppHandle) -> Value {
@@ -173,6 +149,11 @@ pub(crate) fn build_bundle(app: &AppHandle) -> Value {
     // Passively-harvested ATS company slugs + watched-company stars (ADR-030).
     // Public slugs + display names only — no secrets — so it round-trips.
     if let Some(s) = app.try_state::<DiscoveredCompanyStore>() {
+        stores.insert(s.key().to_string(), s.export());
+    }
+    // Saved company contacts: third-party PII, local only, so it is in the
+    // export (GDPR access) and the backup round-trip.
+    if let Some(s) = app.try_state::<crate::company_contacts::CompanyContactStore>() {
         stores.insert(s.key().to_string(), s.export());
     }
     // Pipeline/agent run history + its per-stage event trail. Local run
@@ -384,6 +365,9 @@ pub async fn data_import(app: AppHandle) -> Value {
     }
     if let Some(s) = app.try_state::<DiscoveredCompanyStore>() {
         import_into("discoveredCompanies", s.inner());
+    }
+    if let Some(s) = app.try_state::<crate::company_contacts::CompanyContactStore>() {
+        import_into("companyContacts", s.inner());
     }
     if let Some(s) = app.try_state::<PipelineRunStore>() {
         import_into("pipelineRuns", s.inner());

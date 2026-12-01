@@ -306,6 +306,7 @@ fn reset_registry_expected_labels_match_lib_rs_setup() {
     reg.register::<KvCache>("cache");
     reg.register::<DedupStore>("dedup_tombstones");
     reg.register::<DiscoveredCompanyStore>("discovered_companies");
+    reg.register::<crate::company_contacts::CompanyContactStore>("company_contacts");
     reg.register::<PipelineRunStore>("pipeline_runs");
     reg.register::<crate::posting_history::PostingHistoryStore>("posting_history");
     reg.register::<std::sync::Arc<crate::scraping::BoardHealthStore>>("board_health");

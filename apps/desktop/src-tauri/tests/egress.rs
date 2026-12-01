@@ -147,6 +147,16 @@ const EGRESS: &[Egress] = &[
     // ── Location autocomplete (ADR-0005 class 5) — offline-first fallback.
     Egress { host: "photon.komoot.io", public_name: Some("Photon"), note: "Location-autocomplete fallback (OpenStreetMap/ODbL) used only when the bundled offline GeoNames index has no match. commands/geocoding.rs." },
 
+    // ── Company contact lookup (opt-in, user-initiated; plus a user-supplied-host entry in UNEXTRACTABLE).
+    Egress { host: "api.hunter.io", public_name: Some("Hunter.io"), note: "Optional contact-lookup enrichment, called only when the user saved a Hunter API key; sends the company domain. company_contacts/lookup/hunter.rs." },
+
+    // ── Nearby-companies search — user-initiated, one request per submit.
+    Egress { host: "overpass-api.de", public_name: Some("OpenStreetMap Overpass"), note: "Nearby-companies search; sends the chosen center coordinates + radius. commands/nearby_companies.rs." },
+
+    Egress { host: "hunter.io", public_name: None, note: "Fallback source-link text on a contact mapped from Hunter that cites no page; never fetched by the app. company_contacts/lookup/hunter.rs." },
+
+    Egress { host: "www.openstreetmap.org", public_name: None, note: "Per-company OpenStreetMap object link composed into nearby-companies results and opened in the user's browser, never fetched by net::http. commands/nearby_companies.rs." },
+
     // ── Profile import (opt-in, user-initiated).
     Egress { host: "api.github.com", public_name: Some("GitHub"), note: "\"Import from GitHub\" resume-builder flow — public, non-fork repos only. profile_import/github.rs." },
 
@@ -221,6 +231,11 @@ const UNEXTRACTABLE: &[UnextractableEgress] = &[
     UnextractableEgress {
         public_name: "self-hosted sync",
         note: "The user's OWN sync server: its URL is typed by the user and kept in the                machine-local sync_state.db (sync/settings.rs), so no host literal exists in                source. Requests are built as `format!(\"{}{path}\", base)` in sync/http.rs, the                only request site, through net::http::shared(). Sends tracked-application                records (the export bundle's sections) with a bearer token from the OS                keychain; nothing runs until the user saves a URL + token (commands/sync.rs                sync_configure). Wire contract: docs/knowledge/sync-protocol.md.",
+    },
+    // ── Company contact lookup (user-initiated per company).
+    UnextractableEgress {
+        public_name: "company websites",
+        note: "The company website the user chose to look up (\"Find contacts\"): a host taken from a nearby-company result at runtime, so no host literal exists in source. company_contacts/lookup/crawl.rs fetches the homepage plus up to five same-site contact/imprint/team/careers pages through net::http::get_guarded_following_redirects (scheme check, private/loopback/link-local refusal, DNS-pinned, every redirect re-validated), honours robots.txt, sends no user data, and only runs on an explicit click.",
     },
 ];
 

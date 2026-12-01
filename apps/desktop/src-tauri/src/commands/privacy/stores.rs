@@ -107,6 +107,13 @@ impl Resettable for DiscoveredCompanyStore {
         Ok(())
     }
 }
+impl Resettable for crate::company_contacts::CompanyContactStore {
+    fn reset(&self) -> AppResult<()> {
+        // Wipe every saved company and its third-party contacts.
+        self.clear_all();
+        Ok(())
+    }
+}
 impl Resettable for ContactProfileStore {
     fn reset(&self) -> AppResult<()> {
         self.clear()

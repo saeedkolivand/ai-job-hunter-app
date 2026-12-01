@@ -255,6 +255,17 @@ pub(super) fn manage_late_stores(
         "discovered store",
         discovered::DiscoveredCompanyStore::open(data_dir),
     );
+    // Company contacts the user saved from the nearby-companies search
+    // (third-party PII, local only). Registered right after the discovered
+    // store so its label follows `discovered_companies` in
+    // `MANAGE_RESETTABLE_LABELS`.
+    manage_opened(
+        app,
+        registry,
+        "company_contacts",
+        "company contacts store",
+        crate::company_contacts::CompanyContactStore::open(data_dir),
+    );
     // Pipeline/agent run history + per-stage event trail. Its own DB
     // (`pipeline_runs.db`); retention is newest-3-per-job, pruned on the
     // performance-tier hook (`system_set_performance_mode`). Registered

@@ -241,4 +241,50 @@ pub(super) const DISCOVERY_AND_ACCOUNT: &[PolicyEntry] = &[
     // commands/geocoding.rs
     PolicyEntry { path: "commands::geocoding::geocode_suggest", effect: Effect::Read },
 
+    // commands/nearby_companies.rs + commands/company_contacts.rs
+    PolicyEntry {
+        path: "commands::nearby_companies::nearby_companies_search",
+        effect: Effect::NotExposed(
+            "interactive GUI search that sends the user's chosen coordinates to a third-party service; not a scripted agent operation",
+        ),
+    },
+    PolicyEntry {
+        path: "commands::company_contacts::company_contacts_save",
+        effect: Effect::NotExposed(
+            "manages third-party contact PII saved by the user from the GUI; not agent-exposed",
+        ),
+    },
+    PolicyEntry {
+        path: "commands::company_contacts::company_contacts_list",
+        effect: Effect::NotExposed(
+            "reads saved third-party contact PII; not agent-exposed",
+        ),
+    },
+    PolicyEntry {
+        path: "commands::company_contacts::company_contacts_delete_contact",
+        effect: Effect::NotExposed(
+            "GUI-only management of saved contacts",
+        ),
+    },
+    PolicyEntry {
+        path: "commands::company_contacts::company_contacts_delete_company",
+        effect: Effect::NotExposed(
+            "GUI-only management of saved contacts",
+        ),
+    },
+    PolicyEntry {
+        path: "commands::company_contacts::company_contacts_update_notes",
+        effect: Effect::NotExposed(
+            "GUI-only management of saved contacts",
+        ),
+    },
+
+    // commands/company_contacts_lookup.rs
+    PolicyEntry {
+        path: "commands::company_contacts_lookup::company_contacts_lookup",
+        effect: Effect::NotExposed(
+            "crawls a third-party company website and may call Hunter with the user's key; \n             an interactive, user-initiated GUI action, not a scripted agent operation",
+        ),
+    },
+
 ];

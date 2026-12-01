@@ -37,6 +37,7 @@ pub mod autopilot;
 pub mod autopilot_helpers;
 pub mod autopilot_scheduler;
 pub mod commands;
+pub mod company_contacts;
 pub mod contact_profile;
 pub mod cover_letter;
 pub mod crash_reporting;

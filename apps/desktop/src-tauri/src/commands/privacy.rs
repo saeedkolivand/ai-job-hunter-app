@@ -43,6 +43,7 @@ pub const MANAGE_RESETTABLE_LABELS: &[&str] = &[
     "cache",
     "dedup_tombstones",
     "discovered_companies",
+    "company_contacts",
     "pipeline_runs",
     "posting_history",
     "board_health",
