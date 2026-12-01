@@ -30,7 +30,7 @@ use crate::events::{emit_event, UPDATER_STATUS};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 mod changelog;
-mod pre_update_backup;
+pub(crate) mod pre_update_backup;
 mod replies;
 
 use replies::{managed_status, store_managed_refusal};

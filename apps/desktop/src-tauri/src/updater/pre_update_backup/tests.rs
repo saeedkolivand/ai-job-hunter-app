@@ -74,3 +74,13 @@ fn fails_when_the_backups_path_is_not_a_directory() {
     fs::write(tmp.path().join("backups"), b"a file, not a dir").unwrap();
     assert!(write_pre_update_backup(tmp.path(), "0.1.0", "2026-09-24", &json!({})).is_err());
 }
+
+#[test]
+fn clear_removes_the_pre_update_folder_and_tolerates_absence() {
+    let tmp = tempfile::tempdir().unwrap();
+    write_pre_update_backup(tmp.path(), "1.0.0", "2026-01-01", &json!({})).unwrap();
+    assert!(pre_update_dir(tmp.path()).exists());
+    clear_pre_update_backups(tmp.path()).unwrap();
+    assert!(!pre_update_dir(tmp.path()).exists());
+    clear_pre_update_backups(tmp.path()).unwrap();
+}
