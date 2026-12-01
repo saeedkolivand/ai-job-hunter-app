@@ -237,7 +237,7 @@ const UNEXTRACTABLE: &[UnextractableEgress] = &[
     // ── Company contact lookup (user-initiated per company).
     UnextractableEgress {
         public_name: "company websites",
-        note: "The company website the user chose to look up (\"Find contacts\"): a host taken from a nearby-company result at runtime, so no host literal exists in source. company_contacts/lookup/crawl.rs fetches the homepage plus up to five same-site contact/imprint/team/careers pages through net::http::get_guarded_following_redirects (scheme check, private/loopback/link-local refusal, DNS-pinned, every redirect re-validated), honours robots.txt, sends no user data, and only runs on an explicit click.",
+        note: "The company website the user chose to look up (\"Find contacts\"): a host taken from a nearby-company result at runtime, so no host literal exists in source. company_contacts/lookup/crawl.rs fetches the homepage plus up to five same-site contact/imprint/team/careers pages, only on ports 80/443/8080/8443, through net::http::get_guarded (scheme check, private/loopback/link-local refusal, DNS-pinned; redirects followed hop by hop, each hop re-validated and port-checked). It honours robots.txt (the `*` group, with `*` wildcards and the `$` anchor, longest match wins; re-checked for the final URL after a redirect; unreadable robots.txt means no visit), sends no user data, and only runs on an explicit click. Page text may be sent to the configured AI provider for name extraction (later stage).",
     },
 ];
 

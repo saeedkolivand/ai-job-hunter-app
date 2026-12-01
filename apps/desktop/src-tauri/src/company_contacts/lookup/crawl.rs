@@ -1,39 +1,28 @@
 //! Polite, sequential crawl of one company website: the homepage plus up to
 //! five same-site pages that look like contact / imprint / team / careers pages.
 //!
-//! Safety: every request goes through [`get_guarded_following_redirects`]
-//! (scheme check, DNS resolution validated against private/loopback/link-local
-//! ranges, connection pinned to the validated IPs, every redirect hop
-//! re-validated). Bodies are capped, non-HTML is skipped, `robots.txt`
-//! (`User-agent: *` group) is honoured, nothing is retried.
+//! Safety: every request goes through [`get_guarded`] (scheme check, DNS
+//! resolution validated against private/loopback/link-local ranges, connection
+//! pinned to the validated IPs); redirects are followed here hop by hop so each
+//! hop is re-validated AND port-checked. Only ports 80/443/8080/8443 are
+//! fetched. Bodies are capped, non-HTML is skipped, `robots.txt` (`User-agent: *`
+//! group, per host, re-checked for the final URL of a redirect) is honoured,
+//! nothing is retried and the whole crawl stops at a deadline.
 
-use std::time::Duration;
+use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 use reqwest::Url;
-use scraper::{Html, Selector};
 
+use super::links::{pick_links, same_site};
+use super::robots::{robots_allows, robots_policy_from_status};
 use crate::error::{AppError, AppResult};
-use crate::net::http::{get_guarded_following_redirects, read_text_capped};
+use crate::net::http::{get_guarded, read_text_capped};
 
-/// Homepage + up to five more.
-pub(crate) const MAX_PAGES: usize = 6;
 const PAGE_TIMEOUT: Duration = Duration::from_secs(10);
 const BODY_CAP: usize = 1024 * 1024;
 const MAX_HOPS: u8 = 3;
-
-/// Keyword groups, best (lowest rank) first. Matched against the lowercased,
-/// percent-decoded link path and the anchor text.
-const RANKS: &[&[&str]] = &[
-    &["impressum", "imprint"],
-    &["contact", "kontakt"],
-    &["legal", "about", "ueber-uns", "über-uns", "team", "people"],
-    &["careers", "karriere", "jobs"],
-];
-
-const NON_HTML_EXT: &[&str] = &[
-    "pdf", "jpg", "jpeg", "png", "gif", "svg", "webp", "zip", "doc", "docx", "xls", "xlsx", "mp4",
-    "mp3", "css", "js", "xml", "ico",
-];
+const ALLOWED_PORTS: [u16; 4] = [80, 443, 8080, 8443];
 
 pub(crate) struct Page {
     pub url: Url,
@@ -45,111 +34,47 @@ pub(crate) struct Crawl {
     pub warnings: Vec<String>,
 }
 
-/// Host without a leading `www.`, lowercased: the "same site" key.
-pub(crate) fn host_key(u: &Url) -> String {
-    let h = u.host_str().unwrap_or_default().to_ascii_lowercase();
-    h.strip_prefix("www.").unwrap_or(&h).to_string()
+/// Only the web's ordinary ports: a company link must not make us poke
+/// databases, admin consoles or other services.
+pub(crate) fn port_allowed(u: &Url) -> bool {
+    u.port_or_known_default()
+        .is_some_and(|p| ALLOWED_PORTS.contains(&p))
 }
 
-fn same_site(a: &Url, b: &Url) -> bool {
-    host_key(a) == host_key(b)
+/// Whether a `Content-Type` header value is worth reading as a page.
+/// An absent header is accepted; anything that is not (X)HTML is skipped.
+pub(crate) fn accept_content_type(ct: Option<&str>) -> bool {
+    ct.is_none_or(|c| c.to_ascii_lowercase().contains("html"))
 }
 
-fn link_rank(path: &str, text: &str) -> Option<usize> {
-    let path = path.to_ascii_lowercase().replace("%c3%bc", "ü");
-    let text = text.to_lowercase();
-    RANKS
-        .iter()
-        .position(|kws| kws.iter().any(|k| path.contains(k) || text.contains(k)))
-}
-
-fn path_and_query(u: &Url) -> String {
-    match u.query() {
-        Some(q) => format!("{}?{q}", u.path()),
-        None => u.path().to_string(),
-    }
-}
-
-/// Same-site links on `base`'s page worth visiting, best first, at most
-/// `MAX_PAGES - 1`, deduplicated, never `base` itself.
-pub(crate) fn pick_links(base: &Url, html: &str) -> Vec<Url> {
-    let doc = Html::parse_document(html);
-    let sel = Selector::parse("a[href]").expect("static selector");
-    let mut ranked: Vec<(usize, usize, Url)> = Vec::new();
-    for (idx, a) in doc.select(&sel).enumerate() {
-        let Some(href) = a.value().attr("href").map(str::trim) else {
-            continue;
-        };
-        let Ok(mut url) = base.join(href) else {
-            continue;
-        };
-        url.set_fragment(None);
-        let ext = url
-            .path()
-            .rsplit_once('.')
-            .map(|(_, e)| e.to_ascii_lowercase());
-        if !matches!(url.scheme(), "http" | "https")
-            || !same_site(&url, base)
-            || ext.is_some_and(|e| NON_HTML_EXT.contains(&e.as_str()))
-        {
-            continue;
+/// GET following up to `MAX_HOPS` redirects, validating (SSRF + port) each hop.
+async fn get_hops(url: &Url) -> AppResult<reqwest::Response> {
+    let mut cur = url.clone();
+    for _ in 0..=MAX_HOPS {
+        if !port_allowed(&cur) {
+            return Err(AppError::Validation("port not allowed".into()));
         }
-        let text: String = a.text().collect();
-        let Some(rank) = link_rank(url.path(), &text) else {
-            continue;
-        };
-        let key = |u: &Url| u.path().trim_end_matches('/').to_string();
-        if key(&url) == key(base) || ranked.iter().any(|(_, _, u)| key(u) == key(&url)) {
-            continue;
+        let res = get_guarded(cur.as_str()).await?;
+        if !res.status().is_redirection() {
+            return Ok(res);
         }
-        ranked.push((rank, idx, url));
-    }
-    ranked.sort_by_key(|(rank, idx, _)| (*rank, *idx));
-    ranked
-        .into_iter()
-        .take(MAX_PAGES - 1)
-        .map(|(_, _, u)| u)
-        .collect()
-}
-
-/// Minimal RFC 9309 check for the `*` group: longest matching `Allow`/`Disallow`
-/// prefix wins, `Allow` wins ties, no match means allowed.
-pub(crate) fn robots_allows(robots: &str, path: &str) -> bool {
-    let (mut in_star, mut prev_ua) = (false, false);
-    let mut best: Option<(usize, bool)> = None;
-    for line in robots.lines() {
-        let line = line.split('#').next().unwrap_or_default().trim();
-        let Some((key, val)) = line.split_once(':') else {
-            continue;
-        };
-        let (key, val) = (key.trim().to_ascii_lowercase(), val.trim());
-        match key.as_str() {
-            "user-agent" => {
-                if !prev_ua {
-                    in_star = false;
-                }
-                in_star |= val == "*";
-                prev_ua = true;
-            }
-            "allow" | "disallow" => {
-                prev_ua = false;
-                let allow = key == "allow";
-                let wins = best
-                    .is_none_or(|(len, a)| val.len() > len || (val.len() == len && allow && !a));
-                if in_star && !val.is_empty() && path.starts_with(val) && wins {
-                    best = Some((val.len(), allow));
-                }
-            }
-            _ => {}
+        let next = res
+            .headers()
+            .get(reqwest::header::LOCATION)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|loc| cur.join(loc).ok());
+        match next {
+            Some(n) => cur = n,
+            None => return Ok(res),
         }
     }
-    best.is_none_or(|(_, allow)| allow)
+    Err(AppError::Network("too many redirects".into()))
 }
 
-/// GET one HTML page within the per-page budget. `Err` is a short, URL-free reason.
-async fn fetch_html(url: &Url) -> AppResult<(Url, String)> {
+/// GET one HTML page within `timeout`. `Err` is a short, URL-free reason.
+async fn fetch_html(url: &Url, timeout: Duration) -> AppResult<(Url, String)> {
     let fut = async {
-        let resp = get_guarded_following_redirects(url.as_str(), MAX_HOPS).await?;
+        let resp = get_hops(url).await?;
         let final_url = resp.url().clone();
         if !resp.status().is_success() {
             return Err(AppError::Network(format!(
@@ -160,106 +85,165 @@ async fn fetch_html(url: &Url) -> AppResult<(Url, String)> {
         let ct = resp
             .headers()
             .get(reqwest::header::CONTENT_TYPE)
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_ascii_lowercase);
-        if ct.is_some_and(|ct| !ct.contains("html")) {
+            .and_then(|v| v.to_str().ok());
+        if !accept_content_type(ct) {
             return Err(AppError::Validation("not an HTML page".into()));
         }
         let body = read_text_capped(resp, BODY_CAP).await?;
         Ok((final_url, body))
     };
-    tokio::time::timeout(PAGE_TIMEOUT, fut)
+    tokio::time::timeout(timeout, fut)
         .await
         .map_err(|_| AppError::Timeout("timed out".into()))?
 }
 
-/// `Some(body)` when robots.txt was read or is absent (4xx = allow all);
-/// `None` when it could not be read (5xx / network): RFC 9309 says assume disallow.
-async fn fetch_robots(start: &Url) -> Option<String> {
-    let mut robots = start.clone();
+/// The robots.txt rules of `origin_url`'s host, `None` when unreadable (assume
+/// disallow, RFC 9309).
+async fn fetch_robots(origin_url: &Url, timeout: Duration) -> Option<String> {
+    let mut robots = origin_url.clone();
     robots.set_path("/robots.txt");
     robots.set_query(None);
     robots.set_fragment(None);
-    match fetch_robots_body(&robots).await {
-        Ok(body) => Some(body),
-        Err(RobotsError::Missing) => Some(String::new()),
-        Err(RobotsError::Unreachable) => None,
+    let fut = async {
+        let resp = get_hops(&robots).await.ok()?;
+        let status = resp.status().as_u16();
+        let body = if (200..300).contains(&status) {
+            read_text_capped(resp, BODY_CAP).await.ok()
+        } else {
+            None
+        };
+        robots_policy_from_status(status, body.as_deref())
+    };
+    tokio::time::timeout(timeout, fut).await.ok().flatten()
+}
+
+fn path_and_query(u: &Url) -> String {
+    match u.query() {
+        Some(q) => format!("{}?{q}", u.path()),
+        None => u.path().to_string(),
     }
 }
 
-enum RobotsError {
-    Missing,
-    Unreachable,
+enum Verdict {
+    Allowed,
+    Disallowed,
+    Unreadable,
 }
 
-async fn fetch_robots_body(url: &Url) -> Result<String, RobotsError> {
-    let fut = async {
-        let resp = get_guarded_following_redirects(url.as_str(), MAX_HOPS)
-            .await
-            .map_err(|_| RobotsError::Unreachable)?;
-        let status = resp.status();
-        if status.is_client_error() {
-            return Err(RobotsError::Missing);
+/// robots.txt per origin, fetched at most once per crawl.
+#[derive(Default)]
+struct Robots(HashMap<String, Option<String>>);
+
+impl Robots {
+    async fn check(&mut self, url: &Url, timeout: Duration) -> Verdict {
+        let origin = url.origin().ascii_serialization();
+        if !self.0.contains_key(&origin) {
+            let rules = fetch_robots(url, timeout).await;
+            self.0.insert(origin.clone(), rules);
         }
-        if !status.is_success() {
-            return Err(RobotsError::Unreachable);
+        match &self.0[&origin] {
+            None => Verdict::Unreadable,
+            Some(r) if robots_allows(r, &path_and_query(url)) => Verdict::Allowed,
+            Some(_) => Verdict::Disallowed,
         }
-        read_text_capped(resp, BODY_CAP)
-            .await
-            .map_err(|_| RobotsError::Unreachable)
+    }
+}
+
+enum Skip {
+    Budget,
+    Msg(String),
+}
+
+/// Fetch one page of `start`'s site: ports, deadline, robots (before AND after
+/// a redirect) and same-site are all enforced. `what` names the page in warnings.
+async fn visit(
+    url: &Url,
+    start: &Url,
+    what: &str,
+    robots: &mut Robots,
+    deadline: Instant,
+) -> Result<Page, Skip> {
+    let budget = || {
+        deadline
+            .saturating_duration_since(Instant::now())
+            .min(PAGE_TIMEOUT)
     };
-    tokio::time::timeout(PAGE_TIMEOUT, fut)
+    if !port_allowed(url) {
+        return Err(Skip::Msg(format!("{what}: port not allowed; skipped")));
+    }
+    if budget().is_zero() {
+        return Err(Skip::Budget);
+    }
+    match robots.check(url, budget()).await {
+        Verdict::Allowed => {}
+        Verdict::Disallowed => return Err(Skip::Msg(format!("robots.txt disallows {what}"))),
+        Verdict::Unreadable => {
+            return Err(Skip::Msg(format!(
+                "robots.txt could not be read; {what} was not visited"
+            )))
+        }
+    }
+    if budget().is_zero() {
+        return Err(Skip::Budget);
+    }
+    let (final_url, html) = fetch_html(url, budget())
         .await
-        .map_err(|_| RobotsError::Unreachable)?
+        .map_err(|e| Skip::Msg(format!("{what}: {e}")))?;
+    if !same_site(&final_url, start) {
+        return Err(Skip::Msg(format!("{what} redirected off-site; skipped")));
+    }
+    if final_url.origin() != url.origin() || final_url.path() != url.path() {
+        // The redirect target has its own robots.txt (possibly another host).
+        match robots.check(&final_url, budget()).await {
+            Verdict::Allowed => {}
+            _ => {
+                return Err(Skip::Msg(format!(
+                    "robots.txt disallows the redirect target of {what}"
+                )))
+            }
+        }
+    }
+    Ok(Page {
+        url: final_url,
+        html,
+    })
 }
 
-/// Crawl `start` and the best same-site contact-like pages. Never errors: any
-/// problem becomes a warning and the pages gathered so far are returned.
-pub(crate) async fn crawl(start: &Url) -> Crawl {
+/// Crawl `start` and the best same-site contact-like pages until `deadline`.
+/// Never errors: any problem becomes a warning and the pages gathered so far
+/// are returned.
+pub(crate) async fn crawl(start: &Url, deadline: Instant) -> Crawl {
     let mut out = Crawl {
         pages: Vec::new(),
         warnings: Vec::new(),
     };
-    let Some(robots) = fetch_robots(start).await else {
-        out.warnings
-            .push("robots.txt could not be read; the website was not visited".into());
-        return out;
-    };
-    if !robots_allows(&robots, &path_and_query(start)) {
-        out.warnings
-            .push("robots.txt disallows this website".into());
-        return out;
-    }
-    let (home_url, home_html) = match fetch_html(start).await {
+    let budget_warning = |n: usize| format!("Time budget reached; checked {n} pages");
+    let mut robots = Robots::default();
+    let home = match visit(start, start, "this website", &mut robots, deadline).await {
         Ok(p) => p,
-        Err(e) => {
-            out.warnings
-                .push(format!("Could not fetch the website: {e}"));
+        Err(Skip::Budget) => {
+            out.warnings.push(budget_warning(0));
+            return out;
+        }
+        Err(Skip::Msg(m)) => {
+            out.warnings.push(m);
             return out;
         }
     };
-    if !same_site(&home_url, start) {
-        out.warnings
-            .push("The website redirects to a different site; not followed".into());
-        return out;
-    }
-    let links = pick_links(&home_url, &home_html);
-    out.pages.push(Page {
-        url: home_url,
-        html: home_html,
-    });
+    let (base, html) = (home.url.clone(), home.html.clone());
+    let links = tokio::task::spawn_blocking(move || pick_links(&base, &html))
+        .await
+        .unwrap_or_default();
+    out.pages.push(home);
     for link in links {
-        if !robots_allows(&robots, &path_and_query(&link)) {
-            out.warnings
-                .push(format!("robots.txt disallows {}", link.path()));
-            continue;
-        }
-        match fetch_html(&link).await {
-            Ok((url, html)) if same_site(&url, start) => out.pages.push(Page { url, html }),
-            Ok(_) => out
-                .warnings
-                .push(format!("{} redirected off-site; skipped", link.path())),
-            Err(e) => out.warnings.push(format!("{}: {e}", link.path())),
+        let what = link.path().to_string();
+        match visit(&link, start, &what, &mut robots, deadline).await {
+            Ok(page) => out.pages.push(page),
+            Err(Skip::Budget) => {
+                out.warnings.push(budget_warning(out.pages.len()));
+                break;
+            }
+            Err(Skip::Msg(m)) => out.warnings.push(m),
         }
     }
     out
