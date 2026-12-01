@@ -154,7 +154,7 @@ pub(crate) fn build_bundle(app: &AppHandle) -> Value {
     // Saved company contacts: third-party PII, local only, so it is in the
     // export (GDPR access) and the backup round-trip.
     if let Some(s) = app.try_state::<crate::company_contacts::CompanyContactStore>() {
-        stores.insert(s.key().to_string(), s.export());
+        omit_on_error(&mut stores, s.key(), s.try_export(), "company contacts");
     }
     // Pipeline/agent run history + its per-stage event trail. Local run
     // bookkeeping (ids, the job URL, stage names, clamped summary artifacts) —

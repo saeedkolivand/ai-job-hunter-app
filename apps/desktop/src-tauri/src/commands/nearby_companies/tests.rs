@@ -3,6 +3,9 @@ use serde_json::{json, Value};
 use super::*;
 
 const BERLIN: (f64, f64) = (52.52, 13.405);
+const RADIUS_KM: f64 = 50.0;
+
+mod wire;
 
 /// A real Overpass response (Berlin Mitte, 1500 m, `office=it`), trimmed to 15 elements.
 fn fixture() -> Value {
@@ -19,8 +22,8 @@ fn node(name: &str, tags: Value, lat: f64, lon: f64) -> Value {
 fn build_query_concrete_category_uses_exact_values() {
     let q = build_query(52.52, 13.405, 1500, "software");
     assert!(q.starts_with("[out:json][timeout:25];("));
-    assert!(q.ends_with(");out center 200;"));
-    assert!(q.contains("nwr[\"office\"=\"it\"][\"name\"](around:1500,52.520000,13.405000);"));
+    assert!(q.ends_with(");out center 1000;"));
+    assert!(q.contains("nwr[\"office\"=\"it\"][\"name\"](around:1650,52.520,13.405);"));
     assert!(q.contains("[\"office\"=\"telecommunication\"]"));
     assert!(!q.contains("craft"));
 }
@@ -44,7 +47,7 @@ fn any_category_is_the_union_of_all_rows() {
 
 #[test]
 fn parse_real_response_maps_sorts_and_labels() {
-    let rows = parse(&fixture(), BERLIN, "software");
+    let rows = parse(&fixture(), BERLIN, "software", RADIUS_KM);
     assert_eq!(rows.len(), 15);
     assert!(rows
         .windows(2)
@@ -76,7 +79,7 @@ fn parse_real_response_maps_sorts_and_labels() {
 
 #[test]
 fn parse_wire_shape_is_camel_case_and_omits_absent_fields() {
-    let rows = parse(&fixture(), BERLIN, "software");
+    let rows = parse(&fixture(), BERLIN, "software", RADIUS_KM);
     let v = serde_json::to_value(rows.iter().find(|r| r.name == "Studio NAND").unwrap()).unwrap();
     assert!(v.get("distanceKm").is_some());
     assert!(v.get("osmUrl").is_some());
@@ -91,7 +94,7 @@ fn parse_dedupes_by_name_and_rounded_coords() {
         node("ACME", tags.clone(), 52.5202, 13.4049), // same rounded spot, case differs
         node("Acme", tags.clone(), 52.6000, 13.4051), // same name, elsewhere: kept
     ]});
-    assert_eq!(parse(&body, BERLIN, "software").len(), 2);
+    assert_eq!(parse(&body, BERLIN, "software", RADIUS_KM).len(), 2);
 }
 
 #[test]
@@ -101,7 +104,7 @@ fn parse_website_requires_http_scheme() {
         node("B", json!({ "office": "it", "website": "ftp://b.example", "contact:website": "https://b.example" }), 52.6, 13.4),
         node("C", json!({ "office": "it", "website": "example.com" }), 52.7, 13.4),
     ]});
-    let rows = parse(&body, BERLIN, "software");
+    let rows = parse(&body, BERLIN, "software", RADIUS_KM);
     let site = |n: &str| rows.iter().find(|r| r.name == n).unwrap().website.clone();
     assert_eq!(site("A"), None);
     assert_eq!(site("B").as_deref(), Some("https://b.example"));
@@ -115,15 +118,15 @@ fn parse_skips_unnamed_unlabelled_and_positionless_elements() {
         node("NoMatch", json!({ "shop": "bakery" }), 52.5, 13.4),
         { "type": "way", "id": 2, "tags": { "name": "NoCenter", "office": "it" } },
     ]});
-    assert!(parse(&body, BERLIN, "software").is_empty());
-    assert!(parse(&json!({}), BERLIN, "software").is_empty());
+    assert!(parse(&body, BERLIN, "software", RADIUS_KM).is_empty());
+    assert!(parse(&json!({}), BERLIN, "software", RADIUS_KM).is_empty());
 }
 
 #[test]
 fn parse_wildcard_category_label_carries_the_actual_value() {
     let body = json!({ "elements": [node("Smith", json!({ "craft": "carpenter" }), 52.5, 13.4)] });
     assert_eq!(
-        parse(&body, BERLIN, "manufacturing")[0].category,
+        parse(&body, BERLIN, "manufacturing", RADIUS_KM)[0].category,
         "craft=carpenter"
     );
 }

@@ -3,7 +3,8 @@
 //!
 //! The query is built from [`CATEGORIES`] (user-facing bucket → OSM tags), the
 //! response is mapped by the pure [`parse`], and only the chosen center
-//! coordinates + radius leave the machine (see `tests/egress.rs`).
+//! coordinates (rounded to ~100 m) + radius leave the machine (see
+//! `tests/egress.rs`); distances are computed locally from the full-precision point.
 
 use std::collections::HashSet;
 use std::time::Duration;
@@ -11,6 +12,7 @@ use std::time::Duration;
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::company_contacts::is_valid_email;
 use crate::error::{AppError, AppResult};
 
 const OVERPASS_URL: &str = "https://overpass-api.de/api/interpreter";
@@ -19,6 +21,17 @@ const MIN_RADIUS_KM: f64 = 1.0;
 const MAX_RADIUS_KM: f64 = 50.0;
 /// Display strings are untrusted OSM data: clamp what reaches the renderer.
 const MAX_TEXT_CHARS: usize = 200;
+const MAX_PHONE_CHARS: usize = 40;
+/// Rows returned to the renderer.
+const MAX_RESULTS: usize = 200;
+/// Overpass returns elements in id order, not by distance, so the query asks
+/// for more than [`MAX_RESULTS`] and [`parse`] keeps the nearest.
+const QUERY_LIMIT: usize = 1000;
+/// Coordinates leave the machine rounded to 3 decimals (~100 m); the query
+/// radius grows by this much so the rounding cannot shrink coverage (it moves
+/// the center by at most ~80 m). `parse` filters by the true radius.
+const QUERY_SLACK_M: u32 = 150;
+const BUSY: &str = "OpenStreetMap service is busy, try again in a minute";
 
 /// Category id → OSM `(key, value)` pairs; `"*"` matches any value. Adding a
 /// category is one row. `any` is `office=company` plus every row here.
@@ -81,7 +94,10 @@ fn tag_pairs(category: &str) -> Option<Vec<(&'static str, &'static str)>> {
 
 /// Overpass QL for every named element carrying one of the category's tags.
 /// Callers validate `category` first; an unknown id yields an empty union.
+/// Privacy: the center is sent at ~100 m precision and the radius is widened
+/// by [`QUERY_SLACK_M`] to compensate.
 pub fn build_query(lat: f64, lon: f64, radius_m: u32, category: &str) -> String {
+    let radius_m = radius_m + QUERY_SLACK_M;
     let mut q = String::from("[out:json][timeout:25];(");
     for (k, v) in tag_pairs(category).unwrap_or_default() {
         let tag = if v == "*" {
@@ -90,10 +106,10 @@ pub fn build_query(lat: f64, lon: f64, radius_m: u32, category: &str) -> String 
             format!("[\"{k}\"=\"{v}\"]")
         };
         q.push_str(&format!(
-            "nwr{tag}[\"name\"](around:{radius_m},{lat:.6},{lon:.6});"
+            "nwr{tag}[\"name\"](around:{radius_m},{lat:.3},{lon:.3});"
         ));
     }
-    q.push_str(");out center 200;");
+    q.push_str(&format!(");out center {QUERY_LIMIT};"));
     q
 }
 
@@ -110,6 +126,12 @@ pub struct NearbyCompany {
     pub address: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub website: Option<String>,
+    /// From the OSM `email` / `contact:email` tag (first of a `;` list).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    /// From the OSM `phone` / `contact:phone` tag (first of a `;` list).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phone: Option<String>,
     pub osm_url: String,
 }
 
@@ -157,10 +179,36 @@ fn website(tags: &Value) -> Option<String> {
         .map(clamp)
 }
 
-/// Map an Overpass `out center` body to companies near `origin`, nearest first.
-/// Pure — unit-tested against a captured response. `category` labels each row
-/// with the first of its tag pairs the element matches.
-pub fn parse(body: &Value, origin: (f64, f64), category: &str) -> Vec<NearbyCompany> {
+/// The first value of the first present tag, `;` lists cut to their head.
+fn first_value<'a>(tags: &'a Value, keys: [&str; 2]) -> Option<&'a str> {
+    keys.iter()
+        .filter_map(|k| tag(tags, k))
+        .filter_map(|v| v.split(';').next().map(str::trim))
+        .find(|v| !v.is_empty())
+}
+
+fn email(tags: &Value) -> Option<String> {
+    first_value(tags, ["email", "contact:email"])
+        .filter(|e| is_valid_email(e))
+        .map(clamp)
+}
+
+fn phone(tags: &Value) -> Option<String> {
+    first_value(tags, ["phone", "contact:phone"])
+        .filter(|p| !p.chars().any(char::is_control))
+        .map(|p| p.chars().take(MAX_PHONE_CHARS).collect())
+}
+
+/// Map an Overpass `out center` body to the [`MAX_RESULTS`] companies nearest
+/// `origin` within `radius_km`, nearest first. Pure — unit-tested against a
+/// captured response. `category` labels each row with the first of its tag
+/// pairs the element matches.
+pub fn parse(
+    body: &Value,
+    origin: (f64, f64),
+    category: &str,
+    radius_km: f64,
+) -> Vec<NearbyCompany> {
     let pairs = tag_pairs(category).unwrap_or_default();
     let mut seen = HashSet::new();
     let mut out: Vec<NearbyCompany> = body
@@ -181,6 +229,14 @@ pub fn parse(body: &Value, origin: (f64, f64), category: &str) -> Vec<NearbyComp
             if !seen.insert(key) {
                 return None;
             }
+            let distance_km = haversine_km(origin, (lat, lon));
+            if distance_km > radius_km {
+                return None;
+            }
+            let osm_type = el.get("type")?.as_str()?;
+            if !matches!(osm_type, "node" | "way" | "relation") {
+                return None;
+            }
             let label = pairs.iter().find_map(|(k, v)| {
                 let actual = tag(tags, k)?;
                 (*v == "*" || actual == *v).then(|| format!("{k}={actual}"))
@@ -190,29 +246,39 @@ pub fn parse(body: &Value, origin: (f64, f64), category: &str) -> Vec<NearbyComp
                 category: label,
                 lat,
                 lon,
-                distance_km: haversine_km(origin, (lat, lon)),
+                distance_km,
                 address: address(tags),
                 website: website(tags),
+                email: email(tags),
+                phone: phone(tags),
                 osm_url: format!(
-                    "https://www.openstreetmap.org/{}/{}",
-                    el.get("type")?.as_str()?,
+                    "https://www.openstreetmap.org/{osm_type}/{}",
                     el.get("id")?.as_i64()?
                 ),
             })
         })
         .collect();
     out.sort_by(|a, b| a.distance_km.total_cmp(&b.distance_km));
+    out.truncate(MAX_RESULTS);
     out
 }
 
 /// Overpass signals overload with 429/502/504; surface one retriable message.
 fn status_error(status: reqwest::StatusCode) -> AppError {
     match status.as_u16() {
-        429 | 502 | 504 => AppError::RateLimited(
-            "OpenStreetMap service is busy, try again in a minute".to_string(),
-        ),
+        429 | 502 | 504 => AppError::RateLimited(BUSY.to_string()),
         _ => AppError::Network(format!("OpenStreetMap service returned {status}")),
     }
+}
+
+/// Overpass reports a query that died server-side (overload, timeout) as HTTP
+/// 200 with a `remark`, sometimes beside partial elements: treat it as busy.
+fn check_remark(body: &Value) -> AppResult<()> {
+    let remark = body.get("remark").and_then(Value::as_str).unwrap_or("");
+    if remark.contains("runtime error") || remark.contains("timed out") {
+        return Err(AppError::RateLimited(BUSY.to_string()));
+    }
+    Ok(())
 }
 
 /// Validate and normalise the request: `(radius_m, category)`.
@@ -229,7 +295,7 @@ fn validate(lat: f64, lon: f64, radius_km: f64, category: &str) -> AppResult<u32
     Ok((radius_km.clamp(MIN_RADIUS_KM, MAX_RADIUS_KM) * 1000.0).round() as u32)
 }
 
-async fn fetch(endpoint: &str, query: &str) -> AppResult<Value> {
+async fn fetch(endpoint: &str, query: &str, timeout: Duration) -> AppResult<Value> {
     let response = crate::net::http::shared()
         .post(endpoint)
         .header(reqwest::header::USER_AGENT, "ai-job-hunter/1.0")
@@ -238,7 +304,7 @@ async fn fetch(endpoint: &str, query: &str) -> AppResult<Value> {
             "application/x-www-form-urlencoded",
         )
         .body(format!("data={}", urlencoding::encode(query)))
-        .timeout(TIMEOUT)
+        .timeout(timeout)
         .send()
         .await
         .map_err(|e| {
@@ -252,11 +318,15 @@ async fn fetch(endpoint: &str, query: &str) -> AppResult<Value> {
     if !response.status().is_success() {
         return Err(status_error(response.status()));
     }
-    crate::net::http::read_json_capped(response, crate::net::http::DEFAULT_MAX_BODY_BYTES).await
+    let body =
+        crate::net::http::read_json_capped(response, crate::net::http::DEFAULT_MAX_BODY_BYTES)
+            .await?;
+    check_remark(&body)?;
+    Ok(body)
 }
 
 /// Companies on OpenStreetMap within `radius_km` (clamped to 1..=50) of the
-/// point, nearest first, at most 200. One request per call; no retries.
+/// point, nearest first, at most 200 (the nearest of up to 1000 found). One request per call; no retries.
 #[tauri::command]
 pub async fn nearby_companies_search(
     lat: f64,
@@ -265,8 +335,14 @@ pub async fn nearby_companies_search(
     category: String,
 ) -> AppResult<Vec<NearbyCompany>> {
     let radius_m = validate(lat, lon, radius_km, &category)?;
-    let body = fetch(OVERPASS_URL, &build_query(lat, lon, radius_m, &category)).await?;
-    Ok(parse(&body, (lat, lon), &category))
+    let query = build_query(lat, lon, radius_m, &category);
+    let body = fetch(OVERPASS_URL, &query, TIMEOUT).await?;
+    Ok(parse(
+        &body,
+        (lat, lon),
+        &category,
+        f64::from(radius_m) / 1000.0,
+    ))
 }
 
 #[cfg(test)]

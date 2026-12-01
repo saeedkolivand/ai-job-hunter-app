@@ -1,10 +1,10 @@
 //! Reads and writes of [`CompanyContactStore`]; every string is clamped at this
 //! boundary (CWE-770) and every multi-row write is one transaction.
 
-use rusqlite::{params, Connection, Row};
+use rusqlite::{params, Connection, OptionalExtension, Row};
 
 use super::{
-    clamp_field, clamp_to, validate_email, Company, CompanyContactStore, SavedCompany,
+    clamp_field, clamp_to, clean_url, validate_email, Company, CompanyContactStore, SavedCompany,
     SavedContact, MAX_NOTES_BYTES, SOURCES,
 };
 use crate::db::{now_ms, ts_from_db, ts_to_db};
@@ -47,86 +47,115 @@ fn clean_coord(v: Option<f64>, limit: f64) -> Option<f64> {
     v.filter(|v| v.is_finite() && v.abs() <= limit)
 }
 
-/// Upsert by `(lower name, website)`; returns the company id.
-fn upsert_company(conn: &Connection, c: &Company, now: i64) -> AppResult<i64> {
-    let (name, website) = (clamp_field(&c.name), clamp_field(&c.website));
+/// Insert-or-find a company by `(lower name, website)`; returns its id. With
+/// `want_id` the row is created under that id when it is free (backup restore
+/// keeps ids); a colliding id falls back to a fresh one.
+pub(super) fn upsert_company(
+    conn: &Connection,
+    c: &Company,
+    created_at: i64,
+    want_id: Option<i64>,
+) -> AppResult<i64> {
+    let (name, website) = (clamp_field(&c.name), clean_url(&c.website));
     if name.is_empty() {
         return Err(AppError::Validation("Company name is required".to_string()));
     }
-    conn.execute(
-        "INSERT OR IGNORE INTO companies
-            (name, website, address, lat, lon, category, osm_url, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-        params![
-            name,
-            website,
-            clamp_field(&c.address),
-            clean_coord(c.lat, 90.0),
-            clean_coord(c.lon, 180.0),
-            clamp_field(&c.category),
-            clamp_field(&c.osm_url),
-            now
-        ],
-    )?;
-    Ok(conn.query_row(
-        "SELECT id FROM companies WHERE lower(name) = lower(?1) AND website = ?2",
-        params![name, website],
-        |r| r.get(0),
-    )?)
+    for id in [want_id.filter(|id| *id > 0), None] {
+        conn.execute(
+            "INSERT OR IGNORE INTO companies
+                (id, name, website, address, lat, lon, category, osm_url, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![
+                id,
+                name,
+                website,
+                clamp_field(&c.address),
+                clean_coord(c.lat, 90.0),
+                clean_coord(c.lon, 180.0),
+                clamp_field(&c.category),
+                clean_url(&c.osm_url),
+                created_at
+            ],
+        )?;
+        let found = conn
+            .query_row(
+                "SELECT id FROM companies WHERE lower(name) = lower(?1) AND website = ?2",
+                params![name, website],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(found) = found {
+            return Ok(found);
+        }
+    }
+    Err(AppError::Storage("Could not store the company".to_string()))
+}
+
+/// Validate and insert one contact under `company_id`; a duplicate (same
+/// email, or same name+role when there is no email) returns the existing row.
+pub(super) fn insert_contact(
+    conn: &Connection,
+    company_id: i64,
+    k: &SavedContact,
+    created_at: i64,
+    want_id: Option<i64>,
+) -> AppResult<SavedContact> {
+    let email = clamp_field(&k.email);
+    validate_email(&email)?;
+    let name = clamp_field(&k.name);
+    if name.is_empty() && email.is_empty() {
+        return Err(AppError::Validation(
+            "A contact needs a name or an email".to_string(),
+        ));
+    }
+    if !SOURCES.contains(&k.source.as_str()) {
+        return Err(AppError::Validation("Unknown contact source".to_string()));
+    }
+    let role = clamp_field(&k.role);
+    for id in [want_id.filter(|id| *id > 0), None] {
+        conn.execute(
+            "INSERT OR IGNORE INTO contacts
+                (id, company_id, name, role, email, source, source_url, notes, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![
+                id,
+                company_id,
+                name,
+                role,
+                email,
+                k.source,
+                clean_url(&k.source_url),
+                clamp_to(&k.notes, MAX_NOTES_BYTES),
+                created_at
+            ],
+        )?;
+        let found = conn
+            .query_row(
+                &format!(
+                    "SELECT {CONTACT_COLS} FROM contacts WHERE company_id = ?1 AND
+                     ((?4 <> '' AND lower(email) = lower(?4))
+                      OR (?4 = '' AND email = '' AND lower(name) = lower(?2) AND lower(role) = lower(?3)))"
+                ),
+                params![company_id, name, role, email],
+                contact_from_row,
+            )
+            .optional()?;
+        if let Some(found) = found {
+            return Ok(found);
+        }
+    }
+    Err(AppError::Storage("Could not store the contact".to_string()))
 }
 
 impl CompanyContactStore {
     /// Save `contact` under `company`, creating the company on first use. A
-    /// contact whose email is already saved for the company is returned
-    /// unchanged instead of duplicated.
+    /// duplicate contact is returned unchanged instead of stored twice.
     pub fn save(&self, company: &Company, contact: &SavedContact) -> AppResult<SavedContact> {
-        let email = clamp_field(&contact.email);
-        validate_email(&email)?;
-        let name = clamp_field(&contact.name);
-        if name.is_empty() && email.is_empty() {
-            return Err(AppError::Validation(
-                "A contact needs a name or an email".to_string(),
-            ));
-        }
-        if !SOURCES.contains(&contact.source.as_str()) {
-            return Err(AppError::Validation("Unknown contact source".to_string()));
-        }
         let now = ts_to_db(now_ms());
         let mut guard = self.conn.lock();
         let tx = guard.transaction()?;
-        let company_id = upsert_company(&tx, company, now)?;
-        tx.execute(
-            "INSERT OR IGNORE INTO contacts
-                (company_id, name, role, email, source, source_url, notes, created_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-            params![
-                company_id,
-                name,
-                clamp_field(&contact.role),
-                email,
-                contact.source,
-                clamp_field(&contact.source_url),
-                clamp_to(&contact.notes, MAX_NOTES_BYTES),
-                now
-            ],
-        )?;
-        // An ignored insert (duplicate email) leaves the existing row to return.
-        let saved = if email.is_empty() {
-            tx.query_row(
-                &format!("SELECT {CONTACT_COLS} FROM contacts WHERE id = last_insert_rowid()"),
-                [],
-                contact_from_row,
-            )?
-        } else {
-            tx.query_row(
-                &format!(
-                    "SELECT {CONTACT_COLS} FROM contacts
-                     WHERE company_id = ?1 AND lower(email) = lower(?2)"
-                ),
-                params![company_id, email],
-                contact_from_row,
-            )?
-        };
+        let company_id = upsert_company(&tx, company, now, None)?;
+        let saved = insert_contact(&tx, company_id, contact, now, None)?;
         tx.commit()?;
         Ok(saved)
     }
@@ -185,50 +214,29 @@ impl CompanyContactStore {
         Ok(())
     }
 
-    /// Backup restore: replace everything, keeping ids. Atomic.
+    /// Backup restore: replace everything, keeping ids where free. Atomic.
+    /// Companies resolve through the same upsert as `save`, so one that
+    /// collides on the unique index merges and its contacts follow it.
     pub(super) fn replace_all(&self, rows: &[SavedCompany]) -> AppResult<()> {
         let mut guard = self.conn.lock();
         let tx = guard.transaction()?;
         tx.execute("DELETE FROM companies", [])?;
         for row in rows {
             let c = &row.company;
-            tx.execute(
-                "INSERT OR IGNORE INTO companies
-                    (id, name, website, address, lat, lon, category, osm_url, created_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-                params![
-                    c.id,
-                    clamp_field(&c.name),
-                    clamp_field(&c.website),
-                    clamp_field(&c.address),
-                    clean_coord(c.lat, 90.0),
-                    clean_coord(c.lon, 180.0),
-                    clamp_field(&c.category),
-                    clamp_field(&c.osm_url),
-                    ts_to_db(c.created_at)
-                ],
-            )?;
+            if clamp_field(&c.name).is_empty() {
+                continue;
+            }
+            let company_id = upsert_company(&tx, c, ts_to_db(c.created_at), Some(c.id))?;
             for k in &row.contacts {
-                let email = clamp_field(&k.email);
-                if validate_email(&email).is_err() || !SOURCES.contains(&k.source.as_str()) {
-                    continue; // a hand-edited bundle must not smuggle a bad row in
+                // A hand-edited bundle must not smuggle a bad row in.
+                match insert_contact(&tx, company_id, k, ts_to_db(k.created_at), Some(k.id)) {
+                    Err(AppError::Validation(_)) => {
+                        log::warn!("[company_contacts] skipped an invalid contact on restore");
+                    }
+                    other => {
+                        other?;
+                    }
                 }
-                tx.execute(
-                    "INSERT OR IGNORE INTO contacts
-                        (id, company_id, name, role, email, source, source_url, notes, created_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-                    params![
-                        k.id,
-                        c.id,
-                        clamp_field(&k.name),
-                        clamp_field(&k.role),
-                        email,
-                        k.source,
-                        clamp_field(&k.source_url),
-                        clamp_to(&k.notes, MAX_NOTES_BYTES),
-                        ts_to_db(k.created_at)
-                    ],
-                )?;
             }
         }
         tx.commit()?;

@@ -519,6 +519,7 @@ const R3_ALLOW: &[&str] = &[
     "ai_generations/sync_section.rs",
     "applications/status_events_sync.rs",
     "dedup/sync_section.rs",
+    "company_contacts/sync_section.rs",
     "discovered/sync_section.rs",
     "posting_history/sync_section.rs",
     "documents/sync_section.rs",

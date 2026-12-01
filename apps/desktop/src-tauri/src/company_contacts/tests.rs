@@ -3,6 +3,9 @@ use tempfile::TempDir;
 
 use super::*;
 
+mod hardening;
+mod sync;
+
 fn open() -> (TempDir, CompanyContactStore) {
     let dir = TempDir::new().unwrap();
     let store = CompanyContactStore::open(dir.path()).unwrap();
@@ -211,6 +214,6 @@ fn import_skips_contacts_with_bad_email_or_source() {
 fn clear_all_wipes_companies_and_contacts() {
     let (_d, s) = open();
     s.save(&company("Acme", ""), &contact("Ann", "")).unwrap();
-    s.clear_all();
+    s.clear_all().unwrap();
     assert!(s.list().unwrap().is_empty());
 }
