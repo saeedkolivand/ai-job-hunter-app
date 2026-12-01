@@ -1,15 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
 
-import type {
-  CompanyContactsContract,
-  LookupResult,
-  SavedCompany,
-  SavedCompanyContact,
-} from '@ajh/shared';
+import type { CompanyContactsContract, SavedCompany, SavedCompanyContact } from '@ajh/shared';
 
 export const companyContacts: CompanyContactsContract = {
-  lookup: (website, companyName) =>
-    invoke<LookupResult>('company_contacts_lookup', { website, companyName }),
   save: (company, contact) =>
     invoke<SavedCompanyContact>('company_contacts_save', { company, contact }),
   list: () => invoke<SavedCompany[]>('company_contacts_list'),

@@ -9,7 +9,6 @@ pub mod autopilot;
 pub mod boards;
 pub mod cli_agents;
 pub mod company_contacts;
-pub mod company_contacts_lookup;
 pub mod contact_profile;
 pub mod credentials;
 pub mod data;

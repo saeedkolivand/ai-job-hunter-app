@@ -157,16 +157,6 @@ pub fn build_client(cfg: ClientConfig) -> reqwest::Result<reqwest::Client> {
     builder.build()
 }
 
-/// Like [`shared`]'s base but redirects are never followed (a 3xx comes back
-/// as-is): for requests carrying a secret header, which must not travel to a
-/// redirect target. Build once and reuse (it owns a pool).
-pub fn build_no_redirect_client(timeout: Duration) -> reqwest::Result<reqwest::Client> {
-    base_builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(timeout)
-        .build()
-}
-
 /// Default byte cap for [`read_text_capped`]/[`read_bytes_capped`]/
 /// [`read_json_capped`] when a caller has no budget of its own. Matches
 /// `scraping::http::MAX_BYTES` (kept separately there — that module predates

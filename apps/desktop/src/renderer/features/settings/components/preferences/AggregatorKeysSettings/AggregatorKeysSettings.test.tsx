@@ -40,7 +40,7 @@ installResetHooks();
 describe('AggregatorKeysSettings — not connected', () => {
   it('renders password inputs for all seven key fields (incl. Jooble, Comeet)', () => {
     const { container } = render(<AggregatorKeysSettings />);
-    expect(getPasswordInputs(container).length).toBe(8);
+    expect(getPasswordInputs(container).length).toBe(7);
   });
 
   it('Save buttons are disabled when inputs are empty', () => {
@@ -54,21 +54,21 @@ describe('AggregatorKeysSettings — not connected', () => {
     const eyeToggles = screen.getAllByRole('button', {
       name: 'settings.aiProvider.showKey',
     });
-    expect(eyeToggles.length).toBe(8);
+    expect(eyeToggles.length).toBe(7);
   });
 
   it('toggling the first eye-button switches that field from password to text', async () => {
     const user = userEvent.setup();
     const { container } = render(<AggregatorKeysSettings />);
 
-    expect(getPasswordInputs(container).length).toBe(8);
+    expect(getPasswordInputs(container).length).toBe(7);
 
     const toggles = screen.getAllByRole('button', { name: 'settings.aiProvider.showKey' });
     const firstToggle = toggles[0];
     if (!firstToggle) throw new Error('No eye-toggle found');
     await user.click(firstToggle);
 
-    expect(getPasswordInputs(container).length).toBe(7);
+    expect(getPasswordInputs(container).length).toBe(6);
     // actor-id input is always type="text"; toggled credential input adds a second.
     expect(Array.from(container.querySelectorAll('input[type="text"]')).length).toBe(2);
   });

@@ -84,21 +84,6 @@ export function AggregatorKeysSettings() {
           </p>
         </div>
 
-        {/* Hunter.io — optional domain-search enrichment for company-contact lookup. */}
-        <div className="space-y-1.5">
-          <AggregatorKeyField
-            slot={PROVIDER_SLOTS.hunterKey}
-            labelKey="settings.aggregatorKeys.hunterKey.label"
-            placeholderKey="settings.aggregatorKeys.hunterKey.placeholder"
-            connectedKey="settings.aggregatorKeys.hunterKey.connected"
-            removeConfirmTitleKey="settings.aggregatorKeys.hunterKey.removeConfirmTitle"
-            removeConfirmDescKey="settings.aggregatorKeys.hunterKey.removeConfirmDesc"
-          />
-          <p className="text-xs text-foreground/40">
-            {t('settings.aggregatorKeys.hunterKey.helper')}
-          </p>
-        </div>
-
         {/* Apify API token — credential slot for the LinkedIn (Apify) provider */}
         <AggregatorKeyField
           slot={PROVIDER_SLOTS.apifyToken}

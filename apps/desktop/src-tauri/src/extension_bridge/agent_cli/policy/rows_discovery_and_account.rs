@@ -279,13 +279,4 @@ pub(super) const DISCOVERY_AND_ACCOUNT: &[PolicyEntry] = &[
         ),
     },
 
-    // commands/company_contacts_lookup.rs
-    PolicyEntry {
-        path: "commands::company_contacts_lookup::company_contacts_lookup",
-        effect: Effect::NotExposed(
-            "crawls a third-party company website and may call Hunter with the user's key; \
-             an interactive, user-initiated GUI action, not a scripted agent operation",
-        ),
-    },
-
 ];

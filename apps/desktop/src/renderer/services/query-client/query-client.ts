@@ -177,7 +177,6 @@ export const keys = {
   companyContacts: {
     all: ['companyContacts'] as const,
     list: ['companyContacts', 'list'] as const,
-    lookup: (website: string) => ['companyContacts', 'lookup', website] as const,
   },
   // Staged résumé pipeline. `runsForJob` is the per-posting history (≤3, the
   // backend's own retention) and `run` one run's detail — separate keys because

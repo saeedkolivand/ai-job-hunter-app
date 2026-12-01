@@ -1,4 +1,4 @@
-import { ExternalLink, Globe, MapPin, Search, Users } from 'lucide-react';
+import { ExternalLink, Globe, MapPin, Search } from 'lucide-react';
 
 import type { NearbyCompany, NearbyCompanyCategory } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
@@ -8,7 +8,6 @@ import { Button, cn } from '@ajh/ui';
 import { safeHttpUrl } from '@/lib/safe-http-url';
 
 import { categoryLabel } from '../lib/helpers';
-import { ContactsPanel } from './ContactsPanel';
 
 interface Props {
   rowId: string;
@@ -18,13 +17,11 @@ interface Props {
   requested: NearbyCompanyCategory;
   highlighted: boolean;
   onSelect: () => void;
-  expanded: boolean;
-  onToggleContacts: () => void;
   onOpenExternal: (url: string) => void;
   onSearchJobs: (name: string) => void;
 }
 
-/** One result row: facts, actions, and the expandable contacts panel. */
+/** One result row: facts and actions. */
 export function CompanyRow({
   rowId,
   index,
@@ -32,15 +29,12 @@ export function CompanyRow({
   requested,
   highlighted,
   onSelect,
-  expanded,
-  onToggleContacts,
   onOpenExternal,
   onSearchJobs,
 }: Props) {
   const { t } = useTranslation();
   const website = safeHttpUrl(company.website);
   const osm = safeHttpUrl(company.osmUrl);
-  const panelId = `companies-contacts-${company.osmUrl.replace(/\W+/g, '-')}`;
 
   return (
     <li
@@ -101,29 +95,8 @@ export function CompanyRow({
             <Search size={12} aria-hidden="true" />
             {t('companies.searchJobs')}
           </Button>
-          {website && (
-            <Button
-              size="sm"
-              variant="primary"
-              data-testid={TEST_IDS.companies.findContacts}
-              aria-expanded={expanded}
-              aria-controls={expanded ? panelId : undefined}
-              onClick={onToggleContacts}
-            >
-              <Users size={12} aria-hidden="true" />
-              {expanded ? t('companies.hideContacts') : t('companies.findContacts')}
-            </Button>
-          )}
         </div>
       </div>
-      {expanded && website && (
-        <ContactsPanel
-          id={panelId}
-          company={company}
-          website={website}
-          onOpenExternal={onOpenExternal}
-        />
-      )}
     </li>
   );
 }

@@ -23,7 +23,6 @@ use crate::data_store::DataStore;
 use crate::db::{run_migrations, Migration};
 use crate::error::{AppError, AppResult};
 
-pub mod lookup;
 mod ops;
 mod sync_section;
 

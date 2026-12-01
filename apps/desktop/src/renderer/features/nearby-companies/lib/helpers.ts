@@ -1,4 +1,4 @@
-import type { CompanyInput, NearbyCompany, NearbyCompanyCategory } from '@ajh/shared';
+import type { NearbyCompany, NearbyCompanyCategory } from '@ajh/shared';
 import type { TFunction } from '@ajh/translations';
 
 import { CATEGORY_IDS, OVERPASS_BUSY_PATTERN } from '../constants';
@@ -24,19 +24,6 @@ export function categoryLabel(
   return humanize(matchedTag.split('=')[1] ?? matchedTag);
 }
 
-/** `NearbyCompany` -> the company payload `company_contacts_save` expects. */
-export function toCompanyInput(c: NearbyCompany, categoryTag = c.category): CompanyInput {
-  return {
-    name: c.name,
-    website: c.website ?? '',
-    address: c.address ?? '',
-    lat: c.lat,
-    lon: c.lon,
-    category: categoryTag,
-    osmUrl: c.osmUrl,
-  };
-}
-
 /** Whether a rejected search is the "Overpass busy" case (matched on the message; see constants). */
 export function isOverpassBusy(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
@@ -46,10 +33,4 @@ export function isOverpassBusy(err: unknown): boolean {
 /** Stable React key for a result row (names repeat across branches). */
 export function companyKey(c: NearbyCompany): string {
   return `${c.name}|${c.lat.toFixed(5)}|${c.lon.toFixed(5)}`;
-}
-
-/** Hunter confidence band: 90+ high, 70-89 medium, below low; `null` when the source gave none. */
-export function confidenceBand(c: number | null | undefined): 'High' | 'Medium' | 'Low' | null {
-  if (typeof c !== 'number') return null;
-  return c >= 90 ? 'High' : c >= 70 ? 'Medium' : 'Low';
 }

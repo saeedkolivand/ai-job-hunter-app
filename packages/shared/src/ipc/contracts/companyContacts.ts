@@ -1,27 +1,3 @@
-/** One contact candidate found by a lookup. */
-export interface LookupContact {
-  /** `person` carries a name/role; `inbox` is a generic address (info@, hr@). */
-  kind: 'person' | 'inbox';
-  name?: string | null;
-  role?: string | null;
-  email?: string | null;
-  /** Where it was found: the company's own site, or the optional Hunter.io lookup. */
-  source: 'website' | 'hunter';
-  /** The page (or API) the contact came from. */
-  sourceUrl: string;
-  /** Hunter's 0-100 confidence, when the source provides one. */
-  confidence?: number | null;
-}
-
-/** Result of {@link CompanyContactsContract.lookup}. */
-export interface LookupResult {
-  contacts: LookupContact[];
-  /** Pages of the company's site that were fetched. */
-  pagesVisited: string[];
-  /** Non-fatal problems (a page that failed, Hunter unavailable, …). */
-  warnings: string[];
-}
-
 /** A company the user saved contacts under. On input only `name` is required; empty string = absent. */
 export interface CompanyRecord {
   id: number;
@@ -63,19 +39,10 @@ export interface SavedCompany {
 }
 
 /**
- * Company-contacts namespace: on-demand contact lookup for one company and the
- * local store of contacts the user chose to save (separate from referrals).
+ * Company-contacts namespace: the local store of contacts the user chose to save
+ * (separate from referrals).
  */
 export interface CompanyContactsContract {
-  /**
-   * Crawl the company's own website (a few same-host contact/imprint/team
-   * pages) and, when a Hunter.io key is set, query Hunter for its domain
-   * (`company_contacts_lookup` in
-   * `apps/desktop/src-tauri/src/commands/company_contacts_lookup.rs`). Only
-   * `http(s)` websites are accepted. Never guesses addresses.
-   */
-  lookup(website: string, companyName: string): Promise<LookupResult>;
-
   /**
    * Save a contact under its company, creating the company on first use
    * (`company_contacts_save`). Returns the stored contact with its new id.
@@ -96,7 +63,6 @@ export interface CompanyContactsContract {
 }
 
 export const COMPANY_CONTACTS_CHANNELS = {
-  lookup: 'company_contacts:lookup',
   save: 'company_contacts:save',
   list: 'company_contacts:list',
   deleteContact: 'company_contacts:deleteContact',
