@@ -268,6 +268,7 @@ dependencies = [
  "pbkdf2",
  "pdf-extract",
  "proptest",
+ "psl",
  "rand 0.10.4",
  "regex",
  "reqwest",
@@ -6436,6 +6437,15 @@ dependencies = [
  "rusty-fork",
  "tempfile",
  "unarray",
+]
+
+[[package]]
+name = "psl"
+version = "2.1.269"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "26479a87ea843315db315c144b32ce4a45e0ee4d07309e226d4e97cc11c62285"
+dependencies = [
+ "psl-types",
 ]
 
 [[package]]

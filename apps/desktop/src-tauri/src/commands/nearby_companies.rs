@@ -124,6 +124,12 @@ pub struct NearbyCompany {
     pub distance_km: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub address: Option<String>,
+    /// OSM `addr:postcode` / `addr:city`, kept apart so the contact lookup can
+    /// match them against a company register.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub postcode: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub city: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub website: Option<String>,
     /// From the OSM `email` / `contact:email` tag (first of a `;` list).
@@ -251,6 +257,8 @@ pub fn parse(
                 lon,
                 distance_km,
                 address: address(tags),
+                postcode: tag(tags, "addr:postcode").map(clamp),
+                city: tag(tags, "addr:city").map(clamp),
                 website: website(tags),
                 email: email(tags),
                 phone: phone(tags),

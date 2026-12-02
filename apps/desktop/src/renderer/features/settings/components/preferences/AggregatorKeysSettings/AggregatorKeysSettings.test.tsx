@@ -2,7 +2,7 @@
  * AggregatorKeysSettings — focused behaviour tests (not-connected state + Comeet).
  *
  * Covers:
- *  - not connected: password inputs rendered for all seven key fields (incl. Jooble, Comeet).
+ *  - not connected: password inputs rendered for all nine key fields (incl. Jooble, Comeet).
  *  - not connected: eye-toggle buttons have accessible names (a11y guard).
  *  - not connected: toggling show/hide changes input type.
  *  - not connected: Save calls setProviderKey after typing a value.
@@ -38,9 +38,9 @@ vi.mock('@/services', async () => (await import('./test-support')).servicesMock)
 installResetHooks();
 
 describe('AggregatorKeysSettings — not connected', () => {
-  it('renders password inputs for all seven key fields (incl. Jooble, Comeet)', () => {
+  it('renders password inputs for all nine key fields (incl. Jooble, Comeet)', () => {
     const { container } = render(<AggregatorKeysSettings />);
-    expect(getPasswordInputs(container).length).toBe(7);
+    expect(getPasswordInputs(container).length).toBe(9);
   });
 
   it('Save buttons are disabled when inputs are empty', () => {
@@ -49,26 +49,26 @@ describe('AggregatorKeysSettings — not connected', () => {
     saveButtons.forEach((btn) => expect(btn).toBeDisabled());
   });
 
-  it('eye-toggle buttons have accessible names for all seven fields', () => {
+  it('eye-toggle buttons have accessible names for all nine fields', () => {
     render(<AggregatorKeysSettings />);
     const eyeToggles = screen.getAllByRole('button', {
       name: 'settings.aiProvider.showKey',
     });
-    expect(eyeToggles.length).toBe(7);
+    expect(eyeToggles.length).toBe(9);
   });
 
   it('toggling the first eye-button switches that field from password to text', async () => {
     const user = userEvent.setup();
     const { container } = render(<AggregatorKeysSettings />);
 
-    expect(getPasswordInputs(container).length).toBe(7);
+    expect(getPasswordInputs(container).length).toBe(9);
 
     const toggles = screen.getAllByRole('button', { name: 'settings.aiProvider.showKey' });
     const firstToggle = toggles[0];
     if (!firstToggle) throw new Error('No eye-toggle found');
     await user.click(firstToggle);
 
-    expect(getPasswordInputs(container).length).toBe(6);
+    expect(getPasswordInputs(container).length).toBe(8);
     // actor-id input is always type="text"; toggled credential input adds a second.
     expect(Array.from(container.querySelectorAll('input[type="text"]')).length).toBe(2);
   });

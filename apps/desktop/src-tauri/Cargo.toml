@@ -242,6 +242,8 @@ thiserror = "2"
 chrono = "0.4"
 feed-rs = "3"
 urlencoding = "2"
+# Embedded Public Suffix List: registrable-domain (eTLD+1) matching for company contact lookup.
+psl = "=2.1.269"
 rand = "0.10"
 async-trait = "0.1"
 arc-swap = "1.7"

@@ -42,7 +42,7 @@ service hook, query key — see `AGENTS.md` rule 14.
 | [`autopilot`](#autopilot)             | 14      | Job-discovery agent:                                                                                                                   |
 | [`boards`](#boards)                   | 6       |                                                                                                                                        |
 | [`cliAgents`](#cliagents)             | 3       |                                                                                                                                        |
-| [`companyContacts`](#companycontacts) | 5       | Company-contacts namespace:                                                                                                            |
+| [`companyContacts`](#companycontacts) | 6       | Company-contacts namespace:                                                                                                            |
 | [`contactProfile`](#contactprofile)   | 3       | The candidate's stored contact fields (name, email, phone, location, LinkedIn, GitHub, website, custom links), localized per language. |
 | [`credentials`](#credentials)         | 1       |                                                                                                                                        |
 | [`data`](#data)                       | 2       | Full app-data backup & restore (all persistent stores).                                                                                |
@@ -1954,18 +1954,36 @@ export interface CliAgentInstallResult {
 
 ## `companyContacts`
 
-Company-contacts namespace: the local store of contacts the user chose to save
-(separate from referrals).
+Company-contacts namespace: on-demand contact lookup for one company and the
+local store of contacts the user chose to save (separate from referrals).
 
 Contract: `CompanyContactsContract` in `packages/shared/src/ipc/contracts/companyContacts.ts`
 
 ### Methods — `companyContacts`
 
+- [`companyContacts.lookup`](#companycontactslookup)
 - [`companyContacts.save`](#companycontactssave)
 - [`companyContacts.list`](#companycontactslist)
 - [`companyContacts.deleteContact`](#companycontactsdeletecontact)
 - [`companyContacts.deleteCompany`](#companycontactsdeletecompany)
 - [`companyContacts.updateNotes`](#companycontactsupdatenotes)
+
+#### `companyContacts.lookup`
+
+```ts
+lookup(website: string, companyName: string, place?: LookupPlace): Promise<LookupResult>;
+```
+
+Crawl the company's own website (a few same-host contact/imprint/team
+pages) and, when a Hunter.io key is set, query Hunter for its domain
+(`company_contacts_lookup` in
+`apps/desktop/src-tauri/src/commands/company_contacts_lookup.rs`). Only
+`http(s)` websites are accepted. Never guesses addresses.
+
+With `place`, public company registers (France, Norway, and the UK when a
+Companies House key is saved) are also queried: an entry is used only when
+its normalised name equals `companyName` and its postcode or city matches.
+Wikidata is always consulted by the website's registrable domain.
 
 #### `companyContacts.save`
 
@@ -2014,6 +2032,7 @@ Replace the free-text notes of one saved contact (`company_contacts_update_notes
 
 | Key             | Channel                          |
 | --------------- | -------------------------------- |
+| `lookup`        | `company_contacts:lookup`        |
 | `save`          | `company_contacts:save`          |
 | `list`          | `company_contacts:list`          |
 | `deleteContact` | `company_contacts:deleteContact` |
@@ -2025,6 +2044,44 @@ Replace the free-text notes of one saved contact (`company_contacts_update_notes
 Declared in `packages/shared/src/ipc/contracts/companyContacts.ts`.
 
 ```ts
+/** One contact candidate found by a lookup. */
+export interface LookupContact {
+  /** `person` carries a name/role; `inbox` is a generic address (info@, hr@). */
+  kind: 'person' | 'inbox';
+  name?: string | null;
+  role?: string | null;
+  email?: string | null;
+  /**
+   * Where it was found: the company's own site, the optional Hunter.io lookup,
+   * a public company register (FR, NO, or UK with the user's Companies House
+   * key) or Wikidata. Register and Wikidata rows are named people without an email.
+   */
+  source: 'website' | 'hunter' | 'registry' | 'wikidata';
+  /** The page (or API) the contact came from. */
+  sourceUrl: string;
+  /** Hunter's 0-100 confidence, when the source provides one. */
+  confidence?: number | null;
+  /** Hunter's `verification.status` as given (`valid`, `accept_all`, `unknown`, …); only Hunter rows carry it. */
+  verification?: string | null;
+}
+
+/** Where the company is, for the register sources of {@link CompanyContactsContract.lookup}. All optional; invalid parts are ignored. */
+export interface LookupPlace {
+  /** ISO 3166-1 alpha-2, e.g. `FR`. */
+  countryCode?: string;
+  postcode?: string;
+  city?: string;
+}
+
+/** Result of {@link CompanyContactsContract.lookup}. */
+export interface LookupResult {
+  contacts: LookupContact[];
+  /** Pages of the company's site that were fetched. */
+  pagesVisited: string[];
+  /** Non-fatal problems (a page that failed, Hunter unavailable, …). */
+  warnings: string[];
+}
+
 /** A company the user saved contacts under. On input only `name` is required; empty string = absent. */
 export interface CompanyRecord {
   id: number;
@@ -3941,6 +3998,10 @@ export interface NearbyCompany {
   /** Great-circle distance from the search centre, in km. */
   distanceKm: number;
   address?: string;
+  /** OSM `addr:postcode`; omitted when absent. */
+  postcode?: string;
+  /** OSM `addr:city`; omitted when absent. */
+  city?: string;
   /** Only ever an `http(s)://` URL. */
   website?: string;
   /** Contact email from the OSM `email` / `contact:email` tag (first of a `;` list); omitted when absent or malformed. */

@@ -28,3 +28,4 @@ Domain glossary. Terms and one-line meanings only; behaviour lives in the code a
 - **Company category**: A user-facing industry bucket mapped to OpenStreetMap tags.
 - **Watched company**: A starred ATS company (board + slug) that autopilot scrapes. A nearby company is not one.
 - **Company contact**: A person (name, role, email) or generic inbox found for a company and saved by the user. Distinct from a **referral contact**, which belongs to one job posting.
+- **Contact lookup**: An on-demand search for one company's emails and hiring people: its own website (names via your AI provider, local first), public company registers, Wikidata, and Hunter if you added a key.

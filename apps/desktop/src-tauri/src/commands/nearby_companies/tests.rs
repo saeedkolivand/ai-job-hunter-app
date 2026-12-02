@@ -60,6 +60,8 @@ fn parse_real_response_maps_sorts_and_labels() {
         endocode.address.as_deref(),
         Some("Brückenstraße 5A, 10179 Berlin")
     );
+    assert_eq!(endocode.postcode.as_deref(), Some("10179"));
+    assert_eq!(endocode.city.as_deref(), Some("Berlin"));
     assert_eq!(endocode.website.as_deref(), Some("https://endocode.com/"));
     assert_eq!(
         endocode.osm_url,
@@ -73,6 +75,10 @@ fn parse_real_response_maps_sorts_and_labels() {
 
     let nand = rows.iter().find(|r| r.name == "Studio NAND").unwrap();
     assert_eq!(nand.address, None);
+    assert_eq!(
+        (nand.postcode.as_deref(), nand.city.as_deref()),
+        (None, None)
+    );
     let inkitt = rows.iter().find(|r| r.name == "Inkitt").unwrap();
     assert_eq!(inkitt.website, None);
 }

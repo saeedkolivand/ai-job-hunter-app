@@ -62,7 +62,7 @@ export function SearchForm({ draft, onDraftChange, busy, onSubmit }: Props) {
         // The location was edited while geocoding: this answer is for text no longer shown.
         if (id !== requestId.current) return;
         if (hit && typeof hit.lat === 'number' && typeof hit.lon === 'number') {
-          at = { lat: hit.lat, lon: hit.lon };
+          at = { lat: hit.lat, lon: hit.lon, countryCode: hit.countryCode ?? undefined };
           onDraftChange({ center: at });
         }
       }
@@ -107,7 +107,7 @@ export function SearchForm({ draft, onDraftChange, busy, onSubmit }: Props) {
               location: s.display,
               center:
                 typeof s.lat === 'number' && typeof s.lon === 'number'
-                  ? { lat: s.lat, lon: s.lon }
+                  ? { lat: s.lat, lon: s.lon, countryCode: s.countryCode ?? undefined }
                   : null,
             });
             setUnresolved(false);

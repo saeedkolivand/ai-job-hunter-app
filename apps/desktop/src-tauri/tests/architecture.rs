@@ -755,6 +755,10 @@ const R7_ALLOW: &[(&str, &str)] = &[
     // already reach up for). No runtime/layer coupling. TODO(arch): host the
     // cross-language consts in an L0 module so this exception clears.
     ("scraping", "ipc_contracts"),
+    // Contact lookup (L1 company_contacts) reads the same generated credential-slot
+    // const (`HUNTER_KEY`) for the optional Hunter.io key, identical to the
+    // `scraping -> ipc_contracts` edge above; same TODO(arch).
+    ("company_contacts", "ipc_contracts"),
     // Email-watch scheduler (L2, task #23 PR B) invokes
     // `commands::notifications::push_and_notify` to deliver a match — the
     // same upward shell-reach `autopilot_scheduler` has for

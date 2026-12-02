@@ -67,6 +67,7 @@ export const workspaceNamespaces = (): Pick<
   },
 
   companyContacts: {
+    lookup: async () => ({ contacts: [], pagesVisited: [], warnings: [] }),
     save: async (_company, contact) => ({
       id: 1,
       companyId: 1,

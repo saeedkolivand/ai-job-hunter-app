@@ -19,6 +19,10 @@ export interface NearbyCompany {
   /** Great-circle distance from the search centre, in km. */
   distanceKm: number;
   address?: string;
+  /** OSM `addr:postcode`; omitted when absent. */
+  postcode?: string;
+  /** OSM `addr:city`; omitted when absent. */
+  city?: string;
   /** Only ever an `http(s)://` URL. */
   website?: string;
   /** Contact email from the OSM `email` / `contact:email` tag (first of a `;` list); omitted when absent or malformed. */

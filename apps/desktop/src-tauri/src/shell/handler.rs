@@ -154,6 +154,8 @@ pub(crate) fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + S
         commands::geocoding::geocode_suggest,
         // nearby companies (OpenStreetMap Overpass)
         commands::nearby_companies::nearby_companies_search,
+        // company contact lookup
+        commands::company_contacts_lookup::company_contacts_lookup,
         commands::company_contacts::company_contacts_save,
         commands::company_contacts::company_contacts_list,
         commands::company_contacts::company_contacts_delete_contact,
