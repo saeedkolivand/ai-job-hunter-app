@@ -25,7 +25,9 @@ pub use search::NearbySearchResult;
 use fields::{address, clamp, email, phone, tag, website};
 
 const OVERPASS_URL: &str = "https://overpass-api.de/api/interpreter";
-const TIMEOUT: Duration = Duration::from_secs(30);
+/// Overpass under load stalls instead of refusing; past this, Photon takes over.
+/// ponytail: a slow but healthy wide `any` search can hit it and get the limited fallback; raise if that shows in the `[nearby]` log.
+const TIMEOUT: Duration = Duration::from_secs(15);
 const MIN_RADIUS_KM: f64 = 1.0;
 const MAX_RADIUS_KM: f64 = 50.0;
 /// Rows returned to the renderer.
