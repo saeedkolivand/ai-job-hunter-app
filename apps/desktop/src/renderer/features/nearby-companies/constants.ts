@@ -27,12 +27,17 @@ export interface SubmittedSearch {
   radiusKm: number;
   category: NearbyCompanyCategory;
   label: string;
+  /** ISO country of the picked suggestion; scopes the company-register lookups. */
+  countryCode?: string;
 }
+
+/** The backend lookup warning (`NO_PROVIDER_WARNING`) raised when no AI provider could name people. */
+export const NO_AI_PROVIDER_WARNING = 'Names need an AI provider; only emails were found.';
 
 /** Search-form state, lifted above the tab switch so Saved and back keeps it. */
 export interface SearchDraft {
   location: string;
-  center: { lat: number; lon: number } | null;
+  center: { lat: number; lon: number; countryCode?: string } | null;
   radius: number;
   category: NearbyCompanyCategory;
 }

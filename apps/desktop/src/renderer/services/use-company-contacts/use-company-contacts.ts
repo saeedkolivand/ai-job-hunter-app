@@ -1,10 +1,32 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { CompanyInput, ContactInput } from '@ajh/shared';
+import type { CompanyInput, ContactInput, LookupPlace } from '@ajh/shared';
 
 import { useAppClient } from '@/providers/AppClientProvider';
 
 import { keys } from '../query-client';
+
+/**
+ * On-demand contact lookup for one company website. Keyed by website, company name and place so the
+ * result survives navigation (the register sources depend on all three); `enabled` is flipped by the "Find contacts" click.
+ * `staleTime: Infinity` + `retry: false`: a lookup crawls a third-party site and
+ * may spend a Hunter credit, so it never re-runs on its own.
+ */
+export const useCompanyContactsLookup = (
+  website: string,
+  companyName: string,
+  enabled: boolean,
+  place?: LookupPlace
+) => {
+  const api = useAppClient();
+  return useQuery({
+    queryKey: keys.companyContacts.lookup(website, companyName, place),
+    queryFn: () => api.companyContacts.lookup(website, companyName, place),
+    enabled: enabled && website.length > 0,
+    staleTime: Infinity,
+    retry: false,
+  });
+};
 
 /** Every saved company with its contacts. */
 export const useSavedCompanies = () => {

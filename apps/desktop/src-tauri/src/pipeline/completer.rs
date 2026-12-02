@@ -118,7 +118,7 @@ impl Completer {
     /// Split out so [`for_stages`](Self::for_stages) can resolve from its own
     /// snapshot instead of re-reading the store per stage — see the atomicity
     /// note there.
-    pub(super) fn from_override_row(
+    pub(crate) fn from_override_row(
         app: &AppHandle,
         over: crate::ai_config::StageOverride,
     ) -> AppResult<Self> {

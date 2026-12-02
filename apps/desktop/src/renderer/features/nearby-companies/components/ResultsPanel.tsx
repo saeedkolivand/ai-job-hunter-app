@@ -47,6 +47,7 @@ export function ResultsPanel({
 }: Props) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
 
   // A fresh result set invalidates the previous selection.
   useEffect(() => setSelected(null), [companies]);
@@ -99,6 +100,13 @@ export function ResultsPanel({
       </div>
     );
   }
+
+  const toggle = (key: string) =>
+    setExpanded((cur) => {
+      const next = new Set(cur);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
 
   return (
     <div className="space-y-3">
@@ -186,8 +194,11 @@ export function ResultsPanel({
               index={i + 1}
               company={c}
               requested={search.category}
+              countryCode={search.countryCode}
               highlighted={selected === i}
               onSelect={() => setSelected(i)}
+              expanded={expanded.has(key)}
+              onToggleContacts={() => toggle(key)}
               onOpenExternal={onOpenExternal}
               onSearchJobs={onSearchJobs}
             />

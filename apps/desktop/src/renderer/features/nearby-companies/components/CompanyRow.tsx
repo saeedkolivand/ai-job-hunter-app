@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, Globe, Mail, MapPin, Phone, Search } from 'lucide-react';
+import { Check, Copy, ExternalLink, Globe, Mail, MapPin, Phone, Search, Users } from 'lucide-react';
 import { useState } from 'react';
 
 import type { NearbyCompany, NearbyCompanyCategory } from '@ajh/shared';
@@ -10,6 +10,7 @@ import { safeHttpUrl, safeMailto } from '@/lib/safe-http-url';
 import { useSaveCompanyContact } from '@/services';
 
 import { categoryLabel, safeTel } from '../lib/helpers';
+import { ContactsPanel } from './ContactsPanel';
 
 interface Props {
   rowId: string;
@@ -17,20 +18,27 @@ interface Props {
   index: number;
   company: NearbyCompany;
   requested: NearbyCompanyCategory;
+  /** Country of the search centre, for register lookups. */
+  countryCode?: string;
   highlighted: boolean;
   onSelect: () => void;
+  expanded: boolean;
+  onToggleContacts: () => void;
   onOpenExternal: (url: string) => void;
   onSearchJobs: (name: string) => void;
 }
 
-/** One result row: facts and actions. */
+/** One result row: facts, actions, and the expandable contacts panel. */
 export function CompanyRow({
   rowId,
   index,
   company,
   requested,
+  countryCode,
   highlighted,
   onSelect,
+  expanded,
+  onToggleContacts,
   onOpenExternal,
   onSearchJobs,
 }: Props) {
@@ -76,6 +84,7 @@ export function CompanyRow({
       notify.error({ message: t('companies.contacts.saveFailed') });
     }
   };
+  const panelId = `companies-contacts-${company.osmUrl.replace(/\W+/g, '-')}`;
 
   return (
     <li
@@ -191,8 +200,30 @@ export function CompanyRow({
             <Search size={12} aria-hidden="true" />
             {t('companies.searchJobs')}
           </Button>
+          {website && (
+            <Button
+              size="sm"
+              variant="primary"
+              data-testid={TEST_IDS.companies.findContacts}
+              aria-expanded={expanded}
+              aria-controls={expanded ? panelId : undefined}
+              onClick={onToggleContacts}
+            >
+              <Users size={12} aria-hidden="true" />
+              {expanded ? t('companies.hideContacts') : t('companies.findContacts')}
+            </Button>
+          )}
         </div>
       </div>
+      {expanded && website && (
+        <ContactsPanel
+          id={panelId}
+          company={company}
+          website={website}
+          countryCode={countryCode}
+          onOpenExternal={onOpenExternal}
+        />
+      )}
     </li>
   );
 }

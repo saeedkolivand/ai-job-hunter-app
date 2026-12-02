@@ -18,6 +18,8 @@ scripts/assets/social-card.html
 # what the scraper has to survive), so prettier cannot parse them, and reformatting
 # them would change the tests' inputs.
 apps/desktop/src-tauri/src/scraping/scrape_url/tests/fixtures/
+# Same for the contact-lookup fixtures: real captured company pages.
+apps/desktop/src-tauri/src/company_contacts/lookup/extract/fixtures/
 # @ajh/landing: format the app's TS/TSX (src/app, src/components, src/lib) but
 # never the verbatim ports — the passthrough dashboards/scripts in public/ and the
 # extracted HTML/CSS page fragments in src/content/ must stay byte-identical.

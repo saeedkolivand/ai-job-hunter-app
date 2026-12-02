@@ -1,3 +1,41 @@
+/** One contact candidate found by a lookup. */
+export interface LookupContact {
+  /** `person` carries a name/role; `inbox` is a generic address (info@, hr@). */
+  kind: 'person' | 'inbox';
+  name?: string | null;
+  role?: string | null;
+  email?: string | null;
+  /**
+   * Where it was found: the company's own site, the optional Hunter.io lookup,
+   * a public company register (FR, NO, or UK with the user's Companies House
+   * key) or Wikidata. Register and Wikidata rows are named people without an email.
+   */
+  source: 'website' | 'hunter' | 'registry' | 'wikidata';
+  /** The page (or API) the contact came from. */
+  sourceUrl: string;
+  /** Hunter's 0-100 confidence, when the source provides one. */
+  confidence?: number | null;
+  /** Hunter's `verification.status` as given (`valid`, `accept_all`, `unknown`, …); only Hunter rows carry it. */
+  verification?: string | null;
+}
+
+/** Where the company is, for the register sources of {@link CompanyContactsContract.lookup}. All optional; invalid parts are ignored. */
+export interface LookupPlace {
+  /** ISO 3166-1 alpha-2, e.g. `FR`. */
+  countryCode?: string;
+  postcode?: string;
+  city?: string;
+}
+
+/** Result of {@link CompanyContactsContract.lookup}. */
+export interface LookupResult {
+  contacts: LookupContact[];
+  /** Pages of the company's site that were fetched. */
+  pagesVisited: string[];
+  /** Non-fatal problems (a page that failed, Hunter unavailable, …). */
+  warnings: string[];
+}
+
 /** A company the user saved contacts under. On input only `name` is required; empty string = absent. */
 export interface CompanyRecord {
   id: number;
@@ -39,10 +77,24 @@ export interface SavedCompany {
 }
 
 /**
- * Company-contacts namespace: the local store of contacts the user chose to save
- * (separate from referrals).
+ * Company-contacts namespace: on-demand contact lookup for one company and the
+ * local store of contacts the user chose to save (separate from referrals).
  */
 export interface CompanyContactsContract {
+  /**
+   * Crawl the company's own website (a few same-host contact/imprint/team
+   * pages) and, when a Hunter.io key is set, query Hunter for its domain
+   * (`company_contacts_lookup` in
+   * `apps/desktop/src-tauri/src/commands/company_contacts_lookup.rs`). Only
+   * `http(s)` websites are accepted. Never guesses addresses.
+   *
+   * With `place`, public company registers (France, Norway, and the UK when a
+   * Companies House key is saved) are also queried: an entry is used only when
+   * its normalised name equals `companyName` and its postcode or city matches.
+   * Wikidata is always consulted by the website's registrable domain.
+   */
+  lookup(website: string, companyName: string, place?: LookupPlace): Promise<LookupResult>;
+
   /**
    * Save a contact under its company, creating the company on first use
    * (`company_contacts_save`). Returns the stored contact with its new id.
@@ -63,6 +115,7 @@ export interface CompanyContactsContract {
 }
 
 export const COMPANY_CONTACTS_CHANNELS = {
+  lookup: 'company_contacts:lookup',
   save: 'company_contacts:save',
   list: 'company_contacts:list',
   deleteContact: 'company_contacts:deleteContact',

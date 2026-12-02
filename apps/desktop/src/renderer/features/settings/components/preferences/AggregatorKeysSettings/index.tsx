@@ -84,6 +84,36 @@ export function AggregatorKeysSettings() {
           </p>
         </div>
 
+        {/* Hunter.io — optional domain-search enrichment for company-contact lookup. */}
+        <div className="space-y-1.5">
+          <AggregatorKeyField
+            slot={PROVIDER_SLOTS.hunterKey}
+            labelKey="settings.aggregatorKeys.hunterKey.label"
+            placeholderKey="settings.aggregatorKeys.hunterKey.placeholder"
+            connectedKey="settings.aggregatorKeys.hunterKey.connected"
+            removeConfirmTitleKey="settings.aggregatorKeys.hunterKey.removeConfirmTitle"
+            removeConfirmDescKey="settings.aggregatorKeys.hunterKey.removeConfirmDesc"
+          />
+          <p className="text-xs text-foreground/40">
+            {t('settings.aggregatorKeys.hunterKey.helper')}
+          </p>
+        </div>
+
+        {/* Companies House — optional UK officers register for company-contact lookup. */}
+        <div className="space-y-1.5">
+          <AggregatorKeyField
+            slot={PROVIDER_SLOTS.companiesHouseKey}
+            labelKey="settings.aggregatorKeys.companiesHouseKey.label"
+            placeholderKey="settings.aggregatorKeys.companiesHouseKey.placeholder"
+            connectedKey="settings.aggregatorKeys.companiesHouseKey.connected"
+            removeConfirmTitleKey="settings.aggregatorKeys.companiesHouseKey.removeConfirmTitle"
+            removeConfirmDescKey="settings.aggregatorKeys.companiesHouseKey.removeConfirmDesc"
+          />
+          <p className="text-xs text-foreground/40">
+            {t('settings.aggregatorKeys.companiesHouseKey.helper')}
+          </p>
+        </div>
+
         {/* Apify API token — credential slot for the LinkedIn (Apify) provider */}
         <AggregatorKeyField
           slot={PROVIDER_SLOTS.apifyToken}

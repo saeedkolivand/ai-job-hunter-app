@@ -25,4 +25,8 @@ export const PROVIDER_SLOTS = {
   // `careers-api/2.0/company/{uid}/positions?token={token}` endpoint.
   comeetCompanyUid: 'comeet-company-uid',
   comeetApiToken: 'comeet-api-token',
+  // Hunter.io API key — optional domain-search enrichment for company-contact lookup.
+  hunterKey: 'hunter-key',
+  // Companies House API key — optional UK officers lookup for company-contact lookup.
+  companiesHouseKey: 'companies-house-key',
 } as const;

@@ -25,6 +25,17 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         args: &[],
     },
     CatalogueEntry {
+        command: "company_contacts_lookup",
+        description: "Crawl the company's own website (a few same-host contact/imprint/team pages) and, when a Hunter.io key is set, query Hunter for its domain (`company_contacts_lookup` in `apps/desktop/src-tauri/src/commands/company_contacts_lookup.rs`).",
+        args: &[
+            CatalogueArg { name: "website", required: true, fields: None },
+            CatalogueArg { name: "companyName", required: true, fields: None },
+            CatalogueArg { name: "countryCode", required: false, fields: None },
+            CatalogueArg { name: "postcode", required: false, fields: None },
+            CatalogueArg { name: "city", required: false, fields: None },
+        ],
+    },
+    CatalogueEntry {
         command: "company_contacts_save",
         description: "Save a contact under its company, creating the company on first use (`company_contacts_save`).",
         args: &[
