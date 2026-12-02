@@ -147,6 +147,14 @@ const EGRESS: &[Egress] = &[
     // ── Location autocomplete (ADR-0005 class 5) — offline-first fallback.
     Egress { host: "photon.komoot.io", public_name: Some("Photon"), note: "Location-autocomplete fallback (OpenStreetMap/ODbL) used only when the bundled offline GeoNames index has no match. commands/geocoding.rs." },
 
+    // ── Nearby-companies search — user-initiated, one request per submit.
+    Egress { host: "overpass-api.de", public_name: Some("OpenStreetMap Overpass"), note: "Nearby-companies search; sends the chosen center coordinates + radius. commands/nearby_companies.rs." },
+
+    Egress { host: "tile.openstreetmap.org", public_name: Some("OpenStreetMap tiles"), note: "Map view of nearby-companies results; tiles reveal the viewed area and the user IP. CSP img-src only (renderer-fetched, not net::http). tauri.conf.json." },
+
+
+    Egress { host: "www.openstreetmap.org", public_name: None, note: "Per-company OpenStreetMap object link composed into nearby-companies results and opened in the user's browser, never fetched by net::http. commands/nearby_companies.rs." },
+
     // ── Profile import (opt-in, user-initiated).
     Egress { host: "api.github.com", public_name: Some("GitHub"), note: "\"Import from GitHub\" resume-builder flow — public, non-fork repos only. profile_import/github.rs." },
 

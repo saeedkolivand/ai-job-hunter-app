@@ -22,6 +22,7 @@ import { APPLICATIONS_CHANNELS, type ApplicationsContract } from './applications
 import { AUTOPILOT_CHANNELS, type AutopilotContract } from './autopilot.js';
 import { BOARDS_CHANNELS, type BoardsContract } from './boards.js';
 import { CLI_AGENTS_CHANNELS, type CliAgentsContract } from './cliAgents.js';
+import { COMPANY_CONTACTS_CHANNELS, type CompanyContactsContract } from './companyContacts.js';
 import { CONTACT_PROFILE_CHANNELS, type ContactProfileContract } from './contactProfile.js';
 import { CREDENTIALS_CHANNELS, type CredentialsContract } from './credentials.js';
 import { DATA_CHANNELS, type DataContract } from './data.js';
@@ -43,6 +44,7 @@ import { JOBS_CHANNELS, type JobsContract } from './jobs.js';
 import { LINKEDIN_CHANNELS, type LinkedinContract } from './linkedin.js';
 import { MATCH_CHANNELS, type MatchContract } from './match.js';
 import type { MenuContract } from './menu.js';
+import { NEARBY_COMPANIES_CHANNELS, type NearbyCompaniesContract } from './nearbyCompanies.js';
 import { NOTIFICATIONS_CHANNELS, type NotificationsContract } from './notifications.js';
 import { PRIVACY_CHANNELS, type PrivacyContract } from './privacy.js';
 import { REFERRALS_CHANNELS, type ReferralsContract } from './referrals.js';
@@ -93,6 +95,8 @@ export interface IpcContract {
   data: DataContract;
   dedup: DedupContract;
   discovery: DiscoveryContract;
+  nearbyCompanies: NearbyCompaniesContract;
+  companyContacts: CompanyContactsContract;
 }
 
 // Combine all channel constants into the original IPC_CHANNELS object
@@ -133,6 +137,8 @@ export const IPC_CHANNELS = {
   data: DATA_CHANNELS,
   dedup: DEDUP_CHANNELS,
   discovery: DISCOVERY_CHANNELS,
+  nearbyCompanies: NEARBY_COMPANIES_CHANNELS,
+  companyContacts: COMPANY_CONTACTS_CHANNELS,
 } as const;
 
 // Union type of all channel strings
@@ -167,14 +173,7 @@ export {
   type ProviderModelInfo,
   type SalaryRange,
 } from './ai.js';
-export {
-  AI_GENERATIONS_CHANNELS,
-  type AiGenerationRecord,
-  type AiGenerationSaveRequest,
-  type AiGenerationSaveResult,
-  type AiGenerationsContract,
-  type AiGenerationUpdateRequest,
-} from './aiGenerations.js';
+export * from './aiGenerations.js';
 export {
   type ApplicationChangedEvent,
   type ApplicationCreateResult,

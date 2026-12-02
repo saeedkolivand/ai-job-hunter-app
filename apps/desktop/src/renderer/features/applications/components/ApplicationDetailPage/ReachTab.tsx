@@ -1,10 +1,7 @@
 import type { AiGenerationRecord, Application } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 
-import {
-  OutreachModal,
-  ReferralModal,
-} from '@/components/assistants';
+import { OutreachModal, ReferralModal } from '@/components/assistants';
 
 import { useDetailAssistantInputs } from './application-job';
 import { ApplyByEmailTab } from './ApplyByEmailTab';

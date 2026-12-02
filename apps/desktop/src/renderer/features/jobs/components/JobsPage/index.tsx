@@ -9,6 +9,7 @@ import { sanitizeReason } from '@/components/scrape/BoardSummaryChips';
 import { JobsCommandBar } from '@/features/jobs/components/JobsCommandBar';
 import { JobsResults } from '@/features/jobs/components/JobsResults';
 import { ScrapeForm } from '@/features/jobs/components/ScrapeForm';
+import { useCompanyPrefill } from '@/features/jobs/hooks/useCompanyPrefill';
 import { usePostingsSearch } from '@/features/jobs/hooks/usePostingsSearch';
 import { useScraping } from '@/features/jobs/hooks/useScraping';
 import { isCommittedSearchActive } from '@/features/jobs/lib/hybrid-search-display';
@@ -29,7 +30,12 @@ import { useSessionStore } from '@/store/session-store';
 
 import { useVisiblePostings } from './useVisiblePostings';
 
-export function JobsPage() {
+interface JobsPageProps {
+  /** `?company=` from the route: pre-fills the scrape form and opens the drawer. */
+  initialCompany?: string;
+}
+
+export function JobsPage({ initialCompany }: JobsPageProps = {}) {
   const { t } = useTranslation();
 
   const formatRelativeTime = useFormatRelativeTime(t);
@@ -80,6 +86,14 @@ export function JobsPage() {
    */
   const patchScrapeForm = (updates: Partial<ScrapeFormState>) =>
     setJobs({ scrapeForm: { ...useSessionStore.getState().jobs.scrapeForm, ...updates } });
+
+  useCompanyPrefill(initialCompany, (company) => {
+    patchScrapeForm({
+      companies: [company],
+      query: useSessionStore.getState().jobs.scrapeForm.query || company,
+    });
+    setShowScrapeForm(true);
+  });
 
   // One-way prefill: seed the scrape location (+ its countryCode, when the saved
   // preference carries one — autopilot aggregator zero-jobs fix) from the saved

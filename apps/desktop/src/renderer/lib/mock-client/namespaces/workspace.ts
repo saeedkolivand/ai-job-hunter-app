@@ -8,6 +8,8 @@ export const workspaceNamespaces = (): Pick<
   | 'jobPreferences'
   | 'dedup'
   | 'discovery'
+  | 'nearbyCompanies'
+  | 'companyContacts'
   | 'contactProfile'
   | 'portablePrefs'
   | 'github'
@@ -58,6 +60,28 @@ export const workspaceNamespaces = (): Pick<
     searchCompanies: emptyList,
     setStarred: async () => ({ success: true }),
     watched: emptyList,
+  },
+
+  nearbyCompanies: {
+    search: emptyList,
+  },
+
+  companyContacts: {
+    save: async (_company, contact) => ({
+      id: 1,
+      companyId: 1,
+      name: contact.name ?? '',
+      role: contact.role ?? '',
+      email: contact.email ?? '',
+      source: contact.source,
+      sourceUrl: contact.sourceUrl ?? '',
+      notes: contact.notes ?? '',
+      createdAt: 0,
+    }),
+    list: emptyList,
+    deleteContact: noop,
+    deleteCompany: noop,
+    updateNotes: noop,
   },
 
   contactProfile: {

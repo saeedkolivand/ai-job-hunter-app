@@ -42,6 +42,7 @@ service hook, query key — see `AGENTS.md` rule 14.
 | [`autopilot`](#autopilot)             | 14      | Job-discovery agent:                                                                                                                   |
 | [`boards`](#boards)                   | 6       |                                                                                                                                        |
 | [`cliAgents`](#cliagents)             | 3       |                                                                                                                                        |
+| [`companyContacts`](#companycontacts) | 5       | Company-contacts namespace:                                                                                                            |
 | [`contactProfile`](#contactprofile)   | 3       | The candidate's stored contact fields (name, email, phone, location, LinkedIn, GitHub, website, custom links), localized per language. |
 | [`credentials`](#credentials)         | 1       |                                                                                                                                        |
 | [`data`](#data)                       | 2       | Full app-data backup & restore (all persistent stores).                                                                                |
@@ -61,6 +62,7 @@ service hook, query key — see `AGENTS.md` rule 14.
 | [`linkedin`](#linkedin)               | 5       |                                                                                                                                        |
 | [`match`](#match)                     | 3       |                                                                                                                                        |
 | [`menu`](#menu)                       | 3       |                                                                                                                                        |
+| [`nearbyCompanies`](#nearbycompanies) | 1       | Nearby-companies namespace:                                                                                                            |
 | [`notifications`](#notifications)     | 9       | Notification Center capability (Phase 2).                                                                                              |
 | [`portablePrefs`](#portableprefs)     | 3       |                                                                                                                                        |
 | [`privacy`](#privacy)                 | 5       |                                                                                                                                        |
@@ -1950,6 +1952,122 @@ export interface CliAgentInstallResult {
 
 ---
 
+## `companyContacts`
+
+Company-contacts namespace: the local store of contacts the user chose to save
+(separate from referrals).
+
+Contract: `CompanyContactsContract` in `packages/shared/src/ipc/contracts/companyContacts.ts`
+
+### Methods — `companyContacts`
+
+- [`companyContacts.save`](#companycontactssave)
+- [`companyContacts.list`](#companycontactslist)
+- [`companyContacts.deleteContact`](#companycontactsdeletecontact)
+- [`companyContacts.deleteCompany`](#companycontactsdeletecompany)
+- [`companyContacts.updateNotes`](#companycontactsupdatenotes)
+
+#### `companyContacts.save`
+
+```ts
+save(company: CompanyInput, contact: ContactInput): Promise<SavedCompanyContact>;
+```
+
+Save a contact under its company, creating the company on first use
+(`company_contacts_save`). Returns the stored contact with its new id.
+
+#### `companyContacts.list`
+
+```ts
+list(): Promise<SavedCompany[]>;
+```
+
+Every saved company with its contacts (`company_contacts_list`).
+
+#### `companyContacts.deleteContact`
+
+```ts
+deleteContact(id: number): Promise<void>;
+```
+
+Delete one saved contact (`company_contacts_delete_contact`).
+
+#### `companyContacts.deleteCompany`
+
+```ts
+deleteCompany(id: number): Promise<void>;
+```
+
+Delete a saved company and, by cascade, all its contacts (`company_contacts_delete_company`).
+
+#### `companyContacts.updateNotes`
+
+```ts
+updateNotes(contactId: number, notes: string): Promise<void>;
+```
+
+Replace the free-text notes of one saved contact (`company_contacts_update_notes`).
+
+### Channels — `companyContacts`
+
+`COMPANY_CONTACTS_CHANNELS` in `packages/shared/src/ipc/contracts/companyContacts.ts`:
+
+| Key             | Channel                          |
+| --------------- | -------------------------------- |
+| `save`          | `company_contacts:save`          |
+| `list`          | `company_contacts:list`          |
+| `deleteContact` | `company_contacts:deleteContact` |
+| `deleteCompany` | `company_contacts:deleteCompany` |
+| `updateNotes`   | `company_contacts:updateNotes`   |
+
+### Types — `companyContacts`
+
+Declared in `packages/shared/src/ipc/contracts/companyContacts.ts`.
+
+```ts
+/** A company the user saved contacts under. On input only `name` is required; empty string = absent. */
+export interface CompanyRecord {
+  id: number;
+  name: string;
+  website: string;
+  address: string;
+  lat: number | null;
+  lon: number | null;
+  /** Matched OpenStreetMap tag (`key=value`) or empty. */
+  category: string;
+  osmUrl: string;
+  createdAt: number;
+}
+
+/** A saved company contact. `source` is where the address came from (`osm` = the company's OpenStreetMap tags). */
+export interface SavedCompanyContact {
+  id: number;
+  companyId: number;
+  name: string;
+  role: string;
+  email: string;
+  source: 'website' | 'hunter' | 'manual' | 'osm' | 'registry' | 'wikidata';
+  sourceUrl: string;
+  notes: string;
+  createdAt: number;
+}
+
+/** Company payload for save: only `name` is required. */
+export type CompanyInput = { name: string } & Partial<Omit<CompanyRecord, 'name'>>;
+
+/** Contact payload for save: only `source` is required. */
+export type ContactInput = Pick<SavedCompanyContact, 'source'> &
+  Partial<Omit<SavedCompanyContact, 'source'>>;
+
+/** A saved company with its contacts. */
+export interface SavedCompany {
+  company: CompanyRecord;
+  contacts: SavedCompanyContact[];
+}
+```
+
+---
+
 ## `contactProfile`
 
 The candidate's stored contact fields (name, email, phone, location, LinkedIn,
@@ -3761,6 +3879,85 @@ export interface MenuNavigateEvent {
 
 export interface MenuActionEvent {
   action: 'check-updates' | 'shortcuts';
+}
+```
+
+---
+
+## `nearbyCompanies`
+
+Nearby-companies namespace: discovery by geography over OpenStreetMap's
+Overpass service. No company entity is stored.
+
+Contract: `NearbyCompaniesContract` in `packages/shared/src/ipc/contracts/nearbyCompanies.ts`
+
+### Methods — `nearbyCompanies`
+
+- [`nearbyCompanies.search`](#nearbycompaniessearch)
+
+#### `nearbyCompanies.search`
+
+```ts
+search(req: NearbyCompaniesSearchRequest): Promise<NearbyCompany[]>;
+```
+
+Find named organisations around a centre point (`nearby_companies_search`
+in `apps/desktop/src-tauri/src/commands/nearby_companies.rs`), nearest
+first, at most 200. Sends the coordinates and radius to Overpass. Rejects
+with `RateLimited` ("OpenStreetMap service is busy…") when Overpass is
+overloaded.
+
+### Channels — `nearbyCompanies`
+
+`NEARBY_COMPANIES_CHANNELS` in `packages/shared/src/ipc/contracts/nearbyCompanies.ts`:
+
+| Key      | Channel                   |
+| -------- | ------------------------- |
+| `search` | `nearby_companies:search` |
+
+### Types — `nearbyCompanies`
+
+Declared in `packages/shared/src/ipc/contracts/nearbyCompanies.ts`.
+
+```ts
+/** Industry buckets the nearby-companies search accepts; each maps to a set of OpenStreetMap tags in Rust. */
+export type NearbyCompanyCategory =
+  | 'software'
+  | 'engineering'
+  | 'finance'
+  | 'consulting'
+  | 'manufacturing'
+  | 'healthcare'
+  | 'logistics'
+  | 'any';
+
+/** One organisation found on OpenStreetMap within the searched radius. Transient, never stored. */
+export interface NearbyCompany {
+  name: string;
+  /** The matched OpenStreetMap tag as `key=value` (e.g. `office=it`). */
+  category: string;
+  lat: number;
+  lon: number;
+  /** Great-circle distance from the search centre, in km. */
+  distanceKm: number;
+  address?: string;
+  /** Only ever an `http(s)://` URL. */
+  website?: string;
+  /** Contact email from the OSM `email` / `contact:email` tag (first of a `;` list); omitted when absent or malformed. */
+  email?: string;
+  /** Phone from the OSM `phone` / `contact:phone` tag (first of a `;` list); omitted when absent. */
+  phone?: string;
+  /** Link to the object's OpenStreetMap page. */
+  osmUrl: string;
+}
+
+/** Arguments of {@link NearbyCompaniesContract.search}. */
+export interface NearbyCompaniesSearchRequest {
+  lat: number;
+  lon: number;
+  /** Clamped to 1-50 by the backend. */
+  radiusKm: number;
+  category: NearbyCompanyCategory;
 }
 ```
 

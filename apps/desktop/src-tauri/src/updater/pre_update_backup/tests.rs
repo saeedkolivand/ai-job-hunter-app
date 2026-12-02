@@ -74,3 +74,34 @@ fn fails_when_the_backups_path_is_not_a_directory() {
     fs::write(tmp.path().join("backups"), b"a file, not a dir").unwrap();
     assert!(write_pre_update_backup(tmp.path(), "0.1.0", "2026-09-24", &json!({})).is_err());
 }
+
+#[test]
+fn clear_removes_the_pre_update_folder_and_tolerates_absence() {
+    let tmp = tempfile::tempdir().unwrap();
+    write_pre_update_backup(tmp.path(), "1.0.0", "2026-01-01", &json!({})).unwrap();
+    assert!(pre_update_dir(tmp.path()).exists());
+    clear_pre_update_backups(tmp.path()).unwrap();
+    assert!(!pre_update_dir(tmp.path()).exists());
+    clear_pre_update_backups(tmp.path()).unwrap();
+}
+
+#[test]
+fn a_reset_waits_for_an_in_flight_backup_and_nothing_survives_it() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().to_path_buf();
+    let (started_tx, started_rx) = std::sync::mpsc::channel();
+    let backup = std::thread::spawn(move || {
+        let _gate = exclusive();
+        started_tx.send(()).unwrap();
+        // Still "building the bundle" while the reset arrives.
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        write_pre_update_backup(&dir, "1.0.0", "2026-12-02", &json!({ "v": 1 })).unwrap();
+    });
+    started_rx.recv().unwrap();
+
+    let _gate = exclusive(); // the reset: blocks until the backup finished
+    clear_pre_update_backups(tmp.path()).unwrap();
+    backup.join().unwrap();
+
+    assert!(!tmp.path().join("backups").join("pre-update").exists());
+}

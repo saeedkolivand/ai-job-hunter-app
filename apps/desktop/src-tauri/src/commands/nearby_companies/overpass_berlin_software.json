@@ -1,0 +1,259 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-01T20:11:51Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 1552576975,
+      "lat": 52.5128814,
+      "lon": 13.4177685,
+      "tags": {
+        "addr:city": "Berlin",
+        "addr:country": "DE",
+        "addr:housenumber": "5A",
+        "addr:postcode": "10179",
+        "addr:street": "Brückenstraße",
+        "addr:suburb": "Mitte",
+        "name": "Endocode AG",
+        "office": "it",
+        "website": "https://endocode.com/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1816817736,
+      "lat": 52.5236049,
+      "lon": 13.4057996,
+      "tags": {
+        "addr:city": "Berlin",
+        "addr:country": "DE",
+        "addr:housenumber": "42-44",
+        "addr:postcode": "10178",
+        "addr:street": "Dircksenstraße",
+        "addr:suburb": "Mitte",
+        "check_date:opening_hours": "2026-10-26",
+        "contact:website": "http://www.psi.de",
+        "name": "PSI Software AG",
+        "office": "it",
+        "opening_hours:signed": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2390087027,
+      "lat": 52.5123131,
+      "lon": 13.4119357,
+      "tags": {
+        "addr:city": "Berlin",
+        "addr:country": "DE",
+        "addr:housenumber": "9",
+        "addr:postcode": "10179",
+        "addr:street": "Inselstraße",
+        "addr:suburb": "Mitte",
+        "name": "Inkitt",
+        "office": "it"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3095398754,
+      "lat": 52.5259442,
+      "lon": 13.4010259,
+      "tags": {
+        "name": "Studio NAND",
+        "office": "it",
+        "phone": "+49 30 492 091 30",
+        "website": "https://www.nand.io/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3757059325,
+      "lat": 52.5145184,
+      "lon": 13.3904859,
+      "tags": {
+        "addr:city": "Berlin",
+        "addr:country": "DE",
+        "addr:housenumber": "24",
+        "addr:postcode": "10117",
+        "addr:street": "Französische Straße",
+        "name": "Smart Mobile Factory",
+        "office": "it",
+        "phone": "+49 30 206097111",
+        "toilets:wheelchair": "no",
+        "wheelchair": "limited",
+        "wheelchair:description": "Not public"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4883186437,
+      "lat": 52.5145809,
+      "lon": 13.3905935,
+      "tags": {
+        "name": "Digital Business Factory",
+        "office": "it"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5344844008,
+      "lat": 52.519858,
+      "lon": 13.3906726,
+      "tags": {
+        "addr:city": "Berlin",
+        "addr:country": "DE",
+        "addr:housenumber": "35",
+        "addr:postcode": "10117",
+        "addr:street": "Georgenstraße",
+        "addr:suburb": "Mitte",
+        "contact:website": "https://www.isimko.de/",
+        "name": "Isimko",
+        "office": "it"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6101727135,
+      "lat": 52.5246341,
+      "lon": 13.4148646,
+      "tags": {
+        "addr:city": "Berlin",
+        "addr:country": "DE",
+        "addr:housenumber": "5",
+        "addr:postcode": "10178",
+        "addr:street": "Alex-Wedding-Straße",
+        "addr:suburb": "Mitte",
+        "check_date:opening_hours": "2023-04-17",
+        "contact:phone": "+49 30 60985355",
+        "contact:website": "http://productsup.com",
+        "email": "cloudinfo@productsup.com",
+        "name": "Productsup",
+        "office": "it",
+        "opening_hours:signed": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6416163043,
+      "lat": 52.5112157,
+      "lon": 13.4138608,
+      "tags": {
+        "addr:housenumber": "95",
+        "addr:street": "Köpenicker Straße",
+        "name": "GoRoot GmbH",
+        "office": "it",
+        "website": "http://go-root.berlin/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6508696686,
+      "lat": 52.5233396,
+      "lon": 13.3992143,
+      "tags": {
+        "addr:city": "Berlin",
+        "addr:housenumber": "4",
+        "addr:postcode": "10178",
+        "addr:street": "Monbijouplatz",
+        "email": "info@conny.de",
+        "name": "Conny",
+        "office": "it",
+        "website": "https://conny.de"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9880326889,
+      "lat": 52.5268886,
+      "lon": 13.4205307,
+      "tags": {
+        "addr:city": "Berlin",
+        "addr:country": "DE",
+        "addr:housenumber": "27",
+        "addr:postcode": "10405",
+        "addr:street": "Mendelssohnstraße",
+        "addr:suburb": "Prenzlauer Berg",
+        "contact:email": "kontakt@apprime.de",
+        "contact:phone": "+49 30 48495233",
+        "contact:website": "https://www.apprime.de",
+        "name": "Apprime",
+        "office": "it",
+        "opening_hours": "Mo-Fr 09:00-19:00",
+        "operator": "apprime GmbH",
+        "operator:type": "business"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12130927442,
+      "lat": 52.5312424,
+      "lon": 13.4013186,
+      "tags": {
+        "addr:housenumber": "7d",
+        "addr:street": "Brunnenstraße",
+        "contact:email": "info@smart-pricer.com",
+        "name": "Smart Pricer",
+        "office": "it",
+        "opening_hours": "Tu, We 09:00-16:00",
+        "phone": "+49 176 1762 7802",
+        "website": "https://www.smart-pricer.com/de/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12991978030,
+      "lat": 52.5139509,
+      "lon": 13.395598,
+      "tags": {
+        "check_date:opening_hours": "2025-07-10",
+        "name": "Adyen N.V.",
+        "office": "it",
+        "opening_hours:signed": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14208084815,
+      "lat": 52.5165676,
+      "lon": 13.3898673,
+      "tags": {
+        "addr:housenumber": "21",
+        "addr:street": "Unter den Linden",
+        "check_date": "2026-09-23",
+        "name": "Infodas",
+        "office": "it",
+        "website": "https://www.infodas.com/"
+      }
+    },
+    {
+      "type": "way",
+      "id": 99480609,
+      "center": {
+        "lat": 52.5282327,
+        "lon": 13.3875795
+      },
+      "nodes": [
+        3734959077, 5331168361, 5331168360, 3734959051, 5331168362, 5340467358, 5331168363,
+        5331168364, 5331168365, 3734958984, 3734959011, 3734959013, 3734959074, 3734959101,
+        3734959084, 3734959077
+      ],
+      "tags": {
+        "addr:city": "Berlin",
+        "addr:housenumber": "5",
+        "addr:postcode": "10115",
+        "addr:street": "Chausseestraße",
+        "building": "yes",
+        "building:levels": "2",
+        "name": "IBM iX Berlin",
+        "office": "it",
+        "source": "Geoportal Berlin / Hausumringe",
+        "website": "https://ibmix.de/"
+      }
+    }
+  ]
+}

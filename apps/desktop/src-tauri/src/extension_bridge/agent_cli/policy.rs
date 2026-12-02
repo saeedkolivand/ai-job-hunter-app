@@ -106,7 +106,8 @@ const fn join<const N: usize>(parts: [&[PolicyEntry]; N]) -> [PolicyEntry; TOTAL
 /// Every registered command, grouped by source module in the same order
 /// `shell/handler.rs`'s `generate_handler!` list uses (so the two are easy to diff by
 /// eye, not just by the test below).
-const TABLE: [PolicyEntry; TOTAL] = join(PARTS);
+// A `static`, not a `const`: the table outgrew clippy::large_const_arrays.
+static TABLE: [PolicyEntry; TOTAL] = join(PARTS);
 pub(crate) const POLICY: &[PolicyEntry] = &TABLE;
 
 #[cfg(test)]

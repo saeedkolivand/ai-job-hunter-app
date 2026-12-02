@@ -6,6 +6,7 @@ use crate::ai_config::AiConfigStore;
 use crate::ai_generations::AiGenerationStore;
 use crate::applications::{ApplicationStatusEvents, ApplicationStore};
 use crate::autopilot::AutopilotStore;
+use crate::company_contacts::CompanyContactStore;
 use crate::contact_profile::ContactProfileStore;
 use crate::data_store::DataStore;
 use crate::dedup::DedupStore;
@@ -34,6 +35,7 @@ pub(super) struct RealDevice {
     spend: SpendStore,
     dedup: DedupStore,
     discovered: DiscoveredCompanyStore,
+    company_contacts: CompanyContactStore,
     runs: PipelineRunStore,
     history: PostingHistoryStore,
 }
@@ -56,6 +58,7 @@ impl RealDevice {
             spend: SpendStore::open(&p).unwrap(),
             dedup: DedupStore::open(&p).unwrap(),
             discovered: DiscoveredCompanyStore::open(&p).unwrap(),
+            company_contacts: CompanyContactStore::open(&p).unwrap(),
             runs: PipelineRunStore::open(&p).unwrap(),
             history: PostingHistoryStore::open(&p).unwrap(),
             _dir: dir,
@@ -66,7 +69,7 @@ impl RealDevice {
     fn with_sections<R>(&self, f: impl FnOnce(&[&dyn SyncSection]) -> R) -> R {
         let events = ApplicationStatusEvents(&self.applications);
         let interactions = InteractionsSection(&self.interactions);
-        let sections: [&dyn SyncSection; 15] = [
+        let sections: [&dyn SyncSection; 16] = [
             &self.documents,
             &self.generations,
             &self.applications,
@@ -80,6 +83,7 @@ impl RealDevice {
             &self.spend,
             &self.dedup,
             &self.discovered,
+            &self.company_contacts,
             &self.runs,
             &self.history,
         ];
@@ -179,6 +183,13 @@ impl RealDevice {
             "starred": true}]),
         );
         import(
+            &self.company_contacts,
+            json!([{"company": {"id": 7, "name": "Acme", "website": "https://acme.test",
+            "createdAt": 1}, "contacts": [{"id": 9, "companyId": 7, "name": "Ann",
+            "role": "CTO", "email": "ann@acme.test", "source": "website",
+            "createdAt": 2}]}]),
+        );
+        import(
             &self.history,
             json!([{"ghostKey": "acme|rust engineer", "firstSeenAt": 1, "lastSeenAt": 2,
             "seenCount": 3, "repostCount": 1, "lastUrl": "https://acme.test/1"}]),
@@ -212,6 +223,7 @@ fn every_section_reaches_a_fresh_device_unchanged() {
         "spend",
         "dedupTombstones",
         "discoveredCompanies",
+        "companyContacts",
         "postingHistory",
     ] {
         assert_eq!(b.count(section), 1, "{section}");

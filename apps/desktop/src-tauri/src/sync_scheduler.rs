@@ -20,6 +20,7 @@ use crate::ai_config::AiConfigStore;
 use crate::ai_generations::AiGenerationStore;
 use crate::applications::{ApplicationStatusEvents, ApplicationStore};
 use crate::autopilot::AutopilotStore;
+use crate::company_contacts::CompanyContactStore;
 use crate::contact_profile::ContactProfileStore;
 use crate::data_store::SyncSection;
 use crate::db::now_ms;
@@ -176,12 +177,13 @@ fn with_sections<R>(
     let spend = need::<SpendStore>(app, "spend")?;
     let dedup = need::<DedupStore>(app, "dedup")?;
     let discovered = need::<DiscoveredCompanyStore>(app, "discovered companies")?;
+    let company_contacts = need::<CompanyContactStore>(app, "company contacts")?;
     let runs = need::<PipelineRunStore>(app, "pipeline runs")?;
     let history = need::<PostingHistoryStore>(app, "posting history")?;
 
     let events = ApplicationStatusEvents(applications.inner());
     let interactions = InteractionsSection(interactions.inner());
-    let sections: [&dyn SyncSection; 16] = [
+    let sections: [&dyn SyncSection; 17] = [
         documents.inner(),
         generations.inner(),
         applications.inner(),
@@ -197,6 +199,7 @@ fn with_sections<R>(
         spend.inner(),
         dedup.inner(),
         discovered.inner(),
+        company_contacts.inner(),
         runs.inner(),
         history.inner(),
     ];

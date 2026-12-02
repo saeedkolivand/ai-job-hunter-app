@@ -21,3 +21,10 @@ Domain glossary. Terms and one-line meanings only; behaviour lives in the code a
 - **Pending**: An applied application not yet decided: still within the no-reply cutoff, or in progress without a positive stage.
 - **Tailored**: Generated for that posting, as opposed to a résumé or letter reused as-is.
 - **Volume nudge**: A gentle, advisory "slow down and tailor" signal when many recent applications were untailored or near-copies. Thresholds live in `insights/mod.rs`.
+
+## Company discovery
+
+- **Nearby company**: An organisation found on OpenStreetMap within the chosen radius of a location. Transient; stored only once one of its contacts is saved.
+- **Company category**: A user-facing industry bucket mapped to OpenStreetMap tags.
+- **Watched company**: A starred ATS company (board + slug) that autopilot scrapes. A nearby company is not one.
+- **Company contact**: A person (name, role, email) or generic inbox found for a company and saved by the user. Distinct from a **referral contact**, which belongs to one job posting.

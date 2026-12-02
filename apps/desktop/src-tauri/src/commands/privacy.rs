@@ -43,6 +43,7 @@ pub const MANAGE_RESETTABLE_LABELS: &[&str] = &[
     "cache",
     "dedup_tombstones",
     "discovered_companies",
+    "company_contacts",
     "pipeline_runs",
     "posting_history",
     "board_health",
@@ -206,6 +207,9 @@ pub fn privacy_sign_out_all(app: AppHandle) -> Value {
 /// The frontend is responsible for resetting persisted preferences (localStorage).
 #[tauri::command]
 pub fn privacy_reset_app(app: AppHandle) -> Value {
+    // Wait out an in-flight pre-update backup, and keep a new one from writing
+    // into the folder this reset empties, until the reset is done.
+    let _backup_gate = crate::updater::pre_update_backup::exclusive();
     // Bail rather than fall back to the CWD (".") here: `data_dir` backs the
     // destructive `remove_dir_all(data_dir.join("browser-state"))` below, so a
     // CWD-relative fallback would wipe the wrong target. Refuse the reset if the
@@ -246,7 +250,7 @@ pub fn privacy_reset_app(app: AppHandle) -> Value {
     // job log. Registry-driven, so adding a store needs registration only; this
     // command never changes. (Stores that failed to open are skipped.)
     let registry = app.state::<ResetRegistry>();
-    let failed_stores = registry.reset_all(&app);
+    let mut failed_stores = registry.reset_all(&app);
     log::info!(
         "[privacy] factory reset: {} stores registered, failed: {failed_stores:?}",
         registry.labels().len()
@@ -283,6 +287,15 @@ pub fn privacy_reset_app(app: AppHandle) -> Value {
             );
             browser_state_cleared = false;
         }
+    }
+
+    // Pre-update backups are full copies of the user's data (#1602).
+    if let Err(e) = crate::updater::pre_update_backup::clear_pre_update_backups(&data_dir) {
+        log::warn!(
+            "[privacy] factory reset could not remove pre-update backups: {}",
+            sanitize_reason(&e.to_string())
+        );
+        failed_stores.push("pre_update_backups");
     }
 
     reset_result(&failed_stores, browser_state_cleared)

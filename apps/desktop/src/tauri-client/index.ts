@@ -20,6 +20,7 @@ import { applications } from './namespaces/applications/index.js';
 import { autopilot } from './namespaces/autopilot/index.js';
 import { boards } from './namespaces/boards/index.js';
 import { cliAgents } from './namespaces/cliAgents/index.js';
+import { companyContacts } from './namespaces/companyContacts/index.js';
 import { contactProfile } from './namespaces/contactProfile/index.js';
 import { credentials } from './namespaces/credentials/index.js';
 import { data } from './namespaces/data/index.js';
@@ -39,6 +40,7 @@ import { jobs } from './namespaces/jobs/index.js';
 import { linkedin } from './namespaces/linkedin/index.js';
 import { match } from './namespaces/match/index.js';
 import { menu } from './namespaces/menu/index.js';
+import { nearbyCompanies } from './namespaces/nearbyCompanies/index.js';
 import { notifications } from './namespaces/notifications/index.js';
 import { portablePrefs } from './namespaces/portablePrefs/index.js';
 import { privacy } from './namespaces/privacy/index.js';
@@ -91,5 +93,7 @@ export function createTauriInvokeClient(): AppClient {
     data: data as AppClient['data'],
     dedup: dedup as AppClient['dedup'],
     discovery: discovery as AppClient['discovery'],
+    nearbyCompanies,
+    companyContacts,
   } satisfies AppClient;
 }

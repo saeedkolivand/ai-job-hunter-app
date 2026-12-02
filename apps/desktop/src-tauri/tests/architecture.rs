@@ -64,6 +64,10 @@ const L1: &[&str] = &[
     // resolve the store via `try_state` and pass it in), same posture as `dedup`
     // and the other L1 stores.
     "discovered",
+    // Saved company contacts (nearby-companies search): a per-domain SQLite
+    // store of third-party contacts the user kept, plus the on-demand contact
+    // lookup (`lookup/`). Tauri-free; the L3 command handlers resolve the store.
+    "company_contacts",
     // Posting history (ghost-job signals): a per-domain SQLite store of
     // first/last-seen observations per company+title key. Tauri-free; imports
     // `scraping::cluster::normalize` for the key, like `dedup` does for pairs.
@@ -515,6 +519,7 @@ const R3_ALLOW: &[&str] = &[
     "ai_generations/sync_section.rs",
     "applications/status_events_sync.rs",
     "dedup/sync_section.rs",
+    "company_contacts/sync_section.rs",
     "discovered/sync_section.rs",
     "posting_history/sync_section.rs",
     "documents/sync_section.rs",
@@ -574,6 +579,10 @@ const R3_ALLOW: &[&str] = &[
     "posting_history/mod.rs",
     "autopilot/found_jobs_db.rs",
     "discovered/mod.rs",
+    // Same store, split only for R8: the reads/writes (`save`, `list`, deletes,
+    // backup restore) on the SAME `CompanyContactStore` connection.
+    "company_contacts/mod.rs",
+    "company_contacts/ops.rs",
     // Same store, split only to stay under R8's LOC cap: the read queries
     // (`search`, the two watched-company reads, their row mapper) moved verbatim
     // out of `discovered/mod.rs` and run on the SAME `DiscoveredCompanyStore`

@@ -1,10 +1,7 @@
 import type { AiGenerationRecord, Application } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 
-import {
-  ApplicationQuestionsModal,
-  useApplicationAnswers,
-} from '@/components/assistants';
+import { ApplicationQuestionsModal, useApplicationAnswers } from '@/components/assistants';
 import { useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
 
 import { useDetailAssistantInputs } from './application-job';

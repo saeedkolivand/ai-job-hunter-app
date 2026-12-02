@@ -19,6 +19,31 @@ export const TEST_IDS = {
     dashboard: 'dashboard',
   },
 
+  /** Nearby companies (OSM search, contacts, saved) */
+  companies: {
+    page: 'companies-page',
+    tabs: 'companies-tabs',
+    searchForm: 'companies-search-form',
+    radius: 'companies-radius',
+    category: 'companies-category',
+    submit: 'companies-submit',
+    viewToggle: 'companies-view-toggle',
+    list: 'companies-list',
+    row: 'companies-row',
+    searchJobs: 'companies-search-jobs',
+    map: 'companies-map',
+    empty: 'companies-empty',
+    error: 'companies-error',
+    savedList: 'companies-saved-list',
+    savedCompany: 'companies-saved-company',
+    savedContact: 'companies-saved-contact',
+    notes: 'companies-notes',
+    saveEmail: 'companies-save-email',
+    copyEmail: 'companies-copy-email',
+    deleteContact: 'companies-delete-contact',
+    deleteCompany: 'companies-delete-company',
+  },
+
   /** Jobs feature — scraping, results, form */
   jobs: {
     scrapeForm: 'scrape-form',

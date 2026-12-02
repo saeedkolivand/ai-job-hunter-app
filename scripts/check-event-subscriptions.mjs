@@ -152,7 +152,7 @@ const SUBSCRIBERS = {
   },
   'features/jobs/components/JobsPage/index.tsx': {
     mount: 'route-scoped',
-    hash: '30a32d589429',
+    hash: '6e5680b31b05',
     note:
       'A scrape that ends off-page — completed OR failed — now comes back explained. The ' +
       "watchdog re-reads the job record's `result.boards` for the diagnostics strip, writes " +
