@@ -36,7 +36,9 @@ describe('useNearbyCompanies', () => {
       }
     );
     rerender({ req: REQ });
-    await waitFor(() => expect(result.current.data).toEqual({ companies: [{ name: 'Acme' }], limited: true }));
+    await waitFor(() =>
+      expect(result.current.data).toEqual({ companies: [{ name: 'Acme' }], limited: true })
+    );
     expect(search).toHaveBeenCalledTimes(1);
     expect(search).toHaveBeenCalledWith(REQ);
   });
