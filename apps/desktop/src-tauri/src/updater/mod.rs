@@ -306,6 +306,8 @@ async fn back_up_before_install(app: &AppHandle) {
     // Reading every store can take a while (one has been seen at 41 MB), so it
     // runs off the async runtime.
     let result = tokio::task::spawn_blocking(move || {
+        // Held to the end of the write: a factory reset waits for it.
+        let _gate = pre_update_backup::exclusive();
         let bundle = crate::commands::data::build_bundle(&app);
         pre_update_backup::write_pre_update_backup(
             &crate::platform::config::data_dir(),

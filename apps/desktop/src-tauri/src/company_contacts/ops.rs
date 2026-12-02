@@ -4,8 +4,8 @@
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
 use super::{
-    clamp_field, clamp_to, clean_url, validate_email, Company, CompanyContactStore, SavedCompany,
-    SavedContact, MAX_NOTES_BYTES, SOURCES,
+    clamp_field, clamp_to, clean_url, validate_email, Company, CompanyContactStore,
+    ContactTombstone, SavedCompany, SavedContact, MAX_FIELD_BYTES, MAX_NOTES_BYTES, SOURCES,
 };
 use crate::db::{now_ms, ts_from_db, ts_to_db};
 use crate::error::{AppError, AppResult};
@@ -40,6 +40,20 @@ fn contact_from_row(row: &Row) -> rusqlite::Result<SavedContact> {
         notes: row.get(7)?,
         created_at: ts_from_db(row.get(8)?),
     })
+}
+
+/// The natural key a contact is matched and tombstoned by: its email, else
+/// name+role. ASCII-folded like SQLite's `lower()` in the unique indexes.
+pub(super) fn contact_key(name: &str, role: &str, email: &str) -> String {
+    if email.is_empty() {
+        format!(
+            "n:{}\u{1f}{}",
+            name.to_ascii_lowercase(),
+            role.to_ascii_lowercase()
+        )
+    } else {
+        format!("e:{}", email.to_ascii_lowercase())
+    }
 }
 
 /// Coordinates are valid WGS84 or nothing.
@@ -100,8 +114,15 @@ pub(super) fn insert_contact(
     created_at: i64,
     want_id: Option<i64>,
 ) -> AppResult<SavedContact> {
-    let email = clamp_field(&k.email);
-    validate_email(&email)?;
+    // Reject before any cut: a truncated address is a different, valid one.
+    let email = k.email.trim();
+    if email.len() > MAX_FIELD_BYTES {
+        return Err(AppError::Validation(
+            "Email address is too long".to_string(),
+        ));
+    }
+    validate_email(email)?;
+    let email = email.to_string();
     let name = clamp_field(&k.name);
     if name.is_empty() && email.is_empty() {
         return Err(AppError::Validation(
@@ -147,6 +168,21 @@ pub(super) fn insert_contact(
     Err(AppError::Storage("Could not store the contact".to_string()))
 }
 
+/// Record a deletion, keeping the later time when one is already stored.
+pub(super) fn put_tombstone(
+    conn: &Connection,
+    company_id: i64,
+    key: &str,
+    deleted_at: i64,
+) -> AppResult<()> {
+    conn.execute(
+        "INSERT INTO contact_tombstones (company_id, key, deleted_at) VALUES (?1, ?2, ?3)
+         ON CONFLICT (company_id, key) DO UPDATE SET deleted_at = max(deleted_at, excluded.deleted_at)",
+        params![company_id, key, deleted_at],
+    )?;
+    Ok(())
+}
+
 impl CompanyContactStore {
     /// Save `contact` under `company`, creating the company on first use. A
     /// duplicate contact is returned unchanged instead of stored twice.
@@ -156,6 +192,14 @@ impl CompanyContactStore {
         let tx = guard.transaction()?;
         let company_id = upsert_company(&tx, company, now, None)?;
         let saved = insert_contact(&tx, company_id, contact, now, None)?;
+        // Saving again is an explicit re-add: it outranks an older deletion.
+        tx.execute(
+            "DELETE FROM contact_tombstones WHERE company_id = ?1 AND key = ?2",
+            params![
+                company_id,
+                contact_key(&saved.name, &saved.role, &saved.email)
+            ],
+        )?;
         tx.commit()?;
         Ok(saved)
     }
@@ -175,9 +219,28 @@ impl CompanyContactStore {
         let companies: Vec<Company> = stmt
             .query_map([], company_from_row)?
             .collect::<Result<_, _>>()?;
+        let mut stmt = conn.prepare(
+            "SELECT company_id, key, deleted_at FROM contact_tombstones ORDER BY company_id, key",
+        )?;
+        let tombstones: Vec<(i64, ContactTombstone)> = stmt
+            .query_map([], |r| {
+                Ok((
+                    r.get(0)?,
+                    ContactTombstone {
+                        key: r.get(1)?,
+                        deleted_at: ts_from_db(r.get(2)?),
+                    },
+                ))
+            })?
+            .collect::<Result<_, _>>()?;
         Ok(companies
             .into_iter()
             .map(|company| SavedCompany {
+                deleted_contacts: tombstones
+                    .iter()
+                    .filter(|(id, _)| *id == company.id)
+                    .map(|(_, t)| t.clone())
+                    .collect(),
                 contacts: contacts
                     .iter()
                     .filter(|c| c.company_id == company.id)
@@ -188,10 +251,27 @@ impl CompanyContactStore {
             .collect())
     }
 
+    /// Delete one contact and leave a tombstone so sync does not bring it back.
     pub fn delete_contact(&self, id: i64) -> AppResult<()> {
-        self.conn
-            .lock()
-            .execute("DELETE FROM contacts WHERE id = ?1", [id])?;
+        let mut guard = self.conn.lock();
+        let tx = guard.transaction()?;
+        let found = tx
+            .query_row(
+                &format!("SELECT {CONTACT_COLS} FROM contacts WHERE id = ?1"),
+                [id],
+                contact_from_row,
+            )
+            .optional()?;
+        if let Some(k) = found {
+            put_tombstone(
+                &tx,
+                k.company_id,
+                &contact_key(&k.name, &k.role, &k.email),
+                ts_to_db(now_ms()),
+            )?;
+            tx.execute("DELETE FROM contacts WHERE id = ?1", [id])?;
+        }
+        tx.commit()?;
         Ok(())
     }
 
@@ -237,6 +317,9 @@ impl CompanyContactStore {
                         other?;
                     }
                 }
+            }
+            for t in &row.deleted_contacts {
+                put_tombstone(&tx, company_id, &t.key, ts_to_db(t.deleted_at))?;
             }
         }
         tx.commit()?;

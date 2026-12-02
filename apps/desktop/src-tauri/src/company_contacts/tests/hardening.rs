@@ -179,3 +179,30 @@ fn every_declared_source_is_accepted_and_unknown_is_rejected() {
     );
     assert!(raw.is_err());
 }
+
+#[test]
+fn an_over_limit_email_is_rejected_not_truncated() {
+    let (_d, s) = open();
+    let long = format!("{}@example.com", "a".repeat(190)); // 204 bytes
+    assert!(matches!(
+        s.save(&company("Acme", ""), &contact("Ann", &long)),
+        Err(AppError::Validation(_))
+    ));
+    assert!(s.list().unwrap().is_empty());
+    let ok = format!("{}@example.com", "a".repeat(180));
+    assert_eq!(
+        s.save(&company("Acme", ""), &contact("Ann", &ok))
+            .unwrap()
+            .email,
+        ok
+    );
+    // Display text keeps its clamp.
+    let name = "n".repeat(300);
+    assert_eq!(
+        s.save(&company("Acme", ""), &contact(&name, "z@acme.example"))
+            .unwrap()
+            .name
+            .len(),
+        200
+    );
+}

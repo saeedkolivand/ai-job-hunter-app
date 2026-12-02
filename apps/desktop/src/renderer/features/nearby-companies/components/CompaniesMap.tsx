@@ -22,6 +22,10 @@ interface Props {
   pinLabel: (c: NearbyCompany, index: number) => string;
 }
 
+function prefersReducedMotion(): boolean {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+
 /** The numbered pin face (text node only). */
 function pinNumber(n: number): HTMLElement {
   const el = document.createElement('span');
@@ -69,12 +73,11 @@ export default function CompaniesMap({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const map = L.map(el, {
       attributionControl: false,
-      zoomAnimation: !reduceMotion,
-      fadeAnimation: !reduceMotion,
-      markerZoomAnimation: !reduceMotion,
+      zoomAnimation: !prefersReducedMotion(),
+      fadeAnimation: !prefersReducedMotion(),
+      markerZoomAnimation: !prefersReducedMotion(),
     });
     L.tileLayer(TILE_URL, { maxZoom: 19 }).addTo(map);
 
@@ -121,7 +124,7 @@ export default function CompaniesMap({
     // Carry a list-side selection into the map: centre and open that pin.
     const picked = selectedIndex === null ? undefined : markersRef.current[selectedIndex];
     if (picked) {
-      mapRef.current?.panTo(picked.getLatLng());
+      mapRef.current?.panTo(picked.getLatLng(), { animate: !prefersReducedMotion() });
       picked.openPopup();
     }
   }, [selectedIndex, companies]);

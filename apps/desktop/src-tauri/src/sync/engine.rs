@@ -203,7 +203,7 @@ impl Ctx<'_> {
                     && !env.deleted
                     && env.schema_version <= s.schema_version() =>
             {
-                s.upsert_record(&env.record_id, &env.payload)?;
+                s.merge_record(&env.record_id, &env.payload)?;
             }
             _ => {}
         }

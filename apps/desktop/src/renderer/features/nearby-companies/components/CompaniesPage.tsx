@@ -7,7 +7,12 @@ import { Tabs } from '@ajh/ui';
 import { PageShell } from '@/components/layout/PageShell';
 import { useSavedCompanies } from '@/services';
 
-import type { CompaniesTab } from '../constants';
+import {
+  type CompaniesTab,
+  INITIAL_DRAFT,
+  type SearchDraft,
+  type SubmittedSearch,
+} from '../constants';
 import { SavedTab } from './SavedTab';
 import { SearchTab } from './SearchTab';
 
@@ -17,6 +22,9 @@ const PANEL_ID = 'companies-panel';
 export function CompaniesPage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<CompaniesTab>('search');
+  // Search state lives above the tab switch so it survives a visit to Saved.
+  const [draft, setDraft] = useState<SearchDraft>(INITIAL_DRAFT);
+  const [submitted, setSubmitted] = useState<SubmittedSearch | null>(null);
   const { data: saved } = useSavedCompanies();
   const savedCount = (saved ?? []).reduce((n, c) => n + c.contacts.length, 0);
 
@@ -44,7 +52,16 @@ export function CompaniesPage() {
           />
         </div>
         <div id={PANEL_ID} role="tabpanel" aria-labelledby={`companies-tab-${tab}`}>
-          {tab === 'search' ? <SearchTab /> : <SavedTab />}
+          {tab === 'search' ? (
+            <SearchTab
+              draft={draft}
+              onDraftChange={(patch) => setDraft((d) => ({ ...d, ...patch }))}
+              submitted={submitted}
+              onSubmitted={setSubmitted}
+            />
+          ) : (
+            <SavedTab />
+          )}
         </div>
       </div>
     </PageShell>

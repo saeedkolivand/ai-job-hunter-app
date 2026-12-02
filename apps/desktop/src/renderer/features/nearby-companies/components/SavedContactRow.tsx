@@ -1,5 +1,5 @@
 import { Link2, Mail, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { SavedCompanyContact } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
@@ -21,15 +21,20 @@ export function SavedContactRow({ contact, onOpenExternal, onDelete }: Props) {
   const notify = useNotification();
   const updateNotes = useUpdateContactNotes();
   const [notes, setNotes] = useState(contact.notes);
+  // Last value handed to the backend (not the persisted one): a revert while a save is in flight must still persist.
+  const lastSubmitted = useRef(contact.notes);
   const mailto = safeMailto(contact.email);
   const sourceUrl = safeHttpUrl(contact.sourceUrl);
   const label = contact.name || contact.email || t('companies.contacts.unnamed');
 
   const saveNotes = async () => {
-    if (notes === contact.notes) return;
+    if (notes === lastSubmitted.current) return;
+    const previous = lastSubmitted.current;
+    lastSubmitted.current = notes;
     try {
       await updateNotes.mutateAsync({ contactId: contact.id, notes });
     } catch {
+      if (lastSubmitted.current === notes) lastSubmitted.current = previous;
       notify.error({ message: t('companies.saved.notesFailed') });
     }
   };

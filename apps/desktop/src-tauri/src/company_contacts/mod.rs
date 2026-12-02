@@ -27,7 +27,7 @@ mod ops;
 mod sync_section;
 
 /// Per-field byte cap on any stored string (same convention as `discovered`).
-const MAX_FIELD_BYTES: usize = 200;
+pub const MAX_FIELD_BYTES: usize = 200;
 /// Notes are free text, so they get a larger cap.
 const MAX_NOTES_BYTES: usize = 2000;
 
@@ -79,6 +79,16 @@ pub struct SavedContact {
     pub created_at: u64,
 }
 
+/// A contact deleted on some device: its natural key (see `ops::contact_key`)
+/// and when. Travels with the company record so a sync receiver deletes the
+/// contact too instead of handing it back.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ContactTombstone {
+    pub key: String,
+    pub deleted_at: u64,
+}
+
 /// A company with its saved contacts, oldest contact first.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -86,6 +96,8 @@ pub struct SavedCompany {
     pub company: Company,
     #[serde(default)]
     pub contacts: Vec<SavedContact>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub deleted_contacts: Vec<ContactTombstone>,
 }
 
 pub struct CompanyContactStore {
@@ -143,10 +155,11 @@ fn clean_url(s: &str) -> String {
 }
 
 impl CompanyContactStore {
-    const MIGRATIONS: &'static [Migration] = &[Migration {
-        name: "create_company_contacts",
-        up: |conn| {
-            conn.execute_batch(
+    const MIGRATIONS: &'static [Migration] = &[
+        Migration {
+            name: "create_company_contacts",
+            up: |conn| {
+                conn.execute_batch(
                 "CREATE TABLE IF NOT EXISTS companies (
                     id         INTEGER PRIMARY KEY,
                     name       TEXT NOT NULL,
@@ -176,8 +189,23 @@ impl CompanyContactStore {
                 CREATE UNIQUE INDEX IF NOT EXISTS contacts_company_name_role
                     ON contacts(company_id, lower(name), lower(role)) WHERE email = '';",
             )
+            },
         },
-    }];
+        // Additive and guarded: old rows are untouched, older code ignores it.
+        Migration {
+            name: "create_contact_tombstones",
+            up: |conn| {
+                conn.execute_batch(
+                    "CREATE TABLE IF NOT EXISTS contact_tombstones (
+                        company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+                        key        TEXT NOT NULL,
+                        deleted_at INTEGER NOT NULL,
+                        PRIMARY KEY (company_id, key)
+                    );",
+                )
+            },
+        },
+    ];
 
     pub fn open(data_dir: &Path) -> AppResult<Self> {
         std::fs::create_dir_all(data_dir)?;

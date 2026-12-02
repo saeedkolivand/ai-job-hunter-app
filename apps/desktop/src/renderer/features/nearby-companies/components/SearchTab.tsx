@@ -1,18 +1,23 @@
-import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useNearbyCompanies, useOpenExternal } from '@/services';
 
-import type { SubmittedSearch } from '../constants';
+import type { SearchDraft, SubmittedSearch } from '../constants';
 import { useViewMode } from '../hooks/useViewMode';
 import { ResultsPanel } from './ResultsPanel';
 import { SearchForm } from './SearchForm';
 
+interface Props {
+  draft: SearchDraft;
+  onDraftChange: (patch: Partial<SearchDraft>) => void;
+  submitted: SubmittedSearch | null;
+  onSubmitted: (s: SubmittedSearch) => void;
+}
+
 /** Search tab: form + results. One Overpass query per explicit submit. */
-export function SearchTab() {
+export function SearchTab({ draft, onDraftChange, submitted, onSubmitted }: Props) {
   const navigate = useNavigate();
   const openExternal = useOpenExternal();
-  const [submitted, setSubmitted] = useState<SubmittedSearch | null>(null);
   const [view, setView] = useViewMode();
   const query = useNearbyCompanies(
     submitted && {
@@ -34,12 +39,17 @@ export function SearchTab() {
     ) {
       void query.refetch();
     }
-    setSubmitted(next);
+    onSubmitted(next);
   };
 
   return (
     <div className="space-y-6">
-      <SearchForm busy={query.isFetching} onSubmit={handleSubmit} />
+      <SearchForm
+        draft={draft}
+        onDraftChange={onDraftChange}
+        busy={query.isFetching}
+        onSubmit={handleSubmit}
+      />
       <ResultsPanel
         search={submitted}
         companies={query.data}

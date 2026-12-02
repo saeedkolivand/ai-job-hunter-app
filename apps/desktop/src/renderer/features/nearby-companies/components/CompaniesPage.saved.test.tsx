@@ -84,4 +84,25 @@ describe('CompaniesPage saved tab', () => {
     await user.tab();
     await waitFor(() => expect(updateNotes).toHaveBeenCalledWith(11, 'call monday'));
   });
+
+  it('persists a reverted draft that is blurred while the previous save is still in flight', async () => {
+    const user = userEvent.setup();
+    let finishFirst: () => void = () => {};
+    const updateNotes = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise<void>((r) => (finishFirst = r)))
+      .mockResolvedValue(undefined);
+    await openSavedTab(user, { 'companyContacts.updateNotes': updateNotes });
+    const notes = await screen.findByTestId(TEST_IDS.companies.notes);
+
+    await user.clear(notes);
+    await user.type(notes, 'new');
+    await user.tab();
+    await waitFor(() => expect(updateNotes).toHaveBeenCalledWith(11, 'new'));
+    await user.clear(notes);
+    await user.type(notes, 'old note');
+    await user.tab();
+    await waitFor(() => expect(updateNotes).toHaveBeenLastCalledWith(11, 'old note'));
+    finishFirst();
+  });
 });

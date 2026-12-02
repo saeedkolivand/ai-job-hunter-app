@@ -29,5 +29,20 @@ export interface SubmittedSearch {
   label: string;
 }
 
+/** Search-form state, lifted above the tab switch so Saved and back keeps it. */
+export interface SearchDraft {
+  location: string;
+  center: { lat: number; lon: number } | null;
+  radius: number;
+  category: NearbyCompanyCategory;
+}
+
+export const INITIAL_DRAFT: SearchDraft = {
+  location: '',
+  center: null,
+  radius: DEFAULT_RADIUS_KM,
+  category: 'software',
+};
+
 /** The backend's message for an overloaded Overpass (`AppError::RateLimited` serialises as a plain string). */
 export const OVERPASS_BUSY_PATTERN = /busy/i;

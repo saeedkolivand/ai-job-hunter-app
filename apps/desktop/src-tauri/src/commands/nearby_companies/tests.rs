@@ -98,6 +98,34 @@ fn parse_dedupes_by_name_and_rounded_coords() {
 }
 
 #[test]
+fn parse_outside_row_does_not_hide_an_inside_duplicate() {
+    let tags = json!({ "office": "it" });
+    // ~1.01 km then ~0.99 km north of the origin; both round to different cells.
+    let body = json!({ "elements": [
+        node("Acme", tags.clone(), 0.0091, 0.0),
+        node("Acme", tags, 0.0089, 0.0),
+    ]});
+    let rows = parse(&body, (0.0, 0.0), "software", 1.0);
+    assert_eq!(rows.len(), 1);
+    assert!(rows[0].distance_km < 1.0);
+}
+
+#[test]
+fn parse_drops_an_over_limit_email_instead_of_cutting_it() {
+    let local = "a".repeat(190);
+    let long = format!("{local}@example.com"); // 204 bytes, otherwise valid
+    let ok = format!("{}@example.com", "a".repeat(180));
+    let body = json!({ "elements": [
+        node("Long", json!({ "office": "it", "email": long }), 52.5201, 13.4051),
+        node("Ok", json!({ "office": "it", "email": ok.clone() }), 52.5202, 13.4052),
+    ]});
+    let rows = parse(&body, BERLIN, "software", RADIUS_KM);
+    let by = |n: &str| rows.iter().find(|r| r.name == n).unwrap();
+    assert_eq!(by("Long").email, None);
+    assert_eq!(by("Ok").email.as_deref(), Some(ok.as_str()));
+}
+
+#[test]
 fn parse_website_requires_http_scheme() {
     let body = json!({ "elements": [
         node("A", json!({ "office": "it", "website": "javascript:alert(1)" }), 52.5, 13.4),

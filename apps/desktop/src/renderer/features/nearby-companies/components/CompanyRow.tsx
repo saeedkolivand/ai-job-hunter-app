@@ -38,7 +38,8 @@ export function CompanyRow({
   const website = safeHttpUrl(company.website);
   const osm = safeHttpUrl(company.osmUrl);
   const mailto = safeMailto(company.email);
-  const tel = safeTel(company.phone);
+  const phone = company.phone?.trim();
+  const tel = safeTel(phone);
   const notify = useNotification();
   const save = useSaveCompanyContact();
   const [copied, setCopied] = useState(false);
@@ -108,7 +109,7 @@ export function CompanyRow({
               {company.address}
             </p>
           )}
-          {(mailto || tel) && (
+          {(mailto || phone) && (
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground/75">
               {mailto && (
                 <span className="inline-flex items-center gap-1">
@@ -145,15 +146,19 @@ export function CompanyRow({
                   </Button>
                 </span>
               )}
-              {tel && (
+              {phone && (
                 <span className="inline-flex items-center gap-1">
                   <Phone size={11} aria-hidden="true" />
-                  <a
-                    href={tel}
-                    className="underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
-                  >
-                    {company.phone}
-                  </a>
+                  {tel ? (
+                    <a
+                      href={tel}
+                      className="underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+                    >
+                      {phone}
+                    </a>
+                  ) : (
+                    <span>{phone}</span>
+                  )}
                 </span>
               )}
               <span className="text-foreground/55">{t('companies.contacts.fromOsm')}</span>

@@ -207,6 +207,9 @@ pub fn privacy_sign_out_all(app: AppHandle) -> Value {
 /// The frontend is responsible for resetting persisted preferences (localStorage).
 #[tauri::command]
 pub fn privacy_reset_app(app: AppHandle) -> Value {
+    // Wait out an in-flight pre-update backup, and keep a new one from writing
+    // into the folder this reset empties, until the reset is done.
+    let _backup_gate = crate::updater::pre_update_backup::exclusive();
     // Bail rather than fall back to the CWD (".") here: `data_dir` backs the
     // destructive `remove_dir_all(data_dir.join("browser-state"))` below, so a
     // CWD-relative fallback would wipe the wrong target. Refuse the reset if the

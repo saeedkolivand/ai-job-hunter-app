@@ -72,6 +72,12 @@ pub trait SyncSection {
         false
     }
 
+    /// Merge a received record that lost the envelope order; only called when
+    /// `merges_received`. Defaults to [`Self::upsert_record`].
+    fn merge_record(&self, id: &str, payload: &Value) -> AppResult<()> {
+        self.upsert_record(id, payload)
+    }
+
     /// Insert or replace the whole record `id` with `payload`.
     fn upsert_record(&self, id: &str, payload: &Value) -> AppResult<()>;
 

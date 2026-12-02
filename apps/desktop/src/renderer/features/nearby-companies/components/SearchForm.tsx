@@ -12,17 +12,15 @@ import {
   DEFAULT_RADIUS_KM,
   MAX_RADIUS_KM,
   MIN_RADIUS_KM,
+  type SearchDraft,
   type SubmittedSearch,
 } from '../constants';
 
 interface Props {
+  draft: SearchDraft;
+  onDraftChange: (patch: Partial<SearchDraft>) => void;
   busy: boolean;
   onSubmit: (search: SubmittedSearch) => void;
-}
-
-interface Center {
-  lat: number;
-  lon: number;
 }
 
 const LABEL =
@@ -33,44 +31,52 @@ const LABEL =
  * category and submit. A pre-filled location carries no coordinates, so it is
  * resolved through the same geocode service on submit.
  */
-export function SearchForm({ busy, onSubmit }: Props) {
+export function SearchForm({ draft, onDraftChange, busy, onSubmit }: Props) {
   const { t } = useTranslation();
   const geocodeSuggest = useGeocodeSuggest();
   const { data: prefs } = useJobPreferences();
-  const [location, setLocation] = useState('');
-  const [center, setCenter] = useState<Center | null>(null);
-  const [radius, setRadius] = useState(DEFAULT_RADIUS_KM);
-  const [category, setCategory] = useState<NearbyCompanyCategory>('software');
+  const { location, center, radius, category } = draft;
   const [unresolved, setUnresolved] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  // Bumped on every location edit and submit: a geocode that finishes under an older id is stale.
+  const requestId = useRef(0);
 
   // One-way prefill from the saved preferred location, never over a typed value.
   const seeded = useRef(false);
   useEffect(() => {
     if (seeded.current || !prefs?.location) return;
     seeded.current = true;
-    setLocation((cur) => cur || (prefs.location ?? ''));
-  }, [prefs?.location]);
+    if (!location) onDraftChange({ location: prefs.location });
+  }, [prefs?.location, location, onDraftChange]);
 
   const submit = async () => {
-    if (busy || !location.trim()) return;
-    let at = center;
-    if (!at) {
-      const hit = (await geocodeSuggest(location.trim()).catch(() => [])).find(
-        (s) => typeof s.lat === 'number' && typeof s.lon === 'number'
-      );
-      if (hit && typeof hit.lat === 'number' && typeof hit.lon === 'number') {
-        at = { lat: hit.lat, lon: hit.lon };
-        setCenter(at);
+    if (busy || submitting || !location.trim()) return;
+    const id = ++requestId.current;
+    setSubmitting(true);
+    try {
+      let at = center;
+      if (!at) {
+        const hit = (await geocodeSuggest(location.trim()).catch(() => [])).find(
+          (s) => typeof s.lat === 'number' && typeof s.lon === 'number'
+        );
+        // The location was edited while geocoding: this answer is for text no longer shown.
+        if (id !== requestId.current) return;
+        if (hit && typeof hit.lat === 'number' && typeof hit.lon === 'number') {
+          at = { lat: hit.lat, lon: hit.lon };
+          onDraftChange({ center: at });
+        }
       }
+      setUnresolved(!at);
+      if (!at) return;
+      onSubmit({
+        ...at,
+        radiusKm: Math.min(MAX_RADIUS_KM, Math.max(MIN_RADIUS_KM, radius)),
+        category,
+        label: location.trim(),
+      });
+    } finally {
+      setSubmitting(false);
     }
-    setUnresolved(!at);
-    if (!at) return;
-    onSubmit({
-      ...at,
-      radiusKm: Math.min(MAX_RADIUS_KM, Math.max(MIN_RADIUS_KM, radius)),
-      category,
-      label: location.trim(),
-    });
   };
 
   return (
@@ -91,17 +97,19 @@ export function SearchForm({ busy, onSubmit }: Props) {
           id="companies-location"
           value={location}
           onChange={(v) => {
-            setLocation(v);
-            setCenter(null);
+            requestId.current++;
+            onDraftChange({ location: v, center: null });
             setUnresolved(false);
           }}
           onSelectSuggestion={(s) => {
-            setLocation(s.display);
-            setCenter(
-              typeof s.lat === 'number' && typeof s.lon === 'number'
-                ? { lat: s.lat, lon: s.lon }
-                : null
-            );
+            requestId.current++;
+            onDraftChange({
+              location: s.display,
+              center:
+                typeof s.lat === 'number' && typeof s.lon === 'number'
+                  ? { lat: s.lat, lon: s.lon }
+                  : null,
+            });
             setUnresolved(false);
           }}
           placeholder={t('companies.locationPlaceholder')}
@@ -122,7 +130,7 @@ export function SearchForm({ busy, onSubmit }: Props) {
           id="companies-radius"
           data-testid={TEST_IDS.companies.radius}
           value={radius}
-          onChange={setRadius}
+          onChange={(v) => onDraftChange({ radius: v })}
           min={MIN_RADIUS_KM}
           max={MAX_RADIUS_KM}
           step={1}
@@ -136,7 +144,7 @@ export function SearchForm({ busy, onSubmit }: Props) {
         <Dropdown
           id="companies-category"
           value={category}
-          onChange={(v) => setCategory(v as NearbyCompanyCategory)}
+          onChange={(v) => onDraftChange({ category: v as NearbyCompanyCategory })}
           options={CATEGORY_IDS.map((id) => ({
             value: id,
             label: t(`companies.categories.${id}`),
@@ -147,10 +155,10 @@ export function SearchForm({ busy, onSubmit }: Props) {
         type="submit"
         variant="primary"
         data-testid={TEST_IDS.companies.submit}
-        loading={busy}
+        loading={busy || submitting}
         disabled={!location.trim()}
       >
-        {busy ? t('companies.searching') : t('companies.submit')}
+        {busy || submitting ? t('companies.searching') : t('companies.submit')}
       </Button>
     </form>
   );

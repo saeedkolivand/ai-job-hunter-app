@@ -9,6 +9,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use parking_lot::{Mutex, MutexGuard};
 use serde_json::Value;
 
 use crate::platform::fs::write_atomic;
@@ -16,6 +17,16 @@ use crate::platform::fs::write_atomic;
 /// How many pre-update backups to keep (owner's call on #1278).
 const KEEP: usize = 3;
 const PREFIX: &str = "pre-update-";
+
+/// Orders a backup against a factory reset. The backup holds it from reading
+/// the stores until its file is written; the reset holds it for its whole run,
+/// so a reset waits for an in-flight backup and can never be followed by that
+/// backup's files. Blocking by design: take it only off the async runtime.
+static GATE: Mutex<()> = Mutex::new(());
+
+pub(crate) fn exclusive() -> MutexGuard<'static, ()> {
+    GATE.lock()
+}
 
 /// The updater-owned folder holding every pre-update backup.
 fn pre_update_dir(data_dir: &Path) -> PathBuf {

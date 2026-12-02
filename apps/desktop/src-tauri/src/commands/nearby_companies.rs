@@ -12,7 +12,7 @@ use std::time::Duration;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::company_contacts::is_valid_email;
+use crate::company_contacts::{is_valid_email, MAX_FIELD_BYTES};
 use crate::error::{AppError, AppResult};
 
 const OVERPASS_URL: &str = "https://overpass-api.de/api/interpreter";
@@ -189,8 +189,9 @@ fn first_value<'a>(tags: &'a Value, keys: [&str; 2]) -> Option<&'a str> {
 
 fn email(tags: &Value) -> Option<String> {
     first_value(tags, ["email", "contact:email"])
-        .filter(|e| is_valid_email(e))
-        .map(clamp)
+        // Over the stored limit it is dropped, never cut into another address.
+        .filter(|e| e.len() <= MAX_FIELD_BYTES && is_valid_email(e))
+        .map(str::to_string)
 }
 
 fn phone(tags: &Value) -> Option<String> {
@@ -221,14 +222,6 @@ pub fn parse(
             let name = tag(tags, "name")?;
             let point = el.get("center").unwrap_or(el);
             let (lat, lon) = (point.get("lat")?.as_f64()?, point.get("lon")?.as_f64()?);
-            let key = (
-                name.to_lowercase(),
-                (lat * 1000.0).round() as i64,
-                (lon * 1000.0).round() as i64,
-            );
-            if !seen.insert(key) {
-                return None;
-            }
             let distance_km = haversine_km(origin, (lat, lon));
             if distance_km > radius_km {
                 return None;
@@ -241,6 +234,16 @@ pub fn parse(
                 let actual = tag(tags, k)?;
                 (*v == "*" || actual == *v).then(|| format!("{k}={actual}"))
             })?;
+            let osm_id = el.get("id")?.as_i64()?;
+            // Only a row that passed every check may hide a later duplicate.
+            let key = (
+                name.to_lowercase(),
+                (lat * 1000.0).round() as i64,
+                (lon * 1000.0).round() as i64,
+            );
+            if !seen.insert(key) {
+                return None;
+            }
             Some(NearbyCompany {
                 name: clamp(name),
                 category: label,
@@ -251,10 +254,7 @@ pub fn parse(
                 website: website(tags),
                 email: email(tags),
                 phone: phone(tags),
-                osm_url: format!(
-                    "https://www.openstreetmap.org/{osm_type}/{}",
-                    el.get("id")?.as_i64()?
-                ),
+                osm_url: format!("https://www.openstreetmap.org/{osm_type}/{osm_id}"),
             })
         })
         .collect();

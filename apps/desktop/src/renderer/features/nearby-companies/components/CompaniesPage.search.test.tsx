@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { TEST_IDS } from '@ajh/test-ids';
 
 import { VIEW_MODE_STORAGE_KEY } from '../constants';
-import { COMPANIES, renderPage } from './test-harness';
+import { BERLIN, COMPANIES, renderPage } from './test-harness';
 
 const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
@@ -218,5 +218,56 @@ describe('CompaniesPage search tab', () => {
     const [, alpha] = await firstRows();
     await user.click(within(alpha).getByTestId(TEST_IDS.companies.searchJobs));
     expect(navigate).toHaveBeenCalledWith({ to: '/jobs', search: { company: 'Alpha GmbH' } });
+  });
+
+  it('keeps the results when switching to Saved and back', async () => {
+    const user = userEvent.setup();
+    renderPage({ 'nearbyCompanies.search': search });
+    await submitSearch(user);
+    await firstRows();
+
+    await user.click(screen.getByRole('tab', { name: /^Saved/ }));
+    await user.click(screen.getByRole('tab', { name: /^Search/ }));
+    expect(await firstRows()).toHaveLength(3);
+  });
+
+  it('shows a phone number that cannot be a tel: link as plain text', async () => {
+    const user = userEvent.setup();
+    search.mockResolvedValue([{ ...COMPANIES[0], phone: '+49 (0)30 123456' }]);
+    renderPage({ 'nearbyCompanies.search': search });
+    await submitSearch(user);
+    const [row] = await firstRows();
+    expect(within(row).getByText('+49 (0)30 123456')).toBeInTheDocument();
+    expect(within(row).queryByRole('link', { name: '+49 (0)30 123456' })).toBeNull();
+  });
+
+  it('drops a geocode answer once the location was edited (no stale coordinates)', async () => {
+    const user = userEvent.setup();
+    let resolveFirst: (v: unknown) => void = () => {};
+    const hamburg = { display: 'Hamburg, Germany', lat: 53.55, lon: 9.99 };
+    const suggest = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise((r) => (resolveFirst = r)))
+      .mockResolvedValue([hamburg]);
+    renderPage({
+      'nearbyCompanies.search': search,
+      'geocode.suggest': suggest,
+      'jobPreferences.get': vi.fn().mockResolvedValue({ location: 'Berlin' }),
+    });
+    const submit = await screen.findByTestId(TEST_IDS.companies.submit);
+    await waitFor(() => expect(submit).toBeEnabled());
+    await user.click(submit);
+    expect(submit).toBeDisabled();
+
+    await user.click(screen.getByLabelText('Location'));
+    await user.type(await screen.findByPlaceholderText('Search city or postcode…'), 'Ham');
+    await user.click(await screen.findByText('Hamburg, Germany', { selector: 'button *, button' }));
+    resolveFirst([BERLIN]);
+    await waitFor(() => expect(submit).toBeEnabled());
+    expect(search).not.toHaveBeenCalled();
+
+    await user.click(submit);
+    await waitFor(() => expect(search).toHaveBeenCalledTimes(1));
+    expect(search.mock.calls[0]?.[0]).toMatchObject({ lat: 53.55, lon: 9.99 });
   });
 });
