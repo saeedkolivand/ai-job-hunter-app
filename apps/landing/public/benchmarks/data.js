@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795918064742,
+  "lastUpdate": 1796189896667,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "9440d7edd2ceb00c9813906a40afd52e6d791f98",
-          "message": "feat: help chat bridges paraphrases, names the page on a miss and answers six more questions (#1145)\n\n* test: pin the create-an-autopilot phrasings in the help retrieval eval\n\nThe 2026-09-06 report said the help chat did not know how to create an\nautopilot; retrieval measured against the real corpus ranks the answering\nentry first for that phrasing family. Two English cases pin it and the\ntop-2 floor rises from 19 to 21 with the measurement.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* feat(prompts): help chat bridges paraphrases, lists the app pages and names one on a miss\n\nThe grounding rules told the model three times to say it does not know\nand never that the user's verb may differ from an entry's title, so a\nretrieved answer could still be refused. Rule 2 now says a different verb\nfor the same task is a match; a miss names the sidebar page the feature\nlives on (from a trusted page list the renderer passes) and the help\nsearch box; the data glance can carry the user's autopilots when asked.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* feat(help): six new help entries for the questions the corpus could not answer\n\nLinkedIn résumé import, the display language, updates and the running\nversion, applicant details for cover letters, GitHub projects in the\nbuilder, and the contact header. Every quoted control was checked against\nthe label the UI renders in both locales.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* test: pin one phrasing per new help entry and raise the eval floors\n\nEXPECTED_ENTRY_COUNT follows the corpus to 57; six user phrasings pin the\nnew entries' reachability and the top-2 floor rises with the measurement\nto 27.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* feat(help): send the sidebar page list and the user's autopilots to the help chat\n\nThe sidebar's nav data moves to a pure module the help chat reads, so\nthe page list the model may name is the sidebar itself, translated by the\nsame t() as the corpus. The data glance carries name, status, run status\nand found count of the user's autopilots only when a retrieved entry is\nabout autopilots, mirroring the recent-application rule.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(prompts): list an unlabelled sidebar group without a dangling colon\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* test(prompts): build the unlabelled-group case from the module fixtures\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(help): the applicant-details entry names the browser extension as the form consumer\n\nAutopilot never submits anything; the salary and start-date fields reach\napplication forms through the extension's answer suggestions.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(prompts): name the page list in each only-clause, drop start from the synonyms, defuse labels\n\nReview fixes: rule 1 and the TASK block now list the APP PAGES block as\na permitted source and carry the page-naming exception; a page is offered\nas where to look if the app has the feature, never as proof it exists;\nstart no longer bridges a run request onto a creation entry; page labels\npass through the same defusing as fenced text and the ### anchor also\ncatches a marker behind a list bullet; a prompt without a page block no\nlonger mentions one.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(help): gate the glance name lists on the top hit, cap autopilots, correct three help claims\n\nThe recent-application and autopilot name lists now ship only when the\ntop-ranked entry is in that section: the answer is written from the top\nentry, and a secondary hit widened disclosure without improving it. The\nhook hands the prompt at most ten autopilots. The contact-header entry\nnow says changes save when leaving a field, the applicant-details entry\nthat the extension uses the salary expectation only, and the updates\nentry that the Store build still shows the changelog. The sidebar's\npinned footer is a named declaration instead of a null-label sentinel.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* docs: amend adr-043 trust boundary, fix the new-page steps, add the help glossary terms\n\nThe trust class is stated as a condition (shipped translation strings\nare trusted, anything a user or a board can write is fenced) instead of\nan enumeration that went stale when the page list arrived; the new-page\nsteps point at the nav data module and the translations package; the\nglossary gains Help entry, Data glance and Page list.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(prompts): the question note names the page list exactly when it was rendered\n\nThe note under the user's question is the third place the prompt states\nits permitted sources; it still listed only the entries and the glance,\none line before the task. It now derives the same clause the TASK block\ndoes, so a prompt without a page block never mentions one. Two stale\nenumerations of what the glance carries name the autopilot names too.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* test: pin one german phrasing per new help entry and raise the german floor\n\nThe German bundle grew by the same six entries; DE_CASES now measures\neach and the top-2 floor rises with the measurement from 14 to 20.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* docs: glossary entries point at their owning symbols; keep the new-page steps in one list\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(prompts): the system prompt names the page list only when one was rendered\n\nBoth help-chat builders now derive every APP PAGES clause from one\npredicate over the page sections, computed once by the caller, so a\nprompt without a page block never authorises naming a page from it.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Fable 5.1 <noreply@anthropic.com>",
-          "timestamp": "2026-09-07T22:36:22+02:00",
-          "tree_id": "aec3418a43ea0f4b4e1d02f89b55e30f7af6b807",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/9440d7edd2ceb00c9813906a40afd52e6d791f98"
-        },
-        "date": 1788814666997,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 1428426,
-            "range": "± 44584",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 1679404,
-            "range": "± 101185",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 168808,
-            "range": "± 5765",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 551650,
             "range": "± 18316",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3b691eeb775b08808a43b7880a0e522979f0ede8",
+          "message": "feat: nearby companies search, companies page and saved contacts (#1603)\n\n* docs: add company discovery terms to the glossary\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* feat: add nearby companies search, contact lookup and company-contacts store\n\n- nearby_companies_search: OpenStreetMap Overpass query around a point with\n  a curated category table, 1-50 km radius, distance-sorted results\n- company_contacts_lookup: crawls up to 6 same-site pages through the SSRF\n  guard (robots.txt honoured), extracts on-domain emails and JSON-LD people,\n  plus an optional Hunter.io domain search when the user saved a key\n- company-contacts store: companies + contacts tables with backup, export,\n  restore and factory-reset wiring\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* feat: add companies page with nearby search, map view and contact lookup\n\n- /companies route with search and saved tabs, list view by default and a\n  leaflet map toggle with numbered pins kept in sync with the list\n- find contacts panel with source badges, save, copy and mailto actions\n- hunter.io key field in settings, /jobs?company= prefill\n- ipc contracts, client namespaces and service hooks for the new commands\n- privacy disclosure for overpass, osm tiles, company websites and hunter\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix: harden company contact lookup against hostile pages and hunter guesses\n\n- fix a multibyte href panic that aborted the app, bound parse cost by tag\n  count and nesting depth, and run parse/extract on blocking threads\n- keep partial results with an internal crawl deadline; hunter runs alongside\n- rfc 9309 robots wildcards and end anchors, re-checked after redirects\n- compare email domains on the registrable domain (public suffix list)\n- json-ld people only under founder/employee/member/contactPoint\n- decode cloudflare email protection, widen inbox list, token link matching\n- hunter: found emails only (provenance=found), verification status,\n  403 handling, no redirects with the key, http(s) source links\n- per-domain 10 minute cache with an in-flight guard, result caps, web ports\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix: make company contacts reset, backup and sync safe; harden overpass search\n\n- factory reset reports a failed contacts wipe instead of claiming success\n- a failed read omits the backup section instead of exporting an empty list\n- saved contacts sync between your own devices (natural-key records)\n- restore remaps colliding companies, name-only contacts no longer duplicate\n- stored links must be http(s); stricter email validation; new sources\n- overpass runtime-error remarks surface as busy, nearest 200 of 1000 kept,\n  outgoing coordinates rounded to ~100 m, osm email/phone tags returned\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* refactor: move company contact lookup to a follow-up pr\n\nRemoves the website/hunter contact lookup, its command, the hunter key\nsetting and the find-contacts panel from this branch so the nearby\ncompanies pr stays under the 100-file cap. The follow-up pr restores it\nby reverting this commit.\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix: delete pre-update backup bundles on factory reset\n\nFactory reset now removes the pre-update backups folder and reports a\nfailed delete in failedStores instead of leaving user data on disk.\n\nFixes #1602\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* feat: show and save openstreetmap email and phone on nearby companies\n\nRows show the company's osm email and phone with copy, mailto, tel and a\nsave action; contracts gain email/phone and the new contact sources; the\nsaved tab and landing privacy copy reflect sync.\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: cover the companies page, its service hooks and url helpers\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs: point to the nearby companies modules and trim the moved lookup term\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* style: format two application detail tabs that fail the prettier gate\n\nAlready unformatted on main; the pre-push prettier check blocks every push.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* build: regenerate the agent catalogue for the company commands\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: address review findings on nearby companies and contact sync\n\n- synced notes apply to matched contacts on a winning record; deleted contacts sync as per-contact tombstones\n- over-limit emails are rejected or omitted instead of truncated; dedupe runs after the radius check\n- factory reset waits for an in-flight pre-update backup so no backup is written after it\n- map pans respect reduced motion; search survives tab switches; unlinkable phones still show\n- notes save the latest blurred draft; search blocks while geocoding and drops stale geocode answers\n- privacy page names the map tiles; the save button says it saves the email\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-02T06:18:19+01:00",
+          "tree_id": "2b83804270bd07499f3c5e7715e1a2951a0b4639",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/3b691eeb775b08808a43b7880a0e522979f0ede8"
+        },
+        "date": 1796189896039,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1342768,
+            "range": "± 254738",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2340230,
+            "range": "± 400978",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 254557,
+            "range": "± 18952",
             "unit": "ns/iter"
           }
         ]
