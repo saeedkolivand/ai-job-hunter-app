@@ -68,6 +68,57 @@ const PHRASING: &[&str] = &[
     "nobr", "s", "small", "strike", "strong", "tt", "u",
 ];
 
+/// HTML tags that break out of svg/math: the parser handles them as HTML and
+/// ignores their `/>`. The cap keeps its foreign marker on the stack, so it can
+/// only overcount depth after one.
+const BREAKOUT: &[&str] = &[
+    "b",
+    "big",
+    "blockquote",
+    "body",
+    "br",
+    "center",
+    "code",
+    "dd",
+    "div",
+    "dl",
+    "dt",
+    "em",
+    "embed",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "head",
+    "hr",
+    "i",
+    "img",
+    "li",
+    "listing",
+    "menu",
+    "meta",
+    "nobr",
+    "ol",
+    "p",
+    "pre",
+    "ruby",
+    "s",
+    "small",
+    "span",
+    "strong",
+    "strike",
+    "sub",
+    "sup",
+    "table",
+    "tt",
+    "u",
+    "ul",
+    "var",
+    "font",
+];
+
 /// Stack marker: the document fragment that holds a `<template>`'s children.
 const TEMPLATE_CONTENT: &str = "#template-content";
 
@@ -264,7 +315,10 @@ pub(crate) fn cap_markup(html: &str) -> &str {
                 // Inside svg/math html5ever applies none of the HTML tokenizer or
                 // tree shortcuts below: title/style/plaintext/option all nest.
                 let foreign = open.iter().any(|n| matches!(n.as_str(), "svg" | "math"));
-                if self_closing && (foreign || matches!(name.as_str(), "svg" | "math")) {
+                if self_closing
+                    && !BREAKOUT.contains(&name.as_str())
+                    && (foreign || matches!(name.as_str(), "svg" | "math"))
+                {
                     continue;
                 }
                 if name == "plaintext" && !foreign {

@@ -87,6 +87,12 @@ fn end_tags_the_parser_ignores_never_defeat_the_depth_cap() {
         "<svg><plaintext><g>",
         "<svg><option>",
         "<math><style><mrow>",
+        // HTML breakout tags leave foreign content and ignore `/>`
+        "<svg><div/>",
+        "<math><p/>",
+        "<svg><g/><span/>",
+        "<svg><div/></svg>",
+        "<math><p/></math>",
     ];
     for pat in patterns {
         let html = pat.repeat(20_000 / pat.matches('<').count().max(1));
