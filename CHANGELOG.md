@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.166.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.165.1...v0.166.0) (2026-12-02)
+
+### ✨ Features
+
+* look up company contacts from websites, registers, wikidata and local ai ([#1604](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1604)) ([36f52b9](https://github.com/saeedkolivand/ai-job-hunter-app/commit/36f52b91a1affafe68de7ba49ada060afbc959b2)), closes [#1601](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1601)
+* nearby companies search, companies page and saved contacts ([#1603](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1603)) ([3b691ee](https://github.com/saeedkolivand/ai-job-hunter-app/commit/3b691eeb775b08808a43b7880a0e522979f0ede8)), closes [#1601](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1601) [#1602](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1602)
+
+### 🐛 Bug Fixes
+
+* localize contact lookup warnings, cap ai output and badge saved sources ([#1606](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1606)) ([f36e2f3](https://github.com/saeedkolivand/ai-job-hunter-app/commit/f36e2f39f5458f94f19c52b0fc0d7b7462b4e522)), closes [#1605](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1605)
+
 ## [0.165.1](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.165.0...v0.165.1) (2026-11-29)
 
 ### 🎨 UI/UX
