@@ -145,7 +145,7 @@ const EGRESS: &[Egress] = &[
     Egress { host: "www.glassdoor.com", public_name: None, note: "Glassdoor login page, opened for the user to authenticate. scraping/board_login/mod.rs." },
 
     // ── Location autocomplete (ADR-0005 class 5) — offline-first fallback.
-    Egress { host: "photon.komoot.io", public_name: Some("Photon"), note: "Location-autocomplete fallback (OpenStreetMap/ODbL) used only when the bundled offline GeoNames index has no match. commands/geocoding.rs." },
+    Egress { host: "photon.komoot.io", public_name: Some("Photon"), note: "Location-autocomplete fallback (OpenStreetMap/ODbL) used only when the bundled offline GeoNames index has no match (commands/geocoding.rs), and the nearby-companies fallback when Overpass is busy (sends the rounded center coordinates + radius + category tags; commands/nearby_companies/photon.rs)." },
 
     // ── Company contact lookup (opt-in, user-initiated; plus a user-supplied-host entry in UNEXTRACTABLE).
     Egress { host: "api.hunter.io", public_name: Some("Hunter.io"), note: "Optional contact-lookup enrichment, called only when the user saved a Hunter API key; sends the company domain. company_contacts/lookup/hunter.rs." },

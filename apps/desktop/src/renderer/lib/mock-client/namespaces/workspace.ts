@@ -63,7 +63,7 @@ export const workspaceNamespaces = (): Pick<
   },
 
   nearbyCompanies: {
-    search: emptyList,
+    search: async () => ({ companies: [], limited: false }),
   },
 
   companyContacts: {

@@ -123,7 +123,7 @@ fn contact_tags_take_the_first_list_value_and_reject_bad_emails() {
             .as_ref()
             .unwrap()
             .len(),
-        MAX_PHONE_CHARS
+        fields::MAX_PHONE_CHARS
     );
 }
 

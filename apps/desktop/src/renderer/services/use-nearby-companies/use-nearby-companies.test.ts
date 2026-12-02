@@ -16,7 +16,7 @@ const REQ: NearbyCompaniesSearchRequest = {
 
 describe('useNearbyCompanies', () => {
   it('stays idle (no IPC) while the request is null', async () => {
-    const search = vi.fn().mockResolvedValue([]);
+    const search = vi.fn().mockResolvedValue({ companies: [], limited: false });
     const { result } = renderHookWithClient(() => useNearbyCompanies(null), {
       client: createMockClient({ 'nearbyCompanies.search': search }),
     });
@@ -27,7 +27,7 @@ describe('useNearbyCompanies', () => {
   });
 
   it('searches with the exact request once it is set', async () => {
-    const search = vi.fn().mockResolvedValue([{ name: 'Acme' }]);
+    const search = vi.fn().mockResolvedValue({ companies: [{ name: 'Acme' }], limited: true });
     const { result, rerender } = renderHookWithClient(
       ({ req }: { req: NearbyCompaniesSearchRequest | null }) => useNearbyCompanies(req),
       {
@@ -36,7 +36,7 @@ describe('useNearbyCompanies', () => {
       }
     );
     rerender({ req: REQ });
-    await waitFor(() => expect(result.current.data).toEqual([{ name: 'Acme' }]));
+    await waitFor(() => expect(result.current.data).toEqual({ companies: [{ name: 'Acme' }], limited: true }));
     expect(search).toHaveBeenCalledTimes(1);
     expect(search).toHaveBeenCalledWith(REQ);
   });

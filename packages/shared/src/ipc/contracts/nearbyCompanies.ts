@@ -33,6 +33,15 @@ export interface NearbyCompany {
   osmUrl: string;
 }
 
+/** Result of {@link NearbyCompaniesContract.search}. */
+export interface NearbyCompaniesSearchResult {
+  companies: NearbyCompany[];
+  /**
+   * True when the reduced Photon fallback served the results: no website, email or phone, and at most 50 rows.
+   */
+  limited: boolean;
+}
+
 /** Arguments of {@link NearbyCompaniesContract.search}. */
 export interface NearbyCompaniesSearchRequest {
   lat: number;
@@ -50,11 +59,14 @@ export interface NearbyCompaniesContract {
   /**
    * Find named organisations around a centre point (`nearby_companies_search`
    * in `apps/desktop/src-tauri/src/commands/nearby_companies.rs`), nearest
-   * first, at most 200. Sends the coordinates and radius to Overpass. Rejects
-   * with `RateLimited` ("OpenStreetMap service is busy…") when Overpass is
-   * overloaded.
+   * first, at most 200. Sends the rounded coordinates and radius to Overpass.
+   * When Overpass is busy, times out or is unreachable, falls back to the
+   * Photon geocoder (`photon.komoot.io`) and sets `limited`: those results
+   * carry no website, email or phone and are capped at 50. Rejects with
+   * `RateLimited` ("OpenStreetMap service is busy…") only when the fallback
+   * fails too.
    */
-  search(req: NearbyCompaniesSearchRequest): Promise<NearbyCompany[]>;
+  search(req: NearbyCompaniesSearchRequest): Promise<NearbyCompaniesSearchResult>;
 }
 
 export const NEARBY_COMPANIES_CHANNELS = {
