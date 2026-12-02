@@ -17,15 +17,15 @@
   },
   "dependencies": {
     "@ajh/shared": "workspace:*",
-    "@wxt-dev/browser": "^0.3.7"
+    "@wxt-dev/browser": "^0.3.9"
   },
   "devDependencies": {
-    "@types/chrome": "^0.3.7",
+    "@types/chrome": "^0.3.9",
     "chrome-webstore-upload-cli": "4.0.2",
     "cross-env": "^10.1.0",
     "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "^5.1.2"
   }
 }
