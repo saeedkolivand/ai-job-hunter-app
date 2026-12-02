@@ -78,7 +78,7 @@ fn url_rounds_the_center_widens_the_radius_and_lists_tags() {
     );
     assert_eq!(
         u,
-        "https://p/reverse?lat=52.123&lon=13.988&radius=10.15&limit=50\
+        "https://p/reverse?lat=52.123&lon=13.988&radius=10.15&limit=50&dedupe=0\
          &osm_tag=office:it&osm_tag=office:software&osm_tag=office:telecommunication"
     );
 }

@@ -5,7 +5,7 @@ use super::*;
 const BERLIN: (f64, f64) = (52.52, 13.405);
 const RADIUS_KM: f64 = 50.0;
 
-mod wire;
+pub(super) mod wire;
 
 /// A real Overpass response (Berlin Mitte, 1500 m, `office=it`), trimmed to 15 elements.
 fn fixture() -> Value {

@@ -27,7 +27,9 @@ pub(super) fn should_fall_back(e: &AppError) -> bool {
 
 /// Reverse-geocode URL for the category's tag pairs (`osm_tag=key:value`, or
 /// `osm_tag=key` for a `"*"` value). Center rounded to 3 decimals and the radius
-/// (km) widened by the rounding slack, exactly as for Overpass.
+/// (km) widened by the rounding slack, exactly as for Overpass. `dedupe=0`:
+/// Photon would otherwise merge same name+postcode+type rows before our
+/// position-based dedupe.
 pub(super) fn build_url(
     endpoint: &str,
     (lat, lon): (f64, f64),
@@ -35,7 +37,8 @@ pub(super) fn build_url(
     category: &str,
 ) -> String {
     let km = f64::from(radius_m + QUERY_SLACK_M) / 1000.0;
-    let mut url = format!("{endpoint}?lat={lat:.3}&lon={lon:.3}&radius={km}&limit={PHOTON_LIMIT}");
+    let mut url =
+        format!("{endpoint}?lat={lat:.3}&lon={lon:.3}&radius={km}&limit={PHOTON_LIMIT}&dedupe=0");
     for (k, v) in tag_pairs(category).unwrap_or_default() {
         if v == "*" {
             url.push_str(&format!("&osm_tag={k}"));
