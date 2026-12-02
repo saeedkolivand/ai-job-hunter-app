@@ -69,7 +69,7 @@ impl Scraper for WeWorkRemotelyScraper {
                 .and_then(|c| c.body.as_ref())
                 .map(|b| strip_html(b))
                 .or_else(|| entry.summary.as_ref().map(|s| strip_html(&s.content)));
-            let pub_date = entry.published.map(|dt| dt.timestamp_millis());
+            let pub_date = entry.published.map(|dt| dt.timestamp().as_millisecond());
 
             // WWR titles often look like "Company: Senior Engineer"
             let split: Vec<&str> = title.splitn(2, ": ").collect();
