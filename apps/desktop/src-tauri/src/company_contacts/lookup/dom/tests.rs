@@ -93,6 +93,13 @@ fn end_tags_the_parser_ignores_never_defeat_the_depth_cap() {
         "<svg><g/><span/>",
         "<svg><div/></svg>",
         "<math><p/></math>",
+        // ...and the parser stays in HTML after them, so later `/>` is ignored too
+        "<svg><div/><g/><g/><g/><g/><g/><g/><g/><g/>",
+        "<math><p/><x/><x/><x/><x/><x/><x/><x/><x/>",
+        "<svg><font color=red/><g/><g/><g/><g/>",
+        // integration points: their children are HTML
+        "<svg><foreignObject><g/><g/><g/><g/>",
+        "<svg><desc><title><div>",
     ];
     for pat in patterns {
         let html = pat.repeat(20_000 / pat.matches('<').count().max(1));

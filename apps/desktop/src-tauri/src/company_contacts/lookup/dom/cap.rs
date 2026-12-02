@@ -68,56 +68,26 @@ const PHRASING: &[&str] = &[
     "nobr", "s", "small", "strike", "strong", "tt", "u",
 ];
 
-/// HTML tags that break out of svg/math: the parser handles them as HTML and
-/// ignores their `/>`. The cap keeps its foreign marker on the stack, so it can
-/// only overcount depth after one.
-const BREAKOUT: &[&str] = &[
-    "b",
-    "big",
-    "blockquote",
-    "body",
-    "br",
-    "center",
-    "code",
-    "dd",
-    "div",
-    "dl",
-    "dt",
-    "em",
-    "embed",
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "h5",
-    "h6",
-    "head",
-    "hr",
-    "i",
-    "img",
-    "li",
-    "listing",
-    "menu",
-    "meta",
-    "nobr",
-    "ol",
-    "p",
-    "pre",
-    "ruby",
-    "s",
-    "small",
-    "span",
-    "strong",
-    "strike",
-    "sub",
-    "sup",
-    "table",
-    "tt",
-    "u",
-    "ul",
-    "var",
-    "font",
-];
+/// HTML tags that break out of svg/math: the parser pops back to HTML, handles
+/// them as HTML and ignores their `/>` (`font` only with some attributes; it is
+/// treated as always breaking out, which only overcounts).
+const BREAKOUT: &str =
+    "b big blockquote body br center code dd div dl dt em embed h1 h2 h3 h4 h5 h6 head hr i img li listing menu meta nobr ol p pre ruby s small span strong strike sub sup table tt u ul var font";
+
+/// Children of these (inside svg/math) are parsed as HTML again.
+const INTEGRATION: &str = "foreignobject desc title annotation-xml mi mo mn ms mtext";
+
+/// Is `name` one of the space-separated `list`?
+fn has(list: &str, name: &str) -> bool {
+    list.split(' ').any(|t| t == name)
+}
+
+/// Is the current insertion point inside svg/math content (not under an integration point)?
+fn in_foreign(open: &[String]) -> bool {
+    open.iter()
+        .rposition(|n| n == "svg" || n == "math")
+        .is_some_and(|at| !open[at + 1..].iter().any(|n| has(INTEGRATION, n)))
+}
 
 /// Stack marker: the document fragment that holds a `<template>`'s children.
 const TEMPLATE_CONTENT: &str = "#template-content";
@@ -314,11 +284,18 @@ pub(crate) fn cap_markup(html: &str) -> &str {
                 pos = next;
                 // Inside svg/math html5ever applies none of the HTML tokenizer or
                 // tree shortcuts below: title/style/plaintext/option all nest.
-                let foreign = open.iter().any(|n| matches!(n.as_str(), "svg" | "math"));
-                if self_closing
-                    && !BREAKOUT.contains(&name.as_str())
-                    && (foreign || matches!(name.as_str(), "svg" | "math"))
-                {
+                let mut foreign = in_foreign(&open);
+                if foreign && has(BREAKOUT, &name) {
+                    // ponytail: the parser pops out of svg/math here; rather than mirror
+                    // that, go blind (end tags and `/>` ignored: depth only overestimates).
+                    blind = true;
+                }
+                // Blind, the cap's stack may hold svg/math/integration points the parser
+                // already closed: apply no shortcut at all while any svg/math is open.
+                if blind && open.iter().any(|n| n == "svg" || n == "math") {
+                    foreign = true;
+                }
+                if self_closing && !blind && (foreign || matches!(name.as_str(), "svg" | "math")) {
                     continue;
                 }
                 if name == "plaintext" && !foreign {
