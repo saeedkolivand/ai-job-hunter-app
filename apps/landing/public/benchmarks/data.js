@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796189896667,
+  "lastUpdate": 1796204017947,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "552362a96c903b2d185450a04ecb982dc6b26d68",
-          "message": "fix: mcp contract, validation, fencing and the numbers a client reads (#1150)\n\n* docs: quote the mcp install path in the readme and point at the generator that already does\n\nThe Claude Code examples double-quote the exe path and the Codex example\nuses a TOML literal string, each with a one-clause warning that names the\nSettings card's snippet generator; the agent-cli page gains pointers for\nthe derived error-sentinel list and the generic input's parameter keys.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(agent-cli): fence an application answer's question by shape, leave a job's own result bare\n\nAn ApplicationAnswer's question is third-party form text and is now\nfenced when it sits beside an answer field, without re-fencing the app's\nown InterviewQuestion that shares the key name (#1139). A JobRecord's\nresult is exempt from name-keyed fencing so a generation read through\njobs_get returns the model's answer bare; job_complete documents that a\nkind carrying third-party text there must fence it itself (#1142).\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(agent-cli): decode job url escapes, bind found-jobs cursors, expose the traversable total\n\nA percent-encoded variant of a cached URL now resolves: unreserved RFC\n3986 escapes are decoded on both sides of the identity compare, upstream\nof the scheme guard, without touching the persisted key (#1128). A\nfound-jobs cursor carries the autopilot it was issued for and a cursor\nfrom another autopilot or a bare offset is refused (#1130). automations\ngains foundJobsTotal beside the last-run totalFound, both documented\n(#1132). The page-size and best-matches limit constants become reachable\nfrom the MCP layer so tool descriptions can derive them (#1129).\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* docs: the found-jobs cursor is an opaque token bound to its autopilot\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* docs: keep the found-jobs page-size and field-list pointers\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(mcp): enforce the advertised schemas, derive the numbers a client reads, name every sentinel\n\nThe argument key set is checked against each tool's own schema and an\nunknown key is a usage refusal instead of a silent drop (#1134); limit\nand confirm treat an explicit null as absent and a non-string confirm\nreaches the ceremony as its JSON text (#1137, #1140); both limit\ndescriptions derive from the constants the server enforces (#1129); the\ninstructions append the error sentinels the prose does not already name\nand say how a generic input is keyed (#1143, #1144); the cursor is\ndescribed as an opaque per-autopilot token and automations names both\ntotals. Every tool carries a human title, the tool order is pinned as\nprefix-stable across tiers, and call-irreversible says a long run can\noutlast the call. The instructions moved to mcp/instructions.rs under\nthe file-size cap.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* docs: the instructions builder moved to mcp/instructions.rs\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(mcp): tolerate reserved keys, hand-list explained sentinels, guard job_complete producers\n\nReview fixes: the argument key-set gate ignores protocol-reserved\nunderscore keys; the sentinel table is filtered by a hand-written list\nof names the prose already explains, so connection_lost gets its row and\na future sentinel cannot vanish behind a substring; the found-jobs\ncursor refusal distinguishes a malformed cursor from one issued for\nanother autopilot; the job_complete producers are pinned by a literal\nlist in the architecture tests and the exemption warning states the\nprecise truth; the job lookup documents its deliberate leniency and the\ntool tells a caller to reuse the url the app returned.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* test(mcp): assert the derived limit phrases whole, tidy the key-set gate and two doc pointers\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(agent-cli): fence board-derived summary strings by shape, detect spaced job_complete calls\n\nA scrape summary's error, skipped and truncated fields and a board\nhealth entry's lastError are board-derived text; they are now fenced by\nshape on the agent read path, including inside a job record's result,\nwhile a generation's own text stays bare and the UI keeps reading them\nunfenced. The producer guard in the architecture tests tolerates\nwhitespace between job_complete and its parenthesis.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Fable 5.1 <noreply@anthropic.com>",
-          "timestamp": "2026-09-08T00:56:32+02:00",
-          "tree_id": "ea5ef0df08171cf3d72b2915cd7b773ba4c1631b",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/552362a96c903b2d185450a04ecb982dc6b26d68"
-        },
-        "date": 1788823211859,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2320717,
-            "range": "± 47831",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2793644,
-            "range": "± 28541",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 314471,
-            "range": "± 6846",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 254557,
             "range": "± 18952",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "36f52b91a1affafe68de7ba49ada060afbc959b2",
+          "message": "feat: look up company contacts from websites, registers, wikidata and local ai (#1604)\n\n* feat: look up company contacts from websites, registers, wikidata and local ai\n\n- contact lookup: crawl the company's own site (contact/imprint/team pages, robots-aware, ssrf-guarded) and optional hunter.io (found emails only, with verification status)\n- company registers: france and norway with no key, uk companies house with a free key; a hit needs an exact normalised name plus postcode/city match\n- wikidata ceo/director/chair matched by the official website domain, skipped for deep links and social/hosting domains\n- ai name extraction over the crawled pages, local ollama first: fenced input, one charged attempt, names/emails/roles kept only when they appear on the cited page\n- html depth cap mirrors the tokenizer, backed by a differential test against real dom depth\n- renderer: find-contacts panel, source and hunter-check labels, place passed to the lookup, companies house key setting\n\nRefs #1601\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: address review findings on the company contact lookup\n\n- cap foreign-content (svg/math) nesting, join inline text without separators\n- reject partial-token and malformed emails; gate redirects by site and robots before each hop\n- robots: percent-encoding normalisation; incomplete or oversized policies disallow all\n- registers need a postcode or city match; cache key adds city and root-site status\n- keep CLI-agent providers away from untrusted page text; role and email must fit the person\n- mark the optional lookup args optional in the agent catalogue; key the renderer cache by company name\n- privacy copy names the register numbers; Hunter-removal copy keeps the other sources\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: count html breakout tags inside svg and math as open elements\n\nThe parser leaves foreign content on tags like div or p and ignores their\nself-closing slash, so the nesting cap must not treat them as self-closing.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: stay fail-safe after an html breakout inside svg or math\n\nAfter a breakout the parser is back in HTML, so later self-closing tags nest.\nThe cap now goes blind there and applies no shortcut while svg or math is\nopen; svg and math integration points are parsed as HTML.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: match svg and math integration points to their namespace\n\nA math title is not an integration point, so it must not get html raw-text\nhandling; annotation-xml depends on its encoding, so the cap goes blind there.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-02T10:12:19+01:00",
+          "tree_id": "8cd26710736aeb6db0c1881c635ddaaec4917ddb",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/36f52b91a1affafe68de7ba49ada060afbc959b2"
+        },
+        "date": 1796204017165,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1781373,
+            "range": "± 51309",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2133967,
+            "range": "± 17444",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 443344,
+            "range": "± 5139",
             "unit": "ns/iter"
           }
         ]
