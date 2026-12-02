@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796204017947,
+  "lastUpdate": 1796248550906,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "8abc6a1022d67af90e3b138f018b3511d0ff042c",
-          "message": "fix(prefs): merge and write under one lock, and clear the country with its location (#1153)\n\nThe store gains update(), which reads, merges and writes inside one\ncritical section so two partial updates cannot erase each other's\nfield; job_preferences_set runs its pure parse inside it. A body that\nclears location alone now clears countryCode with it, matching the\ncontract, while a body naming countryCode keeps what it sent.\n\nCo-authored-by: Claude Fable 5.1 <noreply@anthropic.com>",
-          "timestamp": "2026-09-08T03:02:39+02:00",
-          "tree_id": "1d0edf1fe185f512bda072529de9e5562f624bb0",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/8abc6a1022d67af90e3b138f018b3511d0ff042c"
-        },
-        "date": 1788830461874,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2036718,
-            "range": "± 50965",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2348343,
-            "range": "± 43662",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 280309,
-            "range": "± 3019",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 443344,
             "range": "± 5139",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f485e94cf4557445a92dac939c7bce67e16b185f",
+          "message": "chore: bump the javascript group with 27 updates (#1612)\n\n* chore: bump the javascript group with 27 updates\n\nBumps the javascript group with 27 updates:\n\n| Package | From | To |\n| --- | --- | --- |\n| [@axe-core/playwright](https://github.com/dequelabs/axe-core-npm) | `4.14.0` | `4.14.1` |\n| [@commitlint/cli](https://github.com/conventional-changelog/commitlint/tree/HEAD/@commitlint/cli) | `21.2.4` | `21.3.0` |\n| [@commitlint/config-conventional](https://github.com/conventional-changelog/commitlint/tree/HEAD/@commitlint/config-conventional) | `21.2.4` | `21.3.0` |\n| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/node) | `26.6.6` | `26.6.11` |\n| [eslint](https://github.com/eslint/eslint) | `10.15.0` | `10.16.0` |\n| [eslint-plugin-storybook](https://github.com/storybookjs/storybook/tree/HEAD/code/lib/eslint-plugin) | `10.6.8` | `10.6.9` |\n| [knip](https://github.com/webpro-nl/knip/tree/HEAD/packages/knip) | `6.48.0` | `6.49.0` |\n| [lint-staged](https://github.com/lint-staged/lint-staged) | `17.6.2` | `17.6.3` |\n| [@hookform/resolvers](https://github.com/react-hook-form/resolvers) | `7.0.8` | `7.0.10` |\n| [@tanstack/react-virtual](https://github.com/TanStack/virtual/tree/HEAD/packages/react-virtual) | `3.14.28` | `3.14.31` |\n| [@tauri-apps/api](https://github.com/tauri-apps/tauri) | `2.12.5` | `2.13.0` |\n| [lucide-react](https://github.com/lucide-icons/lucide/tree/HEAD/packages/lucide-react) | `1.78.0` | `1.84.0` |\n| [@tanstack/router-vite-plugin](https://github.com/TanStack/router/tree/HEAD/packages/router-vite-plugin) | `1.167.49` | `1.167.50` |\n| [@tauri-apps/cli](https://github.com/tauri-apps/tauri) | `2.12.6` | `2.13.0` |\n| [@types/react](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/react) | `19.3.0` | `19.3.3` |\n| [vite](https://github.com/vitejs/vite/tree/HEAD/packages/vite) | `8.3.8` | `8.4.0` |\n| [@wxt-dev/browser](https://github.com/wxt-dev/wxt/tree/HEAD/packages/browser) | `0.3.7` | `0.3.9` |\n| [@types/chrome](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/chrome) | `0.3.7` | `0.3.9` |\n| [i18next](https://github.com/i18next/i18next) | `27.2.6` | `27.2.10` |\n| [i18next-cli](https://github.com/i18next/i18next-cli) | `1.94.1` | `1.96.0` |\n| [@tiptap/pm](https://github.com/ueberdosis/tiptap/tree/HEAD/packages/pm) | `3.35.0` | `3.35.1` |\n| [@tiptap/react](https://github.com/ueberdosis/tiptap/tree/HEAD/packages/react) | `3.35.0` | `3.35.1` |\n| [@tiptap/starter-kit](https://github.com/ueberdosis/tiptap/tree/HEAD/packages/starter-kit) | `3.35.0` | `3.35.1` |\n| [@storybook/addon-vitest](https://github.com/storybookjs/storybook/tree/HEAD/code/addons/vitest) | `10.6.8` | `10.6.9` |\n| [@storybook/react](https://github.com/storybookjs/storybook/tree/HEAD/code/renderers/react) | `10.6.8` | `10.6.9` |\n| [@storybook/react-vite](https://github.com/storybookjs/storybook/tree/HEAD/code/frameworks/react-vite) | `10.6.8` | `10.6.9` |\n| [storybook](https://github.com/storybookjs/storybook/tree/HEAD/code/core) | `10.6.8` | `10.6.9` |\n\n\nUpdates `@axe-core/playwright` from 4.14.0 to 4.14.1\n- [Release notes](https://github.com/dequelabs/axe-core-npm/releases)\n- [Changelog](https://github.com/dequelabs/axe-core-npm/blob/develop/CHANGELOG.md)\n- [Commits](https://github.com/dequelabs/axe-core-npm/compare/v4.14.0...v4.14.1)\n\nUpdates `@commitlint/cli` from 21.2.4 to 21.3.0\n- [Release notes](https://github.com/conventional-changelog/commitlint/releases)\n- [Changelog](https://github.com/conventional-changelog/commitlint/blob/master/@commitlint/cli/CHANGELOG.md)\n- [Commits](https://github.com/conventional-changelog/commitlint/commits/v21.3.0/@commitlint/cli)\n\nUpdates `@commitlint/config-conventional` from 21.2.4 to 21.3.0\n- [Release notes](https://github.com/conventional-changelog/commitlint/releases)\n- [Changelog](https://github.com/conventional-changelog/commitlint/blob/master/@commitlint/config-conventional/CHANGELOG.md)\n- [Commits](https://github.com/conventional-changelog/commitlint/commits/v21.3.0/@commitlint/config-conventional)\n\nUpdates `@types/node` from 26.6.6 to 26.6.11\n- [Release notes](https://github.com/DefinitelyTyped/DefinitelyTyped/releases)\n- [Commits](https://github.com/DefinitelyTyped/DefinitelyTyped/commits/HEAD/types/node)\n\nUpdates `eslint` from 10.15.0 to 10.16.0\n- [Release notes](https://github.com/eslint/eslint/releases)\n- [Commits](https://github.com/eslint/eslint/compare/v10.15.0...v10.16.0)\n\nUpdates `eslint-plugin-storybook` from 10.6.8 to 10.6.9\n- [Release notes](https://github.com/storybookjs/storybook/releases)\n- [Changelog](https://github.com/storybookjs/storybook/blob/next/CHANGELOG.md)\n- [Commits](https://github.com/storybookjs/storybook/commits/v10.6.9/code/lib/eslint-plugin)\n\nUpdates `knip` from 6.48.0 to 6.49.0\n- [Release notes](https://github.com/webpro-nl/knip/releases)\n- [Commits](https://github.com/webpro-nl/knip/commits/knip@6.49.0/packages/knip)\n\nUpdates `lint-staged` from 17.6.2 to 17.6.3\n- [Release notes](https://github.com/lint-staged/lint-staged/releases)\n- [Changelog](https://github.com/lint-staged/lint-staged/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/lint-staged/lint-staged/compare/v17.6.2...v17.6.3)\n\nUpdates `@hookform/resolvers` from 7.0.8 to 7.0.10\n- [Release notes](https://github.com/react-hook-form/resolvers/releases)\n- [Commits](https://github.com/react-hook-form/resolvers/compare/v7.0.8...v7.0.10)\n\nUpdates `@tanstack/react-virtual` from 3.14.28 to 3.14.31\n- [Release notes](https://github.com/TanStack/virtual/releases)\n- [Changelog](https://github.com/TanStack/virtual/blob/main/packages/react-virtual/CHANGELOG.md)\n- [Commits](https://github.com/TanStack/virtual/commits/@tanstack/react-virtual@3.14.31/packages/react-virtual)\n\nUpdates `@tauri-apps/api` from 2.12.5 to 2.13.0\n- [Release notes](https://github.com/tauri-apps/tauri/releases)\n- [Commits](https://github.com/tauri-apps/tauri/compare/@tauri-apps/api-v2.12.5...@tauri-apps/api-v2.13.0)\n\nUpdates `lucide-react` from 1.78.0 to 1.84.0\n- [Release notes](https://github.com/lucide-icons/lucide/releases)\n- [Commits](https://github.com/lucide-icons/lucide/commits/1.84.0/packages/lucide-react)\n\nUpdates `@tanstack/router-vite-plugin` from 1.167.49 to 1.167.50\n- [Release notes](https://github.com/TanStack/router/releases)\n- [Changelog](https://github.com/TanStack/router/blob/main/packages/router-vite-plugin/CHANGELOG.md)\n- [Commits](https://github.com/TanStack/router/commits/@tanstack/router-vite-plugin@1.167.50/packages/router-vite-plugin)\n\nUpdates `@tauri-apps/cli` from 2.12.6 to 2.13.0\n- [Release notes](https://github.com/tauri-apps/tauri/releases)\n- [Commits](https://github.com/tauri-apps/tauri/compare/@tauri-apps/cli-v2.12.6...@tauri-apps/cli-v2.13.0)\n\nUpdates `@types/react` from 19.3.0 to 19.3.3\n- [Release notes](https://github.com/DefinitelyTyped/DefinitelyTyped/releases)\n- [Commits](https://github.com/DefinitelyTyped/DefinitelyTyped/commits/HEAD/types/react)\n\nUpdates `vite` from 8.3.8 to 8.4.0\n- [Release notes](https://github.com/vitejs/vite/releases)\n- [Changelog](https://github.com/vitejs/vite/blob/main/packages/vite/CHANGELOG.md)\n- [Commits](https://github.com/vitejs/vite/commits/v8.4.0/packages/vite)\n\nUpdates `@wxt-dev/browser` from 0.3.7 to 0.3.9\n- [Release notes](https://github.com/wxt-dev/wxt/releases)\n- [Commits](https://github.com/wxt-dev/wxt/commits/HEAD/packages/browser)\n\nUpdates `@types/chrome` from 0.3.7 to 0.3.9\n- [Release notes](https://github.com/DefinitelyTyped/DefinitelyTyped/releases)\n- [Commits](https://github.com/DefinitelyTyped/DefinitelyTyped/commits/HEAD/types/chrome)\n\nUpdates `i18next` from 27.2.6 to 27.2.10\n- [Release notes](https://github.com/i18next/i18next/releases)\n- [Changelog](https://github.com/i18next/i18next/blob/master/CHANGELOG.md)\n- [Commits](https://github.com/i18next/i18next/compare/v27.2.6...v27.2.10)\n\nUpdates `i18next-cli` from 1.94.1 to 1.96.0\n- [Changelog](https://github.com/i18next/i18next-cli/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/i18next/i18next-cli/compare/v1.94.1...v1.96.0)\n\nUpdates `@tiptap/pm` from 3.35.0 to 3.35.1\n- [Release notes](https://github.com/ueberdosis/tiptap/releases)\n- [Changelog](https://github.com/ueberdosis/tiptap/blob/v3.35.1/packages/pm/CHANGELOG.md)\n- [Commits](https://github.com/ueberdosis/tiptap/commits/v3.35.1/packages/pm)\n\nUpdates `@tiptap/react` from 3.35.0 to 3.35.1\n- [Release notes](https://github.com/ueberdosis/tiptap/releases)\n- [Changelog](https://github.com/ueberdosis/tiptap/blob/v3.35.1/packages/react/CHANGELOG.md)\n- [Commits](https://github.com/ueberdosis/tiptap/commits/v3.35.1/packages/react)\n\nUpdates `@tiptap/starter-kit` from 3.35.0 to 3.35.1\n- [Release notes](https://github.com/ueberdosis/tiptap/releases)\n- [Changelog](https://github.com/ueberdosis/tiptap/blob/v3.35.1/packages/starter-kit/CHANGELOG.md)\n- [Commits](https://github.com/ueberdosis/tiptap/commits/v3.35.1/packages/starter-kit)\n\nUpdates `@storybook/addon-vitest` from 10.6.8 to 10.6.9\n- [Release notes](https://github.com/storybookjs/storybook/releases)\n- [Changelog](https://github.com/storybookjs/storybook/blob/next/CHANGELOG.md)\n- [Commits](https://github.com/storybookjs/storybook/commits/v10.6.9/code/addons/vitest)\n\nUpdates `@storybook/react` from 10.6.8 to 10.6.9\n- [Release notes](https://github.com/storybookjs/storybook/releases)\n- [Changelog](https://github.com/storybookjs/storybook/blob/next/CHANGELOG.md)\n- [Commits](https://github.com/storybookjs/storybook/commits/v10.6.9/code/renderers/react)\n\nUpdates `@storybook/react-vite` from 10.6.8 to 10.6.9\n- [Release notes](https://github.com/storybookjs/storybook/releases)\n- [Changelog](https://github.com/storybookjs/storybook/blob/next/CHANGELOG.md)\n- [Commits](https://github.com/storybookjs/storybook/commits/v10.6.9/code/frameworks/react-vite)\n\nUpdates `storybook` from 10.6.8 to 10.6.9\n- [Release notes](https://github.com/storybookjs/storybook/releases)\n- [Changelog](https://github.com/storybookjs/storybook/blob/next/CHANGELOG.md)\n- [Commits](https://github.com/storybookjs/storybook/commits/v10.6.9/code/core)\n\n---\nupdated-dependencies:\n- dependency-name: \"@axe-core/playwright\"\n  dependency-version: 4.14.1\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@commitlint/cli\"\n  dependency-version: 21.3.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n  dependency-group: javascript\n- dependency-name: \"@commitlint/config-conventional\"\n  dependency-version: 21.3.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n  dependency-group: javascript\n- dependency-name: \"@types/node\"\n  dependency-version: 26.6.11\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: eslint\n  dependency-version: 10.16.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n  dependency-group: javascript\n- dependency-name: eslint-plugin-storybook\n  dependency-version: 10.6.9\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: knip\n  dependency-version: 6.49.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n  dependency-group: javascript\n- dependency-name: lint-staged\n  dependency-version: 17.6.3\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@hookform/resolvers\"\n  dependency-version: 7.0.10\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@tanstack/react-virtual\"\n  dependency-version: 3.14.31\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@tauri-apps/api\"\n  dependency-version: 2.13.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: javascript\n- dependency-name: lucide-react\n  dependency-version: 1.84.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: javascript\n- dependency-name: \"@tanstack/router-vite-plugin\"\n  dependency-version: 1.167.50\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@tauri-apps/cli\"\n  dependency-version: 2.13.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n  dependency-group: javascript\n- dependency-name: \"@types/react\"\n  dependency-version: 19.3.3\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: vite\n  dependency-version: 8.4.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n  dependency-group: javascript\n- dependency-name: \"@wxt-dev/browser\"\n  dependency-version: 0.3.9\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@types/chrome\"\n  dependency-version: 0.3.9\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: i18next\n  dependency-version: 27.2.10\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: i18next-cli\n  dependency-version: 1.96.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n  dependency-group: javascript\n- dependency-name: \"@tiptap/pm\"\n  dependency-version: 3.35.1\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@tiptap/react\"\n  dependency-version: 3.35.1\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@tiptap/starter-kit\"\n  dependency-version: 3.35.1\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@storybook/addon-vitest\"\n  dependency-version: 10.6.9\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@storybook/react\"\n  dependency-version: 10.6.9\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: \"@storybook/react-vite\"\n  dependency-version: 10.6.9\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n- dependency-name: storybook\n  dependency-version: 10.6.9\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n  dependency-group: javascript\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\n\n* fix: read feed-rs 3.1 jiff timestamps in rss boards\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n---------\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Saeed Kolivand <saeedkolivand1997@gmail.com>\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-02T22:31:36+01:00",
+          "tree_id": "e6dbdcb6466e8e68c7860d9098ee88c48a015378",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/f485e94cf4557445a92dac939c7bce67e16b185f"
+        },
+        "date": 1796248549763,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1760956,
+            "range": "± 66428",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2288495,
+            "range": "± 86468",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 427106,
+            "range": "± 14144",
             "unit": "ns/iter"
           }
         ]
