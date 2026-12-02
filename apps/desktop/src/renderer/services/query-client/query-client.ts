@@ -171,7 +171,7 @@ export const keys = {
     watched: ['discovery', 'watched'] as const,
   },
   // Nearby companies (OSM/Overpass): one cached search per submitted request,
-  // one cached contact lookup per website.
+  // one cached contact lookup per website + company name + place.
   nearbyCompanies: {
     search: (lat: number, lon: number, radiusKm: number, category: string) =>
       ['nearbyCompanies', 'search', lat, lon, radiusKm, category] as const,
@@ -179,8 +179,8 @@ export const keys = {
   companyContacts: {
     all: ['companyContacts'] as const,
     list: ['companyContacts', 'list'] as const,
-    lookup: (website: string, place?: LookupPlace) =>
-      ['companyContacts', 'lookup', website, place ?? null] as const,
+    lookup: (website: string, companyName: string, place?: LookupPlace) =>
+      ['companyContacts', 'lookup', website, companyName, place ?? null] as const,
   },
   // Staged résumé pipeline. `runsForJob` is the per-posting history (≤3, the
   // backend's own retention) and `run` one run's detail — separate keys because

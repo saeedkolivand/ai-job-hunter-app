@@ -121,6 +121,23 @@ pub(crate) fn is_generic(local: &str) -> bool {
     GENERIC_INBOXES.contains(&local)
 }
 
+/// A match is an address only when it is a whole token: the neighbouring
+/// characters do not continue it (`anna@acme.de2`, `x_anna@acme.de`) and the
+/// local part has no leading/trailing dot or `..`.
+fn standalone(hay: &str, caps: &regex::Captures) -> Option<()> {
+    let (whole, local) = (caps.get(0)?, caps.get(1)?.as_str());
+    let before = hay[..whole.start()].chars().next_back();
+    let mut after = hay[whole.end()..].chars();
+    let continues = match after.next() {
+        Some('.') => after.next().is_some_and(char::is_alphanumeric),
+        Some(c) => c.is_alphanumeric() || matches!(c, '-' | '_'),
+        None => false,
+    };
+    let glued = before.is_some_and(|c| c.is_alphanumeric() || c == '_');
+    let bad_local = local.starts_with('.') || local.ends_with('.') || local.contains("..");
+    (!continues && !glued && !bad_local).then_some(())
+}
+
 /// Normalise + validate an address; `None` for image-like or off-domain ones.
 fn clean_email(raw: &str, site_domain: &str) -> Option<String> {
     let raw = raw
@@ -128,6 +145,7 @@ fn clean_email(raw: &str, site_domain: &str) -> Option<String> {
         .trim_start_matches("mailto:")
         .to_ascii_lowercase();
     let caps = EMAIL_RE.captures(&raw)?;
+    standalone(&raw, &caps)?;
     let (local, domain) = (&caps[1], &caps[2]);
     let tld = domain.rsplit('.').next().unwrap_or_default();
     if local.len() > 64 || NOT_TLDS.contains(&tld) || !related_domain(domain, site_domain) {
@@ -196,8 +214,9 @@ pub(crate) fn extract_page(page_url: &str, html: &str, site_domain: &str) -> Ext
         .chain(obfuscation::cloudflare_emails(&doc))
         .chain(
             EMAIL_RE
-                .find_iter(&deobfuscated)
-                .map(|m| m.as_str().to_string()),
+                .captures_iter(&deobfuscated)
+                .filter(|c| standalone(&deobfuscated, c).is_some())
+                .map(|c| c[0].to_string()),
         )
         .chain(obfuscation::spelled_out_emails(&text));
     for raw in candidates {

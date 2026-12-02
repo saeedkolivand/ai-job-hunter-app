@@ -976,7 +976,7 @@
         "placeholder": "Paste your Hunter.io API key…",
         "connected": "Hunter.io API key stored securely",
         "removeConfirmTitle": "Remove Hunter.io API key?",
-        "removeConfirmDesc": "This deletes the saved Hunter.io API key. Contact lookups will use only the company website until you add it again.",
+        "removeConfirmDesc": "This deletes the saved Hunter.io API key. Contact lookups will skip Hunter until you add it again; the company website, company registers and Wikidata are still searched.",
         "helper": "Optional. Finds HR and leadership emails for a company's domain. Free tier: 25 searches/month."
       },
       "companiesHouseKey": {

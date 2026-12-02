@@ -55,9 +55,13 @@ pub(crate) fn merge(all: Vec<LookupContact>) -> Vec<LookupContact> {
         let first = &mut out[i];
         first.name = first.name.take().or(c.name);
         first.role = first.role.take().or(c.role);
+        // A verification status describes one address: take it only for that address.
+        let same_address = first.email.is_none() || first.email == c.email;
         first.email = first.email.take().or(c.email);
         first.confidence = first.confidence.or(c.confidence);
-        first.verification = first.verification.take().or(c.verification);
+        if same_address {
+            first.verification = first.verification.take().or(c.verification);
+        }
         if is_person(first) {
             first.kind = ContactKind::Person;
         }

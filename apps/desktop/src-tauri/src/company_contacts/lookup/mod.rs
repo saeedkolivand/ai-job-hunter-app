@@ -104,11 +104,27 @@ fn with_sources(mut r: LookupResult, found: sources::Found) -> LookupResult {
     r
 }
 
+/// A bare domain (no path/query): the only case Wikidata is asked about.
+fn is_root_site(u: &Url) -> bool {
+    matches!(u.path(), "" | "/") && u.query().is_none()
+}
+
+/// Cache key: everything that changes what `run` returns.
+fn cache_key(start: &Url, company_name: &str, place: &Place) -> String {
+    format!(
+        "{}|{}|{}|{}",
+        domain::registrable(&links::host_key(start)),
+        place.key(),
+        sources::normalize_name(company_name),
+        is_root_site(start)
+    )
+}
+
 async fn run(start: Url, company_name: String, place: Place) -> LookupResult {
     let host = links::host_key(&start);
     let deadline = Instant::now() + CRAWL_BUDGET;
     let hunter_domain = domain::registrable(&host);
-    let root_site = matches!(start.path(), "" | "/") && start.query().is_none();
+    let root_site = is_root_site(&start);
     let (crawled, hunter, found) = tokio::join!(
         crawl::crawl(&start, deadline),
         hunter_stage(&hunter_domain),
@@ -160,12 +176,7 @@ pub async fn lookup(website: &str, company_name: &str, place: &Place) -> LookupR
     let Ok(start) = Url::parse(website) else {
         return assemble("", Vec::new(), vec!["Invalid website URL".into()], None);
     };
-    let key = format!(
-        "{}|{}|{}",
-        domain::registrable(&links::host_key(&start)),
-        place.key(),
-        sources::normalize_name(company_name)
-    );
+    let key = cache_key(&start, company_name, place);
     cache::LOOKUPS
         .get_or_run(&key, cacheable, || {
             run(start, company_name.to_string(), place.clone())

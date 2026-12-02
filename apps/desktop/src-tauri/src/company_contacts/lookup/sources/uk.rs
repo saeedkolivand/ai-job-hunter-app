@@ -43,6 +43,7 @@ struct Address {
 struct Officers {
     #[serde(default)]
     items: Vec<Officer>,
+    total_results: Option<usize>,
 }
 
 #[derive(Deserialize)]
@@ -131,6 +132,22 @@ fn people(officers: Officers, number: &str) -> Vec<LookupContact> {
         .collect()
 }
 
+/// One page (the API maximum) is all we read: when more officers exist than it
+/// held and none of the returned ones is active, resigned ones may have crowded
+/// the active ones out, so say so rather than report "no officers".
+fn officers_found(officers: Officers, number: &str) -> Found {
+    let truncated = officers
+        .total_results
+        .is_some_and(|t| t > officers.items.len());
+    let contacts = people(officers, number);
+    let warnings = if contacts.is_empty() && truncated {
+        vec![format!("{LABEL}: officer list incomplete")]
+    } else {
+        Vec::new()
+    };
+    Found { contacts, warnings }
+}
+
 pub(super) async fn lookup(name: &str, place: &Place) -> Found {
     let key = match crate::credentials::read_credential(&format!("ai:{COMPANIES_HOUSE_KEY}")) {
         Ok(Some(k)) => k,
@@ -158,12 +175,9 @@ pub(super) async fn lookup(name: &str, place: &Place) -> Found {
         return Found::warn(AMBIGUOUS);
     };
     let officers =
-        get(format!("{API}/company/{number}/officers")).query(&[("items_per_page", "20")]);
+        get(format!("{API}/company/{number}/officers")).query(&[("items_per_page", "100")]);
     match fetch_json::<Officers>(officers).await {
-        Ok(o) => Found {
-            contacts: people(o, &number),
-            warnings: Vec::new(),
-        },
+        Ok(o) => officers_found(o, &number),
         Err(e) => Found::warn(status_warning(&e)),
     }
 }

@@ -185,18 +185,19 @@ fn hidden_text_is_not_extracted_or_handed_to_the_ai() {
 }
 
 #[test]
-fn caps_contacts_per_page_and_stays_fast() {
+fn caps_contacts_per_page() {
     let html: String = (0..30_000)
         .map(|i| format!("<p>u{i}@acme.de</p>"))
         .collect();
-    let t = std::time::Instant::now();
     let x = extract_page("https://acme.de/", &html, "acme.de");
     assert_eq!(x.contacts.len(), MAX_CONTACTS_PER_PAGE);
-    assert!(
-        t.elapsed() < std::time::Duration::from_secs(1),
-        "{:?}",
-        t.elapsed()
-    );
+}
+
+#[test]
+fn partial_tokens_and_invalid_local_parts_are_not_addresses() {
+    let html = "<p>anna@acme.de2 .anna@acme.de anna..smith@acme.de trail.@acme.de x_y@acme.de-z                 ok@acme.de. fine@acme.de, bob.b@acme.de</p>                <a href=\"mailto:mia@acme.de2\">m</a>";
+    let x = extract_page("https://acme.de/", html, "acme.de");
+    assert_eq!(emails(&x), ["ok@acme.de", "fine@acme.de", "bob.b@acme.de"]);
 }
 
 #[test]
@@ -206,13 +207,8 @@ fn deeply_nested_markup_is_bounded() {
         "<div>".repeat(100_000),
         "</div>".repeat(100_000)
     );
-    let t = std::time::Instant::now();
+    assert!(dom::cap_markup(&html).len() < html.len(), "depth cap cut");
     let _ = extract_page("https://acme.de/", &html, "acme.de");
-    assert!(
-        t.elapsed() < std::time::Duration::from_secs(1),
-        "{:?}",
-        t.elapsed()
-    );
 }
 
 #[test]

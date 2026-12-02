@@ -35,7 +35,11 @@ fn picks_the_one_unit_with_equal_name_and_postcode() {
         search("EQUINOR", Some("4035")).as_deref(),
         Some("923609016")
     );
-    assert_eq!(search("Equinor", None).as_deref(), Some("923609016"));
+    assert_eq!(
+        search("Equinor", None),
+        None,
+        "a name alone is not a confirmed match"
+    );
 }
 
 #[test]

@@ -103,11 +103,60 @@ fn status_policy() {
 
 #[test]
 fn huge_rule_files_stay_cheap() {
-    let rules = "Disallow: /*a*a*a*a*a*a*a*a*b\n".repeat(50_000);
+    let rules = "Disallow: /*a*a*a*a*a*a*a*a*b\n".repeat(MAX_RULES);
     let t = std::time::Instant::now();
     assert!(robots_allows(
         &star(&rules),
         &format!("/{}", "a".repeat(2000))
     ));
     assert!(t.elapsed() < std::time::Duration::from_secs(1));
+}
+
+#[test]
+fn unicode_rules_and_percent_encoded_paths_agree() {
+    assert!(!robots_allows(
+        &star("Disallow: /über-uns"),
+        "/%C3%BCber-uns"
+    ));
+    assert!(!robots_allows(
+        &star("Disallow: /%C3%BCber-uns"),
+        "/über-uns"
+    ));
+    assert!(!robots_allows(
+        &star("Disallow: /%c3%bcber"),
+        "/%C3%BCber/x"
+    ));
+    assert!(!robots_allows(&star("Disallow: /%61dmin"), "/admin"));
+    assert!(
+        robots_allows(&star("Disallow: /a%2Fb"), "/a/b"),
+        "%2F is not a slash"
+    );
+    assert!(!robots_allows(&star("Disallow: /a%2Fb"), "/a%2fb"));
+}
+
+#[test]
+fn an_incomplete_parse_is_never_permission() {
+    let other = "User-agent: bot
+Disallow: /x
+"
+    .repeat(MAX_RULES);
+    let robots = format!(
+        "{other}User-agent: *
+Disallow: /
+"
+    );
+    assert!(!robots_allows(&robots, "/impressum"));
+    let long = format!("Disallow: /{}", "a".repeat(MAX_PATTERN + 1));
+    assert!(!robots_allows(&star(&long), "/impressum"), "over-long rule");
+    let other_group = format!(
+        "User-agent: bot
+{long}
+User-agent: *
+Disallow: /x
+"
+    );
+    assert!(
+        robots_allows(&other_group, "/impressum"),
+        "another agent's long rule is irrelevant"
+    );
 }

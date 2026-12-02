@@ -6,7 +6,7 @@
 //! pinned to the validated IPs); redirects are followed here hop by hop so each
 //! hop is re-validated AND port-checked. Only ports 80/443/8080/8443 are
 //! fetched. Bodies are capped, non-HTML is skipped, `robots.txt` (`User-agent: *`
-//! group, per host, re-checked for the final URL of a redirect) is honoured,
+//! group, per host, checked for every redirect hop before it is fetched) is honoured,
 //! nothing is retried and the whole crawl stops at a deadline.
 
 use std::collections::HashMap;
@@ -47,35 +47,83 @@ pub(crate) fn accept_content_type(ct: Option<&str>) -> bool {
     ct.is_none_or(|c| c.to_ascii_lowercase().contains("html"))
 }
 
+enum Hop {
+    Done(reqwest::Response),
+    Next(Url),
+}
+
+/// One validated (port + SSRF) GET; a redirect with a usable `Location` is
+/// returned as the next URL instead of being fetched.
+async fn hop(cur: &Url) -> AppResult<Hop> {
+    if !port_allowed(cur) {
+        return Err(AppError::Validation("port not allowed".into()));
+    }
+    let res = get_guarded(cur.as_str()).await?;
+    if !res.status().is_redirection() {
+        return Ok(Hop::Done(res));
+    }
+    let next = res
+        .headers()
+        .get(reqwest::header::LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|loc| cur.join(loc).ok());
+    Ok(next.map_or(Hop::Done(res), Hop::Next))
+}
+
 /// GET following up to `MAX_HOPS` redirects, validating (SSRF + port) each hop.
+/// For robots.txt, which has no crawl policy of its own.
 async fn get_hops(url: &Url) -> AppResult<reqwest::Response> {
     let mut cur = url.clone();
     for _ in 0..=MAX_HOPS {
-        if !port_allowed(&cur) {
-            return Err(AppError::Validation("port not allowed".into()));
-        }
-        let res = get_guarded(cur.as_str()).await?;
-        if !res.status().is_redirection() {
-            return Ok(res);
-        }
-        let next = res
-            .headers()
-            .get(reqwest::header::LOCATION)
-            .and_then(|v| v.to_str().ok())
-            .and_then(|loc| cur.join(loc).ok());
-        match next {
-            Some(n) => cur = n,
-            None => return Ok(res),
+        match hop(&cur).await? {
+            Hop::Done(res) => return Ok(res),
+            Hop::Next(n) => cur = n,
         }
     }
     Err(AppError::Network("too many redirects".into()))
 }
 
-/// GET one HTML page within `timeout`. `Err` is a short, URL-free reason.
-async fn fetch_html(url: &Url, timeout: Duration) -> AppResult<(Url, String)> {
+/// A redirect target is fetched only when it stays on `start`'s site and its
+/// robots.txt allows its path + query: checked BEFORE the GET is sent.
+async fn gate_redirect(
+    next: &Url,
+    start: &Url,
+    robots: &mut Robots,
+    timeout: Duration,
+) -> AppResult<()> {
+    if !same_site(next, start) {
+        return Err(AppError::Validation("redirected off-site".into()));
+    }
+    match robots.check(next, timeout).await {
+        Verdict::Allowed => Ok(()),
+        _ => Err(AppError::Validation(
+            "robots.txt disallows the redirect target".into(),
+        )),
+    }
+}
+
+/// GET one HTML page within `timeout`, gating every redirect hop. `Err` is a
+/// short, URL-free reason.
+async fn fetch_html(
+    url: &Url,
+    start: &Url,
+    robots: &mut Robots,
+    timeout: Duration,
+) -> AppResult<(Url, String)> {
     let fut = async {
-        let resp = get_hops(url).await?;
-        let final_url = resp.url().clone();
+        let mut cur = url.clone();
+        let mut hops = 0;
+        let resp = loop {
+            match hop(&cur).await? {
+                Hop::Done(res) => break res,
+                Hop::Next(n) if hops < MAX_HOPS => {
+                    gate_redirect(&n, start, robots, timeout).await?;
+                    (cur, hops) = (n, hops + 1);
+                }
+                Hop::Next(_) => return Err(AppError::Network("too many redirects".into())),
+            }
+        };
+        let final_url = cur;
         if !resp.status().is_success() {
             return Err(AppError::Network(format!(
                 "HTTP {}",
@@ -154,8 +202,8 @@ enum Skip {
     Msg(String),
 }
 
-/// Fetch one page of `start`'s site: ports, deadline, robots (before AND after
-/// a redirect) and same-site are all enforced. `what` names the page in warnings.
+/// Fetch one page of `start`'s site: ports, deadline, robots (for the URL and
+/// every redirect hop, before it is requested) and same-site are all enforced. `what` names the page in warnings.
 async fn visit(
     url: &Url,
     start: &Url,
@@ -186,23 +234,9 @@ async fn visit(
     if budget().is_zero() {
         return Err(Skip::Budget);
     }
-    let (final_url, html) = fetch_html(url, budget())
+    let (final_url, html) = fetch_html(url, start, robots, budget())
         .await
         .map_err(|e| Skip::Msg(format!("{what}: {e}")))?;
-    if !same_site(&final_url, start) {
-        return Err(Skip::Msg(format!("{what} redirected off-site; skipped")));
-    }
-    if final_url.origin() != url.origin() || final_url.path() != url.path() {
-        // The redirect target has its own robots.txt (possibly another host).
-        match robots.check(&final_url, budget()).await {
-            Verdict::Allowed => {}
-            _ => {
-                return Err(Skip::Msg(format!(
-                    "robots.txt disallows the redirect target of {what}"
-                )))
-            }
-        }
-    }
     Ok(Page {
         url: final_url,
         html,

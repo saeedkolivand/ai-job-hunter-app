@@ -238,6 +238,18 @@ async fn past_deadline_before_the_call_yields_a_timeout_not_a_call() {
     assert_eq!(calls.get(), 0);
 }
 
+#[test]
+fn cli_agent_active_provider_never_gets_page_text() {
+    for id in ["claude-code", "codex", "qwen-code"] {
+        assert_eq!(choose(&cfg(Some(id), None), None), Pick::None, "{id}");
+    }
+    // Local Ollama still wins over a CLI-agent active provider.
+    assert!(matches!(
+        choose(&cfg(Some("codex"), Some("qwen3:8b")), Some("qwen3:8b")),
+        Pick::Local { .. }
+    ));
+}
+
 #[tokio::test(start_paused = true)]
 async fn cache_hits_within_ttl_expires_after_and_is_bounded() {
     let key = ("acme.de".to_string(), "acme".to_string());

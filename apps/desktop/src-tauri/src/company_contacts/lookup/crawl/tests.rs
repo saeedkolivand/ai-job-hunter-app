@@ -52,6 +52,14 @@ async fn ssrf_targets_are_refused_without_visiting_anything() {
         "http://[::1]/",
         "http://169.254.169.254/",
     ] {
+        let ip: std::net::IpAddr = u(target)
+            .host_str()
+            .unwrap()
+            .trim_matches(['[', ']'])
+            .parse()
+            .unwrap();
+        // The guard runs inside `get_guarded`, before any request is sent.
+        assert!(!crate::net::ssrf::is_safe_ip(ip), "{target}");
         let out = crawl(&u(target), far()).await;
         assert!(out.pages.is_empty(), "{target}");
         assert_eq!(out.warnings.len(), 1, "{target}");
@@ -70,4 +78,30 @@ async fn expired_deadline_reports_the_time_budget() {
     let out = crawl(&u("https://acme.de/"), Instant::now()).await;
     assert!(out.pages.is_empty());
     assert_eq!(out.warnings, ["Time budget reached; checked 0 pages"]);
+}
+
+#[tokio::test]
+async fn redirect_targets_are_gated_by_site_and_robots_before_any_request() {
+    let start = u("https://acme.de/");
+    let mut robots = Robots::default();
+    robots.0.insert(
+        start.origin().ascii_serialization(),
+        Some(
+            "User-agent: *
+Disallow: /private
+Disallow: /*?secret"
+                .into(),
+        ),
+    );
+    let t = Duration::from_secs(5);
+    let ok = gate_redirect(&u("https://acme.de/kontakt"), &start, &mut robots, t).await;
+    assert!(ok.is_ok());
+    for blocked in [
+        "https://acme.de/private",
+        "https://acme.de/kontakt?secret=1",
+        "https://evil.com/kontakt",
+    ] {
+        let r = gate_redirect(&u(blocked), &start, &mut robots, t).await;
+        assert!(r.is_err(), "{blocked}");
+    }
 }

@@ -150,3 +150,21 @@ async fn ssrf_target_comes_back_with_warnings_not_an_error() {
     let r = lookup("http://127.0.0.1/", "Acme", &Place::default()).await;
     assert!(r.contacts.is_empty() && !r.warnings.is_empty());
 }
+
+#[test]
+fn cache_key_separates_root_vs_deep_links_and_cities() {
+    let (root, deep) = (
+        Url::parse("https://acme.de/").unwrap(),
+        Url::parse("https://acme.de/team").unwrap(),
+    );
+    let berlin = Place::parse(Some("DE"), None, Some("Berlin"));
+    let bonn = Place::parse(Some("DE"), None, Some("Bonn"));
+    assert_ne!(
+        cache_key(&root, "Acme", &berlin),
+        cache_key(&deep, "Acme", &berlin)
+    );
+    assert_ne!(
+        cache_key(&root, "Acme", &berlin),
+        cache_key(&root, "Acme", &bonn)
+    );
+}

@@ -82,6 +82,11 @@ fn end_tags_the_parser_ignores_never_defeat_the_depth_cap() {
         "<span><b></span>x",
         "<div><noscript></div></noscript>",
         "<svg><![CDATA[</svg>]]><g>",
+        // foreign content: no raw-text / plaintext / flat shortcuts
+        "<svg><title><div>",
+        "<svg><plaintext><g>",
+        "<svg><option>",
+        "<math><style><mrow>",
     ];
     for pat in patterns {
         let html = pat.repeat(20_000 / pat.matches('<').count().max(1));
@@ -127,4 +132,22 @@ fn many_text_nodes_finish_quickly() {
     let out = text(&html);
     assert!(out.starts_with("word word"));
     assert!(t.elapsed() < Duration::from_secs(1), "{:?}", t.elapsed());
+}
+
+#[test]
+fn inline_elements_join_text_and_blocks_separate_it() {
+    assert_eq!(
+        text("<p><span>jane.</span><span>doe@acme.de</span></p>"),
+        "jane.doe@acme.de"
+    );
+    assert_eq!(text("<p>a <b>b</b>c</p><p>d</p>"), "a bc d");
+    assert_eq!(text("x<br>y<div>z</div>w"), "x y z w");
+    assert_eq!(text("<table><tr><td>a</td><td>b</td></tr></table>"), "a b");
+}
+
+#[test]
+fn inline_svg_icons_are_not_truncated() {
+    let icon = r##"<svg viewBox="0 0 8 8"><g><path d="M0"/><circle r="1" /><use href="#a"></use></g></svg>"##;
+    let html = format!("<body>{}</body>", icon.repeat(2_000));
+    assert_eq!(cap_markup(&html), html);
 }

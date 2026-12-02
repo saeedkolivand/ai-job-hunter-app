@@ -1,7 +1,7 @@
 //! Which same-site links of a page are worth visiting for contacts: ranked by
 //! whole path tokens / anchor-text tokens (never substrings), deduplicated.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 use reqwest::Url;
 use scraper::Selector;
@@ -100,7 +100,9 @@ pub(crate) fn pick_links(base: &Url, html: &str) -> Vec<Url> {
         .next()
         .and_then(|b| base.join(b.value().attr("href")?.trim()).ok())
         .unwrap_or_else(|| base.clone());
-    let mut seen: HashSet<String> = HashSet::from([page_key(base)]);
+    let base_key = page_key(base);
+    // page key -> index in `ranked`; the best (lowest) rank per page wins.
+    let mut at: HashMap<String, usize> = HashMap::new();
     let mut ranked: Vec<(usize, usize, Url)> = Vec::new();
     for (idx, a) in doc.select(&sel).take(MAX_ANCHORS).enumerate() {
         let Some(href) = a.value().attr("href").map(str::trim) else {
@@ -128,8 +130,17 @@ pub(crate) fn pick_links(base: &Url, html: &str) -> Vec<Url> {
         let Some(rank) = link_rank(url.path(), &text) else {
             continue;
         };
-        if seen.insert(page_key(&url)) {
-            ranked.push((rank, idx, url));
+        let key = page_key(&url);
+        if key == base_key {
+            continue;
+        }
+        match at.get(&key) {
+            Some(&i) if rank < ranked[i].0 => ranked[i] = (rank, idx, url),
+            Some(_) => {}
+            None => {
+                at.insert(key, ranked.len());
+                ranked.push((rank, idx, url));
+            }
         }
     }
     ranked.sort_by_key(|(rank, idx, _)| (*rank, *idx));

@@ -46,9 +46,10 @@ fn place_matching_is_conservative() {
     assert!(!known.matches(Some("SW1"), Some("Leeds")));
     assert!(!known.matches(None, None));
     assert!(
-        Place::default().matches(None, None),
-        "nothing known, nothing to contradict"
+        !Place::default().matches(None, None),
+        "a name alone does not confirm a register match"
     );
+    assert!(!Place::default().matches(Some("EC1A1BB"), Some("London")));
 }
 
 #[tokio::test(start_paused = true)]

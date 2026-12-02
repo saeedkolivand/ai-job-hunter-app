@@ -161,8 +161,9 @@ export function Desktop() {
         the <b>French company register: API Recherche d'entreprises</b> or the{' '}
         <b>Norwegian company register: Brønnøysund</b>, the website's domain to <b>Wikidata</b>, and
         — only with your own Companies House key — the company name to <b>UK Companies House</b>.
-        Saved contacts stay on this device and travel only to your own sync server if you enabled
-        sync.
+        The Norwegian and UK registers then also receive the organisation or company number they
+        returned, to list its officers. Saved contacts stay on this device and travel only to your
+        own sync server if you enabled sync.
       </div>
     </>
   );

@@ -64,6 +64,22 @@ fn verification_fills_from_a_later_source() {
 }
 
 #[test]
+fn verification_of_a_different_address_is_not_copied() {
+    let mut hunter = c(
+        ContactKind::Person,
+        Some("eva berg"),
+        Some("e.berg@acme.de"),
+    );
+    hunter.verification = Some("valid".into());
+    let merged = merge(vec![
+        c(ContactKind::Person, Some("Eva Berg"), Some("eva@acme.de")),
+        hunter,
+    ]);
+    assert_eq!(merged[0].email.as_deref(), Some("eva@acme.de"));
+    assert_eq!(merged[0].verification, None);
+}
+
+#[test]
 fn merged_list_is_capped() {
     let many = (0..MAX_CONTACTS + 50)
         .map(|i| c(ContactKind::Inbox, None, Some(&format!("u{i}@acme.de"))))

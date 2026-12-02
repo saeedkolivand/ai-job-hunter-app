@@ -8,6 +8,8 @@ use crate::company_contacts::lookup::{ContactKind, ContactSource, LookupContact}
 
 const MAX_PEOPLE: usize = 15;
 const FIELD_CAP: usize = 80;
+/// Chars either side of a name occurrence in which the page must state the role.
+const ROLE_WINDOW: usize = 150;
 
 /// Single-token role keywords -> canonical label.
 const HIRING_WORDS: &[(&str, &str)] = &[
@@ -142,7 +144,12 @@ pub(super) fn validate(raw: &Value, pages: &[(&str, String)], domain: &str) -> V
         let Some(label) = canonical_role(&role) else {
             continue;
         };
-        if !plausible_name(&name) || !contains_words(text, &nname) || !seen.insert(nname) {
+        // The page itself must tie this person to the role, not just mention both.
+        if !plausible_name(&name)
+            || !contains_words(text, &nname)
+            || !role_near_name(text, &nname, &nrole, label)
+            || !seen.insert(nname.clone())
+        {
             continue;
         }
         // Model free text survives only when the page itself says it.
@@ -154,7 +161,8 @@ pub(super) fn validate(raw: &Value, pages: &[(&str, String)], domain: &str) -> V
         let email = p
             .email
             .as_deref()
-            .and_then(|e| clean_email(e, text, domain));
+            .and_then(|e| clean_email(e, text, domain))
+            .filter(|e| email_fits_person(e, &nname));
         out.push(LookupContact {
             kind: ContactKind::Person,
             name: Some(name),
@@ -167,6 +175,74 @@ pub(super) fn validate(raw: &Value, pages: &[(&str, String)], domain: &str) -> V
         });
     }
     out
+}
+
+/// Does the page state `nrole` (or any synonym of canonical `label`) within
+/// `ROLE_WINDOW` chars of an occurrence of the person's name (all normalised)?
+fn role_near_name(text: &str, nname: &str, nrole: &str, label: &str) -> bool {
+    let terms = || {
+        HIRING_WORDS
+            .iter()
+            .chain(HIRING_PHRASES)
+            .filter(|(_, l)| *l == label)
+            .map(|(k, _)| *k)
+    };
+    text.match_indices(nname).any(|(i, m)| {
+        let before = text[..i].chars().next_back();
+        let after = text[i + m.len()..].chars().next();
+        if before.is_some_and(char::is_alphanumeric) || after.is_some_and(char::is_alphanumeric) {
+            return false;
+        }
+        let from = text[..i]
+            .char_indices()
+            .rev()
+            .nth(ROLE_WINDOW - 1)
+            .map_or(0, |(b, _)| b);
+        let to = text[i + m.len()..]
+            .char_indices()
+            .nth(ROLE_WINDOW)
+            .map_or(text.len(), |(b, _)| i + m.len() + b);
+        let win = &text[from..to];
+        contains_words(win, nrole)
+            || terms().any(|t| {
+                if HIRING_PHRASES.iter().any(|(p, _)| *p == t) {
+                    win.contains(t)
+                } else {
+                    contains_words(win, t)
+                }
+            })
+    })
+}
+
+/// Lowercase ASCII-alphanumeric fold (umlauts transliterated) for local-part matching.
+fn fold(s: &str) -> String {
+    s.to_lowercase()
+        .replace('ä', "ae")
+        .replace('ö', "oe")
+        .replace('ü', "ue")
+        .replace('ß', "ss")
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .collect()
+}
+
+/// The address's local part must look like THIS person's: a name token (3+ chars)
+/// inside it, or first-initial + surname (`mmustermann`, `m.mustermann`).
+fn email_fits_person(email: &str, nname: &str) -> bool {
+    let local = fold(email.split('@').next().unwrap_or_default());
+    let tokens: Vec<String> = nname
+        .split(|c: char| !c.is_alphanumeric())
+        .map(fold)
+        .filter(|t| !t.is_empty())
+        .collect();
+    let initials = match (tokens.first(), tokens.last()) {
+        (Some(f), Some(l)) if tokens.len() > 1 => Some(format!("{}{l}", &f[..1])),
+        _ => None,
+    };
+    tokens
+        .iter()
+        .any(|t| t.len() >= 3 && local.contains(t.as_str()))
+        || initials.is_some_and(|i| local == i)
 }
 
 /// An email survives only if it literally appears in the cited page (with token

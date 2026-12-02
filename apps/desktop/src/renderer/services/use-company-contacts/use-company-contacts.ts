@@ -7,8 +7,8 @@ import { useAppClient } from '@/providers/AppClientProvider';
 import { keys } from '../query-client';
 
 /**
- * On-demand contact lookup for one company website. Keyed by website so the
- * result survives navigation; `enabled` is flipped by the "Find contacts" click.
+ * On-demand contact lookup for one company website. Keyed by website, company name and place so the
+ * result survives navigation (the register sources depend on all three); `enabled` is flipped by the "Find contacts" click.
  * `staleTime: Infinity` + `retry: false`: a lookup crawls a third-party site and
  * may spend a Hunter credit, so it never re-runs on its own.
  */
@@ -20,7 +20,7 @@ export const useCompanyContactsLookup = (
 ) => {
   const api = useAppClient();
   return useQuery({
-    queryKey: keys.companyContacts.lookup(website, place),
+    queryKey: keys.companyContacts.lookup(website, companyName, place),
     queryFn: () => api.companyContacts.lookup(website, companyName, place),
     enabled: enabled && website.length > 0,
     staleTime: Infinity,

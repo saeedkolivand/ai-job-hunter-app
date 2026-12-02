@@ -976,7 +976,7 @@
         "placeholder": "Hunter.io-API-Schlüssel einfügen…",
         "connected": "Hunter.io-API-Schlüssel sicher gespeichert",
         "removeConfirmTitle": "Hunter.io-API-Schlüssel entfernen?",
-        "removeConfirmDesc": "Dadurch wird der gespeicherte Hunter.io-API-Schlüssel gelöscht. Die Kontaktsuche nutzt nur noch die Firmenwebsite, bis Sie ihn erneut hinzufügen.",
+        "removeConfirmDesc": "Dadurch wird der gespeicherte Hunter.io-API-Schlüssel gelöscht. Die Kontaktsuche überspringt Hunter, bis Sie ihn erneut hinzufügen; Firmenwebsite, Unternehmensregister und Wikidata werden weiterhin durchsucht.",
         "helper": "Optional. Findet HR- und Führungs-E-Mails für die Domain einer Firma. Kostenlose Stufe: 25 Suchen/Monat."
       },
       "companiesHouseKey": {

@@ -124,3 +124,10 @@ fn thirty_thousand_anchors_finish_quickly() {
     assert_eq!(got.len(), MAX_PAGES - 1);
     assert!(t.elapsed() < Duration::from_secs(1), "{:?}", t.elapsed());
 }
+
+#[test]
+fn a_page_linked_twice_keeps_its_best_rank() {
+    let html =
+        r#"<a href="/p/1">Our Team</a><a href="/kontakt">Kontakt</a><a href="/p/1">Impressum</a>"#;
+    assert_eq!(paths("https://acme.de/", html), ["/p/1", "/kontakt"]);
+}

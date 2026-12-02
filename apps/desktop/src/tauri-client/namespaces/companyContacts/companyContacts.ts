@@ -8,13 +8,18 @@ import type {
 } from '@ajh/shared';
 
 export const companyContacts: CompanyContactsContract = {
-  lookup: (website, companyName, place) =>
+  // Inline optional type: the agent-catalogue generator reads each key's optionality off it.
+  lookup: (
+    website,
+    companyName,
+    { countryCode, postcode, city }: { countryCode?: string; postcode?: string; city?: string } = {}
+  ) =>
     invoke<LookupResult>('company_contacts_lookup', {
       website,
       companyName,
-      countryCode: place?.countryCode,
-      postcode: place?.postcode,
-      city: place?.city,
+      countryCode,
+      postcode,
+      city,
     }),
   save: (company, contact) =>
     invoke<SavedCompanyContact>('company_contacts_save', { company, contact }),

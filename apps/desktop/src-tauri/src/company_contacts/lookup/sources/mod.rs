@@ -66,17 +66,18 @@ impl Place {
         }
     }
 
-    /// Cache-key fragment: the registers depend on these.
+    /// Cache-key fragment: the registers depend on all three.
     pub(crate) fn key(&self) -> String {
         format!(
-            "{}|{}",
+            "{}|{}|{}",
             self.country.as_deref().unwrap_or(""),
-            self.postcode.as_deref().unwrap_or("")
+            self.postcode.as_deref().unwrap_or(""),
+            self.city.as_deref().unwrap_or("").to_lowercase()
         )
     }
 
     /// Whether a candidate's postcode/city agrees with ours. With neither known
-    /// there is nothing to contradict, so it matches.
+    /// nothing confirms the match, so it does not (a name alone is not enough).
     pub(crate) fn matches(&self, postcode: Option<&str>, city: Option<&str>) -> bool {
         let pc = |s: &str| {
             s.split_whitespace()
@@ -84,9 +85,6 @@ impl Place {
                 .to_ascii_uppercase()
         };
         let ci = |s: &str| s.trim().to_lowercase();
-        if self.postcode.is_none() && self.city.is_none() {
-            return true;
-        }
         let post = matches!((&self.postcode, postcode), (Some(a), Some(b)) if pc(a) == pc(b));
         let town = matches!((&self.city, city), (Some(a), Some(b)) if ci(a) == ci(b));
         post || town

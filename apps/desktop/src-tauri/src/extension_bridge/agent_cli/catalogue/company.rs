@@ -30,9 +30,9 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         args: &[
             CatalogueArg { name: "website", required: true, fields: None },
             CatalogueArg { name: "companyName", required: true, fields: None },
-            CatalogueArg { name: "countryCode", required: true, fields: None },
-            CatalogueArg { name: "postcode", required: true, fields: None },
-            CatalogueArg { name: "city", required: true, fields: None },
+            CatalogueArg { name: "countryCode", required: false, fields: None },
+            CatalogueArg { name: "postcode", required: false, fields: None },
+            CatalogueArg { name: "city", required: false, fields: None },
         ],
     },
     CatalogueEntry {

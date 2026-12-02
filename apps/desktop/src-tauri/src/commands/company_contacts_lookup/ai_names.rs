@@ -12,7 +12,8 @@
 //!
 //! Provider choice is backend-owned (ADR-0012): the local Ollama model when one
 //! is configured and reachable (page text then never leaves the machine), else
-//! the user's active provider. No provider configured -> no contacts + a warning.
+//! the user's active provider unless that is a CLI agent (tools -> injection risk).
+//! No usable provider -> no contacts + a warning.
 //! Neither the page text nor the model output is ever logged.
 
 use std::collections::HashMap;
@@ -25,6 +26,7 @@ use tauri::{AppHandle, Manager};
 use tokio::time::{timeout_at, Instant};
 
 use crate::ai_config::{ActiveAiConfig, AiConfigStore, StageOverride};
+use crate::commands::ai_provider::ProviderId;
 use crate::company_contacts::lookup::{LookupContact, PageText};
 use crate::error::{AppError, AppResult};
 use crate::observability::sanitize_reason;
@@ -101,6 +103,9 @@ pub(super) fn choose(cfg: &ActiveAiConfig, reachable: Option<&str>) -> Pick {
         }
     }
     match cfg.active_provider.as_deref().map(str::trim) {
+        // CLI agents keep file/command tools even one-shot: page text (untrusted)
+        // could steer them (LLM01/LLM06), so they never see it.
+        Some(p) if ProviderId::parse(p).is_ok_and(|id| id.is_cli_agent()) => Pick::None,
         Some(p) if !p.is_empty() => Pick::Active,
         _ => Pick::None,
     }
@@ -173,7 +178,8 @@ type CacheKey = (String, String);
 type Cache = HashMap<CacheKey, (Instant, Vec<LookupContact>)>;
 
 /// AI names per (registrable domain, company name), so a repeat lookup inside the
-/// TTL never calls the provider again. Only successful, non-empty results go in.
+/// TTL never calls the provider again. Successful results go in (empty included,
+/// so "no names here" is not re-bought); warned results never do.
 static NAMES: LazyLock<Mutex<Cache>> = LazyLock::new(Mutex::default);
 
 fn cache_get(c: &Cache, key: &CacheKey, now: Instant) -> Option<Vec<LookupContact>> {
@@ -199,8 +205,11 @@ pub(crate) async fn extract_names(
     company_name: &str,
     deadline: Instant,
 ) -> (Vec<LookupContact>, Vec<String>) {
-    if Instant::now() >= deadline || capped(pages).is_empty() {
+    if capped(pages).is_empty() {
         return (Vec::new(), Vec::new());
+    }
+    if Instant::now() >= deadline {
+        return (Vec::new(), vec![TIMED_OUT.to_string()]);
     }
     let key = (registrable_domain.to_lowercase(), norm(company_name));
     let cached = cache_get(
@@ -258,7 +267,7 @@ pub(crate) async fn extract_names(
         }
     });
     let (names, warnings) = run(pages, registrable_domain, company_name, deadline, ask).await;
-    if warnings.is_empty() && !names.is_empty() {
+    if warnings.is_empty() {
         cache_put(
             &mut NAMES.lock().unwrap_or_else(|e| e.into_inner()),
             key,
