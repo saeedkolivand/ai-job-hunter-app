@@ -1,4 +1,10 @@
-import type { CompanyInput, NearbyCompany, NearbyCompanyCategory } from '@ajh/shared';
+import type {
+  CompanyInput,
+  LookupWarning,
+  LookupWarningCode,
+  NearbyCompany,
+  NearbyCompanyCategory,
+} from '@ajh/shared';
 import type { TFunction } from '@ajh/translations';
 
 import { CATEGORY_IDS, OVERPASS_BUSY_PATTERN } from '../constants';
@@ -73,7 +79,38 @@ const SOURCE_KEYS = {
   hunter: 'companies.contacts.sourceHunter',
   registry: 'companies.contacts.sourceRegistry',
   wikidata: 'companies.contacts.sourceWikidata',
+  osm: 'companies.contacts.sourceOsm',
+  manual: 'companies.contacts.sourceManual',
 } as const;
 
-/** Translation key of a lookup contact's source badge. */
+/** Translation key of a lookup or saved contact's source badge. */
 export const sourceKey = (s: keyof typeof SOURCE_KEYS) => SOURCE_KEYS[s];
+
+const WARNING_KEYS: Record<LookupWarningCode, `companies.contacts.warning.${LookupWarningCode}`> = {
+  timeBudget: 'companies.contacts.warning.timeBudget',
+  portNotAllowed: 'companies.contacts.warning.portNotAllowed',
+  robotsDisallowed: 'companies.contacts.warning.robotsDisallowed',
+  robotsUnreadable: 'companies.contacts.warning.robotsUnreadable',
+  pageFailed: 'companies.contacts.warning.pageFailed',
+  extractionFailed: 'companies.contacts.warning.extractionFailed',
+  invalidWebsite: 'companies.contacts.warning.invalidWebsite',
+  sourceTimedOut: 'companies.contacts.warning.sourceTimedOut',
+  sourceFailed: 'companies.contacts.warning.sourceFailed',
+  keyInvalid: 'companies.contacts.warning.keyInvalid',
+  rateLimited: 'companies.contacts.warning.rateLimited',
+  accessRefused: 'companies.contacts.warning.accessRefused',
+  ambiguousMatch: 'companies.contacts.warning.ambiguousMatch',
+  officersIncomplete: 'companies.contacts.warning.officersIncomplete',
+  namesNoProvider: 'companies.contacts.warning.namesNoProvider',
+  namesTimedOut: 'companies.contacts.warning.namesTimedOut',
+  namesFailed: 'companies.contacts.warning.namesFailed',
+};
+
+/** Translation key of a lookup warning (exhaustive: a new backend code fails typecheck here). */
+export const warningKey = (code: LookupWarningCode) => WARNING_KEYS[code];
+
+/** A lookup warning as one localized line; `detail` is an untranslated diagnostic, shown in brackets. */
+export function warningText(t: TFunction, w: LookupWarning): string {
+  const text = t(warningKey(w.code), { source: w.source ?? '', detail: w.detail ?? '' });
+  return w.detail && w.code !== 'timeBudget' ? `${text} (${w.detail})` : text;
+}

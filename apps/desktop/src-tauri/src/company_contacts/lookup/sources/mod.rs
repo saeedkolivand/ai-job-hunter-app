@@ -21,13 +21,13 @@ use serde::de::DeserializeOwned;
 
 use super::dom;
 use super::extract::{ContactKind, ContactSource, LookupContact};
+use super::warning::{LookupWarning, LookupWarningCode as W};
 use crate::net::http::read_bytes_capped;
 
 /// One HTTP request. The whole source (search + detail call) gets [`BUDGET`].
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(8);
 const BUDGET: Duration = Duration::from_secs(20);
 const BODY_CAP: usize = 1024 * 1024;
-const AMBIGUOUS: &str = "No unambiguous company-register match";
 /// Wikimedia's User-Agent policy wants a descriptive, contactable client string.
 const DESCRIPTIVE_UA: &str =
     "ai-job-hunter (desktop app; +https://github.com/saeedkolivand/ai-job-hunter-app)";
@@ -114,14 +114,14 @@ pub(crate) fn names_match(a: &str, b: &str) -> bool {
 #[derive(Debug, Default)]
 pub(crate) struct Found {
     pub contacts: Vec<LookupContact>,
-    pub warnings: Vec<String>,
+    pub warnings: Vec<LookupWarning>,
 }
 
 impl Found {
-    pub(crate) fn warn(msg: impl Into<String>) -> Self {
+    pub(crate) fn warn(w: LookupWarning) -> Self {
         Self {
             contacts: Vec::new(),
-            warnings: vec![msg.into()],
+            warnings: vec![w],
         }
     }
 }
@@ -193,19 +193,27 @@ pub(crate) fn get(url: &str) -> reqwest::RequestBuilder {
         .header(USER_AGENT, DESCRIPTIVE_UA)
 }
 
-/// Warning text for a failed register call.
-pub(crate) fn failure(label: &str, e: &FetchError) -> String {
-    match e {
-        FetchError::Status(s) => format!("{label} lookup failed: HTTP {s}"),
-        FetchError::Other(m) => format!("{label} lookup failed: {m}"),
-    }
+/// Warning for a failed register call (`detail` = HTTP status or reason).
+pub(crate) fn failure(label: &str, e: &FetchError) -> LookupWarning {
+    let detail = match e {
+        FetchError::Status(s) => format!("HTTP {s}"),
+        FetchError::Other(m) => m.clone(),
+    };
+    LookupWarning::new(W::SourceFailed)
+        .source(label)
+        .detail(detail)
+}
+
+/// No single register / Wikidata entry matched with confidence.
+pub(crate) fn ambiguous(label: &str) -> LookupWarning {
+    LookupWarning::new(W::AmbiguousMatch).source(label)
 }
 
 /// One source under its own [`BUDGET`]; a timeout is just a warning.
 async fn bounded(label: &str, f: impl Future<Output = Found>) -> Found {
     tokio::time::timeout(BUDGET, f)
         .await
-        .unwrap_or_else(|_| Found::warn(format!("{label} lookup timed out")))
+        .unwrap_or_else(|_| Found::warn(LookupWarning::new(W::SourceTimedOut).source(label)))
 }
 
 /// Run every applicable source concurrently. Never fails. `root_site`: the

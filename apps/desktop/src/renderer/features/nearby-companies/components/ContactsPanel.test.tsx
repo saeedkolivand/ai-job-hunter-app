@@ -7,7 +7,6 @@ import { NotificationProvider } from '@ajh/ui';
 
 import { createMockClient, withProviders } from '@/test-support';
 
-import { NO_AI_PROVIDER_WARNING } from '../constants';
 import { ContactsPanel } from './ContactsPanel';
 
 const company = {
@@ -51,7 +50,7 @@ describe('ContactsPanel', () => {
         },
       ],
       pagesVisited: [],
-      warnings: [NO_AI_PROVIDER_WARNING],
+      warnings: [{ code: 'namesNoProvider' }],
     });
     await waitFor(() =>
       expect(screen.getByTestId(TEST_IDS.companies.noNamesHint)).toBeInTheDocument()
@@ -81,6 +80,24 @@ describe('ContactsPanel', () => {
     });
     await screen.findByTestId(TEST_IDS.companies.contactRow);
     expect(screen.queryByTestId(TEST_IDS.companies.noNamesHint)).toBeNull();
+  });
+
+  it('shows warning codes as translated text with the source and detail', async () => {
+    setup({
+      contacts: [],
+      pagesVisited: [],
+      warnings: [
+        { code: 'sourceFailed', source: 'French register', detail: 'HTTP 503' },
+        { code: 'timeBudget', detail: '2' },
+      ],
+    });
+    expect(
+      await screen.findByText('French register could not be reached (HTTP 503)')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('The website check ran out of time after 2 page(s)')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/sourceFailed/)).toBeNull();
   });
 
   it('renders a registry person without email: no Copy, Save enabled, no bare "verified"', async () => {

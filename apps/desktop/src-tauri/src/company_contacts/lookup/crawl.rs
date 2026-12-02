@@ -16,6 +16,7 @@ use reqwest::Url;
 
 use super::links::{pick_links, same_site};
 use super::robots::{robots_allows, robots_policy_from_status};
+use super::warning::{LookupWarning, LookupWarningCode as W};
 use crate::error::{AppError, AppResult};
 use crate::net::http::{get_guarded, read_text_capped};
 
@@ -31,7 +32,7 @@ pub(crate) struct Page {
 
 pub(crate) struct Crawl {
     pub pages: Vec<Page>,
-    pub warnings: Vec<String>,
+    pub warnings: Vec<LookupWarning>,
 }
 
 /// Only the web's ordinary ports: a company link must not make us poke
@@ -199,7 +200,7 @@ impl Robots {
 
 enum Skip {
     Budget,
-    Msg(String),
+    Msg(LookupWarning),
 }
 
 /// Fetch one page of `start`'s site: ports, deadline, robots (for the URL and
@@ -217,18 +218,24 @@ async fn visit(
             .min(PAGE_TIMEOUT)
     };
     if !port_allowed(url) {
-        return Err(Skip::Msg(format!("{what}: port not allowed; skipped")));
+        return Err(Skip::Msg(
+            LookupWarning::new(W::PortNotAllowed).source(what),
+        ));
     }
     if budget().is_zero() {
         return Err(Skip::Budget);
     }
     match robots.check(url, budget()).await {
         Verdict::Allowed => {}
-        Verdict::Disallowed => return Err(Skip::Msg(format!("robots.txt disallows {what}"))),
+        Verdict::Disallowed => {
+            return Err(Skip::Msg(
+                LookupWarning::new(W::RobotsDisallowed).source(what),
+            ))
+        }
         Verdict::Unreadable => {
-            return Err(Skip::Msg(format!(
-                "robots.txt could not be read; {what} was not visited"
-            )))
+            return Err(Skip::Msg(
+                LookupWarning::new(W::RobotsUnreadable).source(what),
+            ))
         }
     }
     if budget().is_zero() {
@@ -236,7 +243,13 @@ async fn visit(
     }
     let (final_url, html) = fetch_html(url, start, robots, budget())
         .await
-        .map_err(|e| Skip::Msg(format!("{what}: {e}")))?;
+        .map_err(|e| {
+            Skip::Msg(
+                LookupWarning::new(W::PageFailed)
+                    .source(what)
+                    .detail(e.to_string()),
+            )
+        })?;
     Ok(Page {
         url: final_url,
         html,
@@ -251,9 +264,10 @@ pub(crate) async fn crawl(start: &Url, deadline: Instant) -> Crawl {
         pages: Vec::new(),
         warnings: Vec::new(),
     };
-    let budget_warning = |n: usize| format!("Time budget reached; checked {n} pages");
+    let budget_warning = |n: usize| LookupWarning::new(W::TimeBudget).detail(n.to_string());
     let mut robots = Robots::default();
-    let home = match visit(start, start, "this website", &mut robots, deadline).await {
+    let home_what = format!("{}{}", start.host_str().unwrap_or_default(), start.path());
+    let home = match visit(start, start, &home_what, &mut robots, deadline).await {
         Ok(p) => p,
         Err(Skip::Budget) => {
             out.warnings.push(budget_warning(0));
@@ -270,7 +284,7 @@ pub(crate) async fn crawl(start: &Url, deadline: Instant) -> Crawl {
         .unwrap_or_default();
     out.pages.push(home);
     for link in links {
-        let what = link.path().to_string();
+        let what = format!("{}{}", link.host_str().unwrap_or_default(), link.path());
         match visit(&link, start, &what, &mut robots, deadline).await {
             Ok(page) => out.pages.push(page),
             Err(Skip::Budget) => {

@@ -102,23 +102,8 @@ impl Completer {
         temperature: Option<f64>,
         effort: Option<&str>,
     ) -> AppResult<String> {
-        let req = text_request(
-            &self.model,
-            system,
-            user,
-            temperature,
-            None,
-            self.context_window,
-            effort,
-        );
-        let started = begin_call();
-        let (text, usage) = self.or_note(
-            effort,
-            started,
-            self.strip_secrets(self.provider.complete_with_effort(&self.app, &req).await),
-        )?;
-        self.record_spend(usage, effort, started);
-        Ok(text)
+        self.complete_capped(system, user, temperature, None, effort)
+            .await
     }
 
     /// Stream a completion through the active provider — the streaming

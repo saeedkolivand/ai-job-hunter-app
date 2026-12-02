@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-use super::{failure, fetch_json, get, names_match, person, Found, Place, AMBIGUOUS};
+use super::{ambiguous, failure, fetch_json, get, names_match, person, Found, Place};
 use crate::company_contacts::lookup::extract::ContactSource;
 use crate::company_contacts::lookup::LookupContact;
 
@@ -146,7 +146,7 @@ pub(super) async fn lookup(name: &str, place: &Place) -> Found {
         Err(e) => return Found::warn(failure("Norwegian register", &e)),
     };
     let Some(orgnr) = pick(search, name, place) else {
-        return Found::warn(AMBIGUOUS);
+        return Found::warn(ambiguous("Norwegian register"));
     };
     match fetch_json::<Roles>(get(&format!("{SEARCH}/{orgnr}/roller"))).await {
         Ok(roles) => Found {

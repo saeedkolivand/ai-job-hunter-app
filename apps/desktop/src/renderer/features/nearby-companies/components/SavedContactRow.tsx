@@ -9,6 +9,8 @@ import { Button, TextArea, useNotification } from '@ajh/ui';
 import { safeHttpUrl, safeMailto } from '@/lib/safe-http-url';
 import { useUpdateContactNotes } from '@/services';
 
+import { sourceKey } from '../lib/helpers';
+
 interface Props {
   contact: SavedCompanyContact;
   onOpenExternal: (url: string) => void;
@@ -55,16 +57,21 @@ export function SavedContactRow({ contact, onOpenExternal, onDelete }: Props) {
           {contact.name && contact.email && (
             <p className="truncate text-xs text-foreground/65">{contact.email}</p>
           )}
-          {sourceUrl && (
-            <Button
-              variant="unstyled"
-              onClick={() => onOpenExternal(sourceUrl)}
-              className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-foreground/55 underline underline-offset-2 hover:text-foreground/80"
-            >
-              <Link2 size={10} aria-hidden="true" />
-              {t('companies.contacts.viewSource')}
-            </Button>
-          )}
+          <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-foreground/55">
+            <span className="rounded bg-foreground/10 px-1.5 py-0.5">
+              {t(sourceKey(contact.source))}
+            </span>
+            {sourceUrl && (
+              <Button
+                variant="unstyled"
+                onClick={() => onOpenExternal(sourceUrl)}
+                className="inline-flex items-center gap-1 text-[11px] text-foreground/55 underline underline-offset-2 hover:text-foreground/80"
+              >
+                <Link2 size={10} aria-hidden="true" />
+                {t('companies.contacts.viewSource')}
+              </Button>
+            )}
+          </p>
         </div>
         <div className="flex items-center gap-1.5">
           {mailto && (

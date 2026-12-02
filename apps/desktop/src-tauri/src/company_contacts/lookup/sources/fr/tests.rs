@@ -51,14 +51,14 @@ fn city_alone_is_enough_but_a_contradicting_place_is_not() {
         &place(Some("75008"), Some("Paris")),
     );
     assert!(f.contacts.is_empty());
-    assert_eq!(f.warnings, [AMBIGUOUS]);
+    assert_eq!(f.warnings, [ambiguous("French register")]);
 }
 
 #[test]
 fn a_different_name_is_not_a_match() {
     let f = run("Ubisoft Montreal", &place(Some("56910"), None));
     assert!(f.contacts.is_empty());
-    assert_eq!(f.warnings, [AMBIGUOUS]);
+    assert_eq!(f.warnings, [ambiguous("French register")]);
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn two_matching_companies_are_ambiguous() {
         &Place::default(),
     );
     assert!(f.contacts.is_empty());
-    assert_eq!(f.warnings, [AMBIGUOUS]);
+    assert_eq!(f.warnings, [ambiguous("French register")]);
 }
 
 #[test]

@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-use super::{failure, fetch_json, get, names_match, person, Found, Place, AMBIGUOUS};
+use super::{ambiguous, failure, fetch_json, get, names_match, person, Found, Place};
 use crate::company_contacts::lookup::extract::ContactSource;
 
 const ENDPOINT: &str = "https://recherche-entreprises.api.gouv.fr/search";
@@ -116,9 +116,9 @@ fn map(resp: Response, name: &str, place: &Place) -> Found {
                 contacts: people(c, siren),
                 warnings: Vec::new(),
             },
-            None => Found::warn(AMBIGUOUS),
+            None => Found::warn(ambiguous("French register")),
         },
-        _ => Found::warn(AMBIGUOUS),
+        _ => Found::warn(ambiguous("French register")),
     }
 }
 

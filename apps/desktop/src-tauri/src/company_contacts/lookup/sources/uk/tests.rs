@@ -56,13 +56,16 @@ fn reorder_handles_missing_comma() {
 fn key_and_rate_limit_statuses_have_their_own_warnings() {
     assert_eq!(
         status_warning(&FetchError::Status(401)),
-        "Companies House key invalid"
+        LookupWarning::new(W::KeyInvalid).source("Companies House")
     );
     assert_eq!(
         status_warning(&FetchError::Status(429)),
-        "Companies House rate limit reached"
+        LookupWarning::new(W::RateLimited).source("Companies House")
     );
-    assert!(status_warning(&FetchError::Status(302)).contains("HTTP 302"));
+    assert_eq!(
+        status_warning(&FetchError::Status(302)).detail.as_deref(),
+        Some("HTTP 302")
+    );
 }
 
 #[test]
@@ -70,7 +73,10 @@ fn a_page_full_of_resigned_officers_warns_instead_of_reporting_none() {
     let page = r#"{"total_results":150,"items":[{"name":"OLD, Tim","officer_role":"director","resigned_on":"2020-01-01"}]}"#;
     let found = officers_found(serde_json::from_str(page).unwrap(), "01234567");
     assert!(found.contacts.is_empty());
-    assert_eq!(found.warnings, ["Companies House: officer list incomplete"]);
+    assert_eq!(
+        found.warnings,
+        [LookupWarning::new(W::OfficersIncomplete).source("Companies House")]
+    );
     let complete = officers_found(serde_json::from_str(OFFICERS).unwrap(), "01234567");
     assert!(complete.warnings.is_empty() && complete.contacts.len() == 2);
 }

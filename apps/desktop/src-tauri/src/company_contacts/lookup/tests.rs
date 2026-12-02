@@ -68,11 +68,17 @@ fn hunter_failure_becomes_a_warning_and_website_results_survive() {
     let r = assemble(
         "acme.de",
         vec![page],
-        vec!["x".into()],
+        vec![LookupWarning::new(W::PageFailed)],
         Some(Err(HunterError::QuotaReached)),
     );
     assert_eq!(r.contacts.len(), 1);
-    assert_eq!(r.warnings, ["x", "Hunter quota reached"]);
+    assert_eq!(
+        r.warnings,
+        [
+            LookupWarning::new(W::PageFailed),
+            LookupWarning::new(W::RateLimited).source("Hunter")
+        ]
+    );
     assert_eq!(r.pages_visited, ["https://acme.de/impressum"]);
     assert_eq!(r.page_texts.len(), 1);
 }
@@ -87,17 +93,17 @@ fn page_text_is_not_serialised() {
 
 #[test]
 fn warnings_are_capped_but_the_hunter_warning_survives() {
-    let many: Vec<String> = (0..50).map(|i| format!("w{i}")).collect();
+    let many: Vec<LookupWarning> = (0..50).map(|_| LookupWarning::new(W::PageFailed)).collect();
     let r = assemble("acme.de", vec![], many, Some(Err(HunterError::Forbidden)));
     assert_eq!(r.warnings.len(), MAX_WARNINGS);
     assert_eq!(
         r.warnings.last().unwrap(),
-        &HunterError::Forbidden.to_string()
+        &LookupWarning::new(W::AccessRefused).source("Hunter")
     );
     let r = assemble(
         "acme.de",
         vec![],
-        (0..50).map(|i| i.to_string()).collect(),
+        (0..50).map(|_| LookupWarning::new(W::PageFailed)).collect(),
         None,
     );
     assert_eq!(r.warnings.len(), MAX_WARNINGS);
@@ -130,7 +136,12 @@ fn hunter_contacts_are_merged_with_website_ones_and_keep_verification() {
 
 #[test]
 fn only_useful_results_are_cacheable() {
-    let empty = assemble("acme.de", vec![], vec!["down".into()], None);
+    let empty = assemble(
+        "acme.de",
+        vec![],
+        vec![LookupWarning::new(W::PageFailed)],
+        None,
+    );
     assert!(!cacheable(&empty));
     let page = Page {
         url: Url::parse("https://acme.de/").unwrap(),
@@ -142,7 +153,7 @@ fn only_useful_results_are_cacheable() {
 #[tokio::test]
 async fn invalid_url_is_a_warning_not_a_failure() {
     let r = lookup("not a url", "Acme", &Place::default()).await;
-    assert_eq!(r.warnings, ["Invalid website URL"]);
+    assert_eq!(r.warnings, [LookupWarning::new(W::InvalidWebsite)]);
 }
 
 #[tokio::test]

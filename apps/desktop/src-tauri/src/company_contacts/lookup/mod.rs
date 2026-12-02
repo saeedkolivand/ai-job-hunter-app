@@ -8,6 +8,7 @@ mod links;
 mod merge;
 mod robots;
 mod sources;
+mod warning;
 
 use std::time::{Duration, Instant};
 
@@ -19,8 +20,10 @@ pub(crate) use extract::PageText;
 pub use extract::{ContactKind, ContactSource, LookupContact};
 pub(crate) use merge::merge;
 pub use sources::Place;
+pub use warning::{LookupWarning, LookupWarningCode};
 
 use crate::ipc_contracts::provider_slots::HUNTER_KEY;
+use warning::LookupWarningCode as W;
 
 /// The website crawl stops starting new pages after this (the command's own
 /// timeout is only a backstop, so a slow site still returns partial results).
@@ -33,7 +36,7 @@ const MAX_WARNINGS: usize = 20;
 pub struct LookupResult {
     pub contacts: Vec<LookupContact>,
     pub pages_visited: Vec<String>,
-    pub warnings: Vec<String>,
+    pub warnings: Vec<LookupWarning>,
     /// Visible text of each visited page (≤8 kB each), for the AI stage.
     /// Backend-only: never serialized, never sent over IPC.
     #[serde(skip)]
@@ -44,7 +47,7 @@ pub struct LookupResult {
 fn assemble(
     domain: &str,
     pages: Vec<crawl::Page>,
-    mut warnings: Vec<String>,
+    mut warnings: Vec<LookupWarning>,
     hunter: Option<Result<Vec<LookupContact>, hunter::HunterError>>,
 ) -> LookupResult {
     let (mut all, mut page_texts, mut pages_visited) = (Vec::new(), Vec::new(), Vec::new());
@@ -61,7 +64,7 @@ fn assemble(
     let mut hunter_warning = None;
     match hunter {
         Some(Ok(found)) => all.extend(found),
-        Some(Err(e)) => hunter_warning = Some(e.to_string()),
+        Some(Err(e)) => hunter_warning = Some(hunter_warning_for(&e)),
         None => {}
     }
     warnings.truncate(MAX_WARNINGS - usize::from(hunter_warning.is_some()));
@@ -71,6 +74,18 @@ fn assemble(
         pages_visited,
         warnings,
         page_texts,
+    }
+}
+
+fn hunter_warning_for(e: &hunter::HunterError) -> LookupWarning {
+    use hunter::HunterError as H;
+    let w = |c| LookupWarning::new(c).source("Hunter");
+    match e {
+        H::InvalidKey => w(W::KeyInvalid),
+        H::Forbidden => w(W::AccessRefused),
+        H::QuotaReached => w(W::RateLimited),
+        H::TimedOut => w(W::SourceTimedOut),
+        H::Other(m) => w(W::SourceFailed).detail(m.clone()),
     }
 }
 
@@ -90,7 +105,7 @@ async fn hunter_stage(domain: &str) -> Option<Result<Vec<LookupContact>, hunter:
     Some(
         tokio::time::timeout(hunter::TIMEOUT, search)
             .await
-            .unwrap_or_else(|_| Err(hunter::HunterError::Other("timed out".into()))),
+            .unwrap_or(Err(hunter::HunterError::TimedOut)),
     )
 }
 
@@ -139,7 +154,7 @@ async fn run(start: Url, company_name: String, place: Place) -> LookupResult {
         assemble(
             "",
             Vec::new(),
-            vec!["Contact extraction failed".into()],
+            vec![LookupWarning::new(W::ExtractionFailed)],
             None,
         )
     });
@@ -154,7 +169,11 @@ pub(crate) fn registrable_domain_of(website: &str) -> Option<String> {
 
 /// Fold AI-derived names into a finished result. Existing (website / register /
 /// Hunter) rows come first, so they win clashes; the contact and warning caps hold.
-pub(crate) fn fold_names(r: &mut LookupResult, names: Vec<LookupContact>, warnings: Vec<String>) {
+pub(crate) fn fold_names(
+    r: &mut LookupResult,
+    names: Vec<LookupContact>,
+    warnings: Vec<LookupWarning>,
+) {
     r.contacts.extend(names);
     r.contacts = merge(std::mem::take(&mut r.contacts));
     r.warnings.extend(warnings);
@@ -174,7 +193,12 @@ fn cacheable(r: &LookupResult) -> bool {
 /// `company_name` and `place` feed the public-register sources.
 pub async fn lookup(website: &str, company_name: &str, place: &Place) -> LookupResult {
     let Ok(start) = Url::parse(website) else {
-        return assemble("", Vec::new(), vec!["Invalid website URL".into()], None);
+        return assemble(
+            "",
+            Vec::new(),
+            vec![LookupWarning::new(W::InvalidWebsite)],
+            None,
+        );
     };
     let key = cache_key(&start, company_name, place);
     cache::LOOKUPS

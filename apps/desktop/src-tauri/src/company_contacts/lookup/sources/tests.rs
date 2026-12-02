@@ -60,7 +60,10 @@ async fn a_hung_source_becomes_a_warning_not_a_failure() {
     })
     .await;
     assert!(found.contacts.is_empty());
-    assert_eq!(found.warnings, ["Slow lookup timed out"]);
+    assert_eq!(
+        found.warnings,
+        [LookupWarning::new(W::SourceTimedOut).source("Slow")]
+    );
 }
 
 #[tokio::test]
@@ -71,10 +74,12 @@ async fn sources_with_nothing_to_query_return_nothing_without_the_network() {
 }
 
 #[test]
-fn failure_text_carries_the_status() {
+fn failure_carries_source_and_status() {
     assert_eq!(
         failure("Wikidata", &FetchError::Status(503)),
-        "Wikidata lookup failed: HTTP 503"
+        LookupWarning::new(W::SourceFailed)
+            .source("Wikidata")
+            .detail("HTTP 503")
     );
 }
 

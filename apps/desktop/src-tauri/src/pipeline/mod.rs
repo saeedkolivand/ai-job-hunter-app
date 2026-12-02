@@ -22,6 +22,7 @@ pub mod cache;
 mod call_notes;
 mod completer;
 mod completion;
+mod completion_capped;
 pub mod enrichment;
 pub mod json;
 pub mod resume;

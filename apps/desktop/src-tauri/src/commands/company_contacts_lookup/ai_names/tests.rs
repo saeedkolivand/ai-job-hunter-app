@@ -33,7 +33,7 @@ fn far() -> Instant {
 }
 
 /// Run with a canned model answer; returns (contacts, warnings, ask_calls).
-async fn run_with(answer: Value) -> (Vec<LookupContact>, Vec<String>, usize) {
+async fn run_with(answer: Value) -> (Vec<LookupContact>, Vec<LookupWarning>, usize) {
     let calls = Cell::new(0);
     let (c, w) = run(
         &pages(),
@@ -91,7 +91,7 @@ async fn no_provider_yields_the_warning_and_no_call() {
     )
     .await;
     assert!(c.is_empty());
-    assert_eq!(w, vec![NO_PROVIDER_WARNING.to_string()]);
+    assert_eq!(w, vec![LookupWarning::new(W::NamesNoProvider)]);
 }
 
 #[tokio::test]
@@ -122,7 +122,7 @@ async fn deadline_bounds_the_call() {
     )
     .await;
     assert!(c.is_empty());
-    assert!(w[0].contains("timed out"));
+    assert_eq!(w, vec![LookupWarning::new(W::NamesTimedOut)]);
 }
 
 #[tokio::test]
@@ -140,8 +140,9 @@ async fn provider_error_is_sanitised_into_a_warning() {
     )
     .await;
     assert!(c.is_empty());
-    assert!(w[0].starts_with("Names could not be extracted"));
-    assert!(!w[0].contains("bob"), "path redacted: {}", w[0]);
+    assert_eq!(w[0].code, W::NamesFailed);
+    let detail = w[0].detail.as_deref().unwrap();
+    assert!(!detail.contains("bob"), "path redacted: {detail}");
 }
 
 fn cfg(active: Option<&str>, ollama_model: Option<&str>) -> ActiveAiConfig {
