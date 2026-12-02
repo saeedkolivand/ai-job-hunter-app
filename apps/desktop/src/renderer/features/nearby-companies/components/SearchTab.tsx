@@ -52,7 +52,8 @@ export function SearchTab({ draft, onDraftChange, submitted, onSubmitted }: Prop
       />
       <ResultsPanel
         search={submitted}
-        companies={query.data}
+        companies={query.data?.companies}
+        limited={query.data?.limited ?? false}
         isLoading={query.isLoading}
         error={query.error}
         onRetry={() => void query.refetch()}
