@@ -4,7 +4,7 @@
 // Generator: packages/shared/scripts/gen-agent-catalogue.ts. Run `pnpm gen:agent-catalogue`.
 // CI runs `pnpm gen:agent-catalogue:check` to catch drift.
 //
-// 175 commands catalogued across 34 file(s), one per command-name prefix (catalogue/<prefix>.rs),
+// 181 commands catalogued across 36 file(s), one per command-name prefix (catalogue/<prefix>.rs),
 // 1 uncatalogued (see UNCATALOGUED below).
 //
 // Sharded rather than one big const array — this crate's own R8 hard LOC cap
@@ -24,6 +24,7 @@ mod applications;
 mod autopilot;
 mod boards;
 mod cli;
+mod company;
 mod contact;
 mod credentials;
 mod data;
@@ -43,6 +44,7 @@ mod job;
 mod jobs;
 mod r#match;
 mod menu;
+mod nearby;
 mod notifications;
 mod portable;
 mod privacy;
@@ -85,12 +87,13 @@ pub(crate) struct CatalogueEntry {
 /// The full catalogue, assembled from every shard's own `ENTRIES` at first access — see this
 /// file's own header comment for why a `LazyLock<Vec<_>>` and not a plain `const` slice.
 pub(crate) static CATALOGUE: LazyLock<Vec<CatalogueEntry>> = LazyLock::new(|| {
-    let mut entries = Vec::with_capacity(175);
+    let mut entries = Vec::with_capacity(181);
     entries.extend_from_slice(ai::ENTRIES);
     entries.extend_from_slice(applications::ENTRIES);
     entries.extend_from_slice(autopilot::ENTRIES);
     entries.extend_from_slice(boards::ENTRIES);
     entries.extend_from_slice(cli::ENTRIES);
+    entries.extend_from_slice(company::ENTRIES);
     entries.extend_from_slice(contact::ENTRIES);
     entries.extend_from_slice(credentials::ENTRIES);
     entries.extend_from_slice(data::ENTRIES);
@@ -109,6 +112,7 @@ pub(crate) static CATALOGUE: LazyLock<Vec<CatalogueEntry>> = LazyLock::new(|| {
     entries.extend_from_slice(jobs::ENTRIES);
     entries.extend_from_slice(r#match::ENTRIES);
     entries.extend_from_slice(menu::ENTRIES);
+    entries.extend_from_slice(nearby::ENTRIES);
     entries.extend_from_slice(notifications::ENTRIES);
     entries.extend_from_slice(portable::ENTRIES);
     entries.extend_from_slice(privacy::ENTRIES);
