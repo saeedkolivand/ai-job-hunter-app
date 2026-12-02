@@ -249,6 +249,15 @@ describe('CompaniesPage search tab', () => {
     expect(screen.queryByTestId(TEST_IDS.companies.limitedNotice)).toBeNull();
   });
 
+  it('keeps the reduced-results notice on an empty limited result', async () => {
+    const user = userEvent.setup();
+    search.mockResolvedValue({ companies: [], limited: true });
+    renderPage({ 'nearbyCompanies.search': search });
+    await submitSearch(user);
+    expect(await screen.findByTestId(TEST_IDS.companies.empty)).toBeInTheDocument();
+    expect(screen.getByTestId(TEST_IDS.companies.limitedNotice)).toBeInTheDocument();
+  });
+
   it('shows a phone number that cannot be a tel: link as plain text', async () => {
     const user = userEvent.setup();
     search.mockResolvedValue({
