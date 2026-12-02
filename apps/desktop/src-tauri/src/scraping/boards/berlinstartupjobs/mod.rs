@@ -68,7 +68,7 @@ impl Scraper for BerlinStartupJobsScraper {
                 .and_then(|c| c.body.as_ref())
                 .map(|b| strip_html(b))
                 .or_else(|| entry.summary.as_ref().map(|s| strip_html(&s.content)));
-            let pub_date = entry.published.map(|dt| dt.timestamp_millis());
+            let pub_date = entry.published.map(|dt| dt.timestamp().as_millisecond());
 
             let categories: Vec<String> = entry.categories.iter().map(|c| c.term.clone()).collect();
 
