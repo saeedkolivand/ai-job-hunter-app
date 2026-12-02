@@ -5,7 +5,7 @@ import { Button, RowSkeleton } from '@ajh/ui';
 
 import { useCompanyContactsLookup } from '@/services';
 
-import { NO_AI_PROVIDER_WARNING } from '../constants';
+import { warningText } from '../lib/helpers';
 import { ContactItem } from './ContactItem';
 
 interface Props {
@@ -35,8 +35,8 @@ export function ContactsPanel({ id, company, website, countryCode, onOpenExterna
   const { people, inboxes } = splitContacts(lookup.data?.contacts ?? []);
   const allWarnings = lookup.data?.warnings ?? [];
   // The backend's no-provider warning is shown as the dedicated hint, not twice.
-  const noNames = allWarnings.includes(NO_AI_PROVIDER_WARNING);
-  const warnings = allWarnings.filter((w) => w !== NO_AI_PROVIDER_WARNING);
+  const noNames = allWarnings.some((w) => w.code === 'namesNoProvider');
+  const warnings = allWarnings.filter((w) => w.code !== 'namesNoProvider');
   const pages = lookup.data?.pagesVisited ?? [];
   const groups = [
     { titleKey: 'companies.contacts.people', rows: people },
@@ -118,9 +118,14 @@ export function ContactsPanel({ id, company, website, countryCode, onOpenExterna
       )}
 
       {warnings.length > 0 && (
-        <p className="text-[11px] text-foreground/45">
-          {t('companies.contacts.warnings')}: {warnings.join(' · ')}
-        </p>
+        <div className="text-[11px] text-foreground/45">
+          <p>{t('companies.contacts.warnings')}:</p>
+          <ul className="list-disc pl-4">
+            {warnings.map((w, i) => (
+              <li key={i}>{warningText(t, w)}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

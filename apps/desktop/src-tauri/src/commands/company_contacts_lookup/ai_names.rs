@@ -1,5 +1,5 @@
 //! AI name extraction over the fetched company pages: ONE provider attempt (no
-//! retry, no re-ask: plain `Completer::complete`, daily-ceiling charged first)
+//! retry, no re-ask: plain, token-capped `Completer::complete_capped`, daily-ceiling charged first)
 //! that turns the pages' visible text into named, hiring-relevant people.
 //!
 //! The pages are untrusted third-party text (OWASP LLM01), so containment, not
@@ -27,7 +27,9 @@ use tokio::time::{timeout_at, Instant};
 
 use crate::ai_config::{ActiveAiConfig, AiConfigStore, StageOverride};
 use crate::commands::ai_provider::ProviderId;
-use crate::company_contacts::lookup::{LookupContact, PageText};
+use crate::company_contacts::lookup::{
+    LookupContact, LookupWarning, LookupWarningCode as W, PageText,
+};
 use crate::error::{AppError, AppResult};
 use crate::observability::sanitize_reason;
 use crate::pipeline::Completer;
@@ -37,9 +39,9 @@ use self::validate::{clamp, norm, validate};
 
 mod validate;
 
-pub(crate) const NO_PROVIDER_WARNING: &str = "Names need an AI provider; only emails were found.";
-
-const TIMED_OUT: &str = "Names timed out; only emails were found.";
+/// Output cap for the one call: at most `MAX_PEOPLE` short JSON entries (reasoning
+/// tokens count against it, hence the low effort too).
+const MAX_OUTPUT_TOKENS: u32 = 2048;
 const MAX_PAGES: usize = 6;
 const PAGE_CAP: usize = 6 * 1024;
 /// Reuses the registered third-party-company-text fence (ADR-010).
@@ -142,7 +144,7 @@ pub(super) async fn run<F, Fut>(
     company: &str,
     deadline: Instant,
     ask: Option<F>,
-) -> (Vec<LookupContact>, Vec<String>)
+) -> (Vec<LookupContact>, Vec<LookupWarning>)
 where
     F: FnOnce(String, String) -> Fut,
     Fut: Future<Output = AppResult<Value>>,
@@ -152,22 +154,19 @@ where
         return (Vec::new(), Vec::new());
     }
     let Some(ask) = ask else {
-        return (Vec::new(), vec![NO_PROVIDER_WARNING.to_string()]);
+        return (Vec::new(), vec![LookupWarning::new(W::NamesNoProvider)]);
     };
     if Instant::now() >= deadline {
-        return (Vec::new(), vec![TIMED_OUT.to_string()]);
+        return (Vec::new(), vec![LookupWarning::new(W::NamesTimedOut)]);
     }
     let call = ask(SYSTEM.to_string(), user_prompt(&shown, company));
     match timeout_at(deadline, call).await {
         Ok(Ok(raw)) => (validate(&raw, &shown, domain), Vec::new()),
         Ok(Err(e)) => (
             Vec::new(),
-            vec![format!(
-                "Names could not be extracted: {}",
-                sanitize_reason(&e.to_string())
-            )],
+            vec![LookupWarning::new(W::NamesFailed).detail(sanitize_reason(&e.to_string()))],
         ),
-        Err(_) => (Vec::new(), vec![TIMED_OUT.to_string()]),
+        Err(_) => (Vec::new(), vec![LookupWarning::new(W::NamesTimedOut)]),
     }
 }
 
@@ -204,12 +203,12 @@ pub(crate) async fn extract_names(
     registrable_domain: &str,
     company_name: &str,
     deadline: Instant,
-) -> (Vec<LookupContact>, Vec<String>) {
+) -> (Vec<LookupContact>, Vec<LookupWarning>) {
     if capped(pages).is_empty() {
         return (Vec::new(), Vec::new());
     }
     if Instant::now() >= deadline {
-        return (Vec::new(), vec![TIMED_OUT.to_string()]);
+        return (Vec::new(), vec![LookupWarning::new(W::NamesTimedOut)]);
     }
     let key = (registrable_domain.to_lowercase(), norm(company_name));
     let cached = cache_get(
@@ -253,7 +252,7 @@ pub(crate) async fn extract_names(
             let reason = sanitize_reason(&e.to_string());
             return (
                 Vec::new(),
-                vec![format!("Names could not be extracted: {reason}")],
+                vec![LookupWarning::new(W::NamesFailed).detail(reason)],
             );
         }
     };
@@ -262,7 +261,15 @@ pub(crate) async fn extract_names(
             // `complete`, not `complete_json`: that one retries on a network break and
             // re-asks on a parse failure (up to 3 charged round-trips). One attempt only.
             c.charge_daily()?;
-            let raw = c.complete(&system, &user, Some(0.0)).await?;
+            let raw = c
+                .complete_capped(
+                    &system,
+                    &user,
+                    Some(0.0),
+                    Some(MAX_OUTPUT_TOKENS),
+                    c.low_effort(),
+                )
+                .await?;
             crate::pipeline::json::parse::<Value>(&raw).map_err(|e| AppError::Parse(e.to_string()))
         }
     });

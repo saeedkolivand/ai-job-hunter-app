@@ -2073,13 +2073,61 @@ export interface LookupPlace {
   city?: string;
 }
 
+/**
+ * Stable code of one non-fatal lookup problem (the renderer owns the wording).
+ * - `timeBudget`: the website crawl ran out of time; `detail` = pages checked.
+ * - `portNotAllowed`: a page link used a non-web port and was skipped; `source` = page.
+ * - `robotsDisallowed`: the site's robots.txt forbids reading a page, so it was skipped; `source` = page.
+ * - `robotsUnreadable`: robots.txt could not be read, so a page was not visited; `source` = page.
+ * - `pageFailed`: a page could not be fetched; `source` = page, `detail` = reason (e.g. `HTTP 404`).
+ * - `extractionFailed`: reading contacts out of the fetched pages failed.
+ * - `invalidWebsite`: the website address is not a valid URL.
+ * - `sourceTimedOut`: a register, Wikidata or Hunter took too long and was skipped; `source` = which.
+ * - `sourceFailed`: a register, Wikidata or Hunter request failed; `source` = which, `detail` = HTTP status or reason.
+ * - `keyInvalid`: the saved API key was rejected (Hunter, Companies House); `source` = which.
+ * - `rateLimited`: the service's rate limit or quota is used up (Hunter, Companies House); `source` = which.
+ * - `accessRefused`: Hunter refused the request (e.g. a blocked free-plan account); `source` = Hunter.
+ * - `ambiguousMatch`: no single register or Wikidata entry matched the company with confidence, so none was used; `source` = which.
+ * - `officersIncomplete`: Companies House returned more officers than one page holds and none was active, so the list may be incomplete; `source` = Companies House.
+ * - `namesNoProvider`: finding names needs an AI provider and none is usable, so only emails were found.
+ * - `namesTimedOut`: the AI name step ran out of time, so only emails were found.
+ * - `namesFailed`: the AI name step failed; `detail` = sanitized reason.
+ */
+export type LookupWarningCode =
+  | 'timeBudget'
+  | 'portNotAllowed'
+  | 'robotsDisallowed'
+  | 'robotsUnreadable'
+  | 'pageFailed'
+  | 'extractionFailed'
+  | 'invalidWebsite'
+  | 'sourceTimedOut'
+  | 'sourceFailed'
+  | 'keyInvalid'
+  | 'rateLimited'
+  | 'accessRefused'
+  | 'ambiguousMatch'
+  | 'officersIncomplete'
+  | 'namesNoProvider'
+  | 'namesTimedOut'
+  | 'namesFailed';
+
+/** A non-fatal lookup problem. `source` and `detail` are untranslated diagnostics shown as-is. */
+export interface LookupWarning {
+  code: LookupWarningCode;
+  /** What it is about: a register / service name or a page (`host/path`). */
+  source?: string;
+  /** Short diagnostic: HTTP status, count or sanitized reason. */
+  detail?: string;
+}
+
 /** Result of {@link CompanyContactsContract.lookup}. */
 export interface LookupResult {
   contacts: LookupContact[];
   /** Pages of the company's site that were fetched. */
   pagesVisited: string[];
   /** Non-fatal problems (a page that failed, Hunter unavailable, …). */
-  warnings: string[];
+  warnings: LookupWarning[];
 }
 
 /** A company the user saved contacts under. On input only `name` is required; empty string = absent. */

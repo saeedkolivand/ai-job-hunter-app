@@ -27,6 +27,7 @@ describe('CompaniesPage saved tab', () => {
     const company = await screen.findByTestId(TEST_IDS.companies.savedCompany);
     expect(within(company).getByRole('heading')).toHaveTextContent('Zeta Systems');
     expect(within(company).getAllByTestId(TEST_IDS.companies.savedContact)).toHaveLength(1);
+    expect(within(company).getByText(/OpenStreetMap/)).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Saved (1)' })).toBeInTheDocument();
   });
 

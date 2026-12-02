@@ -31,9 +31,6 @@ export interface SubmittedSearch {
   countryCode?: string;
 }
 
-/** The backend lookup warning (`NO_PROVIDER_WARNING`) raised when no AI provider could name people. */
-export const NO_AI_PROVIDER_WARNING = 'Names need an AI provider; only emails were found.';
-
 /** Search-form state, lifted above the tab switch so Saved and back keeps it. */
 export interface SearchDraft {
   location: string;

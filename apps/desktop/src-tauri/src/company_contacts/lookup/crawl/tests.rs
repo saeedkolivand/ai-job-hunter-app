@@ -70,14 +70,20 @@ async fn ssrf_targets_are_refused_without_visiting_anything() {
 async fn disallowed_port_is_a_warning_and_no_fetch() {
     let out = crawl(&u("http://127.0.0.1:6379/"), far()).await;
     assert!(out.pages.is_empty());
-    assert_eq!(out.warnings, ["this website: port not allowed; skipped"]);
+    assert_eq!(
+        out.warnings,
+        [LookupWarning::new(W::PortNotAllowed).source("127.0.0.1/")]
+    );
 }
 
 #[tokio::test]
 async fn expired_deadline_reports_the_time_budget() {
     let out = crawl(&u("https://acme.de/"), Instant::now()).await;
     assert!(out.pages.is_empty());
-    assert_eq!(out.warnings, ["Time budget reached; checked 0 pages"]);
+    assert_eq!(
+        out.warnings,
+        [LookupWarning::new(W::TimeBudget).detail("0")]
+    );
 }
 
 #[tokio::test]

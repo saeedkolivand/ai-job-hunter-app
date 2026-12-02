@@ -45,7 +45,7 @@ fn several_items_are_ambiguous_and_none_is_silent() {
 {"prop":{"value":"http://www.wikidata.org/prop/direct/P169"},"item":{"value":"http://www.wikidata.org/entity/Q2"},"personLabel":{"value":"C D"}}]}}"#;
     let f = map(rows(two));
     assert!(f.contacts.is_empty());
-    assert_eq!(f.warnings.len(), 1);
+    assert_eq!(f.warnings, [ambiguous("Wikidata")]);
     let none = map(rows(r#"{"results":{"bindings":[]}}"#));
     assert!(none.contacts.is_empty() && none.warnings.is_empty());
 }

@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-use super::{failure, fetch_json, get, person, Found};
+use super::{ambiguous, failure, fetch_json, get, person, Found};
 use crate::company_contacts::lookup::extract::ContactSource;
 
 const ENDPOINT: &str = "https://query.wikidata.org/sparql";
@@ -115,7 +115,7 @@ fn map(resp: Response) -> Found {
         return if items.is_empty() {
             Found::default()
         } else {
-            Found::warn("Several Wikidata items share this website; skipped")
+            Found::warn(ambiguous("Wikidata"))
         };
     };
     let url = format!("https://www.wikidata.org/wiki/{item}");

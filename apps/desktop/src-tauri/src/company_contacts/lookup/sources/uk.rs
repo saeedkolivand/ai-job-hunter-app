@@ -6,10 +6,11 @@ use std::sync::LazyLock;
 use serde::Deserialize;
 
 use super::{
-    failure, fetch_json, names_match, person, FetchError, Found, Place, AMBIGUOUS, DESCRIPTIVE_UA,
+    ambiguous, failure, fetch_json, names_match, person, FetchError, Found, Place, DESCRIPTIVE_UA,
     REQUEST_TIMEOUT,
 };
 use crate::company_contacts::lookup::extract::ContactSource;
+use crate::company_contacts::lookup::warning::{LookupWarning, LookupWarningCode as W};
 use crate::company_contacts::lookup::LookupContact;
 use crate::ipc_contracts::provider_slots::COMPANIES_HOUSE_KEY;
 use crate::net::http::build_no_redirect_client;
@@ -54,10 +55,10 @@ struct Officer {
 }
 
 /// 401 and 429 get their own message; everything else is a generic failure.
-fn status_warning(e: &FetchError) -> String {
+fn status_warning(e: &FetchError) -> LookupWarning {
     match e {
-        FetchError::Status(401) => "Companies House key invalid".into(),
-        FetchError::Status(429) => "Companies House rate limit reached".into(),
+        FetchError::Status(401) => LookupWarning::new(W::KeyInvalid).source(LABEL),
+        FetchError::Status(429) => LookupWarning::new(W::RateLimited).source(LABEL),
         e => failure(LABEL, e),
     }
 }
@@ -141,7 +142,7 @@ fn officers_found(officers: Officers, number: &str) -> Found {
         .is_some_and(|t| t > officers.items.len());
     let contacts = people(officers, number);
     let warnings = if contacts.is_empty() && truncated {
-        vec![format!("{LABEL}: officer list incomplete")]
+        vec![LookupWarning::new(W::OfficersIncomplete).source(LABEL)]
     } else {
         Vec::new()
     };
@@ -172,7 +173,7 @@ pub(super) async fn lookup(name: &str, place: &Place) -> Found {
         Err(e) => return Found::warn(status_warning(&e)),
     };
     let Some(number) = pick(search, name, place) else {
-        return Found::warn(AMBIGUOUS);
+        return Found::warn(ambiguous(LABEL));
     };
     let officers =
         get(format!("{API}/company/{number}/officers")).query(&[("items_per_page", "100")]);

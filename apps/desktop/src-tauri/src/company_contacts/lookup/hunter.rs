@@ -32,6 +32,8 @@ pub(crate) enum HunterError {
     Forbidden,
     #[error("Hunter quota reached")]
     QuotaReached,
+    #[error("Hunter lookup timed out")]
+    TimedOut,
     #[error("Hunter lookup failed: {0}")]
     Other(String),
 }
