@@ -100,6 +100,10 @@ fn end_tags_the_parser_ignores_never_defeat_the_depth_cap() {
         // integration points: their children are HTML
         "<svg><foreignObject><g/><g/><g/><g/>",
         "<svg><desc><title><div>",
+        // ...per namespace: a math `title` is not one, annotation-xml depends on encoding
+        "<math><title><title><div>",
+        "<math><annotation-xml encoding=\"text/html\"><x/><x/><x/>",
+        "<math><mi><g/><g/><g/>",
     ];
     for pat in patterns {
         let html = pat.repeat(20_000 / pat.matches('<').count().max(1));

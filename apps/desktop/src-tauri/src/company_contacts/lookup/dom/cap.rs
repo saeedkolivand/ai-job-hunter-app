@@ -74,8 +74,10 @@ const PHRASING: &[&str] = &[
 const BREAKOUT: &str =
     "b big blockquote body br center code dd div dl dt em embed h1 h2 h3 h4 h5 h6 head hr i img li listing menu meta nobr ol p pre ruby s small span strong strike sub sup table tt u ul var font";
 
-/// Children of these (inside svg/math) are parsed as HTML again.
-const INTEGRATION: &str = "foreignobject desc title annotation-xml mi mo mn ms mtext";
+/// Children of these are parsed as HTML again, per namespace. `annotation-xml`
+/// depends on its `encoding` attribute, so it sends the cap blind instead.
+const SVG_INTEGRATION: &str = "foreignobject desc title";
+const MATH_INTEGRATION: &str = "mi mo mn ms mtext";
 
 /// Is `name` one of the space-separated `list`?
 fn has(list: &str, name: &str) -> bool {
@@ -86,7 +88,14 @@ fn has(list: &str, name: &str) -> bool {
 fn in_foreign(open: &[String]) -> bool {
     open.iter()
         .rposition(|n| n == "svg" || n == "math")
-        .is_some_and(|at| !open[at + 1..].iter().any(|n| has(INTEGRATION, n)))
+        .is_some_and(|at| {
+            let points = if open[at] == "svg" {
+                SVG_INTEGRATION
+            } else {
+                MATH_INTEGRATION
+            };
+            !open[at + 1..].iter().any(|n| has(points, n))
+        })
 }
 
 /// Stack marker: the document fragment that holds a `<template>`'s children.
@@ -285,7 +294,7 @@ pub(crate) fn cap_markup(html: &str) -> &str {
                 // Inside svg/math html5ever applies none of the HTML tokenizer or
                 // tree shortcuts below: title/style/plaintext/option all nest.
                 let mut foreign = in_foreign(&open);
-                if foreign && has(BREAKOUT, &name) {
+                if foreign && (has(BREAKOUT, &name) || name == "annotation-xml") {
                     // ponytail: the parser pops out of svg/math here; rather than mirror
                     // that, go blind (end tags and `/>` ignored: depth only overestimates).
                     blind = true;
