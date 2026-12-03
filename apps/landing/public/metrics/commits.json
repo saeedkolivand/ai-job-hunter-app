@@ -1,5 +1,197 @@
 [
   {
+    "sha": "c650d9738b32610882660ec90cfe48e31cbac994",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-02T21:55:50Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "f485e94cf4557445a92dac939c7bce67e16b185f",
+    "commit": {
+      "message": "chore: bump the javascript group with 27 updates (#1612)",
+      "author": {
+        "date": "2026-12-02T21:31:36Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "269948fdf05514bea0bd4d53e0f21a4da78174e0",
+    "commit": {
+      "message": "chore: bump htmd from 0.6.0 to 0.7.0 in /apps/desktop/src-tauri (#1611)",
+      "author": {
+        "date": "2026-12-02T18:26:48Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "889067f6f2894d3a01c497a59cbf0a3e761b341a",
+    "commit": {
+      "message": "chore: bump the desktop-rust group (#1610)",
+      "author": {
+        "date": "2026-12-02T18:26:31Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "3c47ec2d74d093eecf272f304d7bed4ae15b8fad",
+    "commit": {
+      "message": "chore: bump taiki-e/install-action (#1609)",
+      "author": {
+        "date": "2026-12-02T18:26:16Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "23246caae20a42d46143a7a0d464e58246e9c9ad",
+    "commit": {
+      "message": "chore: bump the vitest group with 3 updates (#1608)",
+      "author": {
+        "date": "2026-12-02T18:26:00Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "2fcae45f0ca0cafd75610fe357017230771e2623",
+    "commit": {
+      "message": "chore: bump the codeql-action group with 3 updates (#1607)",
+      "author": {
+        "date": "2026-12-02T18:25:46Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "1c52049e4a420476bc80286a39943f9270df9b66",
+    "commit": {
+      "message": "chore: sync landing download version to v0.166.0",
+      "author": {
+        "date": "2026-12-02T12:13:37Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "76835d83f57f94e26c168dac6e4e26b28ad163ed",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.166.0 [skip ci]",
+      "author": {
+        "date": "2026-12-02T12:13:09Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "a3d9cbd4f171b418a6fca456292bdbcb7cb9502d",
+    "commit": {
+      "message": "chore(release): 0.166.0 [skip ci]",
+      "author": {
+        "date": "2026-12-02T11:04:53Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "f36e2f39f5458f94f19c52b0fc0d7b7462b4e522",
+    "commit": {
+      "message": "fix: localize contact lookup warnings, cap ai output and badge saved sources (#1606)",
+      "author": {
+        "date": "2026-12-02T10:14:26Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "a438ce26ce7a580ca2d8351b1dd8f288fdf15554",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-02T09:33:37Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "36f52b91a1affafe68de7ba49ada060afbc959b2",
+    "commit": {
+      "message": "feat: look up company contacts from websites, registers, wikidata and local ai (#1604)",
+      "author": {
+        "date": "2026-12-02T09:12:19Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "79fdaa04a884ba99968d64e413031aa5fa048191",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-02T05:38:16Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "3b691eeb775b08808a43b7880a0e522979f0ede8",
+    "commit": {
+      "message": "feat: nearby companies search, companies page and saved contacts (#1603)",
+      "author": {
+        "date": "2026-12-02T05:18:19Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "50e62b18bd2fcbbcb39f74a32efa1a0729479859",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-01T20:58:25Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "9196c1b436ad7ec941b1a93c42491583c35e7b30",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1005,198 +1197,6 @@
     },
     "author": {
       "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "b9297bce6f8ef545fffbf894eedb2432bcd45d83",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-16T11:11:55Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "ba5fcfe9261a238dbc542cce36317f6c4977024e",
-    "commit": {
-      "message": "chore: sync landing download version to v0.161.1",
-      "author": {
-        "date": "2026-11-16T10:54:25Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "a7d766bef2e6b00828696d7049428fa5461f4a32",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.161.1 [skip ci]",
-      "author": {
-        "date": "2026-11-16T10:54:00Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "a3051362b9e5036424c28ca111498b92e4fe23a3",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-16T09:48:28Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "6401864aa0d47250bbbeaff8fad6300e186635a8",
-    "commit": {
-      "message": "chore(release): 0.161.1 [skip ci]",
-      "author": {
-        "date": "2026-11-16T09:26:47Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "e3fe6d97a296d400ec32dde4984a4eceab688952",
-    "commit": {
-      "message": "fix(startup): stop at a store that fails to open and report why instead of panicking later (#1532)",
-      "author": {
-        "date": "2026-11-16T09:24:58Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "bc489a94bf6f8d2b27ddec1d566b5c740a4e6526",
-    "commit": {
-      "message": "docs(readme): make the root readme short and user-first (#1529)",
-      "author": {
-        "date": "2026-11-16T07:43:34Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "ac35a4c66a75e10b99109dd9c556546333602003",
-    "commit": {
-      "message": "docs(readme): keep the essentials at the root and move the long sections into docs pages (#1527)",
-      "author": {
-        "date": "2026-11-16T07:28:14Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "9933bf9379c48d5d5c03cc5b0b97168c042c3e49",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-15T10:49:21Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "0fc8924cd6da110a691cf866b3684356fb2b27cc",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-14T10:22:00Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "42e634208d43becfa8e26a6bb2dbae46b97b7f46",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-13T10:56:05Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "08dd7bbbb6d3c02b99b01b0af0f414003ab9b6d2",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-12T11:01:38Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "449cc6eb39b9ee5334908d71592419a681b9e821",
-    "commit": {
-      "message": "chore: sync landing download version to v0.161.0",
-      "author": {
-        "date": "2026-11-12T05:26:32Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "0eb77e23f6af60780de6fd2665eabeb725bbd72c",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.161.0 [skip ci]",
-      "author": {
-        "date": "2026-11-12T05:26:04Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "61f6fa3b0c1855150dbb55d901a372bd09db3fdb",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-12T05:05:01Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "0d1110ad19403a7e74708100074af729dbaa21ec",
-    "commit": {
-      "message": "chore(release): 0.161.0 [skip ci]",
-      "author": {
-        "date": "2026-11-12T04:41:45Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
     }
   }
 ]
