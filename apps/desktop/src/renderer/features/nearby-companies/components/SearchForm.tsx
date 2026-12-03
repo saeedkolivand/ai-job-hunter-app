@@ -40,6 +40,8 @@ export function SearchForm({ draft, onDraftChange, busy, onSubmit }: Props) {
   const [submitting, setSubmitting] = useState(false);
   // Bumped on every location edit and submit: a geocode that finishes under an older id is stale.
   const requestId = useRef(0);
+  // The draft lives in a store that outlives this form: a geocode still pending at unmount must not write it.
+  useEffect(() => () => void requestId.current++, []);
 
   // One-way prefill from the saved preferred location, never over a typed value.
   const seeded = useRef(false);

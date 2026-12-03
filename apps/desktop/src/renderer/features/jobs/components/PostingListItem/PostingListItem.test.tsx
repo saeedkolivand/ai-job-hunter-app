@@ -18,7 +18,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('@ajh/translations', () => ({
-  useTranslation: () => ({ t: (k: string) => k }),
+  useTranslation: () => ({
+    t: (k: string, o?: { count?: number }) => (o?.count === undefined ? k : `${k}:${o.count}`),
+  }),
 }));
 
 // Eye removed (no longer imported by PostingListItem).
@@ -294,6 +296,7 @@ describe('PostingListItem — cluster/agency chips are non-interactive', () => {
       clusterMembers: [
         { key: 'k1', board: 'linkedin', url: 'https://example.com/job/1' },
         { key: 'k2', board: 'indeed', url: 'https://indeed.com/job/2' },
+        { key: 'k3', board: 'stepstone', url: 'https://stepstone.de/job/3' },
       ],
       ...overrides,
     });
@@ -306,7 +309,8 @@ describe('PostingListItem — cluster/agency chips are non-interactive', () => {
     expect(within(row).queryAllByRole('button')).toHaveLength(0);
     expect(within(row).queryAllByRole('link')).toHaveLength(0);
     // The non-self source collapses into a plain count, not a control.
-    expect(within(row).getByText(/jobs\.cluster\.moreSources/)).toBeInTheDocument();
+    // Self excluded: three members -> two other sources.
+    expect(within(row).getByText(/jobs\.cluster\.moreSources:2$/)).toBeInTheDocument();
   });
 
   it('shows no source count when the cluster has no other member', () => {

@@ -191,6 +191,18 @@ describe('JobsCommandBar — view mode + count', () => {
     expect(useSessionStore.getState().jobs.hideAgency).toBe(true);
   });
 
+  it('Escape closes the Filters panel and returns focus to its trigger', async () => {
+    const user = userEvent.setup();
+    renderBar();
+    await openFilters();
+    const toggle = within(screen.getByTestId(TEST_IDS.jobs.hideAgencyToggle)).getByRole('button');
+    toggle.focus();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId(TEST_IDS.jobs.hideAgencyToggle)).toBeNull();
+    expect(screen.getByRole('button', { name: /^jobs\.commandBar\.filters/ })).toHaveFocus();
+  });
+
   it('the work-type chips toggle workTypes independently', async () => {
     const user = userEvent.setup();
     renderBar();

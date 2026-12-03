@@ -38,6 +38,7 @@ export function FiltersMenu({
   const workTypes = useSessionStore((s) => s.jobs.workTypes);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const sortId = useId();
 
@@ -54,7 +55,10 @@ export function FiltersMenu({
       if (!rootRef.current?.contains(target) && !inSortList) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      // Escape unmounts the focused control; hand focus back to the trigger (not on outside presses).
+      triggerRef.current?.focus();
     };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
@@ -67,6 +71,7 @@ export function FiltersMenu({
   return (
     <div ref={rootRef} className="relative">
       <Button
+        ref={triggerRef}
         variant="ghost"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
