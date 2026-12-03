@@ -27,6 +27,7 @@
     "radius": "Radius (km)",
     "category": "Industry",
     "submit": "Search",
+    "searching": "Searching…",
     "pickLocation": "Pick a location from the suggestions to search.",
     "categories": {
       "software": "Software & IT",
