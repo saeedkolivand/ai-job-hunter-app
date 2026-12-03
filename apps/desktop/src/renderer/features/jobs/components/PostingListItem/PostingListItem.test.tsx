@@ -17,10 +17,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { TEST_IDS } from '@ajh/test-ids';
-
 vi.mock('@ajh/translations', () => ({
-  useTranslation: () => ({ t: (k: string) => k }),
+  useTranslation: () => ({
+    t: (k: string, o?: { count?: number }) => (o?.count === undefined ? k : `${k}:${o.count}`),
+  }),
 }));
 
 // Eye removed (no longer imported by PostingListItem).
@@ -181,10 +181,10 @@ describe('PostingListItem — interaction markers', () => {
   // Assert specifically against the aria-hidden marker span, not the sr-only
   // summary — a text query would pass even if only the sr-only node had the text.
   it.each(['opened', 'viewed'] as const)(
-    'shows "Viewed" text label when %s interaction present (not selected)',
+    'shows no visible "Viewed" label when %s interaction present (title dims instead)',
     (type) => {
       renderItem(withInteractions(type));
-      expect(viewedLabel()).toBeDefined();
+      expect(viewedLabel()).toBeUndefined();
     }
   );
 
@@ -296,30 +296,29 @@ describe('PostingListItem — cluster/agency chips are non-interactive', () => {
       clusterMembers: [
         { key: 'k1', board: 'linkedin', url: 'https://example.com/job/1' },
         { key: 'k2', board: 'indeed', url: 'https://indeed.com/job/2' },
+        { key: 'k3', board: 'stepstone', url: 'https://stepstone.de/job/3' },
       ],
       ...overrides,
     });
   }
 
-  it('renders source + agency chips with ZERO focusable descendants in the option row', () => {
+  it('renders a "+N sources" count + agency chip with ZERO focusable descendants in the option row', () => {
     renderItem(clustered({ isAgency: true }));
     const row = screen.getByRole('option');
     // Active-descendant pattern: the option must add no tab stops.
     expect(within(row).queryAllByRole('button')).toHaveLength(0);
     expect(within(row).queryAllByRole('link')).toHaveLength(0);
-    // The non-self source still renders — as a presentational badge, not a control.
-    const chips = within(row).getAllByTestId(TEST_IDS.jobs.clusterSourceChip);
-    expect(chips).toHaveLength(1);
-    expect(within(row).getByText('indeed')).toBeInTheDocument();
+    // The non-self source collapses into a plain count, not a control.
+    // Self excluded: three members -> two other sources.
+    expect(within(row).getByText(/jobs\.cluster\.moreSources:2$/)).toBeInTheDocument();
   });
 
-  it('a chip click selects the row once — no double action, no separate handler', () => {
-    const onSelect = vi.fn();
-    renderItem(clustered(), { onSelect });
-    const chip = within(screen.getByRole('option')).getByTestId(TEST_IDS.jobs.clusterSourceChip);
-    fireEvent.click(chip);
-    // The chip has no own click handler; the click bubbles to the row and
-    // selects exactly once (no chip-level second action).
-    expect(onSelect).toHaveBeenCalledTimes(1);
+  it('shows no source count when the cluster has no other member', () => {
+    renderItem(
+      clustered({
+        clusterMembers: [{ key: 'k1', board: 'linkedin', url: 'https://example.com/job/1' }],
+      })
+    );
+    expect(screen.queryByText(/jobs\.cluster\.moreSources/)).not.toBeInTheDocument();
   });
 });

@@ -61,7 +61,10 @@ export const SAVED: SavedCompany[] = [
 type Overrides = Record<string, (...args: never[]) => unknown>;
 
 /** Page under a mock AppClient; `overrides` keyed `namespace.method`. */
-export function renderPage(overrides: Overrides = {}): { client: AppClient; unmount: () => void } {
+export function renderPage(
+  overrides: Overrides = {},
+  queryClient?: Parameters<typeof withProviders>[1]
+): { client: AppClient; unmount: () => void } {
   const client = createMockClient({
     'geocode.suggest': vi.fn().mockResolvedValue([BERLIN]),
     'companyContacts.list': vi.fn().mockResolvedValue([]),
@@ -71,7 +74,7 @@ export function renderPage(overrides: Overrides = {}): { client: AppClient; unmo
     <NotificationProvider>
       <CompaniesPage />
     </NotificationProvider>,
-    { wrapper: withProviders(client) }
+    { wrapper: withProviders(client, queryClient) }
   );
   return { client, unmount };
 }

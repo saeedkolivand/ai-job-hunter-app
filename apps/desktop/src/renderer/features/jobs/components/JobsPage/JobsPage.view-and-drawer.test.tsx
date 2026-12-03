@@ -205,6 +205,8 @@ describe('JobsPage — scrape drawer', () => {
 // posting list rather than some parallel computation that could drift from it.
 describe('JobsPage — work-type control visibility gate', () => {
   const workTypeGroup = { name: 'jobs.workType.label' };
+  const openFilters = () =>
+    userEvent.click(screen.getByRole('button', { name: /^jobs\.commandBar\.filters/ }));
 
   it('hides the work-type group when nothing on screen declares a workType and no selection is active', () => {
     postingsContainer.data = [samplePosting('a'), samplePosting('b')];
@@ -212,9 +214,10 @@ describe('JobsPage — work-type control visibility gate', () => {
     expect(screen.queryByRole('group', workTypeGroup)).not.toBeInTheDocument();
   });
 
-  it('shows the work-type group when at least one visible posting declares a workType', () => {
+  it('shows the work-type group when at least one visible posting declares a workType', async () => {
     postingsContainer.data = [samplePosting('a'), { ...samplePosting('b'), workType: 'remote' }];
     renderJobsPage();
+    await openFilters();
     expect(screen.getByRole('group', workTypeGroup)).toBeInTheDocument();
   });
 
@@ -223,12 +226,13 @@ describe('JobsPage — work-type control visibility gate', () => {
   // results declare nothing — a naive `hasDeclaredWorkType`-only gate would
   // hide the only control that shows/clears a filter that is STILL applied,
   // leaving the page silently short of results with no visible cause.
-  it('keeps the work-type group visible for an active selection even when the current results declare nothing', () => {
+  it('keeps the work-type group visible for an active selection even when the current results declare nothing', async () => {
     postingsContainer.data = [samplePosting('a'), samplePosting('b')]; // nothing declares workType
     act(() => {
       useSessionStore.getState().setJobs({ workTypes: ['remote'] });
     });
     renderJobsPage();
+    await openFilters();
 
     const group = screen.getByRole('group', workTypeGroup);
     expect(group).toBeInTheDocument();

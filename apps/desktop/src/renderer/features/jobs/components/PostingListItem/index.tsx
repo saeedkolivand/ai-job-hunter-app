@@ -5,7 +5,6 @@ import { useTranslation } from '@ajh/translations';
 import { cn, resolveTransition, transition } from '@ajh/ui';
 
 import { AgencyChip } from '@/components/job/AgencyChip';
-import { ClusterSourceChips } from '@/components/job/ClusterSourceChips';
 import { CompanyAvatar } from '@/features/jobs/components/CompanyAvatar';
 import type { Posting } from '@/features/jobs/types';
 import { TrustBadge } from '@/lib/trust-badge';
@@ -27,6 +26,11 @@ export function PostingListItem({
 
   const interactions = new Set<string>(posting.interactions?.map((i) => i.interactionType) ?? []);
   const has = (type: string) => interactions.has(type);
+
+  // Other cluster members (self excluded) — a compact count; the detail pane lists them.
+  const otherSources = (posting.clusterMembers ?? []).filter(
+    (m) => m.key !== posting.clusterId && m.url !== posting.url
+  ).length;
 
   const isViewed = has('opened') || has('viewed');
 
@@ -106,7 +110,7 @@ export function PostingListItem({
           {/* Line 2: company · location · time, then status markers */}
           <div
             className={cn(
-              'flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 overflow-hidden text-[11px]',
+              'flex min-w-0 flex-nowrap items-center gap-x-1.5 overflow-hidden text-[11px]',
               selected ? 'text-brand-soft/70' : 'text-foreground/50'
             )}
           >
@@ -116,16 +120,13 @@ export function PostingListItem({
               <span className="shrink-0">· {formatRelativeTime(posting.postedAt)}</span>
             )}
             {posting.isAgency && <AgencyChip className="shrink-0 px-1 py-0 text-[9px]" />}
-            {/* interactive={false}: this row is a role="option" with tabIndex=-1
-                (active-descendant listbox) — chips must add no tab stops. The
-                "open other source" action lives in the detail pane instead. */}
-            <ClusterSourceChips
-              className="min-w-0"
-              members={posting.clusterMembers}
-              selfKey={posting.clusterId}
-              selfUrl={posting.url}
-              interactive={false}
-            />
+            {/* Non-interactive count (row is an active-descendant option: no tab stops).
+                The detail pane's "All sources" section lists them. */}
+            {otherSources > 0 && (
+              <span className="shrink-0 whitespace-nowrap">
+                · {t('jobs.cluster.moreSources', { count: otherSources })}
+              </span>
+            )}
             {/* Status markers — decorative (aria-hidden); SR summary above.
                 TrustBadge is `interactive={false}` here: rows are never real tab
                 stops (active-descendant pattern below) — a focusable popover
@@ -134,12 +135,6 @@ export function PostingListItem({
                 undercut the default translucent tint's contrast. */}
             <span className="ml-auto flex shrink-0 items-center gap-1">
               {has('applied') && <CircleCheck size={12} aria-hidden="true" />}
-              {/* "Viewed" text label replaces the eye icon — aria-hidden since SR uses the summary above */}
-              {isViewed && !selected && (
-                <span aria-hidden="true" className="text-[10px]">
-                  {t('jobs.viewed')}
-                </span>
-              )}
               {has('bookmarked') && <Bookmark size={12} aria-hidden="true" />}
               <TrustBadge
                 trust={posting.trust}

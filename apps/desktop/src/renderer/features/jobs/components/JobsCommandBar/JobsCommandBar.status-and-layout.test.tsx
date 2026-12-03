@@ -10,7 +10,7 @@ import userEvent from '@testing-library/user-event';
 
 import { TEST_IDS } from '@ajh/test-ids';
 
-import { renderBar, rerenderBar, resetBar, setJobs } from './bar-harness';
+import { openFilters, renderBar, rerenderBar, resetBar, setJobs } from './bar-harness';
 
 beforeEach(resetBar);
 
@@ -141,8 +141,9 @@ describe('JobsCommandBar — hybrid search trigger', () => {
     expect(button.querySelector('.animate-spin')).not.toBeNull();
   });
 
-  it('disables sort while a ranked search governs the list, re-enables once cleared', () => {
+  it('disables sort while a ranked search governs the list, re-enables once cleared', async () => {
     const view = renderBar({ searchState: 'results' });
+    await openFilters();
     expect(screen.getByRole('button', { name: 'jobs.sort' })).toBeDisabled();
 
     rerenderBar(view, { searchState: 'idle' });

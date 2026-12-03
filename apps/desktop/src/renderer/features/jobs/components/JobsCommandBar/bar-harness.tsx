@@ -6,7 +6,8 @@
  */
 import type { ComponentProps } from 'react';
 import { vi } from 'vitest';
-import { act, render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { useSessionStore } from '@/store/session-store';
 
@@ -62,6 +63,11 @@ export function setJobs(
   act(() => {
     useSessionStore.getState().setJobs(patch);
   });
+}
+
+/** Open the "Filters" disclosure that now holds sort / hide-agency / work type / Clear. */
+export async function openFilters() {
+  await userEvent.click(screen.getByRole('button', { name: /^jobs\.commandBar\.filters/ }));
 }
 
 /** Call from `beforeEach`. */

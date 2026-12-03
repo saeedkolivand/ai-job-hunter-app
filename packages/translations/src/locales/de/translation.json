@@ -3025,6 +3025,8 @@
       "remove": "Filter entfernen: {{name}}"
     },
     "commandBar": {
+      "filters": "Filter",
+      "filtersCount": "Filter · {{count}}",
       "label": "Jobbörsen-Steuerung",
       "shownCount": "{{shown}} von {{total}} Jobs angezeigt",
       "statusRow": "Status des letzten Scrapings",
@@ -3053,6 +3055,8 @@
     },
     "cluster": {
       "alsoOn": "Auch auf",
+      "moreSources_one": "+{{count}} Quelle",
+      "moreSources_other": "+{{count}} Quellen",
       "openOn": "Auf {{source}} öffnen",
       "sources": "Alle Quellen",
       "notDuplicate": "Kein Duplikat",

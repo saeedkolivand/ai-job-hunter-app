@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
 import { Tabs } from '@ajh/ui';
@@ -7,12 +5,8 @@ import { Tabs } from '@ajh/ui';
 import { PageShell } from '@/components/layout/PageShell';
 import { useSavedCompanies } from '@/services';
 
-import {
-  type CompaniesTab,
-  INITIAL_DRAFT,
-  type SearchDraft,
-  type SubmittedSearch,
-} from '../constants';
+import type { CompaniesTab } from '../constants';
+import { useCompaniesSearchStore } from '../hooks/useCompaniesSearchStore';
 import { SavedTab } from './SavedTab';
 import { SearchTab } from './SearchTab';
 
@@ -21,10 +15,8 @@ const PANEL_ID = 'companies-panel';
 /** `/companies`: nearby-company search and the saved company contacts. */
 export function CompaniesPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<CompaniesTab>('search');
-  // Search state lives above the tab switch so it survives a visit to Saved.
-  const [draft, setDraft] = useState<SearchDraft>(INITIAL_DRAFT);
-  const [submitted, setSubmitted] = useState<SubmittedSearch | null>(null);
+  // Search state lives in a module-level store so it survives a visit to Saved or another route.
+  const { tab, draft, submitted, setTab, patchDraft, setSubmitted } = useCompaniesSearchStore();
   const { data: saved } = useSavedCompanies();
   const savedCount = (saved ?? []).reduce((n, c) => n + c.contacts.length, 0);
 
@@ -55,7 +47,7 @@ export function CompaniesPage() {
           {tab === 'search' ? (
             <SearchTab
               draft={draft}
-              onDraftChange={(patch) => setDraft((d) => ({ ...d, ...patch }))}
+              onDraftChange={patchDraft}
               submitted={submitted}
               onSubmitted={setSubmitted}
             />
