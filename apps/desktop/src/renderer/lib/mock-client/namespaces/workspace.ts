@@ -11,6 +11,7 @@ export const workspaceNamespaces = (): Pick<
   | 'nearbyCompanies'
   | 'companyContacts'
   | 'companyResearch'
+  | 'companyOverview'
   | 'contactProfile'
   | 'portablePrefs'
   | 'github'
@@ -69,6 +70,7 @@ export const workspaceNamespaces = (): Pick<
 
   companyContacts: {
     lookup: async () => ({ contacts: [], pagesVisited: [], warnings: [] }),
+    createCompany: async () => 1,
     save: async (_company, contact) => ({
       id: 1,
       companyId: 1,
@@ -84,6 +86,18 @@ export const workspaceNamespaces = (): Pick<
     deleteContact: noop,
     deleteCompany: noop,
     updateNotes: noop,
+  },
+
+  companyOverview: {
+    get: async (name) => ({
+      key: name.toLowerCase(),
+      displayName: name,
+      applications: [],
+      postings: [],
+      outreach: [],
+      watched: [],
+    }),
+    suggestWebsite: async () => ({ suggestions: [], warnings: [] }),
   },
 
   companyResearch: {

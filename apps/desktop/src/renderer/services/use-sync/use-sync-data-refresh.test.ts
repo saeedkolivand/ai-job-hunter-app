@@ -54,6 +54,7 @@ describe('app-global received-data refresh', () => {
       keys.discovery.all,
       keys.pipeline.all,
       keys.companyResearch.all,
+      keys.companyOverview.all,
     ])
       expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey }));
     expect(queryClient.getQueryState(keys.ai.models)?.isInvalidated).toBe(false);

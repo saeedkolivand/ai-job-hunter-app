@@ -8,6 +8,7 @@ import { Button, EmptyState, ErrorState, RowSkeleton, useNotification } from '@a
 
 import { PageShell } from '@/components/layout/PageShell';
 import {
+  useCompanyOverview,
   useCompanyResearch,
   useCompanyResearchRunning,
   useRunCompanyResearch,
@@ -17,6 +18,7 @@ import {
 import { researchHints } from '../../lib/research';
 import { CompanyContacts } from './CompanyContacts';
 import { CompanyHeader } from './CompanyHeader';
+import { CompanyOverviewSections } from './CompanyOverviewSections';
 import { BriefSection, FitSection, HooksSection } from './ResearchBriefSections';
 import { ResearchNotes } from './ResearchNotes';
 import { ResearchProgress } from './ResearchProgress';
@@ -82,6 +84,7 @@ function CompanyDetail({ companyId }: { companyId: number }) {
   const navigate = useNavigate();
   const saved = useSavedCompanies();
   const entry = saved.data?.find((s) => s.company.id === companyId);
+  const overview = useCompanyOverview(entry?.company.name ?? '', !!entry);
   const research = useCompanyResearch(companyId, !!entry);
   const run = useRunCompanyResearch(companyId);
   const running = useCompanyResearchRunning(companyId);
@@ -153,6 +156,14 @@ function CompanyDetail({ companyId }: { companyId: number }) {
           </p>
         )}
         {research.data && <ResearchResult research={research.data} />}
+        {overview.data && <CompanyOverviewSections overview={overview.data} />}
+        {overview.isError && !overview.data && (
+          <ErrorState
+            title={t('companies.errorTitle')}
+            description={t('companies.company.loadFailed')}
+            onRetry={() => void overview.refetch()}
+          />
+        )}
         <CompanyContacts contacts={contacts} />
       </div>
     </PageShell>

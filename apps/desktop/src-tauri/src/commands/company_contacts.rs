@@ -61,3 +61,15 @@ pub async fn company_contacts_update_notes(
 ) -> AppResult<()> {
     with_store(app, move |s| s.update_notes(contact_id, &notes)).await
 }
+
+/// The saved company for `name` + a confirmed `website`, created without a
+/// contact when none matches by name or domain; returns its id (the same id on
+/// a repeat call).
+#[tauri::command]
+pub async fn company_contacts_create_company(
+    app: AppHandle,
+    name: String,
+    website: String,
+) -> AppResult<i64> {
+    with_store(app, move |s| s.create_company(&name, &website)).await
+}

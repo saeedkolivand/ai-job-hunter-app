@@ -68,6 +68,17 @@ export const TEST_IDS = {
     researchNews: 'company-research-news',
     researchGithub: 'company-research-github',
     companyContacts: 'company-contacts',
+    overviewApplications: 'company-overview-applications',
+    overviewPostings: 'company-overview-postings',
+    overviewOutreach: 'company-overview-outreach',
+    overviewWatched: 'company-overview-watched',
+    overviewWatchToggle: 'company-overview-watch-toggle',
+    websiteSuggest: 'company-website-suggest',
+    websiteSuggestion: 'company-website-suggestion',
+    websiteManualInput: 'company-website-manual-input',
+    websiteManualUse: 'company-website-manual-use',
+    websiteInvalid: 'company-website-invalid',
+    companyNameLink: 'company-name-link',
   },
 
   /** Jobs feature — scraping, results, form */

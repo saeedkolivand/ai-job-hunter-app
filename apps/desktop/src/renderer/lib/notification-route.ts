@@ -37,6 +37,7 @@ const KNOWN_ROUTE_TABLE: Record<KnownRoutePath, true> = {
   '/build': true,
   '/companies': true,
   '/companies/$companyId': true,
+  '/companies/name/$name': true,
   '/insights': true,
   '/jobs': true,
   '/monitoring': true,

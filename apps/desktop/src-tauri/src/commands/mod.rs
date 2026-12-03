@@ -10,6 +10,7 @@ pub mod boards;
 pub mod cli_agents;
 pub mod company_contacts;
 pub mod company_contacts_lookup;
+pub mod company_overview;
 pub mod company_research;
 pub mod contact_profile;
 pub mod credentials;

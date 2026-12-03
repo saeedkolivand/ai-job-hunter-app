@@ -6,7 +6,15 @@ import type { CompanyResearch } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 
 import { SAVED } from '../test-harness';
-import { BRIEF, EMPTY, FULL, GITHUB, OPEN_ROLES, renderCompany } from './company-fixtures';
+import {
+  BRIEF,
+  EMPTY,
+  FULL,
+  GITHUB,
+  NO_OVERVIEW,
+  OPEN_ROLES,
+  renderCompany,
+} from './company-fixtures';
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
 
@@ -25,6 +33,18 @@ describe('CompanyPage edge cases', () => {
     await user.click(screen.getByRole('button', { name: /retry|try again/i }));
     expect(await screen.findByTestId(TEST_IDS.companies.researchIdle)).toBeInTheDocument();
     expect(screen.getByTestId(TEST_IDS.companies.researchRun)).toBeEnabled();
+  });
+
+  it('shows an error with retry when the overview cannot load, instead of an empty page', async () => {
+    const user = userEvent.setup();
+    const get = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue(NO_OVERVIEW);
+    renderCompany({ 'companyOverview.get': get });
+    expect(await screen.findByText('The saved research could not be loaded.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /retry|try again/i }));
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(screen.queryByText('The saved research could not be loaded.')).not.toBeInTheDocument()
+    );
   });
 
   it('does not call IPC for a non-numeric company id', async () => {

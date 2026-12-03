@@ -23,6 +23,7 @@ use crate::data_store::DataStore;
 use crate::db::{run_migrations, Migration};
 use crate::error::{AppError, AppResult};
 
+mod create;
 pub mod lookup;
 mod ops;
 pub mod research;

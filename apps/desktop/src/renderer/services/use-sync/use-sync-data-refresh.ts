@@ -33,6 +33,7 @@ export const useSyncDataRefresh = () => {
       keys.discovery.all,
       keys.pipeline.all,
       keys.companyResearch.all,
+      keys.companyOverview.all,
     ];
     // `postings.resolve` fetches the job page over the network: never re-run it on sync.
     const resolve = keys.postings.resolve('').slice(0, 2);

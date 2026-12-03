@@ -23,6 +23,8 @@ export const companyContacts: CompanyContactsContract = {
     }),
   save: (company, contact) =>
     invoke<SavedCompanyContact>('company_contacts_save', { company, contact }),
+  createCompany: (name, website) =>
+    invoke<number>('company_contacts_create_company', { name, website }),
   list: () => invoke<SavedCompany[]>('company_contacts_list'),
   deleteContact: (id) => invoke<void>('company_contacts_delete_contact', { id }),
   deleteCompany: (id) => invoke<void>('company_contacts_delete_company', { id }),

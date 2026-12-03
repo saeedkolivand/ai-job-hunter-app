@@ -288,6 +288,26 @@ pub(super) const DISCOVERY_AND_ACCOUNT: &[PolicyEntry] = &[
         ),
     },
 
+    // commands/company_overview.rs
+    PolicyEntry {
+        path: "commands::company_overview::company_overview",
+        effect: Effect::NotExposed(
+            "joins applications, postings and outreach contacts by company name for the GUI              company page; not agent-exposed",
+        ),
+    },
+    PolicyEntry {
+        path: "commands::company_overview::company_website_suggest",
+        effect: Effect::NotExposed(
+            "suggests a website from apply links and one Wikidata request for the GUI company              page; the user confirms it there",
+        ),
+    },
+    PolicyEntry {
+        path: "commands::company_contacts::company_contacts_create_company",
+        effect: Effect::NotExposed(
+            "creates a saved company from a website the user confirmed on the GUI company page",
+        ),
+    },
+
     // commands/company_research.rs
     PolicyEntry {
         path: "commands::company_research::company_research_get",

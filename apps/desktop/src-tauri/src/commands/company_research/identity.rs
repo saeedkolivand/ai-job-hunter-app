@@ -44,7 +44,7 @@ const SUFFIXES: &[&str] = &[
     "io",
 ];
 
-pub(super) struct Identity(Vec<String>);
+pub(crate) struct Identity(Vec<String>);
 
 /// Lowercase alphanumerics only: `Acme-Corp`, `acme_corp` and `acme corp` agree.
 fn compact(s: &str) -> String {
@@ -64,7 +64,16 @@ impl Identity {
             .and_then(|u| registrable_domain_of(u.as_str()))
             .and_then(|d| d.split('.').next().map(str::to_string))
             .unwrap_or_default();
-        let mut keys: Vec<String> = [compact(&normalize_name(company_name)), compact(&label)]
+        Self::keyed(company_name, &label)
+    }
+
+    /// Keys from the company name alone: whether a domain label could be this company's.
+    pub(crate) fn named(company_name: &str) -> Self {
+        Self::keyed(company_name, "")
+    }
+
+    fn keyed(company_name: &str, label: &str) -> Self {
+        let mut keys: Vec<String> = [compact(&normalize_name(company_name)), compact(label)]
             .into_iter()
             .filter(|k| k.chars().count() >= 2)
             .collect();
@@ -75,7 +84,7 @@ impl Identity {
     /// `candidate` equals a key, or is a key (of at least [`MIN_PREFIX`] chars)
     /// plus a recognised [`SUFFIXES`] word (`acme-corp`, `acmeinc`, `gitlabcrm`);
     /// any other tail (`acmeventures`) is a different company.
-    pub(super) fn accepts(&self, candidate: &str) -> bool {
+    pub(crate) fn accepts(&self, candidate: &str) -> bool {
         let c = compact(candidate);
         self.0.iter().any(|k| {
             c == *k

@@ -51,6 +51,7 @@ export const useSetStarred = () => {
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.discovery.all });
+      void qc.invalidateQueries({ queryKey: keys.companyOverview.all });
     },
   });
 };
