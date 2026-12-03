@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import { render } from '@testing-library/react';
 
 import type {
+  CompanyOverview,
   CompanyResearch,
   ResearchBrief,
   ResearchGithubOrg,
@@ -93,6 +94,33 @@ export const FULL: CompanyResearch = {
   github: GITHUB,
 };
 
+export const OVERVIEW: CompanyOverview = {
+  key: 'zeta',
+  displayName: 'Zeta Systems',
+  savedCompanyId: 7,
+  website: 'https://zeta.example/',
+  applications: [{ id: 'a1', title: 'Backend Engineer', status: 'applied', date: 1, jobUrl: '' }],
+  postings: [
+    {
+      id: 'p1',
+      url: 'https://jobs.example/p1',
+      title: 'Platform Engineer',
+      location: 'Berlin',
+      board: 'greenhouse',
+    },
+  ],
+  outreach: [{ id: 'o1', name: 'Ada', role: 'EM', status: 'sent', jobUrl: '', purpose: '' }],
+  watched: [{ atsKind: 'greenhouse', slug: 'zeta', starred: false }],
+};
+
+export const NO_OVERVIEW: CompanyOverview = {
+  ...OVERVIEW,
+  applications: [],
+  postings: [],
+  outreach: [],
+  watched: [],
+};
+
 export function renderCompany(
   overrides: Record<string, (...args: never[]) => unknown>,
   saved = SAVED,
@@ -106,6 +134,7 @@ export function renderCompany(
       'companyContacts.list': vi.fn().mockResolvedValue(saved),
       'companyResearch.get': vi.fn().mockResolvedValue(null),
       'discovery.watched': vi.fn().mockResolvedValue([]),
+      'companyOverview.get': vi.fn().mockResolvedValue(NO_OVERVIEW),
       ...overrides,
     });
   const utils = render(

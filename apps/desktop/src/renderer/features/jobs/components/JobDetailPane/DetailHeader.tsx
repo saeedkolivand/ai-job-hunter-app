@@ -6,6 +6,7 @@ import { ActionMenu, Button, SourceBadge, Tag, transition } from '@ajh/ui';
 
 import { AgencyChip } from '@/components/job/AgencyChip';
 import { ClusterSourceChips } from '@/components/job/ClusterSourceChips';
+import { CompanyLink } from '@/components/ui/CompanyLink';
 import { RowMatchScore } from '@/features/jobs/components/RowMatchScore';
 import type { usePostingActions } from '@/features/jobs/hooks/usePostingActions';
 import { getWorkTypeBadge } from '@/features/jobs/lib/work-type-badge';
@@ -65,7 +66,7 @@ export function DetailHeader({
           <h2 className="text-body-strong text-foreground/95">{posting.title}</h2>
           {/* fold 10: bump metadata row from /60 to /70 (contrast floor at <14px) */}
           <div className="mt-1 flex flex-wrap items-center gap-2 text-fine-print text-foreground/70">
-            <span className="font-semibold text-foreground/80">{posting.company}</span>
+            <CompanyLink name={posting.company} className="font-semibold text-foreground/80" />
             {posting.location && (
               <span className="flex items-center gap-1">
                 <MapPin size={9} /> {posting.location}

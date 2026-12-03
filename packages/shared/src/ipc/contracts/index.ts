@@ -211,13 +211,7 @@ export {
   type CookieImportOutcome,
   type CookieImportResult,
 } from './boards.js';
-export {
-  CLI_AGENTS_CHANNELS,
-  type CliAgentInstallResult,
-  type CliAgentsContract,
-  type CliAgentsStatus,
-  type CliAgentStatus,
-} from './cliAgents.js';
+export * from './cliAgents.js';
 export {
   CONTACT_PROFILE_CHANNELS,
   type ContactLink,

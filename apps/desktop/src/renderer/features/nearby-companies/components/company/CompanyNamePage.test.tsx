@@ -1,0 +1,104 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import type { CompanyOverview } from '@ajh/shared';
+import { TEST_IDS } from '@ajh/test-ids';
+import { NotificationProvider } from '@ajh/ui';
+
+import { createMockClient, makeQueryClient, withProviders } from '@/test-support';
+
+import { EMPTY, NO_OVERVIEW } from './company-fixtures';
+import { CompanyNamePage } from './CompanyNamePage';
+
+const navigate = vi.fn();
+vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
+
+beforeEach(() => navigate.mockReset());
+
+const UNSAVED: CompanyOverview = { ...NO_OVERVIEW, savedCompanyId: undefined, website: undefined };
+
+function setup(extra: Record<string, (...args: never[]) => unknown> = {}) {
+  const overrides = {
+    'companyOverview.get': vi.fn().mockResolvedValue(UNSAVED),
+    'companyOverview.suggestWebsite': vi.fn().mockResolvedValue({
+      suggestions: [{ url: 'https://zeta.example', source: 'wikidata' }],
+      warnings: [],
+    }),
+    'companyContacts.createCompany': vi.fn().mockResolvedValue(9),
+    'companyContacts.list': vi.fn().mockResolvedValue([]),
+    'companyResearch.run': vi.fn().mockResolvedValue(EMPTY),
+    'companyResearch.get': vi.fn().mockResolvedValue(null),
+    ...extra,
+  };
+  const client = createMockClient(overrides);
+  render(
+    <NotificationProvider>
+      <CompanyNamePage name="Zeta Systems" />
+    </NotificationProvider>,
+    { wrapper: withProviders(client, makeQueryClient()) }
+  );
+  return overrides;
+}
+
+describe('CompanyNamePage', () => {
+  it('sends nothing to Wikidata until the click, then lists the suggestions', async () => {
+    const user = userEvent.setup();
+    const o = setup();
+    await screen.findByTestId(TEST_IDS.companies.websiteSuggest);
+    expect(o['companyOverview.suggestWebsite']).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Suggest a website' }));
+    expect(await screen.findByTestId(TEST_IDS.companies.websiteSuggestion)).toHaveTextContent(
+      'https://zeta.example'
+    );
+    expect(o['companyOverview.suggestWebsite']).toHaveBeenCalledWith('Zeta Systems');
+  });
+
+  it('confirming creates the company, starts the research and opens its page', async () => {
+    const user = userEvent.setup();
+    const o = setup();
+    await user.click(await screen.findByRole('button', { name: 'Suggest a website' }));
+    await user.click(await screen.findByRole('button', { name: /Use this website/ }));
+    await waitFor(() =>
+      expect(o['companyContacts.createCompany']).toHaveBeenCalledWith(
+        'Zeta Systems',
+        'https://zeta.example'
+      )
+    );
+    await waitFor(() => expect(o['companyResearch.run']).toHaveBeenCalledWith(9, undefined));
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/companies/$companyId',
+      params: { companyId: '9' },
+    });
+  });
+
+  it('rejects a non-http manual website and accepts a valid one', async () => {
+    const user = userEvent.setup();
+    const o = setup();
+    const input = await screen.findByTestId(TEST_IDS.companies.websiteManualInput);
+    await user.type(input, 'ftp://zeta.example');
+    await user.click(screen.getByTestId(TEST_IDS.companies.websiteManualUse));
+    expect(screen.getByTestId(TEST_IDS.companies.websiteInvalid)).toBeInTheDocument();
+    expect(o['companyContacts.createCompany']).not.toHaveBeenCalled();
+    await user.clear(input);
+    await user.type(input, 'zeta.example');
+    await user.click(screen.getByTestId(TEST_IDS.companies.websiteManualUse));
+    await waitFor(() =>
+      expect(o['companyContacts.createCompany']).toHaveBeenCalledWith(
+        'Zeta Systems',
+        'https://zeta.example'
+      )
+    );
+  });
+
+  it('forwards an already saved company to its page', async () => {
+    setup({ 'companyOverview.get': vi.fn().mockResolvedValue({ ...UNSAVED, savedCompanyId: 7 }) });
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: '/companies/$companyId',
+        params: { companyId: '7' },
+        replace: true,
+      })
+    );
+  });
+});

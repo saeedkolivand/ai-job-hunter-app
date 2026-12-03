@@ -4,6 +4,8 @@ import type { Application } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 import { ActionMenu, Button, Dropdown } from '@ajh/ui';
 
+import { CompanyLink } from '@/components/ui/CompanyLink';
+
 import { isHttpUrl } from './detail-format';
 import { BackButton } from './DetailChrome';
 
@@ -42,7 +44,9 @@ export function DetailHeader({
           {application.title || t('applications.row.noTitle')}
         </h1>
         {application.company && (
-          <div className="truncate text-base text-foreground/70">{application.company}</div>
+          <div className="truncate text-base text-foreground/70">
+            <CompanyLink name={application.company} />
+          </div>
         )}
         {isHttpUrl(application.jobUrl) && (
           <Button
