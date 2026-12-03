@@ -34,10 +34,9 @@ describe('CompaniesPage saved tab', () => {
     await user.click(await screen.findByTestId(TEST_IDS.companies.companyLink));
     await user.click(screen.getByTestId(TEST_IDS.companies.companyResearchAction));
     expect(navigate).toHaveBeenCalledTimes(2);
-    expect(navigate).toHaveBeenCalledWith({
-      to: '/companies/$companyId',
-      params: { companyId: '7' },
-    });
+    const dest = { to: '/companies/$companyId', params: { companyId: '7' } };
+    expect(navigate).toHaveBeenNthCalledWith(1, dest);
+    expect(navigate).toHaveBeenNthCalledWith(2, dest);
   });
 
   it('lists saved companies with contacts and a count on the tab', async () => {

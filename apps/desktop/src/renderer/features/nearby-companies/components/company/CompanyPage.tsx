@@ -81,11 +81,10 @@ function CompanyDetail({ companyId }: { companyId: number }) {
   const notify = useNotification();
   const navigate = useNavigate();
   const saved = useSavedCompanies();
-  const research = useCompanyResearch(companyId);
+  const entry = saved.data?.find((s) => s.company.id === companyId);
+  const research = useCompanyResearch(companyId, !!entry);
   const run = useRunCompanyResearch(companyId);
   const running = useCompanyResearchRunning(companyId);
-
-  const entry = saved.data?.find((s) => s.company.id === companyId);
   const back = <BackButton onBack={() => void navigate({ to: '/companies' })} />;
 
   const startResearch = async () => {
@@ -140,7 +139,7 @@ function CompanyDetail({ companyId }: { companyId: number }) {
           ready={research.isSuccess}
           onResearch={() => void startResearch()}
         />
-        {running && <ResearchProgress />}
+        {running && <ResearchProgress companyId={companyId} />}
         {research.isError && (
           <ErrorState
             title={t('companies.errorTitle')}

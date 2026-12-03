@@ -20,9 +20,12 @@ import { ResearchSection } from './ResearchSection';
 export function OpenRolesSection({ openRoles }: { openRoles: ResearchOpenRoles }) {
   const { t } = useTranslation();
   const notify = useNotification();
-  const { data: watched = [] } = useWatchedCompanies();
+  const watchedQuery = useWatchedCompanies();
+  const watched = watchedQuery.data;
   const setStarred = useSetStarred();
-  const isWatched = watched.some((w) => w.atsKind === openRoles.ats && w.slug === openRoles.slug);
+  const isWatched = !!watched?.some(
+    (w) => w.atsKind === openRoles.ats && w.slug === openRoles.slug
+  );
 
   const toggle = async () => {
     try {
@@ -49,7 +52,7 @@ export function OpenRolesSection({ openRoles }: { openRoles: ResearchOpenRoles }
           size="sm"
           variant="ghost"
           aria-pressed={isWatched}
-          disabled={setStarred.isPending}
+          disabled={setStarred.isPending || !watched}
           data-testid={TEST_IDS.companies.researchWatch}
           onClick={() => void toggle()}
         >
@@ -61,9 +64,17 @@ export function OpenRolesSection({ openRoles }: { openRoles: ResearchOpenRoles }
           {isWatched ? t('companies.company.unwatch') : t('companies.company.watch')}
         </Button>
       </div>
+      {watchedQuery.isError && (
+        <p role="alert" className="flex items-center gap-2 text-xs text-foreground/65">
+          {t('companies.company.watchLoadFailed')}
+          <Button size="sm" variant="ghost" onClick={() => void watchedQuery.refetch()}>
+            {t('companies.company.watchRetry')}
+          </Button>
+        </p>
+      )}
       <ul className="space-y-1">
-        {openRoles.roles.map((role, i) => (
-          <li key={`${i}-${role.url}`}>
+        {openRoles.roles.map((role) => (
+          <li key={role.url}>
             <ExternalLink url={role.url}>{role.title}</ExternalLink>
             {role.location && (
               <span className="ml-1.5 text-xs text-foreground/55">{role.location}</span>
@@ -111,8 +122,8 @@ export function NewsSection({ news }: { news: ResearchNewsItem[] }) {
   return (
     <ResearchSection title={t('companies.company.news')} testId={TEST_IDS.companies.researchNews}>
       <ul className="space-y-1">
-        {news.map((item, i) => (
-          <li key={`${i}-${item.url}`}>
+        {news.map((item) => (
+          <li key={item.url}>
             <ExternalLink url={item.url}>{item.title}</ExternalLink>
             <span className="ml-1.5 text-xs text-foreground/55">
               {[item.domain, item.date].filter(Boolean).join(' · ')}
@@ -146,8 +157,8 @@ export function GithubSection({ github }: { github: ResearchGithubOrg }) {
         </p>
       )}
       <ul className="space-y-1">
-        {github.repos.map((repo, i) => (
-          <li key={`${i}-${repo.url}`}>
+        {github.repos.map((repo) => (
+          <li key={repo.url}>
             <ExternalLink url={repo.url}>{repo.name}</ExternalLink>
             {repo.description && (
               <span className="ml-1.5 text-xs text-foreground/55">{repo.description}</span>
