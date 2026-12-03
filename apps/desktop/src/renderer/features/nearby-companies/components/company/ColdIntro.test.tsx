@@ -6,7 +6,10 @@ import { TEST_IDS } from '@ajh/test-ids';
 
 import { OVERVIEW, renderCompany } from './company-fixtures';
 
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@tanstack/react-router', () => ({
+  useNavigate: () => vi.fn(),
+  useRouter: () => ({ navigate: vi.fn() }),
+}));
 
 describe('cold email from the company page', () => {
   it('offers Draft cold email on a contact with an email and opens the modal', async () => {
@@ -47,5 +50,17 @@ describe('cold email from the company page', () => {
       'ada@zeta.example'
     );
     expect((await screen.findAllByText(/Body/)).length).toBeGreaterThan(0);
+  });
+
+  it('shows a retryable error when the referrals list fails to load', async () => {
+    const outreach = [
+      { id: 'c1', name: 'Ada', role: 'CTO', status: 'draft', jobUrl: '', purpose: 'cold_intro' },
+    ];
+    renderCompany({
+      'companyOverview.get': vi.fn().mockResolvedValue({ ...OVERVIEW, outreach }),
+      'referrals.list': vi.fn().mockRejectedValue(new Error('boom')),
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cold emails could not be loaded.');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
   });
 });

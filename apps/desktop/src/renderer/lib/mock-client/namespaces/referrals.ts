@@ -19,7 +19,7 @@ export function createMockReferrals(): AppClient['referrals'] {
         jobUrl: req.jobUrl ?? '',
         companyName: req.companyName ?? '',
         personName: req.personName ?? '',
-        recipientEmail: req.recipientEmail ?? existing?.recipientEmail ?? '',
+        recipientEmail: req.recipientEmail || existing?.recipientEmail || '',
         personRole: req.personRole ?? '',
         linkedinUrl: req.linkedinUrl ?? '',
         emailDraft: req.emailDraft ?? '',

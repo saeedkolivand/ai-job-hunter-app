@@ -84,11 +84,16 @@ function Outreach({
   onOpenCold?: (r: ColdIntroRecipient) => void;
 }) {
   const { t } = useTranslation();
-  const rows = useAllReferrals().data;
+  const notify = useNotification();
+  const referrals = useAllReferrals();
   // A cold intro reopens in its modal; the recipient email is the row's recipientEmail.
   const reopen = (id: string) => {
-    const r = rows?.find((x) => x.id === id);
-    if (r) onOpenCold?.({ name: r.personName, role: r.personRole ?? '', email: r.recipientEmail });
+    const r = referrals.data?.find((x) => x.id === id);
+    if (!r) {
+      notify.error({ message: t('companies.company.coldLoadFailed') });
+      return;
+    }
+    onOpenCold?.({ name: r.personName, role: r.personRole ?? '', email: r.recipientEmail });
   };
   return (
     <ResearchSection
@@ -105,6 +110,7 @@ function Outreach({
                 aria-label={t('companies.company.openColdIntro', {
                   name: o.name || t('companies.company.coldGeneric'),
                 })}
+                disabled={referrals.isPending}
                 onClick={() => reopen(o.id)}
               >
                 {o.name || t('companies.company.outreachNoRole')}
@@ -123,6 +129,14 @@ function Outreach({
           </li>
         ))}
       </ul>
+      {referrals.isError && onOpenCold && (
+        <p role="alert" className="mt-1 text-xs text-red-300/80">
+          {t('companies.company.coldLoadFailed')}{' '}
+          <Button variant="unstyled" className="underline" onClick={() => void referrals.refetch()}>
+            {t('companies.company.suggestRetry')}
+          </Button>
+        </p>
+      )}
     </ResearchSection>
   );
 }

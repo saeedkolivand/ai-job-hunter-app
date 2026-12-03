@@ -250,7 +250,9 @@ function build(
   const spec = PURPOSES[params.purpose];
   const format = outreachFormats(params.purpose).includes(params.format)
     ? params.format
-    : 'linkedin_message';
+    : params.purpose === 'cold_intro'
+      ? 'email'
+      : 'linkedin_message';
   const { depth, truncation, jobAdChars } = resolveProfile(target);
   const resumeBody = fenceResumeBody(truncateResume(stripLinkBlock(params.resume), truncation));
   const ctx = contextBlock(params, format);

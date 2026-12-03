@@ -63,7 +63,8 @@ export function useOutreachDraft(p: Params) {
     slice.purpose === p.purpose &&
     slice.channel === p.channel &&
     slice.personName === recipient;
-  const draft = mine ? slice.draft : '';
+  // A saved draft is shown locally when the slot is another identity's (never overwritten).
+  const draft = mine ? slice.draft : (p.seedDraft ?? '');
   const generating = mine && slice.generating;
   const error = mine ? slice.error : null;
   const write = (c: AbortController, patch: Partial<typeof slice>) => {
@@ -101,10 +102,11 @@ export function useOutreachDraft(p: Params) {
     store().resetOutreachDraft();
   }, [p.purpose, p.channel, p.jobUrl]);
 
-  // Show a saved draft (a reopened cold intro) unless a run for this key is held already.
+  // Seed a saved draft (a reopened cold intro) into the slot only when it is empty: an
+  // occupied slot holds another identity's unsaved draft, which must survive.
   useEffect(() => {
     const s = store().outreachDraft;
-    if (!p.seedDraft || s.jobUrl === p.jobUrl || s.generating) return;
+    if (!p.seedDraft || s.jobUrl !== '') return;
     store().setOutreachDraft({
       jobUrl: p.jobUrl,
       purpose: p.purpose,
@@ -179,7 +181,20 @@ export function useOutreachDraft(p: Params) {
     current?.abort();
     const controller = new AbortController();
     current = controller;
-    store().setOutreachDraft({ generating: true, error: null });
+    store().setOutreachDraft({
+      ...(mine
+        ? {}
+        : {
+            jobUrl: p.jobUrl,
+            purpose: p.purpose,
+            personName: recipient,
+            personRole: p.personRole.trim(),
+            channel: p.channel,
+            draft: snapshot,
+          }),
+      generating: true,
+      error: null,
+    });
     let firstToken = true;
     try {
       const text = await generateOutreachImprove({

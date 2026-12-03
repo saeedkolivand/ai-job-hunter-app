@@ -330,6 +330,7 @@ fn cold_intro_row_round_trips_with_empty_job_url_and_survives_sync() {
     );
     // Listed under no job, even the empty one: the by-job read is for real urls.
     assert!(store.list_by_job("https://acme.com/jobs/1").is_empty());
+    assert!(store.list_by_job("").is_empty());
 
     let other = TempDir::new().unwrap();
     let synced = ReferralStore::open(other.path()).unwrap();

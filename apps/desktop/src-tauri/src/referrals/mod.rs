@@ -163,6 +163,10 @@ impl ReferralStore {
 
     /// Contacts linked to `job_url`, most-recently-updated first.
     pub fn list_by_job(&self, job_url: &str) -> Vec<ReferralContact> {
+        // A cold_intro row has no job url; an empty url names no job.
+        if job_url.is_empty() {
+            return Vec::new();
+        }
         let conn = self.conn.lock();
         conn.prepare(
             "SELECT id, job_url, company_name, person_name, person_role, linkedin_url,

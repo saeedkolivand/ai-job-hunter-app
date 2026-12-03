@@ -1,27 +1,15 @@
 import { Mail, Send, Sparkles, X } from 'lucide-react';
-import { useState } from 'react';
 
-import { detectLanguages } from '@ajh/shared/language-detection';
 import { TEST_IDS } from '@ajh/test-ids';
-import { useTranslation } from '@ajh/translations';
-import { Button, Dropdown, ModalShell, useNotification } from '@ajh/ui';
+import { Button, Dropdown, ModalShell } from '@ajh/ui';
 
 import { WizardField } from '@/components/generation/WizardField';
-import { ModelSelector, useCanUseAI, useSelectedModel } from '@/components/ui/ModelSelector';
-import { useDefaultResumeId } from '@/hooks/useDefaultResumeId';
-import { OUTPUT_LANGUAGES } from '@/lib/generate';
-import { COPY_FEEDBACK_MS, TOOLTIP_HIDE_MS } from '@/lib/timings';
-import {
-  useAllReferrals,
-  useCompanyResearch,
-  useDocumentText,
-  useUpsertReferral,
-} from '@/services';
+import { AiSetupHint } from '@/components/ui/AiSetupHint';
+import { ModelSelector } from '@/components/ui/ModelSelector';
 
-import { buildMailto } from '../OutreachModal/mailto';
-import { useOutreachDraft } from '../OutreachModal/useOutreachDraft';
 import { ReferralDraftOutput } from '../ReferralModal/ReferralDraftOutput';
 import { ReferralList } from '../ReferralModal/ReferralList';
+import { useColdIntro } from './useColdIntro';
 
 export interface ColdIntroRecipient {
   /** Empty for a generic inbox such as `info@`; the draft then uses a neutral greeting. */
@@ -36,9 +24,6 @@ interface Props {
   onClose: () => void;
 }
 
-const LANGUAGE_OPTIONS = OUTPUT_LANGUAGES.map((l) => ({ value: l.code, label: l.endonym }));
-const supported = (code?: string | null) => OUTPUT_LANGUAGES.some((l) => l.code === code);
-
 /**
  * Cold-intro email to a saved company contact (#1624): no job posting, the company's research
  * brief as context, written in the company site's language unless overridden. Saved on the
@@ -46,101 +31,29 @@ const supported = (code?: string | null) => OUTPUT_LANGUAGES.some((l) => l.code 
  * which with the company identifies it, so re-saving updates the same row.
  */
 export function ColdIntroModal({ company, recipient, onClose }: Props) {
-  const { t } = useTranslation();
-  const notify = useNotification();
-  const model = useSelectedModel();
-  const { canUse, reason } = useCanUseAI();
-  const research = useCompanyResearch(company.id);
-  const resume = (useDocumentText(useDefaultResumeId()).data ?? '').trim();
-  const all = useAllReferrals();
-  const upsert = useUpsertReferral();
-  const [override, setOverride] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [improveInstruction, setImproveInstruction] = useState('');
-
-  const email = recipient.email.trim();
-  const existing = (all.data ?? []).find(
-    (r) =>
-      r.purpose === 'cold_intro' &&
-      r.companyName.toLowerCase() === company.name.toLowerCase() &&
-      r.recipientEmail.trim().toLowerCase() === email.toLowerCase()
-  );
-
-  const siteLanguage = research.data?.siteLanguage;
-  const resumeLanguage = detectLanguages(resume, '').resume;
-  const language = override ?? [siteLanguage, resumeLanguage].find(supported) ?? 'en';
-  const brief = research.data?.brief ?? null;
-
-  const gen = useOutreachDraft({
-    // Per company + recipient: a running draft survives closing the modal or navigating (rule 16).
-    jobUrl: `cold:${company.id}:${email.toLowerCase()}`,
-    purpose: 'cold_intro',
-    personName: recipient.name,
-    personRole: recipient.role,
-    notes: '',
-    companyName: company.name,
-    jobTitle: '',
-    resume,
-    channel: 'email',
-    model,
-    canUse,
+  const {
+    t,
+    email,
+    existing,
+    research,
+    brief,
     language,
-    nameOptional: true,
-    companyResearch: brief
-      ? {
-          summary: brief.summary,
-          products: brief.products,
-          techStack: brief.techStack,
-          values: brief.values,
-          hooks: brief.hooks,
-        }
-      : undefined,
-    seedDraft: existing?.emailDraft,
-  });
-
-  const saving = upsert.isPending;
-  const canSave = gen.draft.trim().length > 0 && !gen.generating;
-  const mailto = buildMailto(email, gen.draft);
-
-  const save = () => {
-    if (!canSave || saving) return;
-    upsert.mutate(
-      {
-        ...(existing ? { id: existing.id } : {}),
-        jobUrl: '',
-        companyName: company.name,
-        personName: recipient.name,
-        personRole: recipient.role || undefined,
-        recipientEmail: email,
-        channel: 'email',
-        status: existing?.status ?? 'draft',
-        purpose: 'cold_intro',
-        emailDraft: gen.draft.trim(),
-      },
-      {
-        onSuccess: () => {
-          setSaved(true);
-          setTimeout(() => setSaved(false), TOOLTIP_HIDE_MS);
-        },
-        onError: () => notify.error({ message: t('companies.company.coldSaveFailed') }),
-      }
-    );
-  };
-
-  const copy = async () => {
-    if (!gen.draft) return;
-    await navigator.clipboard.writeText(gen.draft);
-    setCopied(true);
-    setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
-  };
-
-  const submitImprove = (instruction: string) => {
-    const trimmed = instruction.trim();
-    if (!trimmed) return;
-    void gen.improve(trimmed);
-    setImproveInstruction('');
-  };
+    languageOptions,
+    setOverride,
+    canUse,
+    reason,
+    gen,
+    mailto,
+    canSave,
+    saving,
+    save,
+    copied,
+    copy,
+    saved,
+    improveInstruction,
+    setImproveInstruction,
+    submitImprove,
+  } = useColdIntro(company, recipient);
 
   return (
     <ModalShell
@@ -196,7 +109,7 @@ export function ColdIntroModal({ company, recipient, onClose }: Props) {
             id="cold-intro-language"
             value={language}
             onChange={setOverride}
-            options={LANGUAGE_OPTIONS}
+            options={languageOptions}
             size="sm"
           />
         </WizardField>
@@ -223,15 +136,7 @@ export function ColdIntroModal({ company, recipient, onClose }: Props) {
             {!gen.generating && <Sparkles size={13} />}
             {gen.generating ? t('autopilot.referral.generating') : t('autopilot.referral.generate')}
           </Button>
-          {!canUse && (
-            <p className="text-[11px] text-amber-300/70">
-              {reason === 'addApiKey'
-                ? t('autopilot.apply.addApiKey')
-                : reason === 'installCli'
-                  ? t('autopilot.apply.installCli')
-                  : t('autopilot.apply.selectModel')}
-            </p>
-          )}
+          <AiSetupHint show={!canUse && !!reason} reason={reason} />
           {gen.error && <p className="text-[11px] text-red-300/80">{gen.error}</p>}
         </div>
 

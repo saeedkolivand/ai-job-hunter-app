@@ -178,6 +178,7 @@
       "coldLanguage": "Sprache",
       "coldNoResearch": "Für dieses Unternehmen gibt es noch keine Recherche. Mit Recherche wird die E-Mail konkreter.",
       "coldSaveFailed": "Der Entwurf konnte nicht gespeichert werden.",
+      "coldLoadFailed": "Kalt-E-Mails konnten nicht geladen werden.",
       "openColdIntro": "Kalt-E-Mail öffnen: {{name}}",
       "suggestTitle": "Website",
       "suggestPrivacy": "Ein Website-Vorschlag sendet den Firmennamen an Wikidata. Vor deinem Klick wird nichts gesendet.",

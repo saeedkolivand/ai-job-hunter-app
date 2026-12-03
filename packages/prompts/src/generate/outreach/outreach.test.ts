@@ -269,7 +269,8 @@ describe('buildOutreachPrompt — cold_intro', () => {
     expect(user).toContain('There is no specific job posting.');
     expect(user).not.toContain('Role the candidate is applying for');
     expect(system).toContain('where the candidate');
-    expect(system).toContain('"Subject:"');
+    expect(system).toContain('A short email. Start with a "Subject:" line');
+    expect(system).not.toContain('LinkedIn direct message');
   });
 
   it('fences research as data and holds against a forged closing tag', () => {
