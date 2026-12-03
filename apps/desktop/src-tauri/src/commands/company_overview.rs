@@ -12,7 +12,6 @@ mod website;
 use parking_lot::Mutex;
 use tauri::{AppHandle, Manager};
 
-use self::types::OverviewPosting;
 pub use self::types::{CompanyOverview, WebsiteSuggestions};
 use crate::applications::ApplicationStore;
 use crate::company_contacts::CompanyContactStore;
@@ -35,23 +34,29 @@ fn clean_name(name: &str) -> AppResult<String> {
     Ok(name.to_string())
 }
 
-/// Boards the company is on: one search per key, merged by `(ats, slug)`.
-fn discovered_for(app: &AppHandle, keys: &[String]) -> Vec<DiscoveredCompany> {
-    let Some(store) = app.try_state::<DiscoveredCompanyStore>() else {
-        return Vec::new();
-    };
+/// Boards the company is on: one search per key (and its hyphenated form, the
+/// shape of a slug), merged by `(ats, slug)`.
+fn discovered_in(store: &DiscoveredCompanyStore, keys: &[String]) -> Vec<DiscoveredCompany> {
     let mut out: Vec<DiscoveredCompany> = Vec::new();
     for key in keys {
-        for d in store.search(key, DISCOVERED_LIMIT) {
-            if !out
-                .iter()
-                .any(|o| o.ats_kind == d.ats_kind && o.slug == d.slug)
-            {
-                out.push(d);
+        for q in [key.clone(), key.replace(' ', "-")] {
+            for d in store.search(&q, DISCOVERED_LIMIT) {
+                if !out
+                    .iter()
+                    .any(|o| o.ats_kind == d.ats_kind && o.slug == d.slug)
+                {
+                    out.push(d);
+                }
             }
         }
     }
     out
+}
+
+fn discovered_for(app: &AppHandle, keys: &[String]) -> Vec<DiscoveredCompany> {
+    app.try_state::<DiscoveredCompanyStore>()
+        .map(|store| discovered_in(&store, keys))
+        .unwrap_or_default()
 }
 
 /// The postings of the live Jobs cache that are this company's, read under one
@@ -69,7 +74,7 @@ fn postings_for(app: &AppHandle, known: &join::Known) -> Vec<join::PostingHit> {
 }
 
 /// The blocking half: every store read, then the join.
-fn read(app: &AppHandle, name: &str) -> AppResult<CompanyOverview> {
+fn read(app: &AppHandle, name: &str) -> AppResult<(CompanyOverview, Vec<String>)> {
     let saved = app
         .try_state::<CompanyContactStore>()
         .ok_or_else(|| AppError::Storage("Company contacts store is unavailable".into()))?
@@ -78,17 +83,21 @@ fn read(app: &AppHandle, name: &str) -> AppResult<CompanyOverview> {
         .ok_or_else(|| AppError::Validation("Company name is empty or too long".into()))?;
     let apps = app.try_state::<ApplicationStore>().map(|s| s.list());
     let referrals = app.try_state::<ReferralStore>().map(|s| s.list());
-    Ok(join::build(
+    let apps = apps.unwrap_or_default();
+    let postings = postings_for(app, &known);
+    let links = join::apply_links(&known, &apps, &postings);
+    let overview = join::build(
         name,
         &known,
-        &apps.unwrap_or_default(),
+        &apps,
         &referrals.unwrap_or_default(),
         &discovered_for(app, &known.keys),
-        postings_for(app, &known),
-    ))
+        postings,
+    );
+    Ok((overview, links))
 }
 
-async fn read_blocking(app: AppHandle, name: String) -> AppResult<CompanyOverview> {
+async fn read_blocking(app: AppHandle, name: String) -> AppResult<(CompanyOverview, Vec<String>)> {
     tokio::task::spawn_blocking(move || read(&app, &name))
         .await
         .unwrap_or_else(|_| {
@@ -102,7 +111,7 @@ async fn read_blocking(app: AppHandle, name: String) -> AppResult<CompanyOvervie
 /// called `name`, plus its saved record when it has one.
 #[tauri::command]
 pub async fn company_overview(app: AppHandle, name: String) -> AppResult<CompanyOverview> {
-    read_blocking(app, clean_name(&name)?).await
+    Ok(read_blocking(app, clean_name(&name)?).await?.0)
 }
 
 /// Candidate websites for a company that has none. Empty (and no request) when
@@ -113,20 +122,14 @@ pub async fn company_website_suggest(
     name: String,
 ) -> AppResult<WebsiteSuggestions> {
     let name = clean_name(&name)?;
-    let overview = read_blocking(app, name.clone()).await?;
+    let (overview, links) = read_blocking(app, name.clone()).await?;
     if overview.website.is_some() {
         return Ok(WebsiteSuggestions {
             suggestions: Vec::new(),
             warnings: Vec::new(),
         });
     }
-    let links: Vec<&str> = overview
-        .postings
-        .iter()
-        .map(|p: &OverviewPosting| p.url.as_str())
-        .chain(overview.applications.iter().map(|a| a.job_url.as_str()))
-        .filter(|u| !u.is_empty())
-        .collect();
+    let links: Vec<&str> = links.iter().map(String::as_str).collect();
     let (suggestions, warnings) = website::suggest(&name, &links).await;
     Ok(WebsiteSuggestions {
         suggestions,

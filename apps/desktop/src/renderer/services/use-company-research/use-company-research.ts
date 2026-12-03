@@ -1,4 +1,10 @@
-import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { useAppClient } from '@/providers/AppClientProvider';
 
@@ -23,14 +29,21 @@ export const useCompanyResearch = (companyId: number, enabled = true) => {
  * the hook-level `onSuccess`, which still runs after the page unmounts. In-flight state is
  * readable from anywhere through {@link useCompanyResearchRunning}.
  */
+export const companyResearchRunOptions = (
+  api: ReturnType<typeof useAppClient>,
+  qc: QueryClient,
+  companyId: number
+) => ({
+  mutationKey: keys.companyResearch.run(companyId),
+  mutationFn: (resumeId?: string) => api.companyResearch.run(companyId, resumeId),
+  onSuccess: (research: Awaited<ReturnType<typeof api.companyResearch.run>>) =>
+    qc.setQueryData(keys.companyResearch.detail(companyId), research),
+});
+
 export const useRunCompanyResearch = (companyId: number) => {
   const api = useAppClient();
   const qc = useQueryClient();
-  return useMutation({
-    mutationKey: keys.companyResearch.run(companyId),
-    mutationFn: (resumeId?: string) => api.companyResearch.run(companyId, resumeId),
-    onSuccess: (research) => qc.setQueryData(keys.companyResearch.detail(companyId), research),
-  });
+  return useMutation(companyResearchRunOptions(api, qc, companyId));
 };
 
 /** Whether a research run for this company is in flight (survives navigation). */

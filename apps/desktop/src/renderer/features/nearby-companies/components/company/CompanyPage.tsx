@@ -157,6 +157,13 @@ function CompanyDetail({ companyId }: { companyId: number }) {
         )}
         {research.data && <ResearchResult research={research.data} />}
         {overview.data && <CompanyOverviewSections overview={overview.data} />}
+        {overview.isError && !overview.data && (
+          <ErrorState
+            title={t('companies.errorTitle')}
+            description={t('companies.company.loadFailed')}
+            onRetry={() => void overview.refetch()}
+          />
+        )}
         <CompanyContacts contacts={contacts} />
       </div>
     </PageShell>

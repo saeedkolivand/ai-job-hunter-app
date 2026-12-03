@@ -25,3 +25,15 @@ fn the_overview_wire_shape_omits_absent_options() {
     assert!(v.get("savedCompanyId").is_none() && v.get("website").is_none());
     assert_eq!(v["displayName"], "Acme");
 }
+
+#[test]
+fn a_hyphenated_slug_without_a_display_name_is_found() {
+    let dir = tempfile::TempDir::new().unwrap();
+    let store = DiscoveredCompanyStore::open(dir.path()).unwrap();
+    store
+        .upsert_batch(&[("lever".into(), "acme-tools".into(), None, "scrape".into())])
+        .unwrap();
+    let found = discovered_in(&store, &["acme tools".to_string()]);
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].slug, "acme-tools");
+}

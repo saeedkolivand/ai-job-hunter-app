@@ -27,7 +27,10 @@ export function WebsiteSuggest({ name, onConfirm, busy }: Props) {
   const [invalid, setInvalid] = useState(false);
   const suggestions = useWebsiteSuggestions(name, asked);
   const items = suggestions.data?.suggestions ?? [];
-  const ambiguous = suggestions.data?.warnings.some((w) => w.code === 'ambiguousMatch');
+  const warnings = suggestions.data?.warnings ?? [];
+  const ambiguous = warnings.some((w) => w.code === 'ambiguousMatch');
+  // A failed lookup still resolves, with a source warning and no suggestions.
+  const lookupFailed = suggestions.isError || warnings.some((w) => w.code !== 'ambiguousMatch');
 
   const submitManual = (e: FormEvent) => {
     e.preventDefault();
@@ -55,12 +58,17 @@ export function WebsiteSuggest({ name, onConfirm, busy }: Props) {
           {t('companies.company.suggesting')}
         </p>
       )}
-      {asked && suggestions.isError && (
-        <p role="alert" className="text-xs text-foreground/65">
-          {t('companies.company.suggestFailed')}
-        </p>
+      {asked && lookupFailed && !suggestions.isFetching && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-xs text-foreground/65">
+            {t('companies.company.suggestFailed')}
+          </p>
+          <Button size="sm" variant="ghost" onClick={() => void suggestions.refetch()}>
+            {t('companies.company.suggestRetry')}
+          </Button>
+        </div>
       )}
-      {asked && suggestions.isSuccess && items.length === 0 && (
+      {asked && suggestions.isSuccess && !lookupFailed && items.length === 0 && (
         <p className="text-xs text-foreground/65">
           {ambiguous ? t('companies.company.suggestAmbiguous') : t('companies.company.suggestNone')}
         </p>

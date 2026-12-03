@@ -208,3 +208,31 @@ fn application_status_ids_are_passed_through() {
     );
     assert_eq!(o.applications[0].status, ApplicationStatus::Applied.as_id());
 }
+
+#[test]
+fn apply_links_are_not_capped_like_the_rows() {
+    let known = identify("Acme", &[]).unwrap();
+    let apps: Vec<_> = (0..MAX_ROWS + 1)
+        .map(|i| app(&format!("a{i}"), "Acme", None))
+        .collect();
+    let links = apply_links(&known, &apps, &[]);
+    assert_eq!(links.len(), MAX_ROWS + 1);
+    assert_eq!(
+        links.last().unwrap(),
+        &format!("https://jobs.example/a{MAX_ROWS}")
+    );
+}
+
+#[test]
+fn job_board_websites_do_not_merge_companies() {
+    let rows = [
+        saved(1, "Acme", "https://jobs.lever.co/acme"),
+        saved(2, "Other", "https://jobs.lever.co/other"),
+    ];
+    assert_eq!(identify("Acme", &rows).unwrap().keys, ["acme"]);
+    let rows = [
+        saved(1, "Acme", "https://acme.example"),
+        saved(2, "Other", "https://jobs.lever.co/other"),
+    ];
+    assert_eq!(identify("Acme", &rows).unwrap().keys, ["acme"]);
+}

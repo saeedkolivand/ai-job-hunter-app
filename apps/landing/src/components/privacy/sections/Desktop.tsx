@@ -176,10 +176,9 @@ export function Desktop() {
         is stored on this device and is included in backups, sync and factory reset.
         <br />
         <br />
-        On a company page that has no website yet, the app sends the company name to <b>
-          Wikidata
-        </b>{' '}
-        to look for its official website. You confirm a suggested website before it is saved.
+        On a company page that has no website yet, only after you click "Suggest a website" does the
+        app send the company name to <b>Wikidata</b> to look for its official website. You confirm a
+        suggested website before it is saved.
       </div>
     </>
   );

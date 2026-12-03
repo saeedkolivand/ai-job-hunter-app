@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { CompanyOverview } from '@ajh/shared';
@@ -89,6 +89,55 @@ describe('CompanyNamePage', () => {
         'https://zeta.example'
       )
     );
+  });
+
+  it('shows the failure message for a failed lookup, and retries it', async () => {
+    const user = userEvent.setup();
+    const suggest = vi
+      .fn()
+      .mockResolvedValueOnce({
+        suggestions: [],
+        warnings: [{ code: 'sourceTimedOut', source: 'wikidata' }],
+      })
+      .mockResolvedValue({
+        suggestions: [{ url: 'https://zeta.example', source: 'wikidata' }],
+        warnings: [],
+      });
+    setup({ 'companyOverview.suggestWebsite': suggest });
+    await user.click(await screen.findByRole('button', { name: 'Suggest a website' }));
+    expect(await screen.findByText(/suggestions could not be loaded/)).toBeInTheDocument();
+    expect(screen.queryByText(/No website found/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByTestId(TEST_IDS.companies.websiteSuggestion)).toBeInTheDocument();
+    expect(suggest).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows "none found" for a clean empty result', async () => {
+    const user = userEvent.setup();
+    setup({
+      'companyOverview.suggestWebsite': vi
+        .fn()
+        .mockResolvedValue({ suggestions: [], warnings: [] }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Suggest a website' }));
+    expect(await screen.findByText(/No website found/)).toBeInTheDocument();
+  });
+
+  it('starts the research even when the page is left before the create resolves', async () => {
+    const user = userEvent.setup();
+    let resolveCreate: (id: number) => void = () => undefined;
+    const run = vi.fn().mockResolvedValue(EMPTY);
+    const o = setup({
+      'companyContacts.createCompany': vi.fn(() => new Promise<number>((r) => (resolveCreate = r))),
+      'companyResearch.run': run,
+    });
+    await user.click(await screen.findByRole('button', { name: 'Suggest a website' }));
+    await user.click(await screen.findByRole('button', { name: /Use this website/ }));
+    await waitFor(() => expect(o['companyContacts.createCompany']).toHaveBeenCalled());
+    cleanup();
+    resolveCreate(9);
+    await waitFor(() => expect(run).toHaveBeenCalledWith(9, undefined));
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('forwards an already saved company to its page', async () => {

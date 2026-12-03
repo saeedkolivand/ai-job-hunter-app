@@ -27,6 +27,9 @@ impl CompanyContactStore {
     /// a website receives the confirmed one. `Validation` unless `website` is a
     /// usable http(s) URL.
     pub fn create_company(&self, name: &str, website: &str) -> AppResult<i64> {
+        if name.trim().is_empty() {
+            return Err(AppError::Validation("A company name is required".into()));
+        }
         let website = clean_url(website);
         let domain = registrable_domain_of(&website)
             .ok_or_else(|| AppError::Validation("A website is required".into()))?;

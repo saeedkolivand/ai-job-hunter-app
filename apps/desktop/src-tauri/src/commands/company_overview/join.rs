@@ -14,6 +14,7 @@ use super::types::{
 use crate::applications::Application;
 use crate::company_contacts::lookup::registrable_domain_of;
 use crate::company_contacts::{Company, SavedCompany};
+use crate::contact_profile::is_job_board;
 use crate::discovered::DiscoveredCompany;
 use crate::referrals::ReferralContact;
 use crate::scraping::cluster::normalize::normalize_company;
@@ -34,6 +35,15 @@ impl Known {
     }
 }
 
+/// The registrable domain of a company's own site; none for a job-board or ATS
+/// host, which many unrelated companies share.
+fn site_domain(website: &str) -> Option<String> {
+    if is_job_board(website) {
+        return None;
+    }
+    registrable_domain_of(website)
+}
+
 /// `None` when `name` normalizes to nothing.
 pub(super) fn identify(name: &str, saved: &[SavedCompany]) -> Option<Known> {
     let key = normalize_company(name);
@@ -44,10 +54,10 @@ pub(super) fn identify(name: &str, saved: &[SavedCompany]) -> Option<Known> {
         .iter()
         .map(|s| &s.company)
         .find(|c| normalize_company(&c.name) == key);
-    let domain = by_name.and_then(|c| registrable_domain_of(&c.website));
+    let domain = by_name.and_then(|c| site_domain(&c.website));
     let mut keys = vec![key];
     for c in saved.iter().map(|s| &s.company) {
-        let same_site = domain.is_some() && registrable_domain_of(&c.website) == domain;
+        let same_site = domain.is_some() && site_domain(&c.website) == domain;
         let k = normalize_company(&c.name);
         if same_site && !k.is_empty() && !keys.contains(&k) {
             keys.push(k);
@@ -103,6 +113,23 @@ fn display_name(spellings: &[&str], fallback: &str) -> String {
         .map_or(fallback, |(name, _)| name)
         .trim()
         .to_string()
+}
+
+/// Every apply link of the company's applications and postings, uncapped
+/// (unlike the displayed rows) and de-duplicated.
+pub(super) fn apply_links(
+    known: &Known,
+    apps: &[Application],
+    postings: &[PostingHit],
+) -> Vec<String> {
+    let mut seen = HashSet::new();
+    apps.iter()
+        .filter(|a| known.matches(&a.company))
+        .map(|a| a.job_url.as_str())
+        .chain(postings.iter().map(|p| p.row.url.as_str()))
+        .filter(|u| !u.is_empty() && seen.insert(*u))
+        .map(String::from)
+        .collect()
 }
 
 /// Join the records already read from the stores. `discovered` may hold rows

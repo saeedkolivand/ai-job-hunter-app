@@ -178,6 +178,7 @@
       "suggesting": "Website wird gesucht",
       "suggestNone": "Keine Website gefunden. Gib unten eine ein.",
       "suggestFailed": "Die Vorschläge konnten nicht geladen werden. Gib unten eine Website ein.",
+      "suggestRetry": "Erneut versuchen",
       "suggestAmbiguous": "Mehrere Unternehmen tragen diesen Namen, daher gab Wikidata keinen Vorschlag.",
       "useWebsite": "Diese Website verwenden",
       "websiteLabel": "Website (http oder https)",

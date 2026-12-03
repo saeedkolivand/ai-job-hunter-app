@@ -211,4 +211,5 @@ export const keys = {
 export const invalidateApplications = (qc: QueryClient) => {
   void qc.invalidateQueries({ queryKey: keys.applications.all });
   void qc.invalidateQueries({ queryKey: keys.insights.outcomes });
+  void qc.invalidateQueries({ queryKey: keys.companyOverview.all });
 };

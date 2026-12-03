@@ -47,10 +47,13 @@ fn literal(name: &str) -> Option<String> {
     Some(name.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
+/// Flat item/site rows; `map` counts distinct items over every row before filtering.
+// ponytail: a DISTINCT-item subquery timed out on live Wikidata (>60 s); one item with 50+
+// sites could still hide a second, which no real company has.
 fn query(literal: &str) -> String {
     format!(
         "SELECT DISTINCT ?item ?site WHERE {{ VALUES ?label {{ \"{literal}\"@en \"{literal}\"@de }} \
-         ?item rdfs:label ?label . ?item wdt:P856 ?site . }} LIMIT 10"
+         ?item rdfs:label ?label ; wdt:P856 ?site . }} LIMIT 50"
     )
 }
 
@@ -66,23 +69,20 @@ fn origin(site: &str) -> Option<(String, String)> {
 }
 
 /// One site per registrable domain, from the single matching item; two items
-/// that each have a usable site are ambiguous.
+/// with a website are ambiguous even when one of them has no usable (http,
+/// non-social) site.
 fn map(resp: Response) -> (Vec<String>, Vec<LookupWarning>) {
-    let usable: Vec<(&str, (String, String))> = resp
-        .results
-        .bindings
-        .iter()
-        .filter_map(|r| Some((qid(&r.item.value)?, origin(&r.site.value)?)))
-        .collect();
-    let items: BTreeSet<&str> = usable.iter().map(|(q, _)| *q).collect();
+    let rows = &resp.results.bindings;
+    let items: BTreeSet<&str> = rows.iter().filter_map(|r| qid(&r.item.value)).collect();
     if items.len() > 1 {
         return (Vec::new(), vec![ambiguous("Wikidata")]);
     }
     let mut seen = BTreeSet::new();
-    let sites = usable
-        .into_iter()
-        .filter(|(_, (domain, _))| seen.insert(domain.clone()))
-        .map(|(_, (_, origin))| origin)
+    let sites = rows
+        .iter()
+        .filter_map(|r| origin(&r.site.value))
+        .filter(|(domain, _)| seen.insert(domain.clone()))
+        .map(|(_, origin)| origin)
         .collect();
     (sites, Vec::new())
 }

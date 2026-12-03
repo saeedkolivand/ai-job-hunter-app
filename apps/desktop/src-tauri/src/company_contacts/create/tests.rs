@@ -108,3 +108,14 @@ fn a_missing_or_non_http_website_or_a_blank_name_is_rejected() {
     ));
     assert!(s.list().unwrap().is_empty());
 }
+
+#[test]
+fn a_blank_name_is_rejected_before_matching_an_existing_company() {
+    let (_d, s) = open();
+    s.create_company("Acme", "https://acme.example").unwrap();
+    assert!(matches!(
+        s.create_company("  ", "https://www.acme.example"),
+        Err(AppError::Validation(_))
+    ));
+    assert_eq!(s.list().unwrap().len(), 1);
+}

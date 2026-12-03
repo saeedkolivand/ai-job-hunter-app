@@ -5,6 +5,7 @@ import type { CompanyInput, ContactInput, LookupPlace } from '@ajh/shared';
 import { useAppClient } from '@/providers/AppClientProvider';
 
 import { keys } from '../query-client';
+import { companyResearchRunOptions } from '../use-company-research/use-company-research';
 
 /**
  * On-demand contact lookup for one company website. Keyed by website, company name and place so the
@@ -56,8 +57,17 @@ export const useCreateSavedCompany = () => {
   const api = useAppClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { name: string; website: string }) =>
-      api.companyContacts.createCompany(v.name, v.website),
+    // Research starts here, not in a component: it must begin even if the page was left meanwhile.
+    // It runs through the mutation cache under the run key, so the company page shows its progress.
+    mutationFn: async (v: { name: string; website: string }) => {
+      const id = await api.companyContacts.createCompany(v.name, v.website);
+      void qc
+        .getMutationCache()
+        .build(qc, companyResearchRunOptions(api, qc, id))
+        .execute(undefined)
+        .catch(() => undefined);
+      return id;
+    },
     onSuccess: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: keys.companyContacts.list }),
