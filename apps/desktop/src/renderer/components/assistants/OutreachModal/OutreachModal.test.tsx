@@ -123,6 +123,16 @@ describe('OutreachModal — generate and save', () => {
     );
   });
 
+  it('never lists a cold_intro row (it has no job; the company page owns it)', () => {
+    stub.contacts = [
+      row({ id: 'cold', personName: 'Cold Carl', purpose: 'cold_intro', jobUrl: '' }),
+      row({ id: 'rec', personName: 'Rita Recruiter', purpose: 'recruiter' }),
+    ];
+    open();
+    expect(screen.getByText('Rita Recruiter')).toBeInTheDocument();
+    expect(screen.queryByText('Cold Carl')).not.toBeInTheDocument();
+  });
+
   it('updates the same person + purpose in place, never a different purpose or a referral', async () => {
     stub.contacts = [
       row({ id: 'same', personName: 'Rita Recruiter', purpose: 'recruiter', messageDraft: 'old' }),

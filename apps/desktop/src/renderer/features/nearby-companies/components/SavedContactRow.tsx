@@ -1,4 +1,4 @@
-import { Link2, Mail, Trash2 } from 'lucide-react';
+import { Link2, Mail, Send, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import type { SavedCompanyContact } from '@ajh/shared';
@@ -15,10 +15,12 @@ interface Props {
   contact: SavedCompanyContact;
   onOpenExternal: (url: string) => void;
   onDelete: () => void;
+  /** Opens the cold-intro modal; the action is shown only for a contact with an email. */
+  onDraftCold?: () => void;
 }
 
 /** One saved contact with an editable notes field (saved on blur) and delete. */
-export function SavedContactRow({ contact, onOpenExternal, onDelete }: Props) {
+export function SavedContactRow({ contact, onOpenExternal, onDelete, onDraftCold }: Props) {
   const { t } = useTranslation();
   const notify = useNotification();
   const updateNotes = useUpdateContactNotes();
@@ -82,6 +84,18 @@ export function SavedContactRow({ contact, onOpenExternal, onDelete }: Props) {
               <Mail size={12} aria-hidden="true" />
               {t('companies.contacts.sendEmail')}
             </a>
+          )}
+          {onDraftCold && mailto && (
+            <Button
+              size="sm"
+              variant="ghost"
+              data-testid={TEST_IDS.companies.draftColdEmail}
+              aria-label={`${t('companies.company.draftCold')}: ${label}`}
+              onClick={onDraftCold}
+            >
+              <Send size={12} aria-hidden="true" />
+              {t('companies.company.draftCold')}
+            </Button>
           )}
           <Button
             size="sm"

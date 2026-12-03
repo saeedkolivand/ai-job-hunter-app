@@ -21,6 +21,7 @@ export const ReferralUpsertSchema = z.object({
   channel: z.enum(['email', 'linkedin_message', 'connection_note']).default('email'),
   status: z.enum(['draft', 'sent', 'replied']).default('draft'),
   notes: z.string().optional(),
+  recipientEmail: z.string().optional(),
   // What the row is for. Deliberately NO default: omitted on an update keeps the stored
   // purpose, omitted on an insert stores `referral` (resolved atomically in SQL).
   purpose: z

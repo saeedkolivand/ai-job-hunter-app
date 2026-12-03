@@ -172,6 +172,13 @@
       "watched": "Beobachtete Jobbörsen",
       "openApplication": "Bewerbung öffnen: {{title}}",
       "outreachNoRole": "Kontakt",
+      "draftCold": "Kalt-E-Mail entwerfen",
+      "coldTitle": "Kalt-E-Mail",
+      "coldGeneric": "Allgemeines Postfach",
+      "coldLanguage": "Sprache",
+      "coldNoResearch": "Für dieses Unternehmen gibt es noch keine Recherche. Mit Recherche wird die E-Mail konkreter.",
+      "coldSaveFailed": "Der Entwurf konnte nicht gespeichert werden.",
+      "openColdIntro": "Kalt-E-Mail öffnen: {{name}}",
       "suggestTitle": "Website",
       "suggestPrivacy": "Ein Website-Vorschlag sendet den Firmennamen an Wikidata. Vor deinem Klick wird nichts gesendet.",
       "suggest": "Website vorschlagen",
@@ -2524,7 +2531,8 @@
         "recruiter": "Recruiter",
         "hiring_manager": "Hiring Manager",
         "follow_up": "Nachfassen",
-        "thank_you": "Dankeschön"
+        "thank_you": "Dankeschön",
+        "cold_intro": "Kalt-E-Mail"
       },
       "personName": "Name der Person",
       "personNamePlaceholder": "z. B. Jordan Lee",

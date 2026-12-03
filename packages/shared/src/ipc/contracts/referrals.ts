@@ -42,6 +42,8 @@ export interface ReferralContact {
   notes?: string;
   /** Rows saved before purposes existed read back as `referral`. */
   purpose: ReferralPurpose;
+  /** Cold-intro recipient email (third-party PII); `''` when unset. */
+  recipientEmail: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -68,6 +70,8 @@ export interface ReferralUpsertRequest {
   notes?: string;
   /** Omitted: an update keeps the stored purpose, a new row is stored as `referral`. */
   purpose?: ReferralPurpose;
+  /** The cold-intro recipient's email; omitted or empty keeps the stored value (it cannot be cleared). */
+  recipientEmail?: string;
 }
 
 export interface ReferralsContract {

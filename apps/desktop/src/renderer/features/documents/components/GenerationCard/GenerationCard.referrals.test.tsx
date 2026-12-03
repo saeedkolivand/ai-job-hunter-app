@@ -10,6 +10,7 @@ const contact = (id: string, purpose: ReferralContact['purpose']): ReferralConta
   jobUrl: GEN.jobUrl,
   companyName: 'Acme',
   personName: `Person ${id}`,
+  recipientEmail: '',
   channel: 'email',
   status: 'draft',
   purpose,

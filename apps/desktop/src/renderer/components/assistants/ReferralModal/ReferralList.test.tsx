@@ -38,6 +38,7 @@ function makeContact(overrides: Partial<ReferralContact> = {}): ReferralContact 
     jobUrl: 'https://acme.com/jobs/1',
     companyName: 'Acme',
     personName: 'Jane Smith',
+    recipientEmail: '',
     personRole: 'EM',
     channel: 'linkedin_message',
     status: 'draft',

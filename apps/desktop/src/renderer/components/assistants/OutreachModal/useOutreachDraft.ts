@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 
+import type { ResearchBrief } from '@ajh/shared';
 import type { ReferralChannel } from '@ajh/shared/ipc';
 import { detectLanguages } from '@ajh/shared/language-detection';
 import { useTranslation } from '@ajh/translations';
@@ -24,6 +25,14 @@ interface Params {
   channel: ReferralChannel;
   model: string;
   canUse: boolean;
+  /** Message language (primary tag); also the stream locale. Default: the résumé's language. */
+  language?: string;
+  /** Cold intro: the company brief, fenced as untrusted data by the prompt. */
+  companyResearch?: Pick<ResearchBrief, 'summary' | 'products' | 'techStack' | 'values' | 'hooks'>;
+  /** Cold intro to a generic inbox: no person name is needed to generate. */
+  nameOptional?: boolean;
+  /** A saved draft to show when no run for `jobUrl` is held in the session. */
+  seedDraft?: string;
 }
 
 // The latest started run. Module-level (not a per-mount ref) so the stream outlives
@@ -63,7 +72,10 @@ export function useOutreachDraft(p: Params) {
   };
 
   const canGenerate =
-    p.canUse && p.personName.trim().length > 0 && p.resume.trim().length > 0 && !generating;
+    p.canUse &&
+    (p.nameOptional || p.personName.trim().length > 0) &&
+    p.resume.trim().length > 0 &&
+    !generating;
 
   const abort = () => {
     current?.abort();
@@ -89,6 +101,21 @@ export function useOutreachDraft(p: Params) {
     store().resetOutreachDraft();
   }, [p.purpose, p.channel, p.jobUrl]);
 
+  // Show a saved draft (a reopened cold intro) unless a run for this key is held already.
+  useEffect(() => {
+    const s = store().outreachDraft;
+    if (!p.seedDraft || s.jobUrl === p.jobUrl || s.generating) return;
+    store().setOutreachDraft({
+      jobUrl: p.jobUrl,
+      purpose: p.purpose,
+      personName: recipient,
+      personRole: p.personRole.trim(),
+      channel: p.channel,
+      draft: p.seedDraft,
+      error: null,
+    });
+  }, [p.seedDraft, p.jobUrl, p.purpose, p.personRole, p.channel, recipient]);
+
   const base = () => ({
     purpose: p.purpose,
     personName: p.personName.trim(),
@@ -99,11 +126,13 @@ export function useOutreachDraft(p: Params) {
     companyName: p.companyName,
     jobTitle: p.jobTitle,
     resume: p.resume,
+    companyResearch: p.companyResearch,
+    language: p.language,
     format: p.channel,
     charLimit: p.channel === 'connection_note' ? CONNECTION_NOTE_LIMIT : undefined,
     model: p.model,
     // ISO 639-1 code (not the display name) so `safeLocale` downstream doesn't collapse it to 'en'.
-    locale: detectLanguages(p.resume, '').resume,
+    locale: p.language ?? detectLanguages(p.resume, '').resume,
   });
 
   const generate = async () => {

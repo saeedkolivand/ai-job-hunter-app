@@ -1,4 +1,5 @@
 import { ArrowLeft, Building2 } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import type { CompanyResearch } from '@ajh/shared';
@@ -6,6 +7,7 @@ import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
 import { Button, EmptyState, ErrorState, RowSkeleton, useNotification } from '@ajh/ui';
 
+import { ColdIntroModal, type ColdIntroRecipient } from '@/components/assistants';
 import { PageShell } from '@/components/layout/PageShell';
 import {
   useCompanyOverview,
@@ -88,6 +90,7 @@ function CompanyDetail({ companyId }: { companyId: number }) {
   const research = useCompanyResearch(companyId, !!entry);
   const run = useRunCompanyResearch(companyId);
   const running = useCompanyResearchRunning(companyId);
+  const [cold, setCold] = useState<ColdIntroRecipient | null>(null);
   const back = <BackButton onBack={() => void navigate({ to: '/companies' })} />;
 
   const startResearch = async () => {
@@ -156,7 +159,7 @@ function CompanyDetail({ companyId }: { companyId: number }) {
           </p>
         )}
         {research.data && <ResearchResult research={research.data} />}
-        {overview.data && <CompanyOverviewSections overview={overview.data} />}
+        {overview.data && <CompanyOverviewSections overview={overview.data} onOpenCold={setCold} />}
         {overview.isError && !overview.data && (
           <ErrorState
             title={t('companies.errorTitle')}
@@ -164,7 +167,16 @@ function CompanyDetail({ companyId }: { companyId: number }) {
             onRetry={() => void overview.refetch()}
           />
         )}
-        <CompanyContacts contacts={contacts} />
+        <CompanyContacts contacts={contacts} onDraftCold={setCold} />
+        {cold && (
+          <ColdIntroModal
+            // A different recipient is a different draft: remount instead of resetting state.
+            key={cold.email}
+            company={{ id: company.id, name: company.name }}
+            recipient={cold}
+            onClose={() => setCold(null)}
+          />
+        )}
       </div>
     </PageShell>
   );

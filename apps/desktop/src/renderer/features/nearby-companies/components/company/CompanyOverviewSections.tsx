@@ -6,6 +6,8 @@ import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
 import { Button, useNotification } from '@ajh/ui';
 
+import type { ColdIntroRecipient } from '@/components/assistants';
+import { useAllReferrals } from '@/services';
 import { useSetStarred } from '@/services/use-discovery';
 
 import { ExternalLink } from './ExternalLink';
@@ -74,8 +76,20 @@ function Postings({ items }: { items: CompanyOverview['postings'] }) {
   );
 }
 
-function Outreach({ items }: { items: CompanyOverview['outreach'] }) {
+function Outreach({
+  items,
+  onOpenCold,
+}: {
+  items: CompanyOverview['outreach'];
+  onOpenCold?: (r: ColdIntroRecipient) => void;
+}) {
   const { t } = useTranslation();
+  const rows = useAllReferrals().data;
+  // A cold intro reopens in its modal; the recipient email is the row's recipientEmail.
+  const reopen = (id: string) => {
+    const r = rows?.find((x) => x.id === id);
+    if (r) onOpenCold?.({ name: r.personName, role: r.personRole ?? '', email: r.recipientEmail });
+  };
   return (
     <ResearchSection
       title={t('companies.company.outreach')}
@@ -84,7 +98,20 @@ function Outreach({ items }: { items: CompanyOverview['outreach'] }) {
       <ul className="space-y-1">
         {items.map((o) => (
           <li key={o.id}>
-            {o.name || t('companies.company.outreachNoRole')}
+            {o.purpose === 'cold_intro' && onOpenCold ? (
+              <Button
+                variant="unstyled"
+                className="text-left underline underline-offset-2 hover:text-foreground"
+                aria-label={t('companies.company.openColdIntro', {
+                  name: o.name || t('companies.company.coldGeneric'),
+                })}
+                onClick={() => reopen(o.id)}
+              >
+                {o.name || t('companies.company.outreachNoRole')}
+              </Button>
+            ) : (
+              o.name || t('companies.company.outreachNoRole')
+            )}
             <span className="ml-1.5 text-xs text-foreground/55">
               {[o.role, o.status].filter(Boolean).join(' · ')}
             </span>
@@ -145,12 +172,21 @@ function Watched({ items }: { items: CompanyOverview['watched'] }) {
 }
 
 /** Applications, Jobs postings, outreach and watched boards of one company; empty ones are hidden. */
-export function CompanyOverviewSections({ overview }: { overview: CompanyOverview }) {
+export function CompanyOverviewSections({
+  overview,
+  onOpenCold,
+}: {
+  overview: CompanyOverview;
+  /** Only a saved company can draft a cold email; without it the rows stay plain text. */
+  onOpenCold?: (r: ColdIntroRecipient) => void;
+}) {
   return (
     <>
       {overview.applications.length > 0 && <Applications items={overview.applications} />}
       {overview.postings.length > 0 && <Postings items={overview.postings} />}
-      {overview.outreach.length > 0 && <Outreach items={overview.outreach} />}
+      {overview.outreach.length > 0 && (
+        <Outreach items={overview.outreach} onOpenCold={onOpenCold} />
+      )}
       {overview.watched.length > 0 && <Watched items={overview.watched} />}
     </>
   );

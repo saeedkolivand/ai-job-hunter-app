@@ -5,13 +5,20 @@ import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
 import { ConfirmModal, useNotification } from '@ajh/ui';
 
+import type { ColdIntroRecipient } from '@/components/assistants';
 import { useDeleteCompanyContact, useOpenExternal } from '@/services';
 
 import { SavedContactRow } from '../SavedContactRow';
 import { ResearchSection } from './ResearchSection';
 
 /** The company's saved contacts, reusing the Saved tab's row (notes, mail, delete). */
-export function CompanyContacts({ contacts }: { contacts: SavedCompanyContact[] }) {
+export function CompanyContacts({
+  contacts,
+  onDraftCold,
+}: {
+  contacts: SavedCompanyContact[];
+  onDraftCold: (r: ColdIntroRecipient) => void;
+}) {
   const { t } = useTranslation();
   const notify = useNotification();
   const openExternal = useOpenExternal();
@@ -44,6 +51,7 @@ export function CompanyContacts({ contacts }: { contacts: SavedCompanyContact[] 
               contact={c}
               onOpenExternal={(url) => openExternal.mutate(url)}
               onDelete={() => setPending(c.id)}
+              onDraftCold={() => onDraftCold({ name: c.name, role: c.role, email: c.email })}
             />
           ))}
         </ul>

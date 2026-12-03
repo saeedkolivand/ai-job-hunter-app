@@ -172,6 +172,13 @@
       "watched": "Watched boards",
       "openApplication": "Open application: {{title}}",
       "outreachNoRole": "Contact",
+      "draftCold": "Draft cold email",
+      "coldTitle": "Cold email",
+      "coldGeneric": "Generic inbox",
+      "coldLanguage": "Language",
+      "coldNoResearch": "No research for this company yet. Researching it first makes the email more specific.",
+      "coldSaveFailed": "The draft could not be saved.",
+      "openColdIntro": "Open cold email: {{name}}",
       "suggestTitle": "Website",
       "suggestPrivacy": "Suggesting a website sends the company name to Wikidata. Nothing is sent until you click.",
       "suggest": "Suggest a website",
@@ -2520,7 +2527,8 @@
         "recruiter": "Recruiter",
         "hiring_manager": "Hiring manager",
         "follow_up": "Follow-up",
-        "thank_you": "Thank-you"
+        "thank_you": "Thank-you",
+        "cold_intro": "Cold email"
       },
       "personName": "Person's name",
       "personNamePlaceholder": "e.g. Jordan Lee",
