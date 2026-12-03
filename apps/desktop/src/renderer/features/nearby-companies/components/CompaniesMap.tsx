@@ -89,7 +89,9 @@ export default function CompaniesMap({
       title: centerLabel,
       icon: L.divIcon({ className: 'companies-map-center', iconSize: [16, 16] }),
     }).addTo(map);
-    map.fitBounds(circle.getBounds());
+    // Not circle.getBounds(): until the map has a view, Leaflet defers attaching layers, so the
+    // circle has no map yet and getBounds() throws. toBounds takes the full side length.
+    map.fitBounds(L.latLng(origin).toBounds(radiusKm * 2000));
 
     markersRef.current = companies.map((c, i) => {
       const label = pinLabelRef.current(c, i);

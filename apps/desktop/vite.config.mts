@@ -58,7 +58,8 @@ export default defineConfig({
         "default-src 'self' tauri: asset: https://asset.localhost",
         "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob: asset: https://asset.localhost",
+        // Nearby-companies map tiles (also allowed in tauri.conf.json's CSP).
+        "img-src 'self' data: blob: asset: https://asset.localhost https://tile.openstreetmap.org",
         "font-src 'self' data: asset: https://asset.localhost",
         "connect-src 'self' http://127.0.0.1:11434 http://127.0.0.1:* ws://127.0.0.1:* tauri: ipc: http://ipc.localhost",
       ].join('; '),
