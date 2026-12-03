@@ -54,6 +54,12 @@
     "errorTitle": "Suche fehlgeschlagen",
     "errorBusy": "OpenStreetMap ist ausgelastet, versuchen Sie es in einer Minute erneut",
     "limitedNotice": "Der Suchdienst von OpenStreetMap ist ausgelastet, daher werden nur die 50 nächstgelegenen Firmen ohne Website, E-Mail oder Telefonnummer angezeigt. Versuchen Sie es später erneut, um alle Ergebnisse zu sehen.",
+    "progress": {
+      "searching": "OpenStreetMap wird nach Firmen in der Nähe von {{place}} durchsucht…",
+      "slow": "Die Suche läuft noch. OpenStreetMap kann zu Stoßzeiten langsam sein…",
+      "fallback": "OpenStreetMap ist ausgelastet, ein Ersatzdienst wird versucht…",
+      "elapsed": "{{seconds}} s"
+    },
     "errorGeneric": "Die Firmensuche konnte nicht abgeschlossen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "distanceKm": "{{km}} km",
     "openWebsite": "Website öffnen",

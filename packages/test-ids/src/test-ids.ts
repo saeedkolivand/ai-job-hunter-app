@@ -41,6 +41,7 @@ export const TEST_IDS = {
     empty: 'companies-empty',
     error: 'companies-error',
     limitedNotice: 'companies-limited-notice',
+    searchProgress: 'companies-search-progress',
     savedList: 'companies-saved-list',
     savedCompany: 'companies-saved-company',
     savedContact: 'companies-saved-contact',

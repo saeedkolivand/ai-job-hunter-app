@@ -54,6 +54,12 @@
     "errorTitle": "Search failed",
     "errorBusy": "OpenStreetMap is busy, try again in a minute",
     "limitedNotice": "OpenStreetMap's search service is busy, so these are the nearest 50 only, without websites, emails or phone numbers. Try again later for full results.",
+    "progress": {
+      "searching": "Searching OpenStreetMap for companies near {{place}}…",
+      "slow": "Still searching. OpenStreetMap can be slow at busy times…",
+      "fallback": "OpenStreetMap is busy, trying a backup service…",
+      "elapsed": "{{seconds}} s"
+    },
     "errorGeneric": "The company search could not be completed. Check your connection and try again.",
     "distanceKm": "{{km}} km",
     "openWebsite": "Open website",

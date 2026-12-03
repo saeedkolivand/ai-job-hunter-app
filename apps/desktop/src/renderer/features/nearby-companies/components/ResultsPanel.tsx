@@ -16,6 +16,7 @@ import {
 import type { SubmittedSearch, ViewMode } from '../constants';
 import { companyKey, isOverpassBusy } from '../lib/helpers';
 import { CompanyRow } from './CompanyRow';
+import { SearchProgress } from './SearchProgress';
 
 const CompaniesMap = lazy(() => import('./CompaniesMap'));
 
@@ -72,10 +73,13 @@ export function ResultsPanel({
   }
   if (isLoading) {
     return (
-      <div role="status" aria-label={t('companies.searching')} className="space-y-2">
-        {[0, 1, 2, 3].map((i) => (
-          <RowSkeleton key={i} />
-        ))}
+      <div className="space-y-3">
+        <SearchProgress place={search.label} />
+        <div aria-hidden="true" className="space-y-2">
+          {[0, 1, 2].map((i) => (
+            <RowSkeleton key={i} />
+          ))}
+        </div>
       </div>
     );
   }
