@@ -1,22 +1,16 @@
-import {
-  LayoutList,
-  LayoutPanelLeft,
-  ListFilter,
-  Loader2,
-  Plus,
-  Search,
-  Trash2,
-} from 'lucide-react';
+import { LayoutList, LayoutPanelLeft, ListFilter, Loader2, Plus, Search } from 'lucide-react';
 import type { Ref } from 'react';
 
-import { type BoardScrapeSummary, WORK_TYPE_OPTIONS } from '@ajh/shared';
+import type { BoardScrapeSummary } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
-import { Button, Dropdown, Input, SegmentedControl, Tag } from '@ajh/ui';
+import { Button, Input, SegmentedControl, Tag } from '@ajh/ui';
 
 import { BoardSummaryChips } from '@/components/scrape/BoardSummaryChips';
 import type { PostingsSearchState } from '@/features/jobs/hooks/usePostingsSearch';
 import { useSessionStore } from '@/store/session-store';
+
+import { FiltersMenu } from './FiltersMenu';
 
 interface JobsCommandBarProps {
   /** Postings currently visible (numerator of the "N / M" count). */
@@ -107,9 +101,7 @@ export function JobsCommandBar({
   // re-renders this bar on every mutation of every other slice.
   const setJobs = useSessionStore((s) => s.setJobs);
   const filter = useSessionStore((s) => s.jobs.filter);
-  const sortBy = useSessionStore((s) => s.jobs.sortBy);
   const viewMode = useSessionStore((s) => s.jobs.viewMode);
-  const hideAgency = useSessionStore((s) => s.jobs.hideAgency);
   const workTypes = useSessionStore((s) => s.jobs.workTypes);
 
   const trimmedFilter = filter.trim();
@@ -208,77 +200,28 @@ export function JobsCommandBar({
 
         {/* Count sits with the input it describes — alone on the right it
             stranded a void of whitespace once the action group wrapped away. */}
-        <span className="shrink-0 tabular-nums text-[11px] text-foreground/50">
-          <span aria-hidden="true">
-            {shownCount} / {totalCount}
-          </span>
-          {/* `aria-label` on a bare span is a prohibited-and-dropped mapping, so
+        {shownCount !== totalCount && (
+          <span className="shrink-0 tabular-nums text-[11px] text-foreground/50">
+            <span aria-hidden="true">
+              {shownCount} / {totalCount}
+            </span>
+            {/* `aria-label` on a bare span is a prohibited-and-dropped mapping, so
               the spelled-out form is real (visually hidden) text instead. */}
-          <span className="sr-only">
-            {t('jobs.commandBar.shownCount', {
-              shown: String(shownCount),
-              total: String(totalCount),
-            })}
-          </span>
-        </span>
-
-        <Dropdown
-          options={[
-            { value: 'newest', label: t('jobs.sortNewest') },
-            { value: 'oldest', label: t('jobs.sortOldest') },
-            { value: 'company', label: t('jobs.sortCompany') },
-          ]}
-          value={sortBy}
-          onChange={(value) => setJobs({ sortBy: value as 'newest' | 'oldest' | 'company' })}
-          placeholder={t('jobs.sort')}
-          aria-label={t('jobs.sort')}
-          // A ranked search result already IS the order the user asked for;
-          // re-sorting it by date/company would fight that ranking silently.
-          disabled={searchState === 'results' || searchState === 'noResults'}
-        />
-
-        <span data-testid={TEST_IDS.jobs.hideAgencyToggle} className="inline-flex">
-          <Tag.CheckableTag checked={hideAgency} onChange={(v) => setJobs({ hideAgency: v })}>
-            {t('jobs.filters.hideAgency')}
-          </Tag.CheckableTag>
-        </span>
-
-        {/* View-only work-type filter — filters postings ALREADY on screen, no
-            re-scrape. Same "already a visible control, no separate chip" rule
-            as hideAgency above (see the chips-row test for why). Hidden when
-            nothing on screen declares a workType AND no selection is active
-            (`showWorkTypeFilter` above) — most searches declare nothing, and
-            three permanently-inert toggles cost a 3rd wrapped line at the
-            900×600 floor for zero payoff. An active selection always keeps
-            its own control visible, even once it becomes inert, so it is
-            never a filter the user can't see or clear. */}
-        {showWorkTypeFilter && (
-          <span
-            role="group"
-            aria-label={t('jobs.workType.label')}
-            className="inline-flex items-center gap-1"
-          >
-            {/* Empty set silently means "any" — three identically-unchecked
-                tags read as broken/unset otherwise. Same visible microcopy
-                idiom as the manual-search and autopilot-wizard controls. */}
-            {workTypes.length === 0 && (
-              <span className="text-[10px] text-foreground/35">{t('jobs.workType.any')}</span>
-            )}
-            {WORK_TYPE_OPTIONS.map((opt) => (
-              <Tag.CheckableTag
-                key={opt}
-                checked={workTypes.includes(opt)}
-                onChange={(checked) =>
-                  setJobs({
-                    workTypes: checked ? [...workTypes, opt] : workTypes.filter((w) => w !== opt),
-                  })
-                }
-              >
-                {t(`jobs.workType.${opt}`)}
-              </Tag.CheckableTag>
-            ))}
+            <span className="sr-only">
+              {t('jobs.commandBar.shownCount', {
+                shown: String(shownCount),
+                total: String(totalCount),
+              })}
+            </span>
           </span>
         )}
+
+        <FiltersMenu
+          showWorkTypeFilter={showWorkTypeFilter}
+          searchState={searchState}
+          canClear={canClear}
+          onClear={onClear}
+        />
 
         {/* Trailing actions — right-aligned when there is room, wrapped to their
             own line when there isn't. */}
@@ -299,12 +242,6 @@ export function JobsCommandBar({
             tone="brand"
             size="sm"
           />
-          {canClear && (
-            <Button variant="ghost" onClick={onClear} title={t('jobs.clearScrapedJobs')}>
-              <Trash2 size={12} />
-              {t('jobs.clear')}
-            </Button>
-          )}
           <Button ref={scrapeButtonRef} variant="primary" onClick={onScrape}>
             <Plus size={12} />
             {t('jobs.scrapeJobs')}

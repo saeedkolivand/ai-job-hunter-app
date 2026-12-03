@@ -3021,6 +3021,8 @@
       "remove": "Remove filter: {{name}}"
     },
     "commandBar": {
+      "filters": "Filters",
+      "filtersCount": "Filters · {{count}}",
       "label": "Job board controls",
       "shownCount": "{{shown}} of {{total}} jobs shown",
       "statusRow": "Last scrape status",
@@ -3049,6 +3051,8 @@
     },
     "cluster": {
       "alsoOn": "Also on",
+      "moreSources_one": "+{{count}} source",
+      "moreSources_other": "+{{count}} sources",
       "openOn": "Open on {{source}}",
       "sources": "All sources",
       "notDuplicate": "Not a duplicate",

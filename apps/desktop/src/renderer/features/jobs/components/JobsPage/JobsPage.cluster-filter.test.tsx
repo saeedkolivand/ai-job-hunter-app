@@ -190,9 +190,11 @@ describe('JobsPage — cross-board cluster filter', () => {
   });
 
   it('count denominator is the distinct (cluster-collapsed) base, not raw postings', () => {
-    // 4 postings, 1 non-canonical collapsed → distinct base = 3; all 3 visible.
+    // 4 postings, 1 non-canonical collapsed → distinct base = 3. The "N / M" count
+    // only shows when filtering hides rows, so hide agency to expose it: 2 / 3.
+    setHideAgency(true);
     render(<JobsPage />);
-    expect(screen.getByText('3 / 3')).toBeInTheDocument();
+    expect(screen.getByText('2 / 3')).toBeInTheDocument();
   });
 
   it('hideAgency reduces only the numerator against the distinct denominator', () => {
@@ -205,6 +207,9 @@ describe('JobsPage — cross-board cluster filter', () => {
   it('the hide-agency toggle writes hideAgency into the session store', async () => {
     const user = userEvent.setup();
     render(<JobsPage />);
+    await act(async () => {
+      await user.click(screen.getByRole('button', { name: /^jobs\.commandBar\.filters/ }));
+    });
     const toggle = within(screen.getByTestId(TEST_IDS.jobs.hideAgencyToggle)).getByRole('button');
     await act(async () => {
       await user.click(toggle);

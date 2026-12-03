@@ -16,7 +16,7 @@ import { TEST_IDS } from '@ajh/test-ids';
 
 import { useSessionStore } from '@/store/session-store';
 
-import { renderBar, resetBar, setJobs } from './bar-harness';
+import { openFilters, renderBar, resetBar, setJobs } from './bar-harness';
 
 beforeEach(resetBar);
 
@@ -53,9 +53,10 @@ describe('JobsCommandBar — active filter chips', () => {
     expect(useSessionStore.getState().jobs.hideAgency).toBe(true);
   });
 
-  it('does NOT chip hide-agency — its toggle is already visible in the row above', () => {
+  it('does NOT chip hide-agency — its toggle is already visible in the row above', async () => {
     setJobs({ hideAgency: true });
     renderBar();
+    await openFilters();
 
     // Duplicating an always-visible control as a chip cost a whole extra line of
     // bar height, which is the scarce resource at the 900×600 floor in German.
@@ -146,8 +147,18 @@ describe('JobsCommandBar — view mode + count', () => {
     expect(spelled.className).toContain('sr-only');
   });
 
-  it('gives the sort dropdown a name that says what it does, not just its value', () => {
+  it('hides the count when nothing is filtered out, and labels Filters with the active count', () => {
+    setJobs({ hideAgency: true, workTypes: ['remote'] });
+    renderBar({ shownCount: 5, totalCount: 5 });
+    expect(screen.queryByText('5 / 5')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'jobs.commandBar.filtersCount[count=2]' })
+    ).toBeInTheDocument();
+  });
+
+  it('gives the sort dropdown a name that says what it does, not just its value', async () => {
     renderBar();
+    await openFilters();
     // Without this the trigger's only accessible name is the selected option
     // ("Newest first"), which never mentions sorting.
     expect(screen.getByRole('button', { name: 'jobs.sort' })).toBeInTheDocument();
@@ -172,6 +183,7 @@ describe('JobsCommandBar — view mode + count', () => {
   it('the hide-agency toggle writes hideAgency', async () => {
     const user = userEvent.setup();
     renderBar();
+    await openFilters();
 
     await user.click(
       within(screen.getByTestId(TEST_IDS.jobs.hideAgencyToggle)).getByRole('button')
@@ -182,6 +194,7 @@ describe('JobsCommandBar — view mode + count', () => {
   it('the work-type chips toggle workTypes independently', async () => {
     const user = userEvent.setup();
     renderBar();
+    await openFilters();
 
     const group = screen.getByRole('group', { name: 'jobs.workType.label' });
     await user.click(within(group).getByRole('button', { name: 'jobs.workType.remote' }));
@@ -194,17 +207,19 @@ describe('JobsCommandBar — view mode + count', () => {
     expect(useSessionStore.getState().jobs.workTypes).toEqual(['hybrid']);
   });
 
-  it('shows visible "any" microcopy next to the work-type chips when the set is empty', () => {
+  it('shows visible "any" microcopy next to the work-type chips when the set is empty', async () => {
     renderBar();
+    await openFilters();
     const group = screen.getByRole('group', { name: 'jobs.workType.label' });
     expect(within(group).getByText('jobs.workType.any')).toBeInTheDocument();
   });
 
-  it('hides the "any" microcopy once at least one work type is picked', () => {
+  it('hides the "any" microcopy once at least one work type is picked', async () => {
     act(() => {
       useSessionStore.getState().setJobs({ workTypes: ['remote'] });
     });
     renderBar();
+    await openFilters();
     const group = screen.getByRole('group', { name: 'jobs.workType.label' });
     expect(within(group).queryByText('jobs.workType.any')).toBeNull();
   });
@@ -219,13 +234,15 @@ describe('JobsCommandBar — view mode + count', () => {
 });
 
 describe('JobsCommandBar — work-type control visibility gate', () => {
-  it('hides the control when nothing on screen declares a workType and no selection is active', () => {
+  it('hides the control when nothing on screen declares a workType and no selection is active', async () => {
     renderBar({ hasDeclaredWorkType: false });
+    await openFilters();
     expect(screen.queryByRole('group', { name: 'jobs.workType.label' })).not.toBeInTheDocument();
   });
 
-  it('shows the control when at least one visible posting declares a workType', () => {
+  it('shows the control when at least one visible posting declares a workType', async () => {
     renderBar({ hasDeclaredWorkType: true });
+    await openFilters();
     expect(screen.getByRole('group', { name: 'jobs.workType.label' })).toBeInTheDocument();
   });
 
@@ -234,11 +251,12 @@ describe('JobsCommandBar — work-type control visibility gate', () => {
   // a naive `hasDeclaredWorkType` gate alone would hide the only control that
   // shows/clears a filter that is still applied, on a page silently showing
   // fewer results than it should.
-  it('keeps the control visible when a selection is active, even if nothing currently declares a workType', () => {
+  it('keeps the control visible when a selection is active, even if nothing currently declares a workType', async () => {
     act(() => {
       useSessionStore.getState().setJobs({ workTypes: ['remote'] });
     });
     renderBar({ hasDeclaredWorkType: false });
+    await openFilters();
 
     const group = screen.getByRole('group', { name: 'jobs.workType.label' });
     expect(group).toBeInTheDocument();
