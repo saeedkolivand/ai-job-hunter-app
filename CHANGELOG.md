@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.166.2](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.166.1...v0.166.2) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* keep nearby-companies results across navigation, declutter the job board ([#1619](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1619)) ([4ef8b1b](https://github.com/saeedkolivand/ai-job-hunter-app/commit/4ef8b1bf65a437c365915b618abe1b536110597f)), closes [#1617](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1617) [#1618](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1618)
+
 ## [0.166.1](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.166.0...v0.166.1) (2026-12-03)
 
 ### 🐛 Bug Fixes
