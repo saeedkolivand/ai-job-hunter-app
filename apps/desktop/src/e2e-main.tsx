@@ -44,7 +44,11 @@ declare module '@tanstack/react-router' {
 // the dashboard like the Tauri entry does.
 void router.navigate({ to: '/', replace: true });
 
-const client = createMockClient();
+// A spec may inject per-method overrides (via `page.addInitScript`) to drive a
+// feature with realistic data; absent, the default empty mock is used.
+const client = createMockClient(
+  (window as { __AJH_E2E_CLIENT__?: Parameters<typeof createMockClient>[0] }).__AJH_E2E_CLIENT__
+);
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

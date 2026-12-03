@@ -23,7 +23,10 @@ vi.mock('leaflet', () => {
         return self;
       },
       bindPopup: () => self,
-      on: () => self,
+      on: (ev: string, fn: () => void) => {
+        if (el && ev === 'click') el.addEventListener('click', fn);
+        return self;
+      },
       getElement: () => el,
       getBounds: () => ({}),
       getLatLng: () => ({}),
@@ -199,6 +202,26 @@ describe('CompaniesPage search tab', () => {
     renderPage({ 'nearbyCompanies.search': search });
     await submitSearch(user);
     expect(await screen.findByTestId(TEST_IDS.companies.map)).toBeInTheDocument();
+  });
+
+  it('scrolls only the list box, never the page, when a map pin is selected', async () => {
+    const user = userEvent.setup();
+    const pageScroll = vi.fn();
+    Element.prototype.scrollIntoView = pageScroll;
+    renderPage({ 'nearbyCompanies.search': search });
+    await submitSearch(user);
+    await firstRows();
+    await user.click(mapToggle());
+    await screen.findByTestId(TEST_IDS.companies.map);
+
+    const box = screen.getByTestId(TEST_IDS.companies.list).parentElement as HTMLElement;
+    expect(box).toHaveClass('overflow-y-auto');
+    const row = document.getElementById('companies-row-2') as HTMLElement;
+    Object.defineProperty(row, 'offsetTop', { value: 120 });
+    fireEvent.click(document.querySelector('[data-pin^="3."]') as HTMLElement);
+
+    await waitFor(() => expect(box.scrollTop).toBe(120));
+    expect(pageScroll).not.toHaveBeenCalled();
   });
 
   it('still works when localStorage throws', async () => {

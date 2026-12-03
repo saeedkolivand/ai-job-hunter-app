@@ -216,7 +216,7 @@ export function Dropdown({
       >
         <span className="flex min-w-0 items-center gap-2">
           {icon && <span className="shrink-0 text-foreground/40">{icon}</span>}
-          <span className={cn('truncate', !selectedOption && 'text-foreground/35')}>
+          <span className={cn('truncate', !selectedOption && 'text-foreground/50')}>
             {selectedOption?.label ?? placeholder}
           </span>
         </span>

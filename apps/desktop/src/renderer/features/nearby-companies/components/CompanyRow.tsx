@@ -132,6 +132,7 @@ export function CompanyRow({
                   <Button
                     size="sm"
                     variant="ghost"
+                    className="whitespace-nowrap"
                     data-testid={TEST_IDS.companies.copyEmail}
                     onClick={() => void copyEmail()}
                   >
@@ -145,6 +146,7 @@ export function CompanyRow({
                   <Button
                     size="sm"
                     variant="ghost"
+                    className="whitespace-nowrap"
                     data-testid={TEST_IDS.companies.saveEmail}
                     disabled={save.isPending || save.isSuccess}
                     onClick={() => void saveEmail()}

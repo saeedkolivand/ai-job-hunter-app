@@ -1,5 +1,5 @@
 import { Building2, List, Map as MapIcon, Search } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
 import type { NearbyCompany } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
@@ -56,11 +56,16 @@ export function ResultsPanel({
   // A fresh result set invalidates the previous selection.
   useEffect(() => setSelected(null), [companies]);
 
-  // Pin click -> scroll the matching row into view.
+  const listBox = useRef<HTMLDivElement>(null);
+
+  // Pin click -> scroll the matching row into view. In map view only the capped
+  // list box scrolls: scrollIntoView would move the whole page off the map.
   useEffect(() => {
     if (selected === null) return;
-    document.getElementById(`companies-row-${selected}`)?.scrollIntoView?.({ block: 'nearest' });
-  }, [selected]);
+    const row = document.getElementById(`companies-row-${selected}`);
+    if (view === 'map' && listBox.current && row) listBox.current.scrollTop = row.offsetTop;
+    else row?.scrollIntoView?.({ block: 'nearest' });
+  }, [selected, view]);
 
   if (!search) {
     return (
@@ -206,27 +211,32 @@ export function ResultsPanel({
         </div>
       )}
 
-      <ul data-testid={TEST_IDS.companies.list} className="space-y-2">
-        {companies.map((c, i) => {
-          const key = companyKey(c);
-          return (
-            <CompanyRow
-              key={key}
-              rowId={`companies-row-${i}`}
-              index={i + 1}
-              company={c}
-              requested={search.category}
-              countryCode={search.countryCode}
-              highlighted={selected === i}
-              onSelect={() => setSelected(i)}
-              expanded={expanded.has(key)}
-              onToggleContacts={() => toggle(key)}
-              onOpenExternal={onOpenExternal}
-              onSearchJobs={onSearchJobs}
-            />
-          );
-        })}
-      </ul>
+      <div
+        ref={listBox}
+        className={view === 'map' ? 'relative max-h-[28rem] overflow-y-auto' : undefined}
+      >
+        <ul data-testid={TEST_IDS.companies.list} className="space-y-2">
+          {companies.map((c, i) => {
+            const key = companyKey(c);
+            return (
+              <CompanyRow
+                key={key}
+                rowId={`companies-row-${i}`}
+                index={i + 1}
+                company={c}
+                requested={search.category}
+                countryCode={search.countryCode}
+                highlighted={selected === i}
+                onSelect={() => setSelected(i)}
+                expanded={expanded.has(key)}
+                onToggleContacts={() => toggle(key)}
+                onOpenExternal={onOpenExternal}
+                onSearchJobs={onSearchJobs}
+              />
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }
