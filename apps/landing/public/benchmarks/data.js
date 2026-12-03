@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796331754122,
+  "lastUpdate": 1796338261538,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "22b21751377c9f20b9ec59c2a19d1a7078794fd6",
-          "message": "feat(release): automate microsoft store submission via msstore cli (#1193)\n\n* feat(release): automate microsoft store submission via msstore cli\n\nAdds a publish-msstore job that uploads and submits the built MSIX via\nthe msstore CLI, authenticating with an Entra app registration (Manager\nrole) linked to Partner Center. Closes the manual-submission gap noted\nin ADR-049.\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01RPd8KiANfeysL8tL7MTKsx\n\n* docs(readme): add microsoft store badge to installation section\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01RPd8KiANfeysL8tL7MTKsx\n\n* feat(release): add snap store + flathub distribution alongside msix\n\nExtends the packaged-build concept (ADR-049) from MSIX-only to also\ncover Snap and Flatpak on Linux: self-updater skip, native-messaging\nregistration skip (a disclosed limitation — no clean solution exists\nfor either sandbox), and flavour-aware \"why can't I update\" copy\nend-to-end through the wire contract, renderer, and both locales.\n\nAdds publish-snap (single-store re-runnable, edge channel only) and\nupdate-flathub (gated on FLATHUB_DEPLOY_KEY until the pending Flathub\nsubmission is reviewed) release jobs, plus the Snap/Flatpak packaging\nmanifests. Flatpak's vendored cargo/node sources were generated and\nvalidated against the real lockfiles; a known open risk (pnpm's\noffline install still touching the registry during frozen-lockfile\nverification, a real upstream gap) is disclosed inline pending\nverification against Flathub's actual buildbot.\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01RPd8KiANfeysL8tL7MTKsx\n\n* fix(release): address coderabbit findings on msix/snap/flathub pr\n\n- release.yml: install msstore-cli from its actual tarball release\n  (not a nonexistent dotnet tool), checkout the resolved release tag\n  instead of mutable main before packaging snap/flathub, pin the\n  flatpak generator scripts to a reviewed commit sha with checksum\n  verification, and sync the flathub appstream release entry\n- snapcraft.yaml: wire the desktop file into the autostart key so\n  snapd honors tauri_plugin_autostart's xdg entry\n- metainfo.xml: add the flathub-required <releases> element\n- sync-snapcraft.cjs: accept pre-release versions in the version regex\n- flatpak.rs/snap.rs: drop the two environment-dependent tests that\n  assert ambient host state and would fail inside a real sandbox\n  (reviewed by rust-backend-architect, approved)\n- docs: fix thin-pointer violations, wrong job/script attribution,\n  and swapped snap/flatpak flatpak-spawn attribution in adr-049\n  (project-steward)\n\n---------\n\nCo-authored-by: Claude Sonnet 5 <noreply@anthropic.com>",
-          "timestamp": "2026-09-10T08:41:13+02:00",
-          "tree_id": "e7d54c4f54ddfd362287654adfe5bf4f131163b9",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/22b21751377c9f20b9ec59c2a19d1a7078794fd6"
-        },
-        "date": 1789023927784,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2207111,
-            "range": "± 34281",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2627426,
-            "range": "± 25011",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 307807,
-            "range": "± 3646",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 582061,
             "range": "± 20194",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9cd5c006fd2e8c43b8a27d3fbbdbf8c992666eca",
+          "message": "feat: draft cold emails to company contacts (#1628)\n\n* feat: cold_intro outreach purpose and research site language\n\n- referrals store accepts purpose cold_intro (rows with no job url, listed by company)\n- research records the homepage html lang as siteLanguage\n- outreach prompt: cold_intro email with the research brief fenced as data, a language override, generic-inbox greeting\n\nRefs #1624\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* feat: draft cold emails to company contacts\n\n- \"draft cold email\" on a saved company contact opens a cold-intro modal: research brief as context,\n  site language by default with an override, generic-inbox greeting, save as a cold_intro outreach row\n- cold_intro rows reopen from the company page outreach section; job outreach lists never show them\n- referrals store gains recipient_email (migration; an omitted value keeps the stored one)\n\nRefs #1624\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* chore: regenerate the agent catalogue for the recipient email field\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: address review findings on cold-intro drafts\n\n- empty job urls list no rows; cold_intro prompt falls back to email\n- cold-intro modal: controller hook, valid site language default beyond the shared list,\n  re-save keeps the row's other fields, real ai-readiness hint\n- a saved draft no longer overwrites another job's unsaved draft\n- outreach reopen waits for referrals and shows load errors with retry; mock keeps an empty recipient email\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-03T23:28:07+01:00",
+          "tree_id": "c605cc3ec4c6a5bde58660b6213e7283f5fdbc04",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/9cd5c006fd2e8c43b8a27d3fbbdbf8c992666eca"
+        },
+        "date": 1796338261279,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1513712,
+            "range": "± 58091",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 1921867,
+            "range": "± 92367",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 285241,
+            "range": "± 22318",
             "unit": "ns/iter"
           }
         ]
