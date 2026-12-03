@@ -3,6 +3,7 @@
 
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
+use super::research;
 use super::{
     clamp_field, clamp_to, clean_url, validate_email, Company, CompanyContactStore,
     ContactTombstone, SavedCompany, SavedContact, MAX_FIELD_BYTES, MAX_NOTES_BYTES, SOURCES,
@@ -10,11 +11,12 @@ use super::{
 use crate::db::{now_ms, ts_from_db, ts_to_db};
 use crate::error::{AppError, AppResult};
 
-const COMPANY_COLS: &str = "id, name, website, address, lat, lon, category, osm_url, created_at";
+pub(super) const COMPANY_COLS: &str =
+    "id, name, website, address, lat, lon, category, osm_url, created_at";
 const CONTACT_COLS: &str =
     "id, company_id, name, role, email, source, source_url, notes, created_at";
 
-fn company_from_row(row: &Row) -> rusqlite::Result<Company> {
+pub(super) fn company_from_row(row: &Row) -> rusqlite::Result<Company> {
     Ok(Company {
         id: row.get(0)?,
         name: row.get(1)?,
@@ -236,6 +238,7 @@ impl CompanyContactStore {
         Ok(companies
             .into_iter()
             .map(|company| SavedCompany {
+                research: None,
                 deleted_contacts: tombstones
                     .iter()
                     .filter(|(id, _)| *id == company.id)
@@ -320,6 +323,12 @@ impl CompanyContactStore {
             }
             for t in &row.deleted_contacts {
                 put_tombstone(&tx, company_id, &t.key, ts_to_db(t.deleted_at))?;
+            }
+            if let Some(r) = &row.research {
+                // Like a bad contact: skipped, never a reason to abort the restore.
+                if research::put(&tx, company_id, r, true).is_err() {
+                    log::warn!("[company_contacts] skipped an invalid research result on restore");
+                }
             }
         }
         tx.commit()?;

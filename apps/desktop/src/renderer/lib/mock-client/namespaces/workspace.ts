@@ -10,6 +10,7 @@ export const workspaceNamespaces = (): Pick<
   | 'discovery'
   | 'nearbyCompanies'
   | 'companyContacts'
+  | 'companyResearch'
   | 'contactProfile'
   | 'portablePrefs'
   | 'github'
@@ -83,6 +84,22 @@ export const workspaceNamespaces = (): Pick<
     deleteContact: noop,
     deleteCompany: noop,
     updateNotes: noop,
+  },
+
+  companyResearch: {
+    run: async () => ({
+      fetchedAt: 0,
+      website: '',
+      pagesVisited: [],
+      brief: null,
+      fit: null,
+      openRoles: null,
+      facts: null,
+      news: [],
+      github: null,
+      warnings: [],
+    }),
+    get: async () => null,
   },
 
   contactProfile: {

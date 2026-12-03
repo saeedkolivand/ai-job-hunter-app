@@ -168,7 +168,8 @@ const EGRESS: &[Egress] = &[
     Egress { host: "www.openstreetmap.org", public_name: None, note: "Per-company OpenStreetMap object link composed into nearby-companies results and opened in the user's browser, never fetched by net::http. commands/nearby_companies.rs." },
 
     // ── Profile import (opt-in, user-initiated).
-    Egress { host: "api.github.com", public_name: Some("GitHub"), note: "\"Import from GitHub\" resume-builder flow — public, non-fork repos only. profile_import/github.rs." },
+    Egress { host: "api.gdeltproject.org", public_name: Some("GDELT"), note: "Company research news: sends the exact company name in a DOC 2.0 article search, no key. company_contacts/research/gdelt.rs." },
+    Egress { host: "api.github.com", public_name: Some("GitHub"), note: "\"Import from GitHub\" resume-builder flow — public, non-fork repos only (profile_import/github.rs); and company research: the public org + repos of a github.com/<org> link found on the company's own site, unauthenticated, never a name search (company_contacts/research/github.rs)." },
 
     // ── Email-confirmation watching (ADR-0005 class 7) — opt-in, default OFF.
     Egress { host: "imap.gmail.com", public_name: Some("IMAP"), note: "Default (v1 Gmail-branded) IMAP host for opt-in email-confirmation watching; DATA not a hardcoded destination — user-configurable, credential OS-keychain-backed. Scheme-less: email_watch/imap_client.rs::DEFAULT_IMAP_HOST (see SCHEMELESS)." },

@@ -7,7 +7,9 @@ use super::*;
 use crate::company_contacts::lookup::{ContactKind, ContactSource};
 
 mod validate;
-use crate::ai_config::ProviderConfig;
+use crate::ai_config::{ActiveAiConfig, ProviderConfig};
+use crate::commands::page_text_ai::{choose, Pick};
+use crate::error::AppError;
 
 const DOMAIN: &str = "acme.de";
 

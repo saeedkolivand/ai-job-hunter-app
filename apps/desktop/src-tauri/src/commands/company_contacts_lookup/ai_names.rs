@@ -22,20 +22,18 @@ use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
 use serde_json::Value;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 use tokio::time::{timeout_at, Instant};
 
-use crate::ai_config::{ActiveAiConfig, AiConfigStore, StageOverride};
-use crate::commands::ai_provider::ProviderId;
+use crate::commands::page_text_ai::{ask_json, capped_pages, norm, page_text_completer};
 use crate::company_contacts::lookup::{
     LookupContact, LookupWarning, LookupWarningCode as W, PageText,
 };
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 use crate::observability::sanitize_reason;
-use crate::pipeline::Completer;
 use crate::prompt_fence::fenced;
 
-use self::validate::{clamp, norm, validate};
+use self::validate::{clamp, validate};
 
 mod validate;
 
@@ -60,67 +58,9 @@ who appear BY NAME in the text and whose role is hiring-relevant: CEO, founder, 
 director (Geschaeftsfuehrer), HR, people or talent lead, recruiter, hiring manager, head of \
 engineering or CTO. Never invent or guess names or emails.";
 
-/// Which model answers. Pure data so the selection is unit-testable.
-#[derive(Debug, PartialEq, Eq)]
-pub(super) enum Pick {
-    /// Local Ollama (page text stays on the machine).
-    Local {
-        model: String,
-        context_window: Option<u32>,
-    },
-    /// The user's active generation provider.
-    Active,
-    None,
-}
-
-/// The configured local Ollama model (and its window), if any.
-fn local_candidate(cfg: &ActiveAiConfig) -> Option<(String, Option<u32>)> {
-    let row = cfg.providers.get("ollama")?;
-    let model = row
-        .model
-        .as_deref()
-        .map(str::trim)
-        .filter(|m| !m.is_empty())?;
-    Some((model.to_string(), row.context_window))
-}
-
-/// `qwen3` and `qwen3:latest` are the same Ollama model.
-fn base(n: &str) -> &str {
-    n.strip_suffix(":latest").unwrap_or(n)
-}
-
-/// Local-first: a configured Ollama whose OWN configured model answered the
-/// health probe (`reachable` = the listed chat model it reported) wins; otherwise
-/// the active provider; otherwise none. `reachable_model` falls back to "the first
-/// installed chat model" when the configured one is missing or embedding-only; that
-/// would silently run page text on a model the user never chose for this, so a
-/// mismatch counts as unavailable.
-pub(super) fn choose(cfg: &ActiveAiConfig, reachable: Option<&str>) -> Pick {
-    if let (Some((model, ctx)), Some(up)) = (local_candidate(cfg), reachable) {
-        if base(up) == base(&model) {
-            return Pick::Local {
-                model: up.to_string(),
-                context_window: ctx,
-            };
-        }
-    }
-    match cfg.active_provider.as_deref().map(str::trim) {
-        // CLI agents keep file/command tools even one-shot: page text (untrusted)
-        // could steer them (LLM01/LLM06), so they never see it.
-        Some(p) if ProviderId::parse(p).is_ok_and(|id| id.is_cli_agent()) => Pick::None,
-        Some(p) if !p.is_empty() => Pick::Active,
-        _ => Pick::None,
-    }
-}
-
 /// The capped pages the model sees, plus their normalised text for validation.
 fn capped(pages: &[PageText]) -> Vec<(&str, String)> {
-    pages
-        .iter()
-        .filter(|p| !p.text.trim().is_empty())
-        .take(MAX_PAGES)
-        .map(|p| (p.url.as_str(), p.text.chars().take(PAGE_CAP).collect()))
-        .collect()
+    capped_pages(pages, MAX_PAGES, PAGE_CAP)
 }
 
 fn user_prompt(pages: &[(&str, String)], company: &str) -> String {
@@ -219,34 +159,7 @@ pub(crate) async fn extract_names(
     if let Some(hit) = cached {
         return (hit, Vec::new());
     }
-    let cfg = app.state::<AiConfigStore>().active_config();
-    let probed = match local_candidate(&cfg) {
-        Some((model, _)) => {
-            let probe = crate::commands::ai_provider::ollama::reachable_model(Some(&model));
-            match timeout_at(deadline, probe).await {
-                Ok((true, found)) => found,
-                _ => None,
-            }
-        }
-        None => None,
-    };
-    let completer: AppResult<Option<Completer>> = match choose(&cfg, probed.as_deref()) {
-        Pick::None => Ok(None),
-        Pick::Active => Completer::from_active(app).map(Some),
-        Pick::Local {
-            model,
-            context_window,
-        } => Completer::from_override_row(
-            app,
-            StageOverride {
-                provider: "ollama".to_string(),
-                model,
-                context_window,
-            },
-        )
-        .map(Some),
-    };
-    let completer = match completer {
+    let completer = match page_text_completer(app, deadline).await {
         Ok(c) => c,
         Err(e) => {
             let reason = sanitize_reason(&e.to_string());
@@ -258,19 +171,7 @@ pub(crate) async fn extract_names(
     };
     let ask = completer.map(|c| {
         move |system: String, user: String| async move {
-            // `complete`, not `complete_json`: that one retries on a network break and
-            // re-asks on a parse failure (up to 3 charged round-trips). One attempt only.
-            c.charge_daily()?;
-            let raw = c
-                .complete_capped(
-                    &system,
-                    &user,
-                    Some(0.0),
-                    Some(MAX_OUTPUT_TOKENS),
-                    c.low_effort(),
-                )
-                .await?;
-            crate::pipeline::json::parse::<Value>(&raw).map_err(|e| AppError::Parse(e.to_string()))
+            ask_json(&c, system, user, MAX_OUTPUT_TOKENS).await
         }
     });
     let (names, warnings) = run(pages, registrable_domain, company_name, deadline, ask).await;

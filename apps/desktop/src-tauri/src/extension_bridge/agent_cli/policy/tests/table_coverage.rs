@@ -87,7 +87,9 @@ fn policy_table_row_count_is_pinned() {
     // 181 + 7 (nearby companies): `nearby_companies_search`, the five
     // `company_contacts_*` store commands and `company_contacts_lookup`, all
     // `NotExposed`.
-    assert_eq!(POLICY.len(), 188);
+    // 188 + 2 (company research): `company_research_get`, `company_research_run`,
+    // both `NotExposed`.
+    assert_eq!(POLICY.len(), 190);
 }
 
 /// ADR-038 §1's core invariant: the policy table and `generate_handler!`
@@ -222,5 +224,5 @@ fn extraction_finds_known_paths_at_each_end_of_the_list() {
         "extraction must find the LAST registered command"
     );
     assert!(found.contains(&"commands::privacy::privacy_reset_app"));
-    assert_eq!(found.len(), 188);
+    assert_eq!(found.len(), 190);
 }

@@ -25,6 +25,7 @@ use crate::error::{AppError, AppResult};
 
 pub mod lookup;
 mod ops;
+pub mod research;
 mod sync_section;
 
 /// Per-field byte cap on any stored string (same convention as `discovered`).
@@ -99,6 +100,14 @@ pub struct SavedCompany {
     pub contacts: Vec<SavedContact>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub deleted_contacts: Vec<ContactTombstone>,
+    /// The company's cached research. Backup and sync only: the UI list
+    /// ([`CompanyContactStore::list`]) leaves it out, `company_research_get` reads it.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "research::lenient"
+    )]
+    pub research: Option<research::CompanyResearch>,
 }
 
 pub struct CompanyContactStore {
@@ -206,6 +215,19 @@ impl CompanyContactStore {
                 )
             },
         },
+        // Additive and guarded: one cached research result per company.
+        Migration {
+            name: "create_company_research",
+            up: |conn| {
+                conn.execute_batch(
+                    "CREATE TABLE IF NOT EXISTS company_research (
+                        company_id INTEGER PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE,
+                        fetched_at INTEGER NOT NULL,
+                        data       TEXT NOT NULL
+                    );",
+                )
+            },
+        },
     ];
 
     pub fn open(data_dir: &Path) -> AppResult<Self> {
@@ -219,16 +241,16 @@ impl CompanyContactStore {
         })
     }
 
-    /// Wipe every company and contact (factory reset).
+    /// Wipe every company, contact and cached research (factory reset).
     pub fn clear_all(&self) -> AppResult<()> {
-        // Contacts go with their companies through the cascade.
+        // Contacts and research go with their companies through the cascade.
         self.conn.lock().execute("DELETE FROM companies", [])?;
         Ok(())
     }
 
     /// Every company with its contacts, or the read error.
     pub fn try_export(&self) -> AppResult<serde_json::Value> {
-        Ok(serde_json::json!(self.list()?))
+        Ok(serde_json::json!(self.list_full()?))
     }
 }
 

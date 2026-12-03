@@ -168,3 +168,24 @@ fn inline_svg_icons_are_not_truncated() {
     let html = format!("<body>{}</body>", icon.repeat(2_000));
     assert_eq!(cap_markup(&html), html);
 }
+
+#[test]
+fn smuggling_characters_are_invisible_and_dropped_from_text() {
+    for c in [
+        '\u{AD}',
+        '\u{61C}',
+        '\u{180E}',
+        '\u{2060}',
+        '\u{2064}',
+        '\u{FEFF}',
+        '\u{E0041}',
+        '\u{E007F}',
+    ] {
+        assert!(is_invisible(c), "U+{:X}", c as u32);
+    }
+    assert!(
+        !is_invisible('a') && !is_invisible(' ') && !is_invisible('\u{2065}') && !is_invisible('ä')
+    );
+    let html = format!("<p>ig{}nore{}</p>", '\u{E0041}', '\u{FEFF}');
+    assert_eq!(visible_text(&parse(&html)), "ignore");
+}

@@ -1,0 +1,63 @@
+{
+  "head": {
+    "vars": ["item", "inception", "employees", "industryLabel", "parentLabel"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q552581"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1972-04-01T00:00:00Z"
+        },
+        "employees": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+          "type": "literal",
+          "value": "106043"
+        },
+        "industryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "software development"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q552581"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1972-04-01T00:00:00Z"
+        },
+        "employees": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+          "type": "literal",
+          "value": "106043"
+        },
+        "industryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "software industry"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q2204860"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q107384747"
+        }
+      }
+    ]
+  }
+}

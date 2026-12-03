@@ -19,7 +19,7 @@ const MAX_URL_LEN: usize = 2048;
 const MAX_NAME_LEN: usize = 200;
 
 /// Validate the renderer-supplied inputs; returns the trimmed website URL.
-fn validate(website: &str, company_name: &str) -> AppResult<String> {
+pub(crate) fn validate(website: &str, company_name: &str) -> AppResult<String> {
     let website = website.trim();
     if website.is_empty() || website.len() > MAX_URL_LEN {
         return Err(AppError::Validation(

@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use reqwest::Url;
 
-use super::links::{pick_links, same_site};
+use super::links::{pick_links, pick_news_link, same_site};
 use super::robots::{robots_allows, robots_policy_from_status};
 use super::warning::{LookupWarning, LookupWarningCode as W};
 use crate::error::{AppError, AppResult};
@@ -260,6 +260,15 @@ async fn visit(
 /// Never errors: any problem becomes a warning and the pages gathered so far
 /// are returned.
 pub(crate) async fn crawl(start: &Url, deadline: Instant) -> Crawl {
+    crawl_with(start, deadline, false).await
+}
+
+/// [`crawl`] plus ONE same-site blog / news / press page (company research).
+pub(crate) async fn crawl_with_news(start: &Url, deadline: Instant) -> Crawl {
+    crawl_with(start, deadline, true).await
+}
+
+async fn crawl_with(start: &Url, deadline: Instant, news: bool) -> Crawl {
     let mut out = Crawl {
         pages: Vec::new(),
         warnings: Vec::new(),
@@ -279,9 +288,14 @@ pub(crate) async fn crawl(start: &Url, deadline: Instant) -> Crawl {
         }
     };
     let (base, html) = (home.url.clone(), home.html.clone());
-    let links = tokio::task::spawn_blocking(move || pick_links(&base, &html))
-        .await
-        .unwrap_or_default();
+    let links = tokio::task::spawn_blocking(move || {
+        let mut links = pick_links(&base, &html);
+        let extra = news.then(|| pick_news_link(&base, &html)).flatten();
+        links.extend(extra.filter(|n| !links.contains(n)));
+        links
+    })
+    .await
+    .unwrap_or_default();
     out.pages.push(home);
     for link in links {
         let what = format!("{}{}", link.host_str().unwrap_or_default(), link.path());

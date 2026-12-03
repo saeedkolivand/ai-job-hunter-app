@@ -5,9 +5,10 @@
 //! with `import`. Import is REPLACE semantics — the store is cleared and
 //! repopulated from the bundle, preserving record ids.
 //!
-//! Secrets (credentials/keychain), ephemeral caches (live postings, company
-//! briefs), and the transient job-execution log are intentionally NOT stores
-//! here and are excluded from backups.
+//! Secrets (credentials/keychain), ephemeral caches (live postings), and the transient
+//! job-execution log are intentionally NOT stores here and are excluded from backups.
+//! A company's cached research is NOT excluded: it rides inside the `companyContacts`
+//! section, one record per saved company.
 
 use serde_json::Value;
 

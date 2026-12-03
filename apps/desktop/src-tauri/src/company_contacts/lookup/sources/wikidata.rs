@@ -6,6 +6,9 @@ use serde::Deserialize;
 use super::{ambiguous, failure, fetch_json, get, person, Found};
 use crate::company_contacts::lookup::extract::ContactSource;
 
+mod facts;
+pub(crate) use facts::lookup as lookup_facts;
+
 const ENDPOINT: &str = "https://query.wikidata.org/sparql";
 
 #[derive(Deserialize)]
@@ -34,7 +37,7 @@ struct Value {
 
 /// `Some(domain)` only for plain hostnames: the value is interpolated into
 /// SPARQL, so nothing outside `[a-z0-9.-]` may ever reach the query.
-fn safe_domain(domain: &str) -> Option<&str> {
+pub(super) fn safe_domain(domain: &str) -> Option<&str> {
     let ok = !domain.is_empty()
         && domain.len() <= 253
         && domain.contains('.')
@@ -64,26 +67,30 @@ const SHARED_HOSTS: &[&str] = &[
     "business.site",
 ];
 
-fn shared_host(domain: &str) -> bool {
+pub(super) fn shared_host(domain: &str) -> bool {
     domain.starts_with("jimdo")
         || SHARED_HOSTS
             .iter()
             .any(|h| domain == *h || domain.ends_with(&format!(".{h}")))
 }
 
-/// http/https, with/without `www.`, with/without a trailing slash.
-fn sparql(domain: &str) -> String {
+/// The `VALUES ?site { … }` list: http/https, with/without `www.`, with/without a
+/// trailing slash.
+fn site_values(domain: &str) -> String {
     let sites: Vec<String> = ["https://", "http://"]
         .iter()
         .flat_map(|s| [format!("{s}{domain}"), format!("{s}www.{domain}")])
         .flat_map(|u| [format!("<{u}>"), format!("<{u}/>")])
         .collect();
+    format!("VALUES ?site {{ {} }}", sites.join(" "))
+}
+
+fn sparql(domain: &str) -> String {
     format!(
-        "SELECT ?item ?prop ?personLabel WHERE {{ VALUES ?site {{ {} }} \
-         ?item wdt:P856 ?site . VALUES ?prop {{ wdt:P169 wdt:P1037 wdt:P488 }} \
-         ?item ?prop ?person . \
+        "SELECT ?item ?prop ?personLabel WHERE {{ {} ?item wdt:P856 ?site . \
+         VALUES ?prop {{ wdt:P169 wdt:P1037 wdt:P488 }} ?item ?prop ?person . \
          SERVICE wikibase:label {{ bd:serviceParam wikibase:language \"en\". }} }}",
-        sites.join(" ")
+        site_values(domain)
     )
 }
 
@@ -97,7 +104,7 @@ fn role(prop_uri: &str) -> Option<&'static str> {
 }
 
 /// `Q123` from an entity URI or label; anything else is rejected.
-fn qid(s: &str) -> Option<&str> {
+pub(super) fn qid(s: &str) -> Option<&str> {
     let q = s.rsplit('/').next()?;
     (q.len() > 1 && q.starts_with('Q') && q[1..].bytes().all(|b| b.is_ascii_digit())).then_some(q)
 }

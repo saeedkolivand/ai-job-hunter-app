@@ -23,6 +23,7 @@ import { AUTOPILOT_CHANNELS, type AutopilotContract } from './autopilot.js';
 import { BOARDS_CHANNELS, type BoardsContract } from './boards.js';
 import { CLI_AGENTS_CHANNELS, type CliAgentsContract } from './cliAgents.js';
 import { COMPANY_CONTACTS_CHANNELS, type CompanyContactsContract } from './companyContacts.js';
+import { COMPANY_RESEARCH_CHANNELS, type CompanyResearchContract } from './companyResearch.js';
 import { CONTACT_PROFILE_CHANNELS, type ContactProfileContract } from './contactProfile.js';
 import { CREDENTIALS_CHANNELS, type CredentialsContract } from './credentials.js';
 import { DATA_CHANNELS, type DataContract } from './data.js';
@@ -97,6 +98,7 @@ export interface IpcContract {
   discovery: DiscoveryContract;
   nearbyCompanies: NearbyCompaniesContract;
   companyContacts: CompanyContactsContract;
+  companyResearch: CompanyResearchContract;
 }
 
 // Combine all channel constants into the original IPC_CHANNELS object
@@ -139,6 +141,7 @@ export const IPC_CHANNELS = {
   discovery: DISCOVERY_CHANNELS,
   nearbyCompanies: NEARBY_COMPANIES_CHANNELS,
   companyContacts: COMPANY_CONTACTS_CHANNELS,
+  companyResearch: COMPANY_RESEARCH_CHANNELS,
 } as const;
 
 // Union type of all channel strings
