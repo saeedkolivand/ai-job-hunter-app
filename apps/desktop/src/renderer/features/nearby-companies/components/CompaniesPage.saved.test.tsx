@@ -4,6 +4,10 @@ import userEvent from '@testing-library/user-event';
 
 import { TEST_IDS } from '@ajh/test-ids';
 
+import {
+  COMPANIES_SEARCH_INITIAL,
+  useCompaniesSearchStore,
+} from '../hooks/useCompaniesSearchStore';
 import { renderPage, SAVED } from './test-harness';
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
@@ -18,6 +22,7 @@ async function openSavedTab(user: User, overrides = {}) {
 
 beforeEach(() => {
   list.mockReset().mockResolvedValue(SAVED);
+  useCompaniesSearchStore.setState(COMPANIES_SEARCH_INITIAL);
 });
 
 describe('CompaniesPage saved tab', () => {

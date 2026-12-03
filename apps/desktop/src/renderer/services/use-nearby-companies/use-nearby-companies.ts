@@ -12,7 +12,7 @@ import { keys } from '../query-client';
  * submits: the query is disabled then, so typing never hits the network.
  *
  * `staleTime: Infinity` + `retry: false` keep to Overpass fair use: one query
- * per explicit submit, no auto-refetch, no retry on a 429 "busy".
+ * per explicit submit, no auto-refetch, no retry on a 429 "busy". `gcTime` keeps results across a trip to another route.
  */
 export const useNearbyCompanies = (req: NearbyCompaniesSearchRequest | null) => {
   const api = useAppClient();
@@ -29,6 +29,8 @@ export const useNearbyCompanies = (req: NearbyCompaniesSearchRequest | null) => 
     },
     enabled: req !== null,
     staleTime: Infinity,
+    // Results survive a round trip to /jobs; staleTime: Infinity already prevents a refetch while cached.
+    gcTime: 30 * 60_000,
     retry: false,
   });
 };

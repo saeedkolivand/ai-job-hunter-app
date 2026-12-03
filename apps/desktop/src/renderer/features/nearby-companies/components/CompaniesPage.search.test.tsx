@@ -5,6 +5,10 @@ import userEvent from '@testing-library/user-event';
 import { TEST_IDS } from '@ajh/test-ids';
 
 import { VIEW_MODE_STORAGE_KEY } from '../constants';
+import {
+  COMPANIES_SEARCH_INITIAL,
+  useCompaniesSearchStore,
+} from '../hooks/useCompaniesSearchStore';
 import { BERLIN, COMPANIES, renderPage } from './test-harness';
 
 const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }));
@@ -68,6 +72,7 @@ beforeEach(() => {
   search.mockReset().mockResolvedValue({ companies: COMPANIES, limited: false });
   navigate.mockReset();
   localStorage.clear();
+  useCompaniesSearchStore.setState(COMPANIES_SEARCH_INITIAL);
 });
 
 describe('CompaniesPage search tab', () => {
