@@ -53,6 +53,7 @@
     "emptyDescription": "OpenStreetMap coverage varies; try a wider radius or 'Any'.",
     "errorTitle": "Search failed",
     "errorBusy": "OpenStreetMap is busy, try again in a minute",
+    "limitedNotice": "OpenStreetMap's search service is busy, so these are the nearest 50 only, without websites, emails or phone numbers. Try again later for full results.",
     "errorGeneric": "The company search could not be completed. Check your connection and try again.",
     "distanceKm": "{{km}} km",
     "openWebsite": "Open website",

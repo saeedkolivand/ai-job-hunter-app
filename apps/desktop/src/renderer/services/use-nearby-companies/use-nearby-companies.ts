@@ -7,7 +7,8 @@ import { useAppClient } from '@/providers/AppClientProvider';
 import { keys } from '../query-client';
 
 /**
- * Nearby-companies search (OpenStreetMap / Overpass). Pass `null` until the user
+ * Nearby-companies search (OpenStreetMap / Overpass, Photon fallback). `data` is
+ * `{ companies, limited }`; `limited` means the reduced Photon fallback served it. Pass `null` until the user
  * submits: the query is disabled then, so typing never hits the network.
  *
  * `staleTime: Infinity` + `retry: false` keep to Overpass fair use: one query

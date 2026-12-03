@@ -65,7 +65,7 @@ async function firstRows() {
 }
 
 beforeEach(() => {
-  search.mockReset().mockResolvedValue(COMPANIES);
+  search.mockReset().mockResolvedValue({ companies: COMPANIES, limited: false });
   navigate.mockReset();
   localStorage.clear();
 });
@@ -146,7 +146,7 @@ describe('CompaniesPage search tab', () => {
 
   it('shows the empty state for zero results', async () => {
     const user = userEvent.setup();
-    search.mockResolvedValue([]);
+    search.mockResolvedValue({ companies: [], limited: false });
     renderPage({ 'nearbyCompanies.search': search });
     await submitSearch(user);
     expect(await screen.findByTestId(TEST_IDS.companies.empty)).toHaveTextContent(
@@ -231,9 +231,39 @@ describe('CompaniesPage search tab', () => {
     expect(await firstRows()).toHaveLength(3);
   });
 
+  it('shows the reduced-results notice only when the backend reports a limited fallback', async () => {
+    const user = userEvent.setup();
+    search.mockResolvedValue({ companies: [COMPANIES[0]], limited: true });
+    const first = renderPage({ 'nearbyCompanies.search': search });
+    await submitSearch(user);
+    await firstRows();
+    expect(screen.getByTestId(TEST_IDS.companies.limitedNotice)).toHaveTextContent(
+      /nearest 50 only/
+    );
+
+    first.unmount();
+    search.mockResolvedValue({ companies: [COMPANIES[0]], limited: false });
+    renderPage({ 'nearbyCompanies.search': search });
+    await submitSearch(user);
+    await firstRows();
+    expect(screen.queryByTestId(TEST_IDS.companies.limitedNotice)).toBeNull();
+  });
+
+  it('keeps the reduced-results notice on an empty limited result', async () => {
+    const user = userEvent.setup();
+    search.mockResolvedValue({ companies: [], limited: true });
+    renderPage({ 'nearbyCompanies.search': search });
+    await submitSearch(user);
+    expect(await screen.findByTestId(TEST_IDS.companies.empty)).toBeInTheDocument();
+    expect(screen.getByTestId(TEST_IDS.companies.limitedNotice)).toBeInTheDocument();
+  });
+
   it('shows a phone number that cannot be a tel: link as plain text', async () => {
     const user = userEvent.setup();
-    search.mockResolvedValue([{ ...COMPANIES[0], phone: '+49 (0)30 123456' }]);
+    search.mockResolvedValue({
+      companies: [{ ...COMPANIES[0], phone: '+49 (0)30 123456' }],
+      limited: false,
+    });
     renderPage({ 'nearbyCompanies.search': search });
     await submitSearch(user);
     const [row] = await firstRows();

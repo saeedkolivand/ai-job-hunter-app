@@ -1,5 +1,6 @@
 //! Nearby companies: organisations on OpenStreetMap within a radius of a point,
-//! via the public Overpass API. Transient — nothing is stored.
+//! via the public Overpass API, with the Photon geocoder ([`photon`]) as a
+//! reduced fallback while Overpass is busy. Transient — nothing is stored.
 //!
 //! The query is built from [`CATEGORIES`] (user-facing bucket → OSM tags), the
 //! response is mapped by the pure [`parse`], and only the chosen center
@@ -12,16 +13,23 @@ use std::time::Duration;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::company_contacts::{is_valid_email, MAX_FIELD_BYTES};
 use crate::error::{AppError, AppResult};
+use crate::observability::Span;
+
+mod fields;
+mod photon;
+mod search;
+
+pub use search::NearbySearchResult;
+
+use fields::{address, clamp, email, phone, tag, website};
 
 const OVERPASS_URL: &str = "https://overpass-api.de/api/interpreter";
-const TIMEOUT: Duration = Duration::from_secs(30);
+/// Overpass under load stalls instead of refusing; past this, Photon takes over.
+/// ponytail: a slow but healthy wide `any` search can hit it and get the limited fallback; raise if that shows in the `[nearby]` log.
+const TIMEOUT: Duration = Duration::from_secs(15);
 const MIN_RADIUS_KM: f64 = 1.0;
 const MAX_RADIUS_KM: f64 = 50.0;
-/// Display strings are untrusted OSM data: clamp what reaches the renderer.
-const MAX_TEXT_CHARS: usize = 200;
-const MAX_PHONE_CHARS: usize = 40;
 /// Rows returned to the renderer.
 const MAX_RESULTS: usize = 200;
 /// Overpass returns elements in id order, not by distance, so the query asks
@@ -149,63 +157,6 @@ pub fn haversine_km(a: (f64, f64), b: (f64, f64)) -> f64 {
     2.0 * 6371.0088 * h.sqrt().asin()
 }
 
-fn tag<'a>(tags: &'a Value, key: &str) -> Option<&'a str> {
-    tags.get(key)
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-}
-
-fn clamp(s: &str) -> String {
-    s.chars().take(MAX_TEXT_CHARS).collect()
-}
-
-fn address(tags: &Value) -> Option<String> {
-    let join = |keys: [&str; 2]| {
-        keys.iter()
-            .filter_map(|k| tag(tags, k))
-            .collect::<Vec<_>>()
-            .join(" ")
-    };
-    let parts: Vec<String> = [
-        join(["addr:street", "addr:housenumber"]),
-        join(["addr:postcode", "addr:city"]),
-    ]
-    .into_iter()
-    .filter(|p| !p.is_empty())
-    .collect();
-    (!parts.is_empty()).then(|| clamp(&parts.join(", ")))
-}
-
-fn website(tags: &Value) -> Option<String> {
-    ["website", "contact:website"]
-        .iter()
-        .filter_map(|k| tag(tags, k))
-        .find(|u| u.starts_with("http://") || u.starts_with("https://"))
-        .map(clamp)
-}
-
-/// The first value of the first present tag, `;` lists cut to their head.
-fn first_value<'a>(tags: &'a Value, keys: [&str; 2]) -> Option<&'a str> {
-    keys.iter()
-        .filter_map(|k| tag(tags, k))
-        .filter_map(|v| v.split(';').next().map(str::trim))
-        .find(|v| !v.is_empty())
-}
-
-fn email(tags: &Value) -> Option<String> {
-    first_value(tags, ["email", "contact:email"])
-        // Over the stored limit it is dropped, never cut into another address.
-        .filter(|e| e.len() <= MAX_FIELD_BYTES && is_valid_email(e))
-        .map(str::to_string)
-}
-
-fn phone(tags: &Value) -> Option<String> {
-    first_value(tags, ["phone", "contact:phone"])
-        .filter(|p| !p.chars().any(char::is_control))
-        .map(|p| p.chars().take(MAX_PHONE_CHARS).collect())
-}
-
 /// Map an Overpass `out center` body to the [`MAX_RESULTS`] companies nearest
 /// `origin` within `radius_km`, nearest first. Pure — unit-tested against a
 /// captured response. `category` labels each row with the first of its tag
@@ -256,7 +207,15 @@ pub fn parse(
                 lat,
                 lon,
                 distance_km,
-                address: address(tags),
+                address: address(
+                    tags,
+                    [
+                        "addr:street",
+                        "addr:housenumber",
+                        "addr:postcode",
+                        "addr:city",
+                    ],
+                ),
                 postcode: tag(tags, "addr:postcode").map(clamp),
                 city: tag(tags, "addr:city").map(clamp),
                 website: website(tags),
@@ -303,6 +262,15 @@ fn validate(lat: f64, lon: f64, radius_km: f64, category: &str) -> AppResult<u32
     Ok((radius_km.clamp(MIN_RADIUS_KM, MAX_RADIUS_KM) * 1000.0).round() as u32)
 }
 
+fn send_error(e: reqwest::Error) -> AppError {
+    let e = e.without_url();
+    if e.is_timeout() {
+        AppError::Timeout("OpenStreetMap service timed out, try again".to_string())
+    } else {
+        AppError::Network(e.to_string())
+    }
+}
+
 async fn fetch(endpoint: &str, query: &str, timeout: Duration) -> AppResult<Value> {
     let response = crate::net::http::shared()
         .post(endpoint)
@@ -315,14 +283,7 @@ async fn fetch(endpoint: &str, query: &str, timeout: Duration) -> AppResult<Valu
         .timeout(timeout)
         .send()
         .await
-        .map_err(|e| {
-            let e = e.without_url();
-            if e.is_timeout() {
-                AppError::Timeout("OpenStreetMap service timed out, try again".to_string())
-            } else {
-                AppError::Network(e.to_string())
-            }
-        })?;
+        .map_err(send_error)?;
     if !response.status().is_success() {
         return Err(status_error(response.status()));
     }
@@ -334,23 +295,37 @@ async fn fetch(endpoint: &str, query: &str, timeout: Duration) -> AppResult<Valu
 }
 
 /// Companies on OpenStreetMap within `radius_km` (clamped to 1..=50) of the
-/// point, nearest first, at most 200 (the nearest of up to 1000 found). One request per call; no retries.
+/// point, nearest first, at most 200 (the nearest of up to 1000 found). One
+/// Overpass request per call; no retries. Falls back to Photon (see
+/// [`NearbySearchResult::limited`]). Logs category/radius/source/count, never
+/// coordinates.
 #[tauri::command]
 pub async fn nearby_companies_search(
     lat: f64,
     lon: f64,
     radius_km: f64,
     category: String,
-) -> AppResult<Vec<NearbyCompany>> {
+) -> AppResult<NearbySearchResult> {
     let radius_m = validate(lat, lon, radius_km, &category)?;
-    let query = build_query(lat, lon, radius_m, &category);
-    let body = fetch(OVERPASS_URL, &query, TIMEOUT).await?;
-    Ok(parse(
-        &body,
-        (lat, lon),
-        &category,
-        f64::from(radius_m) / 1000.0,
-    ))
+    let span = Span::begin(
+        "nearby",
+        format!(
+            "category={category} radius_km={}",
+            f64::from(radius_m) / 1000.0
+        ),
+    );
+    match search::run((lat, lon), radius_m, &category).await {
+        Ok((res, source)) => {
+            let n = res.companies.len();
+            span.end_with(&format!("source={source} count={n}"), true);
+            Ok(res)
+        }
+        Err((e, fallback)) => {
+            let fb = fallback.map_or(String::new(), |d| format!(" fallback_error={d}"));
+            span.end_with(&format!("error={}{fb}", search::describe(&e)), false);
+            Err(e)
+        }
+    }
 }
 
 #[cfg(test)]

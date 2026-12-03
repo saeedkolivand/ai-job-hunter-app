@@ -40,6 +40,7 @@ export const TEST_IDS = {
     map: 'companies-map',
     empty: 'companies-empty',
     error: 'companies-error',
+    limitedNotice: 'companies-limited-notice',
     savedList: 'companies-saved-list',
     savedCompany: 'companies-saved-company',
     savedContact: 'companies-saved-contact',

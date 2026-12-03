@@ -123,7 +123,7 @@ fn contact_tags_take_the_first_list_value_and_reject_bad_emails() {
             .as_ref()
             .unwrap()
             .len(),
-        MAX_PHONE_CHARS
+        fields::MAX_PHONE_CHARS
     );
 }
 
@@ -146,7 +146,10 @@ fn runtime_error_and_timeout_remarks_are_busy_even_with_elements() {
 
 /// A one-shot local HTTP server answering with `status` + `body`; `None` body
 /// accepts and never answers (a real client-side timeout).
-async fn stub(status: &str, body: Option<&str>) -> String {
+pub(in crate::commands::nearby_companies) async fn stub(
+    status: &str,
+    body: Option<&str>,
+) -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}/api/interpreter", listener.local_addr().unwrap());
     let reply = body.map(|b| {

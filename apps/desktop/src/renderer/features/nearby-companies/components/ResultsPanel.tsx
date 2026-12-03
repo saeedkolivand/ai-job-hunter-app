@@ -24,6 +24,8 @@ const OSM_COPYRIGHT_URL = 'https://www.openstreetmap.org/copyright';
 interface Props {
   search: SubmittedSearch | null;
   companies: NearbyCompany[] | undefined;
+  /** Photon served a reduced fallback (Overpass failed). */
+  limited?: boolean;
   isLoading: boolean;
   error: unknown;
   onRetry: () => void;
@@ -37,6 +39,7 @@ interface Props {
 export function ResultsPanel({
   search,
   companies,
+  limited = false,
   isLoading,
   error,
   onRetry,
@@ -89,9 +92,22 @@ export function ResultsPanel({
       </div>
     );
   }
+  // Shown on every successful limited result, empty included, so a reduced
+  // fallback search is never mistaken for a full one.
+  const notice = limited && (
+    <p
+      role="status"
+      data-testid={TEST_IDS.companies.limitedNotice}
+      className="text-[11px] text-foreground/55"
+    >
+      {t('companies.limitedNotice')}
+    </p>
+  );
+
   if (!companies || companies.length === 0) {
     return (
-      <div data-testid={TEST_IDS.companies.empty}>
+      <div data-testid={TEST_IDS.companies.empty} className="space-y-3">
+        {notice}
         <EmptyState
           icon={Search}
           title={t('companies.emptyTitle')}
@@ -136,6 +152,8 @@ export function ResultsPanel({
           />
         </div>
       </div>
+
+      {notice}
 
       {view === 'map' && (
         <div className="space-y-1">
