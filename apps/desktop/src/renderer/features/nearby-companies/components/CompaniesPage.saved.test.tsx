@@ -10,7 +10,8 @@ import {
 } from '../hooks/useCompaniesSearchStore';
 import { renderPage, SAVED } from './test-harness';
 
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+const navigate = vi.fn();
+vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
 
 const list = vi.fn();
 type User = ReturnType<typeof userEvent.setup>;
@@ -21,11 +22,24 @@ async function openSavedTab(user: User, overrides = {}) {
 }
 
 beforeEach(() => {
+  navigate.mockReset();
   list.mockReset().mockResolvedValue(SAVED);
   useCompaniesSearchStore.setState(COMPANIES_SEARCH_INITIAL);
 });
 
 describe('CompaniesPage saved tab', () => {
+  it('opens the company page from the name and from Research', async () => {
+    const user = userEvent.setup();
+    await openSavedTab(user);
+    await user.click(await screen.findByTestId(TEST_IDS.companies.companyLink));
+    await user.click(screen.getByTestId(TEST_IDS.companies.companyResearchAction));
+    expect(navigate).toHaveBeenCalledTimes(2);
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/companies/$companyId',
+      params: { companyId: '7' },
+    });
+  });
+
   it('lists saved companies with contacts and a count on the tab', async () => {
     const user = userEvent.setup();
     await openSavedTab(user);
