@@ -164,6 +164,14 @@ export function Desktop() {
         The Norwegian and UK registers then also receive the organisation or company number they
         returned, to list its officers. Saved contacts stay on this device and travel only to your
         own sync server if you enabled sync.
+        <br />
+        <br />
+        When you press <b>Research company</b> on a saved company, the app sends the company name to{' '}
+        <b>GDELT</b> to find news, the GitHub organisation linked on the company's own website to{' '}
+        <b>GitHub</b> to read its public repositories, and the website's domain to <b>Wikidata</b>.
+        Your default or chosen résumé and the research brief go to your AI provider (local Ollama
+        when it is running) to write the "why you fit" part. The result stays on this device and is
+        included in backups, sync and factory reset.
       </div>
     </>
   );
