@@ -8,9 +8,10 @@ import { keys } from '../query-client';
  * The cached research of a saved company (`null` = never run). `staleTime: Infinity`: a run
  * crawls third-party sites and spends AI calls, so it only changes through the run mutation.
  */
-export const useCompanyResearch = (companyId: number) => {
+export const useCompanyResearch = (companyId: number, enabled = true) => {
   const api = useAppClient();
   return useQuery({
+    enabled,
     queryKey: keys.companyResearch.detail(companyId),
     queryFn: () => api.companyResearch.get(companyId),
     staleTime: Infinity,
