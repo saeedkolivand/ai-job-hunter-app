@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796248550906,
+  "lastUpdate": 1796274398506,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "607c995c2121f5bb4a80cf6311fb2db9d290fd5b",
-          "message": "fix(commands): label the health model probe and make the spend summary complete (#1178)\n\n* fix(system): label system_health ai block and add active provider\n\nsystem_health's ai block was the local Ollama daemon probe with no\nlabel saying so, and the renderer had no way to see the app's actually\nconfigured generation provider from this command at all. Add\nai.scope: \"localOllama\" and an additive activeProvider block sourced\nfrom the same AiConfigStore::active_config() lookup ai_active_config\nalready uses, so the two can never disagree.\n\nRefs #1159\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JnPnL9VTrHnv4syNEC4wVn\n\n* fix(ai): scope ai_spend_summary to a window and list every provider\n\nperProvider only showed providers active in the current window, so a\nprovider with historical spend but nothing today silently vanished from\nthe list. Add an optional days argument (default 1 = today, capped at\nSPEND_WINDOW_MAX_DAYS) that scopes today/perProvider; perProvider now\nlists every provider ever recorded in the ledger, with a zero row plus a\nshort reason (local, not priced, or no spend in window) for one with no\nactivity in the window. The resolved window is echoed back as window;\nthinkingByModel stays all-history, labelled thinkingByModelWindow.\n\nRefs #1161\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JnPnL9VTrHnv4syNEC4wVn\n\n* fix: honest spend-window total key and wire the days param through the client\n\nai_spend_summary now emits windowtotals alongside today (unchanged for\nback-compat) so a days > 1 caller reads a total that isn't misnamed as\n\"today\"; the tauri-client namespace forwards spendSummary's days\nargument instead of silently dropping it. Also stops the Settings >\nAI spend panel from rendering a zero-activity provider row as\n\"local — free\" and made its empty state reachable again.\n\nRefs #1159\nRefs #1161\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JnPnL9VTrHnv4syNEC4wVn\n\n* fix(ai): make spend-summary window fields non-optional again\n\nwindow, windowTotals and thinkingByModelWindow were declared optional\nin the AiSpendSummary contract purely so createMockClient's stub kept\ncompiling, even though the backend emits all three unconditionally on\nboth branches of ai_spend_summary. That let the stub drift into a\nshape the backend never sends. Fill the mock stub in and drop the\nthree `?`, so the contract stays the wire spec and the mock can't\nsilently fall out of parity again.\n\nRefs #1159\nRefs #1161\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JnPnL9VTrHnv4syNEC4wVn\n\n* fix(ai): make today an honest calendar-day aggregate in ai_spend_summary\n\ntoday was built from the days-scoped window total, so a days > 1 caller\nread an up-to-90-day sum under a key literally named today, and the\npayload had no field that actually carried today's spend. today now\ncomes from SpendStore::today_totals(); windowTotals keeps the days\nwindow. Also extracts spend_summary_value/resolve_window_days and\nhealth_value (system_health) into pure functions and adds tests that\nwould have caught the mislabelling and the missing scope/activeProvider\ncoverage.\n\nRefs #1159, #1161\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix: repair ai-spend contract drift and untested call site\n\nThe round-1 #1161 fix corrected `today` back to calendar-day in Rust but\nleft the wire contract (ai.ts) and generated docs/API.md still describing\n`today` as window-scoped, telling every consumer the exact lie the issue\nwas filed to remove. Rewrite the TSDoc on `spendSummary`/`AiSpendSummary`\nto match the Rust semantics and regenerate docs/API.md.\n\nThe round-1 regression test drove `spend_summary_value` with hand-picked\nliterals and never touched the `ai_spend_summary` call site that chooses\nwhich store query feeds `today` vs `windowTotals` — a revert of that call\nsite would leave the whole suite green. Extract `spend_summary_from_store`\nso the call site is unit-testable against a real on-disk SpendStore, add a\ntest that backdates a row outside \"today\" but inside a 7-day window, and\ncorrect the old test's comment to state what it actually covers.\n\nRefs #1159, #1161\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JnPnL9VTrHnv4syNEC4wVn\n\n* fix(ai): split spend helpers under the r8 loc cap, tighten a one-sided guard\n\ncommands/ai/mod.rs had grown past R8's 1400-LOC hard cap after the #1161\nfixes, failing the architecture test CI gates on. Split the pure/AppHandle-\nfree spend helpers (spend_summary_from_store, spend_summary_value,\nspend_totals_json, resolve_window_days, per_provider_with_zero_rows) into\ncommands/ai/spend.rs, same shape as commands::match_resume's constraints\nsplit; the #[tauri::command] itself stays in mod.rs so it's still reachable\nat commands::ai::ai_spend_summary. Their tests move with them into spend.rs's\nown #[cfg(test)] mod, and the call-site regression test gains a same-window\nrow so it can no longer pass with an always-zero today total.\n\nRefs #1159\nRefs #1161\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JnPnL9VTrHnv4syNEC4wVn\n\n* fix(ai): fix the spend-window doc and require runtimehealth's ai/provider fields\n\nAiSpendWindow's own doc still said the window is what today covers, one type\nup from the today field doc it contradicted 13 lines below in the same file\n(#1161 failure mode 2) - reworded and regenerated docs/API.md.\n\nRuntimeHealth.ai.scope and RuntimeHealth.activeProvider (#1159) were declared\noptional purely so a stub kept compiling, even though system_health emits\nboth unconditionally on every path (mod.rs's json! macro has no branch that\nomits either key). Drop the two `?`, mirroring how 4151cb84 fixed the sibling\nAiSpendSummary fields, and fill useCanUseAI.test.tsx's readyHealth fixture in\nso it can no longer drift into a shape the backend never sends.\n\nRefs #1159\nRefs #1161\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01JnPnL9VTrHnv4syNEC4wVn\n\n* test(agent): cover spend_summary_value/from_store json shape gaps\n\nspend_summary_value only had a today/windowTotals assertion; nothing\npinned that perProvider, thinkingByModel, window, and the\nthinkingByModelWindow discriminator are actually forwarded into the\nJSON payload the renderer reads by key. spend_summary_from_store's\nthinkingByModel mapping (provider/model/calls/thinkingTokens/\noutputTokens) moved out of an untestable AppHandle command body but\nwas never JSON-shape tested either. Both were mutation-checked\n(field/key temporarily removed, test failed, restored).\n\nRefs #1159, #1161\n\n* test(ai): cover spend per-provider vocabulary, fallback, and row order\n\nAdds call-site coverage for perProvider's since_ms=0 vocabulary\n(#1159 T1), which the existing spend_summary_from_store tests could\nnot see since they only exercised the pure merge with hand-built\nProviderTotals literals. Extracts the store-unavailable branch into\nspend::zero_summary, sharing one window_json builder with the live\npath instead of hand-rebuilding it in mod.rs (#1159 T2), and unit\ntests the extracted helper directly.\n\nFixes perProvider row order: the merge now follows windowed cost\n(by_provider_since's own ordering, scoped to the requested window)\ninstead of all-time cost, so a provider that dominated last month no\nlonger outranks the window's actual top spender in settings (#1159\nT4). Types the renderer's mocked useSpendSummary against the real\nAiSpendSummary contract and builds every fixture from one complete\nbase object, so a future required field is caught by tsc instead of\nsilently passing an incomplete payload through the mock (#1159 T3).\n\nRefs #1159\nRefs #1161\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n* fix(mock-client): echo the requested spend window and record the generated-api-doc exclusion\n\nThe mock `ai.spendSummary` discarded its `days` argument and always answered\n`window.days: 1`, so a multi-day caller could not be exercised against it. Also\nrecords in review-config that docs/API.md is generator output, not hand-copied drift.\n\nRefs #1159, #1161\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Fable 5.1 <noreply@anthropic.com>",
-          "timestamp": "2026-09-09T00:53:51+02:00",
-          "tree_id": "9ecf40a0f91cd8656c9b5482ec22b8e47dc94d1e",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/607c995c2121f5bb4a80cf6311fb2db9d290fd5b"
-        },
-        "date": 1788909460040,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2189838,
-            "range": "± 12893",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2569672,
-            "range": "± 14156",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 306113,
-            "range": "± 20031",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 427106,
             "range": "± 14144",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "491af3e1634210af256155b1fbad78f8c7ba7014",
+          "message": "fix: fall back to photon when overpass fails and log nearby searches (#1614)\n\n* fix: read feed-rs 3.1 jiff timestamps in rss boards\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: log nearby searches and fall back to photon when overpass fails\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: tell the user when nearby results come from the limited fallback\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* style: format nearby companies client and hook test\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: fall back from a stalled overpass after 15 seconds\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: keep the limited-results notice on an empty fallback search\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: test the overpass to photon fallback, keep same-name photon rows, warn on overpass failure\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-03T05:46:06+01:00",
+          "tree_id": "94afe8bbf725bff984569a6e0798d48fc527feb5",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/491af3e1634210af256155b1fbad78f8c7ba7014"
+        },
+        "date": 1796274397429,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1499688,
+            "range": "± 106454",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 1767882,
+            "range": "± 92420",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 281391,
+            "range": "± 23180",
             "unit": "ns/iter"
           }
         ]
