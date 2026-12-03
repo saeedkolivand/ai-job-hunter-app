@@ -19,6 +19,7 @@ describe('useReferralActions.markReferralSent', () => {
       jobUrl: 'https://example.com/job/1',
       companyName: 'Acme',
       personName: 'Alice',
+      recipientEmail: '',
       channel: 'email',
       status: 'draft',
       purpose: 'follow_up',

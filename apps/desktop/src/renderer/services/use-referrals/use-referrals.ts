@@ -23,6 +23,12 @@ export const useReferrals = (jobUrl?: string) => {
   });
 };
 
+/** Every stored referral row, `cold_intro` rows (empty `jobUrl`) included. */
+export const useAllReferrals = () => {
+  const api = useAppClient();
+  return useQuery({ queryKey: keys.referrals.list(), queryFn: () => api.referrals.list() });
+};
+
 /**
  * Create or update a referral contact. Invalidates every referral list (the
  * `referrals` root key covers all per-job lists) so the new/edited row appears.

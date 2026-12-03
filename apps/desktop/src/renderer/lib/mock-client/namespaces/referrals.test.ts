@@ -10,4 +10,13 @@ describe('mock referrals.upsert', () => {
     expect(updated.purpose).toBe('recruiter');
     expect((await api.upsert({ personName: 'Bob' })).purpose).toBe('referral');
   });
+
+  it('keeps the stored recipientEmail when an update omits it or sends an empty one', async () => {
+    const api = createMockReferrals();
+    const created = await api.upsert({ personName: 'Ada', recipientEmail: 'ada@zeta.example' });
+    const omitted = await api.upsert({ id: created.id, personName: 'Ada' });
+    const empty = await api.upsert({ id: created.id, personName: 'Ada', recipientEmail: '' });
+    expect(omitted.recipientEmail).toBe('ada@zeta.example');
+    expect(empty.recipientEmail).toBe('ada@zeta.example');
+  });
 });

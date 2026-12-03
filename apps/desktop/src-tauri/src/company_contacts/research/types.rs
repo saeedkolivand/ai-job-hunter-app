@@ -179,4 +179,8 @@ pub struct CompanyResearch {
     /// sections are fresh as of `fetched_at`).
     #[serde(default)]
     pub ai_fetched_at: Option<u64>,
+    /// Primary language subtag of the company site's home page (`de`), `None`
+    /// when unreadable or in research cached before this field existed.
+    #[serde(default)]
+    pub site_language: Option<String>,
 }

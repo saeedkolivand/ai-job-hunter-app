@@ -67,6 +67,7 @@ pub async fn referrals_upsert(app: AppHandle, req: ReferralUpsertRequest) -> Val
         status: req.status,
         notes: req.notes.unwrap_or_default(),
         purpose: req.purpose.unwrap_or_default(),
+        recipient_email: req.recipient_email.unwrap_or_default(),
         created_at: now,
         updated_at: now,
     };

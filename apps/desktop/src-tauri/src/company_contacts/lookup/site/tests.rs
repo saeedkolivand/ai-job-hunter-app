@@ -84,3 +84,21 @@ fn a_news_page_picked_by_label_has_its_links_dropped() {
     assert_eq!(texts.len(), 1, "still read for text");
     assert!(links.is_empty(), "a label-picked news page is untrusted");
 }
+
+#[test]
+fn html_lang_is_the_lowercase_primary_subtag_or_none() {
+    let lang = |h: &str| html_lang(h);
+    assert_eq!(
+        lang(r#"<html lang="de-DE"><body>x</body></html>"#).as_deref(),
+        Some("de")
+    );
+    assert_eq!(
+        lang(r#"<html lang=" EN_us "><body></body></html>"#).as_deref(),
+        Some("en")
+    );
+    assert_eq!(lang("<html><body>x</body></html>"), None);
+    assert_eq!(lang(r#"<html lang="x-default"><body></body></html>"#), None);
+    assert_eq!(lang(r#"<html lang="<script>"><body></body></html>"#), None);
+    let gitlab = include_str!("../../research/fixtures/careers_gitlab.html");
+    assert_eq!(lang(gitlab).as_deref(), Some("en"));
+}

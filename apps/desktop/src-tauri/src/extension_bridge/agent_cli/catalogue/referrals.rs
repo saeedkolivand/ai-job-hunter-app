@@ -23,7 +23,7 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         command: "referrals_upsert",
         description: "Create or update a contact, resolving to the stored record (an omitted `purpose` keeps the stored one on update, `referral` on insert).",
         args: &[
-            CatalogueArg { name: "req", required: true, fields: Some(&["id", "jobUrl", "companyName", "personName", "personRole", "linkedinUrl", "emailDraft", "messageDraft", "inviteNoteDraft", "channel", "status", "notes", "purpose"]) },
+            CatalogueArg { name: "req", required: true, fields: Some(&["id", "jobUrl", "companyName", "personName", "personRole", "linkedinUrl", "emailDraft", "messageDraft", "inviteNoteDraft", "channel", "status", "notes", "purpose", "recipientEmail"]) },
         ],
     },
 ];

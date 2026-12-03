@@ -160,6 +160,11 @@ export interface CompanyResearch {
    * the epoch ms they were generated. Every other section is fresh as of `fetchedAt`.
    */
   aiFetchedAt?: number | null;
+  /**
+   * Primary language subtag of the company site's home page (`de` for `de-DE`), read from
+   * `<html lang>` during the crawl. Null when unreadable or in research cached before this field.
+   */
+  siteLanguage?: string | null;
 }
 
 /**

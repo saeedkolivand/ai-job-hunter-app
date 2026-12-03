@@ -18,6 +18,7 @@ fn make_contact(id: &str, job_url: &str) -> ReferralContact {
         status: "draft".into(),
         notes: "".into(),
         purpose: "referral".into(),
+        recipient_email: "".into(),
         created_at: 1_000,
         updated_at: 1_000,
     }
@@ -66,20 +67,6 @@ fn list_by_job_returns_only_matching_job_url() {
     // The beta job row must NOT appear.
     assert!(!by_job.iter().any(|r| r.id == "ref-2"));
 }
-
-#[test]
-fn list_by_job_returns_empty_for_unknown_url() {
-    let dir = TempDir::new().unwrap();
-    let store = ReferralStore::open(dir.path()).unwrap();
-    store
-        .upsert(&make_contact("ref-1", "https://acme.com/jobs/1"))
-        .unwrap();
-
-    let result = store.list_by_job("https://no-such-company.io/jobs/99");
-    assert!(result.is_empty());
-}
-
-// ── created_at immutability ───────────────────────────────────────────────────
 
 #[test]
 fn created_at_is_immutable_after_first_insert() {
@@ -330,6 +317,31 @@ fn import_and_sync_coerce_an_unknown_purpose_to_referral() {
 }
 
 #[test]
+fn cold_intro_row_round_trips_with_empty_job_url_and_survives_sync() {
+    let dir = TempDir::new().unwrap();
+    let store = ReferralStore::open(dir.path()).unwrap();
+    let mut rec = make_contact("ref-cold", "");
+    rec.purpose = "cold_intro".into();
+    rec.channel = "email".into();
+    let saved = store.save(&rec).unwrap();
+    assert_eq!(
+        (saved.purpose.as_str(), saved.job_url.as_str()),
+        ("cold_intro", "")
+    );
+    // Listed under no job, even the empty one: the by-job read is for real urls.
+    assert!(store.list_by_job("https://acme.com/jobs/1").is_empty());
+    assert!(store.list_by_job("").is_empty());
+
+    let other = TempDir::new().unwrap();
+    let synced = ReferralStore::open(other.path()).unwrap();
+    synced.import(&store.export()).unwrap();
+    assert_eq!(synced.get("ref-cold").unwrap().purpose, "cold_intro");
+    let payload = serde_json::to_value(&rec).unwrap();
+    crate::data_store::SyncSection::upsert_record(&synced, "ref-cold", &payload).unwrap();
+    assert_eq!(synced.get("ref-cold").unwrap().purpose, "cold_intro");
+}
+
+#[test]
 fn save_returns_the_resolved_row_and_errors_when_it_cannot_be_read_back() {
     let dir = TempDir::new().unwrap();
     let store = ReferralStore::open(dir.path()).unwrap();
@@ -354,3 +366,5 @@ fn save_returns_the_resolved_row_and_errors_when_it_cannot_be_read_back() {
         .is_err());
     assert_eq!(store.list().len(), before);
 }
+
+mod recipient_email;

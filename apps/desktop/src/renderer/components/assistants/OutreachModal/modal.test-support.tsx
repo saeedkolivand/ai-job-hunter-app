@@ -65,6 +65,7 @@ export function row(over: Partial<ReferralContact>): ReferralContact {
     jobUrl: 'https://acme.com/jobs/1',
     companyName: 'Acme',
     personName: 'Someone',
+    recipientEmail: '',
     channel: 'email',
     status: 'draft',
     purpose: 'referral',

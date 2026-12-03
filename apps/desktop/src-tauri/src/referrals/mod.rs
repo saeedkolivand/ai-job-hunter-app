@@ -45,10 +45,14 @@ pub struct ReferralContact {
     pub status: String,
     #[serde(default)]
     pub notes: String,
-    /// `'referral' | 'recruiter' | 'hiring_manager' | 'follow_up' | 'thank_you'`.
+    /// `'referral' | 'recruiter' | 'hiring_manager' | 'follow_up' | 'thank_you' | 'cold_intro'`.
+    /// A `cold_intro` row has an empty `job_url` and is listed by company.
     /// Absent on older backups / sync payloads, which are all referrals.
     #[serde(default = "default_purpose")]
     pub purpose: String,
+    /// Cold-intro recipient (third-party PII); `''` when unset or on older rows.
+    #[serde(default)]
+    pub recipient_email: String,
     pub created_at: u64,
     pub updated_at: u64,
 }
@@ -63,7 +67,13 @@ pub const ALLOWED_PURPOSES: &[&str] = &[
     "hiring_manager",
     "follow_up",
     "thank_you",
+    "cold_intro",
 ];
+
+/// Empty, or a plausible address: contains `@`, no whitespace, at most 254 chars.
+fn valid_recipient_email(e: &str) -> bool {
+    e.is_empty() || (e.len() <= 254 && e.contains('@') && !e.contains(char::is_whitespace))
+}
 
 fn default_purpose() -> String {
     DEFAULT_PURPOSE.to_string()
@@ -108,6 +118,14 @@ impl ReferralStore {
                 )
             },
         },
+        Migration {
+            name: "add_referrals_recipient_email",
+            up: |conn| {
+                conn.execute_batch(
+                    "ALTER TABLE referrals ADD COLUMN recipient_email TEXT NOT NULL DEFAULT '';",
+                )
+            },
+        },
     ];
 
     pub fn open(data_dir: &Path) -> AppResult<Self> {
@@ -131,7 +149,7 @@ impl ReferralStore {
         conn.prepare(
             "SELECT id, job_url, company_name, person_name, person_role, linkedin_url,
                     email_draft, message_draft, invite_note_draft, channel, status, notes,
-                    created_at, updated_at, purpose
+                    created_at, updated_at, purpose, recipient_email
              FROM referrals ORDER BY updated_at DESC",
         )
         .ok()
@@ -145,11 +163,15 @@ impl ReferralStore {
 
     /// Contacts linked to `job_url`, most-recently-updated first.
     pub fn list_by_job(&self, job_url: &str) -> Vec<ReferralContact> {
+        // A cold_intro row has no job url; an empty url names no job.
+        if job_url.is_empty() {
+            return Vec::new();
+        }
         let conn = self.conn.lock();
         conn.prepare(
             "SELECT id, job_url, company_name, person_name, person_role, linkedin_url,
                     email_draft, message_draft, invite_note_draft, channel, status, notes,
-                    created_at, updated_at, purpose
+                    created_at, updated_at, purpose, recipient_email
              FROM referrals WHERE job_url = ?1 ORDER BY updated_at DESC",
         )
         .ok()
@@ -173,19 +195,23 @@ impl ReferralStore {
         if !rec.purpose.is_empty() && !ALLOWED_PURPOSES.contains(&rec.purpose.as_str()) {
             return Err("invalid purpose".into());
         }
+        if !valid_recipient_email(&rec.recipient_email) {
+            return Err("invalid recipient email".into());
+        }
         let conn = self.conn.lock();
         conn.execute(
             "INSERT INTO referrals
              (id, job_url, company_name, person_name, person_role, linkedin_url,
               email_draft, message_draft, invite_note_draft, channel, status, notes,
-              created_at, updated_at, purpose)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,COALESCE(NULLIF(?15, ''), 'referral'))
+              created_at, updated_at, purpose, recipient_email)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,COALESCE(NULLIF(?15, ''), 'referral'),?16)
              ON CONFLICT(id) DO UPDATE SET
               job_url = ?2, company_name = ?3, person_name = ?4, person_role = ?5,
               linkedin_url = ?6, email_draft = ?7, message_draft = ?8,
               invite_note_draft = ?9, channel = ?10, status = ?11, notes = ?12,
               created_at = COALESCE(referrals.created_at, excluded.created_at),
-              updated_at = ?14, purpose = COALESCE(NULLIF(?15, ''), referrals.purpose)",
+              updated_at = ?14, purpose = COALESCE(NULLIF(?15, ''), referrals.purpose),
+              recipient_email = COALESCE(NULLIF(?16, ''), referrals.recipient_email)",
             params![
                 rec.id,
                 rec.job_url,
@@ -202,6 +228,7 @@ impl ReferralStore {
                 ts_to_db(rec.created_at),
                 ts_to_db(rec.updated_at),
                 rec.purpose,
+                rec.recipient_email,
             ],
         )
         .map_err(|e| e.to_string())?;
@@ -214,7 +241,7 @@ impl ReferralStore {
         conn.query_row(
             "SELECT id, job_url, company_name, person_name, person_role, linkedin_url,
                     email_draft, message_draft, invite_note_draft, channel, status, notes,
-                    created_at, updated_at, purpose
+                    created_at, updated_at, purpose, recipient_email
              FROM referrals WHERE id = ?1",
             params![id],
             row_to_record,
@@ -239,7 +266,7 @@ impl ReferralStore {
     }
 }
 
-/// Map a DB row (the full 15-column projection) to a record. Shared by every
+/// Map a DB row (the full 16-column projection) to a record. Shared by every
 /// read query so the column order lives in one place.
 fn row_to_record(row: &rusqlite::Row) -> rusqlite::Result<ReferralContact> {
     Ok(ReferralContact {
@@ -258,6 +285,7 @@ fn row_to_record(row: &rusqlite::Row) -> rusqlite::Result<ReferralContact> {
         created_at: ts_from_db(row.get::<_, i64>(12)?),
         updated_at: ts_from_db(row.get::<_, i64>(13)?),
         purpose: row.get(14)?,
+        recipient_email: row.get(15)?,
     })
 }
 
@@ -283,8 +311,8 @@ fn insert_conn(conn: &Connection, rec: &ReferralContact) -> AppResult<()> {
         "INSERT OR REPLACE INTO referrals
              (id, job_url, company_name, person_name, person_role, linkedin_url,
               email_draft, message_draft, invite_note_draft, channel, status, notes,
-              created_at, updated_at, purpose)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)",
+              created_at, updated_at, purpose, recipient_email)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)",
         params![
             rec.id,
             rec.job_url,
@@ -301,6 +329,7 @@ fn insert_conn(conn: &Connection, rec: &ReferralContact) -> AppResult<()> {
             ts_to_db(rec.created_at),
             ts_to_db(rec.updated_at),
             purpose,
+            rec.recipient_email,
         ],
     )?;
     Ok(())

@@ -54,14 +54,16 @@ const COLD_CLOSING = 'If nothing genuine is shared, keep it a polite cold outrea
 export function buildContract(
   askRule: string,
   toneRule: string,
-  rule2Closing: string = COLD_CLOSING
+  rule2Closing: string = COLD_CLOSING,
+  /** Output language name; replaces the default "same language as the résumé" rule. */
+  languageName?: string
 ): string {
   return `ABSOLUTE RULES (never break these):
 1. Every factual claim about the candidate MUST be traceable to <candidate_resume>. NEVER invent skills, employers, titles, metrics, dates, projects, or a shared history with the recipient.
 2. Do NOT claim the candidate and the recipient already know each other, worked together, or share a connection unless that is explicitly stated. ${rule2Closing}
 3. ${askRule}
 4. ${toneRule}
-5. Write in the same language as the résumé.
+5. ${languageName ? `Write in ${languageName}.` : 'Write in the same language as the résumé.'}
 6. Output the message ONLY. No preamble, no commentary, no surrounding quotation marks, no labels other than the email's "Subject:" line when the format is email.`;
 }
 

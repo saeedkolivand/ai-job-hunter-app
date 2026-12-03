@@ -33,7 +33,7 @@ export interface OverviewOutreach {
   status: string;
   /** Empty for a row without a posting. */
   jobUrl: string;
-  /** `referral` | `recruiter` | `hiring_manager` | `follow_up` | `thank_you`. */
+  /** `referral` | `recruiter` | `hiring_manager` | `follow_up` | `thank_you` | `cold_intro`. */
   purpose: string;
 }
 
