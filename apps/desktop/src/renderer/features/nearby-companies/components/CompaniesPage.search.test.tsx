@@ -36,6 +36,7 @@ vi.mock('leaflet', () => {
     tileLayer: () => layer(),
     circle: () => layer(),
     divIcon: () => ({}),
+    latLng: () => ({ toBounds: () => ({}) }),
     marker: (_ll: unknown, o: { title: string }) => {
       const el = document.createElement('div');
       el.dataset.pin = o.title;
