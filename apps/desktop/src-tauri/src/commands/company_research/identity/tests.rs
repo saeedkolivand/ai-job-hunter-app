@@ -12,6 +12,8 @@ fn accepts_the_company_by_name_or_domain_label() {
         "Acme",
         "acme-corp",
         "acmeinc",
+        "acme-labs",
+        "acmecrm",
         "acme-rockets",
         "ACME_ROCKETS",
     ] {
@@ -22,7 +24,16 @@ fn accepts_the_company_by_name_or_domain_label() {
 #[test]
 fn rejects_foreign_accounts_and_too_short_prefixes() {
     let id = Identity::new("Acme GmbH", &site("https://acme.example/"));
-    for bad in ["partner-co", "microsoft", "ac", "notacme", "", "a"] {
+    for bad in [
+        "partner-co",
+        "microsoft",
+        "ac",
+        "notacme",
+        "acmeventures",
+        "acmepartners",
+        "",
+        "a",
+    ] {
         assert!(!id.accepts(bad), "{bad}");
     }
     // A two-letter name may only match exactly, never as a prefix.

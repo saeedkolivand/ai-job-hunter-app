@@ -17,10 +17,7 @@ const MAX_ROLES: usize = 20;
 
 /// The first link of `links` that points at a known ATS board whose slug
 /// `accept` approves (the caller checks it belongs to the company), with that link.
-pub(super) fn find_board(
-    links: &[Url],
-    accept: impl Fn(&str) -> bool,
-) -> Option<(AtsRef, &Url)> {
+pub(super) fn find_board(links: &[Url], accept: impl Fn(&str) -> bool) -> Option<(AtsRef, &Url)> {
     links
         .iter()
         .filter_map(|u| extract_ats_ref(u.as_str()).map(|r| (r, u)))

@@ -173,6 +173,9 @@ fn the_migration_creates_the_table_and_reopen_keeps_the_rows() {
 
 #[test]
 fn sanitizing_bounds_text_links_and_lists_and_is_idempotent() {
+    let cut = clean::text(&format!("{} y", "x".repeat(999)), 1000);
+    assert_eq!(cut, "x".repeat(999));
+    assert_eq!(clean::text(&cut, 1000), cut);
     let long = "x".repeat(5_000);
     let r = CompanyResearch {
         website: "ftp://acme.example".into(),

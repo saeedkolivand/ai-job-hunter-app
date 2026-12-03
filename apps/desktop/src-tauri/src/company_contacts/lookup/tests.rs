@@ -64,6 +64,7 @@ fn hunter_failure_becomes_a_warning_and_website_results_survive() {
     let page = Page {
         url: Url::parse("https://acme.de/impressum").unwrap(),
         html: "<p>Kontakt: kontakt@acme.de</p>".into(),
+        news: false,
     };
     let r = assemble(
         "acme.de",
@@ -114,6 +115,7 @@ fn hunter_contacts_are_merged_with_website_ones_and_keep_verification() {
     let page = Page {
         url: Url::parse("https://jobs.acme.de/kontakt").unwrap(),
         html: "<p>eva@acme.de</p>".into(),
+        news: false,
     };
     let mut h = contact(
         ContactKind::Person,
@@ -146,6 +148,7 @@ fn only_useful_results_are_cacheable() {
     let page = Page {
         url: Url::parse("https://acme.de/").unwrap(),
         html: "<p>x</p>".into(),
+        news: false,
     };
     assert!(cacheable(&assemble("acme.de", vec![page], vec![], None)));
 }

@@ -169,9 +169,11 @@ export function Desktop() {
         When you press <b>Research company</b> on a saved company, the app sends the company name to{' '}
         <b>GDELT</b> to find news, the GitHub organisation linked on the company's own website to{' '}
         <b>GitHub</b> to read its public repositories, and the website's domain to <b>Wikidata</b>.
-        Your default or chosen résumé and the research brief go to your AI provider (local Ollama
-        when it is running) to write the "why you fit" part. The result stays on this device and is
-        included in backups, sync and factory reset.
+        Two AI steps use your configured local Ollama model when you have one that is available, and
+        otherwise your active provider (which may be a cloud service): the text of the company's own
+        web pages goes to the model to write the brief, and the brief, the titles of its open roles
+        and your default or chosen résumé text go to it to write the "why you fit" part. The result
+        is stored on this device and is included in backups, sync and factory reset.
       </div>
     </>
   );

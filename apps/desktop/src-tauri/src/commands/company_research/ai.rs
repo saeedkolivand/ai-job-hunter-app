@@ -60,12 +60,17 @@ static EMAIL_RE: LazyLock<Regex> =
 static PHONE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\+?\(?\d[\d\s().\-/]{6,}\d").expect("static regex"));
 
+/// A local number without area code (`555-0123`); `2015-2020` (4+4) is not one.
+static LOCAL_PHONE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^\(?\d{3}\)?[\s.\-]\d{4}$").expect("static regex"));
+
 /// ADR-011: research is about the company, so email addresses and phone numbers
 /// are removed from anything the model wrote, whatever the prompt said.
 fn scrub_contact_data(s: &str) -> String {
     let s = EMAIL_RE.replace_all(s, " ");
     let s = PHONE_RE.replace_all(&s, |m: &regex::Captures| {
-        if m[0].chars().filter(char::is_ascii_digit).count() >= 9 {
+        let digits = m[0].chars().filter(char::is_ascii_digit).count();
+        if digits >= 9 || LOCAL_PHONE_RE.is_match(&m[0]) {
             " ".to_string()
         } else {
             m[0].to_string()
@@ -161,6 +166,17 @@ fn parse_brief(raw: &Value, pages: &[(&str, String)]) -> Option<Brief> {
     })
 }
 
+/// The claimed `point` is what the `quote` shows: its distinctive words are in
+/// the quote (a point of only short words, like `Go`, must appear whole).
+fn point_in_quote(point: &str, quote: &str) -> bool {
+    let (point, quote) = (fold_words(point), fold_words(quote));
+    if point.split(' ').any(|w| w.chars().count() >= 5) {
+        grounded(&point, &quote)
+    } else {
+        contains_words(&quote, &point)
+    }
+}
+
 /// An overlap is `{"point","quote"}`; it survives only when the quote is
 /// literally in the résumé (words-normalised), so no skill the résumé does not
 /// show can be claimed. A bare string has no quote and is dropped.
@@ -172,8 +188,11 @@ fn grounded_overlaps(v: Option<&Value>, resume: &str) -> Vec<String> {
         .filter_map(|o| {
             let point = text(o.get("point"), MAX_TEXT_CHARS);
             let quote = fold_words(o.get("quote")?.as_str()?);
-            (!point.is_empty() && quote.len() >= MIN_QUOTE && contains_words(&resume, &quote))
-                .then_some(point)
+            (!point.is_empty()
+                && quote.len() >= MIN_QUOTE
+                && contains_words(&resume, &quote)
+                && point_in_quote(&point, &quote))
+            .then_some(point)
         })
         .take(8)
         .collect()

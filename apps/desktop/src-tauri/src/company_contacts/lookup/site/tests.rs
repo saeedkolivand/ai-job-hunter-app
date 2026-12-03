@@ -8,6 +8,7 @@ fn page(url: &str, html: &str) -> crawl::Page {
     crawl::Page {
         url: Url::parse(url).unwrap(),
         html: html.to_string(),
+        news: false,
     }
 }
 
@@ -70,4 +71,16 @@ fn wanted_links_survive_a_link_farm_and_news_page_links_are_never_kept() {
     assert!(urls.contains(&"https://github.com/acme"));
     assert!(!urls.contains(&"https://github.com/guest-org"));
     assert_eq!(links.len(), MAX_LINKS + 2);
+}
+
+#[test]
+fn a_news_page_picked_by_label_has_its_links_dropped() {
+    let mut news = page(
+        "https://acme.example/aktuelles",
+        r#"<a href="https://github.com/guest-org">guest</a>"#,
+    );
+    news.news = true;
+    let (texts, links) = digest_all(vec![news]);
+    assert_eq!(texts.len(), 1, "still read for text");
+    assert!(links.is_empty(), "a label-picked news page is untrusted");
 }

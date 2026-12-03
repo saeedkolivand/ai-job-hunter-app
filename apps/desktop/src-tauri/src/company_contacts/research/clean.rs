@@ -22,9 +22,10 @@ const MAX_REPOS: usize = 5;
 const MAX_HOOKS: usize = 3;
 const MAX_WARNINGS: usize = 20;
 
-fn text(s: &str, max: usize) -> String {
+pub(super) fn text(s: &str, max: usize) -> String {
     let s: String = s.chars().filter(|c| !is_invisible(*c)).collect();
-    clamp_to(&s.split_whitespace().collect::<Vec<_>>().join(" "), max)
+    let s = s.split_whitespace().collect::<Vec<_>>().join(" ");
+    clamp_to(&s, max).trim_end().to_string()
 }
 
 fn name(s: &str) -> String {

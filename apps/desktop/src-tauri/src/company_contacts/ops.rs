@@ -208,7 +208,12 @@ impl CompanyContactStore {
 
     /// Every saved company (newest first) with its contacts (oldest first).
     pub fn list(&self) -> AppResult<Vec<SavedCompany>> {
-        let conn = self.conn.lock();
+        Self::list_on(&self.conn.lock())
+    }
+
+    /// [`Self::list`] on an already-held connection, so a caller can read more
+    /// tables under the same guard.
+    pub(super) fn list_on(conn: &Connection) -> AppResult<Vec<SavedCompany>> {
         let mut stmt = conn.prepare(&format!(
             "SELECT {CONTACT_COLS} FROM contacts ORDER BY created_at, id"
         ))?;

@@ -102,7 +102,13 @@ pub(crate) async fn page_text_completer(
     };
     match choose(&cfg, probed.as_deref()) {
         Pick::None => Ok(None),
-        Pick::Active => Completer::from_active(app).map(Some),
+        // `from_active` re-reads the store and the probe above awaited: a provider
+        // switched to a CLI agent meanwhile must not get page text. No await
+        // between this re-check and the build.
+        Pick::Active => match choose(&app.state::<AiConfigStore>().active_config(), None) {
+            Pick::Active => Completer::from_active(app).map(Some),
+            _ => Ok(None),
+        },
         Pick::Local {
             model,
             context_window,

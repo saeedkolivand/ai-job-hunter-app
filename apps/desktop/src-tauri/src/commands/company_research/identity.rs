@@ -11,6 +11,39 @@ use crate::company_contacts::lookup::{is_root_site, normalize_name, registrable_
 /// Shortest key that may match by prefix (`ab` must not claim `abbott`).
 const MIN_PREFIX: usize = 4;
 
+/// Tails that still name the same company once the key is stripped.
+const SUFFIXES: &[&str] = &[
+    "inc",
+    "corp",
+    "co",
+    "ltd",
+    "llc",
+    "gmbh",
+    "ag",
+    "se",
+    "sa",
+    "plc",
+    "bv",
+    "oy",
+    "kg",
+    "ug",
+    "group",
+    "hq",
+    "careers",
+    "jobs",
+    "labs",
+    "crm",
+    "tech",
+    "software",
+    "official",
+    "eng",
+    "engineering",
+    "dev",
+    "oss",
+    "opensource",
+    "io",
+];
+
 pub(super) struct Identity(Vec<String>);
 
 /// Lowercase alphanumerics only: `Acme-Corp`, `acme_corp` and `acme corp` agree.
@@ -39,13 +72,17 @@ impl Identity {
         Self(keys)
     }
 
-    /// `candidate` equals a key, or starts with one of at least [`MIN_PREFIX`]
-    /// chars (`acme-corp`, `acmeinc`, `gitlabcrm`).
+    /// `candidate` equals a key, or is a key (of at least [`MIN_PREFIX`] chars)
+    /// plus a recognised [`SUFFIXES`] word (`acme-corp`, `acmeinc`, `gitlabcrm`);
+    /// any other tail (`acmeventures`) is a different company.
     pub(super) fn accepts(&self, candidate: &str) -> bool {
         let c = compact(candidate);
-        self.0
-            .iter()
-            .any(|k| c == *k || (k.chars().count() >= MIN_PREFIX && c.starts_with(k.as_str())))
+        self.0.iter().any(|k| {
+            c == *k
+                || (k.chars().count() >= MIN_PREFIX
+                    && c.strip_prefix(k.as_str())
+                        .is_some_and(|tail| SUFFIXES.contains(&tail)))
+        })
     }
 }
 

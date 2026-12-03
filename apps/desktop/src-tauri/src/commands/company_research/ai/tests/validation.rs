@@ -51,6 +51,26 @@ fn only_overlaps_quoted_from_the_resume_survive() {
     );
 }
 
+#[test]
+fn an_overlap_point_must_be_supported_by_its_own_quote() {
+    let cv = "Rust engineer, 6 years in embedded systems.";
+    let v = json!([
+        { "point": "Expert in Kubernetes administration", "quote": "Rust engineer, 6 years in embedded systems" },
+        { "point": "Embedded Rust", "quote": "Rust engineer, 6 years in embedded systems" },
+    ]);
+    assert_eq!(grounded_overlaps(Some(&v), cv), ["Embedded Rust"]);
+}
+
+#[test]
+fn local_phone_numbers_go_but_year_ranges_stay() {
+    assert_eq!(scrub_contact_data("Call 555-0123 now"), "Call   now");
+    assert_eq!(scrub_contact_data("Call (555) 0123 now"), "Call   now");
+    assert_eq!(
+        scrub_contact_data("Founded 2015-2020, 1998 - 2004"),
+        "Founded 2015-2020, 1998 - 2004"
+    );
+}
+
 #[tokio::test]
 async fn email_and_phone_data_is_scrubbed_from_every_answer_text() {
     let (b, _, _, _) = brief_with(Ok(json!({

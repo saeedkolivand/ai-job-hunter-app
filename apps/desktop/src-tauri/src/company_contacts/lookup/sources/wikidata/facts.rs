@@ -52,13 +52,18 @@ pub(crate) struct WikidataFacts {
     pub parent: Option<String>,
 }
 
+/// Distinct items taken BEFORE the facts are joined, so a second item cannot be
+/// pushed past the row limit by the first one's industry/parent rows.
+const MAX_ITEMS: u32 = 10;
+const MAX_ROWS: u32 = 500;
+
 fn query(domain: &str) -> String {
     format!(
-        "SELECT ?item ?inception ?employees ?industryLabel ?parentLabel WHERE {{ {} \
-         ?item wdt:P856 ?site . \
+        "SELECT ?item ?inception ?employees ?industryLabel ?parentLabel WHERE {{ \
+         {{ SELECT DISTINCT ?item WHERE {{ {} ?item wdt:P856 ?site }} LIMIT {MAX_ITEMS} }} \
          OPTIONAL {{ ?item wdt:P571 ?inception }} OPTIONAL {{ ?item wdt:P1128 ?employees }} \
          OPTIONAL {{ ?item wdt:P452 ?industry }} OPTIONAL {{ ?item wdt:P749 ?parent }} \
-         SERVICE wikibase:label {{ bd:serviceParam wikibase:language \"en\". }} }} LIMIT 50",
+         SERVICE wikibase:label {{ bd:serviceParam wikibase:language \"en\". }} }} LIMIT {MAX_ROWS}",
         site_values(domain)
     )
 }

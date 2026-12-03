@@ -41,9 +41,19 @@ describe('company research service hooks', () => {
       { client: createMockClient({ 'companyResearch.run': run }) }
     );
     expect(result.current.running).toBe(false);
-    await act(() => result.current.run.mutateAsync('doc-1'));
+    let release: (value: typeof research) => void = () => {};
+    run.mockReturnValueOnce(new Promise<typeof research>((resolve) => (release = resolve)));
+    let pending: Promise<unknown> = Promise.resolve();
+    act(() => {
+      pending = result.current.run.mutateAsync('doc-1');
+    });
+    await waitFor(() => expect(result.current.running).toBe(true));
+    await act(async () => {
+      release(research);
+      await pending;
+    });
     expect(run).toHaveBeenCalledWith(4, 'doc-1');
     expect(queryClient.getQueryData(keys.companyResearch.detail(4))).toEqual(research);
-    expect(result.current.running).toBe(false);
+    await waitFor(() => expect(result.current.running).toBe(false));
   });
 });

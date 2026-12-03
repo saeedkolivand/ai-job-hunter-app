@@ -28,6 +28,9 @@ const ALLOWED_PORTS: [u16; 4] = [80, 443, 8080, 8443];
 pub(crate) struct Page {
     pub url: Url,
     pub html: String,
+    /// The blog / news / press page the crawl picked (by path OR label, kept
+    /// through redirects): its links are never trusted.
+    pub news: bool,
 }
 
 pub(crate) struct Crawl {
@@ -253,6 +256,7 @@ async fn visit(
     Ok(Page {
         url: final_url,
         html,
+        news: false,
     })
 }
 
@@ -288,11 +292,11 @@ async fn crawl_with(start: &Url, deadline: Instant, news: bool) -> Crawl {
         }
     };
     let (base, html) = (home.url.clone(), home.html.clone());
-    let links = tokio::task::spawn_blocking(move || {
+    let (links, news_link) = tokio::task::spawn_blocking(move || {
         let mut links = pick_links(&base, &html);
         let extra = news.then(|| pick_news_link(&base, &html)).flatten();
-        links.extend(extra.filter(|n| !links.contains(n)));
-        links
+        links.extend(extra.clone().filter(|n| !links.contains(n)));
+        (links, extra)
     })
     .await
     .unwrap_or_default();
@@ -300,7 +304,10 @@ async fn crawl_with(start: &Url, deadline: Instant, news: bool) -> Crawl {
     for link in links {
         let what = format!("{}{}", link.host_str().unwrap_or_default(), link.path());
         match visit(&link, start, &what, &mut robots, deadline).await {
-            Ok(page) => out.pages.push(page),
+            Ok(mut page) => {
+                page.news = news_link.as_ref() == Some(&link);
+                out.pages.push(page);
+            }
             Err(Skip::Budget) => {
                 out.warnings.push(budget_warning(out.pages.len()));
                 break;

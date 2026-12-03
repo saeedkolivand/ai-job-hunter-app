@@ -21,6 +21,22 @@ fn maps_the_real_response() {
 }
 
 #[test]
+fn a_company_name_matches_whole_tokens_only() {
+    let titles = ["Sapphire market grows", "SAP shares rise", "Das SAP-Update"];
+    let article = |t: &str| Article {
+        url: "https://a.example/1".into(),
+        title: t.into(),
+        seendate: String::new(),
+        domain: "a.example".into(),
+    };
+    let resp = Response {
+        articles: titles.iter().map(|t| article(t)).collect(),
+    };
+    let kept: Vec<String> = map(resp, "SAP SE").into_iter().map(|n| n.title).collect();
+    assert_eq!(kept, ["SAP shares rise", "Das SAP-Update"]);
+}
+
+#[test]
 fn drops_articles_that_do_not_name_the_company_in_the_title() {
     let resp = Response {
         articles: vec![

@@ -111,8 +111,8 @@ impl CompanyContactStore {
     /// [`Self::list`] with each company's research attached: the backup and
     /// sync view (the UI list stays light).
     pub(in crate::company_contacts) fn list_full(&self) -> AppResult<Vec<SavedCompany>> {
-        let mut rows = self.list()?;
         let conn = self.conn.lock();
+        let mut rows = Self::list_on(&conn)?;
         let mut stmt = conn.prepare("SELECT company_id, data FROM company_research")?;
         let mut by_company: HashMap<i64, CompanyResearch> = stmt
             .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?

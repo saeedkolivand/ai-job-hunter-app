@@ -42,7 +42,7 @@ fn digest(pages: Vec<crawl::Page>, keep: &dyn Fn(&Url) -> bool) -> (Vec<PageText
             url: page.url.to_string(),
             text,
         });
-        if links::is_news_page(&page.url) {
+        if page.news || links::is_news_page(&page.url) {
             continue;
         }
         for (url, _) in links::anchors(&page.url, &page.html) {

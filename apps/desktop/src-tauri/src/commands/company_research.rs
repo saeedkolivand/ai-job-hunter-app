@@ -195,7 +195,18 @@ async fn run(
     )
     .await
     .map_err(|_| AppError::Timeout("Company research took too long".into()))?;
-    with_store(app.clone(), move |s| s.put_research(company_id, &research)).await
+    // The company may have been edited or replaced while the run was in flight:
+    // never file research of one website under another.
+    let researched = company.website.clone();
+    with_store(app.clone(), move |s| {
+        if s.company(company_id)?.website != researched {
+            return Err(AppError::Validation(
+                "The company changed while it was researched".into(),
+            ));
+        }
+        s.put_research(company_id, &research)
+    })
+    .await
 }
 
 #[cfg(test)]

@@ -50,12 +50,25 @@ fn date(seen: &str) -> String {
     }
 }
 
+/// `wanted` (already normalised) occurs in `title` as whole tokens: `SAP` is not in `Sapphire`.
+fn names_company(title: &str, wanted: &str) -> bool {
+    let words = |s: &str| {
+        normalize_name(s)
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(str::to_string)
+            .collect::<Vec<_>>()
+    };
+    let (title, wanted) = (words(title), words(wanted));
+    !wanted.is_empty() && title.windows(wanted.len()).any(|w| w == wanted.as_slice())
+}
+
 fn map(resp: Response, company: &str) -> Vec<NewsItem> {
     let wanted = normalize_name(company);
     resp.articles
         .into_iter()
         .filter(|a| !a.title.trim().is_empty() && !a.url.is_empty())
-        .filter(|a| normalize_name(&a.title).contains(&wanted))
+        .filter(|a| names_company(&a.title, &wanted))
         .take(KEEP)
         .map(|a| NewsItem {
             date: date(&a.seendate),

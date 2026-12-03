@@ -57,5 +57,9 @@ fn unlabelled_parent_and_bad_numbers_are_dropped() {
 fn the_query_only_interpolates_a_validated_domain() {
     let q = query("sap.com");
     assert!(q.contains("<https://www.sap.com/>") && q.contains("wdt:P1128"));
+    assert!(
+        q.contains("SELECT DISTINCT ?item") && q.contains("LIMIT 10 }"),
+        "the item limit applies before the join"
+    );
     assert!(safe_domain("sap.com\"} DROP").is_none());
 }
