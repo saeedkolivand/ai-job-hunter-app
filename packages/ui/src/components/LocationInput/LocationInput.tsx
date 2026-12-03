@@ -146,7 +146,7 @@ export function LocationInput({
       >
         <div className="flex min-w-0 items-center gap-2">
           <MapPin size={13} className="shrink-0 text-foreground/40" />
-          <span className={cn('truncate', value ? 'text-foreground/90' : 'text-foreground/35')}>
+          <span className={cn('truncate', value ? 'text-foreground/90' : 'text-foreground/50')}>
             {value || placeholder}
           </span>
         </div>

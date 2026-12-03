@@ -89,9 +89,9 @@ export function SearchForm({ draft, onDraftChange, busy, onSubmit }: Props) {
         e.preventDefault();
         void submit();
       }}
-      className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,2fr)_8rem_minmax(0,1fr)_auto]"
+      className="grid grid-cols-[8rem_minmax(0,1fr)_auto] items-end gap-3 xl:grid-cols-[minmax(0,2fr)_8rem_minmax(0,1fr)_auto]"
     >
-      <div>
+      <div className="col-span-3 xl:col-span-1">
         <label htmlFor="companies-location" className={LABEL}>
           {t('companies.location')}
         </label>
@@ -156,6 +156,7 @@ export function SearchForm({ draft, onDraftChange, busy, onSubmit }: Props) {
       <Button
         type="submit"
         variant="primary"
+        className="min-w-[7.5rem]"
         data-testid={TEST_IDS.companies.submit}
         loading={busy || submitting}
         disabled={!location.trim()}

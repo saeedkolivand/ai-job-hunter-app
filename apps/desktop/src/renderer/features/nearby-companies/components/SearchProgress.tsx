@@ -10,10 +10,10 @@ export const SLOW_AFTER_S = 6;
  * Elapsed seconds after which the backup-service message shows. Mirrors the
  * backend `TIMEOUT` in `commands/nearby_companies.rs` (Overpass -> Photon fallback).
  */
-export const FALLBACK_AFTER_S = 15;
+export const FALLBACK_AFTER_S = 45;
 
 /** Eases towards 90% and never completes on its own. */
-const progressFor = (elapsed: number) => 90 * (1 - Math.exp(-elapsed / 8));
+const progressFor = (elapsed: number) => 90 * (1 - Math.exp(-elapsed / 20));
 
 export function SearchProgress({ place }: { place: string }) {
   const { t } = useTranslation();

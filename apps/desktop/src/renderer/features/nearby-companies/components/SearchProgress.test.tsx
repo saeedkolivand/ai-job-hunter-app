@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 
 import { createMockClient, withProviders } from '@/test-support';
 
-import { SearchProgress } from './SearchProgress';
+import { FALLBACK_AFTER_S, SearchProgress, SLOW_AFTER_S } from './SearchProgress';
 
 function setup() {
   return render(<SearchProgress place="Lyon" />, {
@@ -22,9 +22,11 @@ describe('SearchProgress', () => {
 
   it('switches to the slow then fallback text', () => {
     setup();
-    act(() => void vi.advanceTimersByTime(7000));
+    act(() => void vi.advanceTimersByTime(SLOW_AFTER_S * 1000));
     expect(screen.getByRole('status').textContent).toMatch(/Still searching/);
-    act(() => void vi.advanceTimersByTime(8000));
+    act(() => void vi.advanceTimersByTime((FALLBACK_AFTER_S - SLOW_AFTER_S) * 1000 - 1000));
+    expect(screen.getByRole('status').textContent).toMatch(/Still searching/);
+    act(() => void vi.advanceTimersByTime(1000));
     expect(screen.getByRole('status').textContent).toMatch(/backup service/);
   });
 
