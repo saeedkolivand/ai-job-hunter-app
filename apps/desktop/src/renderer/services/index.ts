@@ -25,6 +25,7 @@ export * from './use-boards';
 export * from './use-cli-agents';
 export * from './use-company-contacts';
 export * from './use-company-logo';
+export * from './use-company-overview';
 export * from './use-company-research';
 export * from './use-contact-profile';
 export * from './use-credentials';

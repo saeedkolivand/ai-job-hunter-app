@@ -48,6 +48,24 @@ export const useSaveCompanyContact = () => {
   });
 };
 
+/**
+ * Create the saved company for a CONFIRMED website (no contact) and resolve to its id; an existing
+ * company with the same name or domain is reused. Refreshes the saved list and the overview.
+ */
+export const useCreateSavedCompany = () => {
+  const api = useAppClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { name: string; website: string }) =>
+      api.companyContacts.createCompany(v.name, v.website),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: keys.companyContacts.list }),
+        qc.invalidateQueries({ queryKey: keys.companyOverview.all }),
+      ]),
+  });
+};
+
 /** Delete one saved contact. */
 export const useDeleteCompanyContact = () => {
   const api = useAppClient();

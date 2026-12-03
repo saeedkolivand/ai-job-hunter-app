@@ -149,6 +149,15 @@ export interface CompanyContactsContract {
    */
   save(company: CompanyInput, contact: ContactInput): Promise<SavedCompanyContact>;
 
+  /**
+   * The saved company for `name` and a CONFIRMED `website`, created without a
+   * contact when none exists (`company_contacts_create_company`). A company
+   * already saved under the same normalized name or the same registrable
+   * website domain is reused (it receives the website if it had none), so a
+   * repeat call returns the same id. Rejects a missing or non-`http(s)` website.
+   */
+  createCompany(name: string, website: string): Promise<number>;
+
   /** Every saved company with its contacts (`company_contacts_list`). */
   list(): Promise<SavedCompany[]>;
 
@@ -165,6 +174,7 @@ export interface CompanyContactsContract {
 export const COMPANY_CONTACTS_CHANNELS = {
   lookup: 'company_contacts:lookup',
   save: 'company_contacts:save',
+  createCompany: 'company_contacts:createCompany',
   list: 'company_contacts:list',
   deleteContact: 'company_contacts:deleteContact',
   deleteCompany: 'company_contacts:deleteCompany',

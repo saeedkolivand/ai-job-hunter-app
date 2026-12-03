@@ -174,6 +174,12 @@ export function Desktop() {
         web pages goes to the model to write the brief, and the brief, the titles of its open roles
         and your default or chosen résumé text go to it to write the "why you fit" part. The result
         is stored on this device and is included in backups, sync and factory reset.
+        <br />
+        <br />
+        On a company page that has no website yet, the app sends the company name to <b>
+          Wikidata
+        </b>{' '}
+        to look for its official website. You confirm a suggested website before it is saved.
       </div>
     </>
   );

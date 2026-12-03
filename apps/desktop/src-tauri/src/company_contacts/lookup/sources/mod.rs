@@ -12,7 +12,7 @@ mod fr;
 mod no;
 mod uk;
 mod wikidata;
-pub(crate) use wikidata::lookup_facts;
+pub(crate) use wikidata::{lookup_facts, lookup_official_sites};
 
 use std::future::Future;
 use std::time::Duration;

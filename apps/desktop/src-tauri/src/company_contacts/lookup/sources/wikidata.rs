@@ -7,7 +7,9 @@ use super::{ambiguous, failure, fetch_json, get, person, Found};
 use crate::company_contacts::lookup::extract::ContactSource;
 
 mod facts;
+mod website;
 pub(crate) use facts::lookup as lookup_facts;
+pub(crate) use website::lookup as lookup_official_sites;
 
 const ENDPOINT: &str = "https://query.wikidata.org/sparql";
 

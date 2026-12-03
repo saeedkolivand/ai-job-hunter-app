@@ -5,6 +5,7 @@ import { createMockClient, renderHookWithClient } from '@/test-support';
 
 import { keys } from '../query-client';
 import {
+  useCreateSavedCompany,
   useDeleteCompanyContact,
   useDeleteSavedCompany,
   useSaveCompanyContact,
@@ -36,6 +37,21 @@ describe('company contacts service hooks', () => {
     await act(() => result.current.mutateAsync({ company, contact }));
     expect(save).toHaveBeenCalledWith(company, contact);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: keys.companyContacts.list });
+  });
+
+  it('createCompany resolves to the id and refreshes the list and the overview', async () => {
+    const createCompany = vi.fn().mockResolvedValue(9);
+    const { result, invalidate } = setup(() => useCreateSavedCompany(), {
+      'companyContacts.createCompany': createCompany,
+    });
+    let id = 0;
+    await act(async () => {
+      id = await result.current.mutateAsync({ name: 'Acme', website: 'https://acme.example' });
+    });
+    expect(id).toBe(9);
+    expect(createCompany).toHaveBeenCalledWith('Acme', 'https://acme.example');
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: keys.companyContacts.list });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: keys.companyOverview.all });
   });
 
   it('deleteContact / deleteCompany / updateNotes call the right command and invalidate', async () => {

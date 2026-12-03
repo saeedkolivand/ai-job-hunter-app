@@ -8,7 +8,7 @@
 mod ai;
 mod flight;
 mod gather;
-mod identity;
+pub(crate) mod identity;
 mod roles;
 
 use std::sync::Arc;

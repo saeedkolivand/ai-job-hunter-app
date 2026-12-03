@@ -156,9 +156,12 @@ pub(crate) fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + S
         commands::nearby_companies::nearby_companies_search,
         // company contact lookup
         commands::company_contacts_lookup::company_contacts_lookup,
+        commands::company_overview::company_overview,
+        commands::company_overview::company_website_suggest,
         commands::company_research::company_research_get,
         commands::company_research::company_research_run,
         commands::company_contacts::company_contacts_save,
+        commands::company_contacts::company_contacts_create_company,
         commands::company_contacts::company_contacts_list,
         commands::company_contacts::company_contacts_delete_contact,
         commands::company_contacts::company_contacts_delete_company,

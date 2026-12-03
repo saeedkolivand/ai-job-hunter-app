@@ -182,6 +182,11 @@ export const keys = {
     lookup: (website: string, companyName: string, place?: LookupPlace) =>
       ['companyContacts', 'lookup', website, companyName, place ?? null] as const,
   },
+  companyOverview: {
+    all: ['companyOverview'] as const,
+    detail: (name: string) => ['companyOverview', 'detail', name] as const,
+    suggest: (name: string) => ['companyOverview', 'suggest', name] as const,
+  },
   companyResearch: {
     all: ['companyResearch'] as const,
     detail: (companyId: number) => ['companyResearch', 'detail', companyId] as const,

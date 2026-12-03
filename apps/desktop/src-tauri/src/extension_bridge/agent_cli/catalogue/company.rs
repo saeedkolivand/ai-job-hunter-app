@@ -6,6 +6,14 @@ use super::{CatalogueArg, CatalogueEntry};
 
 pub(super) const ENTRIES: &[CatalogueEntry] = &[
     CatalogueEntry {
+        command: "company_contacts_create_company",
+        description: "The saved company for `name` and a CONFIRMED `website`, created without a contact when none exists (`company_contacts_create_company`).",
+        args: &[
+            CatalogueArg { name: "name", required: true, fields: None },
+            CatalogueArg { name: "website", required: true, fields: None },
+        ],
+    },
+    CatalogueEntry {
         command: "company_contacts_delete_company",
         description: "Delete a saved company and, by cascade, all its contacts (`company_contacts_delete_company`).",
         args: &[
@@ -52,6 +60,13 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         ],
     },
     CatalogueEntry {
+        command: "company_overview",
+        description: "The overview of the company called `name` (`company_overview` in `apps/desktop/src-tauri/src/commands/company_overview.rs`).",
+        args: &[
+            CatalogueArg { name: "name", required: true, fields: None },
+        ],
+    },
+    CatalogueEntry {
         command: "company_research_get",
         description: "The cached research of a saved company, or `null` if it was never run (`company_research_get`).",
         args: &[
@@ -64,6 +79,13 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         args: &[
             CatalogueArg { name: "companyId", required: true, fields: None },
             CatalogueArg { name: "resumeId", required: false, fields: None },
+        ],
+    },
+    CatalogueEntry {
+        command: "company_website_suggest",
+        description: "Candidate websites for `name` (`company_website_suggest`): the registrable domain of its own apply links unless that is a job board, and the official website of the one Wikidata item labelled exactly `name`.",
+        args: &[
+            CatalogueArg { name: "name", required: true, fields: None },
         ],
     },
 ];

@@ -1,0 +1,19 @@
+{
+  "head": {
+    "vars": ["item", "site"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q16639197"
+        },
+        "site": {
+          "type": "uri",
+          "value": "https://about.gitlab.com/"
+        }
+      }
+    ]
+  }
+}

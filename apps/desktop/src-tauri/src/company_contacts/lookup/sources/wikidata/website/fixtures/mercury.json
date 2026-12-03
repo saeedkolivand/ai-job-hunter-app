@@ -1,0 +1,99 @@
+{
+  "head": {
+    "vars": ["item", "site"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1231263"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://www.mairie-mercury.com/"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q206040"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://www.mercurylang.org"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q111479349"
+        },
+        "site": {
+          "type": "uri",
+          "value": "https://mercury-corp.co.jp/"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q4044023"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://www.mercury.ru/"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q6818586"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://books.google.com/books?id=ch3yAAAAMAAJ"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q6818586"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://books.google.com/books?id=Nx3yAAAAMAAJ"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q6818586"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://books.google.com/books?id=qCHyAAAAMAAJ"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q6818586"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://books.google.com/books?id=qhzyAAAAMAAJ"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q6818586"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://www.astrosociety.org/publications/mercury-magazine/"
+        }
+      }
+    ]
+  }
+}

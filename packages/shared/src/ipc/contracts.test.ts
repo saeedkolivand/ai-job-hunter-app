@@ -19,6 +19,8 @@ describe('IPC_CHANNELS', () => {
         'boards',
         'cliAgents',
         'companyContacts',
+        'companyOverview',
+        'companyResearch',
         'credentials',
         'data',
         'dedup',
