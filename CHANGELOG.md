@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.166.1](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.166.0...v0.166.1) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* fall back to photon when overpass fails and log nearby searches ([#1614](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1614)) ([491af3e](https://github.com/saeedkolivand/ai-job-hunter-app/commit/491af3e1634210af256155b1fbad78f8c7ba7014))
+
+### 🎨 UI/UX
+
+* show staged progress while a nearby-companies search runs ([#1616](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1616)) ([fc67d93](https://github.com/saeedkolivand/ai-job-hunter-app/commit/fc67d93912207a0bf110ed00ba90a7f513a82434)), closes [#1615](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1615)
+
 ## [0.166.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.165.1...v0.166.0) (2026-12-02)
 
 ### ✨ Features
