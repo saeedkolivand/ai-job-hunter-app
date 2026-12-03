@@ -35,11 +35,23 @@ fn is_hidden(e: &ElementRef) -> bool {
     })
 }
 
-/// Control, zero-width and bidi-override characters: invisible to a reader but
-/// usable to smuggle or reorder text for a later AI prompt.
+/// Control, zero-width, bidi-override, soft-hyphen, word-joiner, BOM and Unicode
+/// tag characters: invisible to a reader but usable to smuggle or reorder text
+/// for a later AI prompt (tag characters U+E0000.. encode a hidden ASCII message).
 pub(crate) fn is_invisible(c: char) -> bool {
     (c.is_control() && !c.is_whitespace())
-        || matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200B}'..='\u{200F}')
+        || matches!(
+            c,
+            '\u{00AD}'
+                | '\u{061C}'
+                | '\u{180E}'
+                | '\u{200B}'..='\u{200F}'
+                | '\u{202A}'..='\u{202E}'
+                | '\u{2060}'..='\u{2064}'
+                | '\u{2066}'..='\u{2069}'
+                | '\u{FEFF}'
+                | '\u{E0000}'..='\u{E007F}'
+        )
 }
 
 /// Elements that start a new line of text: a separator goes around them, while

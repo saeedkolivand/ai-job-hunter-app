@@ -288,4 +288,20 @@ pub(super) const DISCOVERY_AND_ACCOUNT: &[PolicyEntry] = &[
         ),
     },
 
+    // commands/company_research.rs
+    PolicyEntry {
+        path: "commands::company_research::company_research_get",
+        effect: Effect::NotExposed(
+            "reads cached research of a saved company; GUI-only company page",
+        ),
+    },
+    PolicyEntry {
+        path: "commands::company_research::company_research_run",
+        effect: Effect::NotExposed(
+            "crawls a third-party company website, calls public news/GitHub/Wikidata APIs and \
+             sends page text and the resume to the user's AI provider; an interactive, \
+             user-initiated GUI action, not a scripted agent operation",
+        ),
+    },
+
 ];

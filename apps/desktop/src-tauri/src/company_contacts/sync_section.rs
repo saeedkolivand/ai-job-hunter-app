@@ -8,6 +8,7 @@ use rusqlite::{params, OptionalExtension, Transaction};
 use serde_json::Value;
 
 use super::ops::{contact_key, insert_contact, put_tombstone, upsert_company};
+use super::research;
 use super::{clamp_field, clamp_to, Company, CompanyContactStore, SavedCompany, MAX_NOTES_BYTES};
 use crate::data_store::{composite_id, parse_record, split_id, DataStore, SyncRecord, SyncSection};
 use crate::db::{now_ms, ts_to_db};
@@ -103,6 +104,12 @@ impl CompanyContactStore {
         let tx = guard.transaction()?;
         let company_id = upsert_company(&tx, &row.company, at(row.company.created_at), None)?;
         merge_row(&tx, company_id, &row, &at, adopt_notes)?;
+        if let Some(r) = &row.research {
+            // Newest run wins; an invalid or oversized one is not worth failing the record.
+            if research::put(&tx, company_id, r, true).is_err() {
+                log::warn!("[company_contacts] skipped an invalid received research result");
+            }
+        }
         tx.commit()?;
         Ok(())
     }
@@ -119,7 +126,7 @@ impl SyncSection for CompanyContactStore {
 
     fn sync_records(&self) -> AppResult<Vec<SyncRecord>> {
         Ok(self
-            .list()?
+            .list_full()?
             .into_iter()
             .map(|mut row| {
                 // Local ids mean nothing on another device.

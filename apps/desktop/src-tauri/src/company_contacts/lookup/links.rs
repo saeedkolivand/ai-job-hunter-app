@@ -89,9 +89,9 @@ fn page_key(u: &Url) -> String {
     )
 }
 
-/// Same-site links on `base`'s page worth visiting, best first, at most
-/// `MAX_PAGES - 1`, deduplicated, never `base` itself. Honours `<base href>`.
-pub(crate) fn pick_links(base: &Url, html: &str) -> Vec<Url> {
+/// Every http(s) anchor of `html` (any host, fragment dropped) with its label
+/// text, in document order. Honours `<base href>`; at most `MAX_ANCHORS` read.
+pub(crate) fn anchors(base: &Url, html: &str) -> Vec<(Url, String)> {
     let doc = dom::parse(html);
     let sel = Selector::parse("a[href]").expect("static selector");
     let base_sel = Selector::parse("base[href]").expect("static selector");
@@ -100,11 +100,8 @@ pub(crate) fn pick_links(base: &Url, html: &str) -> Vec<Url> {
         .next()
         .and_then(|b| base.join(b.value().attr("href")?.trim()).ok())
         .unwrap_or_else(|| base.clone());
-    let base_key = page_key(base);
-    // page key -> index in `ranked`; the best (lowest) rank per page wins.
-    let mut at: HashMap<String, usize> = HashMap::new();
-    let mut ranked: Vec<(usize, usize, Url)> = Vec::new();
-    for (idx, a) in doc.select(&sel).take(MAX_ANCHORS).enumerate() {
+    let mut out = Vec::new();
+    for a in doc.select(&sel).take(MAX_ANCHORS) {
         let Some(href) = a.value().attr("href").map(str::trim) else {
             continue;
         };
@@ -112,21 +109,40 @@ pub(crate) fn pick_links(base: &Url, html: &str) -> Vec<Url> {
             continue;
         };
         url.set_fragment(None);
-        let ext = url
-            .path()
-            .rsplit_once('.')
-            .map(|(_, e)| e.to_ascii_lowercase());
-        if !matches!(url.scheme(), "http" | "https")
-            || !same_site(&url, base)
-            || ext.is_some_and(|e| NON_HTML_EXT.contains(&e.as_str()))
-        {
+        if !matches!(url.scheme(), "http" | "https") {
             continue;
         }
-        let text: String = a
+        let text = a
             .text()
             .flat_map(str::chars)
             .take(MAX_LABEL_CHARS)
             .collect();
+        out.push((url, text));
+    }
+    out
+}
+
+/// [`anchors`] on `base`'s own site that look like pages (not files).
+fn site_anchors(base: &Url, html: &str) -> Vec<(Url, String)> {
+    let mut v = anchors(base, html);
+    v.retain(|(url, _)| {
+        let ext = url
+            .path()
+            .rsplit_once('.')
+            .map(|(_, e)| e.to_ascii_lowercase());
+        same_site(url, base) && !ext.is_some_and(|e| NON_HTML_EXT.contains(&e.as_str()))
+    });
+    v
+}
+
+/// Same-site links on `base`'s page worth visiting, best first, at most
+/// `MAX_PAGES - 1`, deduplicated, never `base` itself. Honours `<base href>`.
+pub(crate) fn pick_links(base: &Url, html: &str) -> Vec<Url> {
+    let base_key = page_key(base);
+    // page key -> index in `ranked`; the best (lowest) rank per page wins.
+    let mut at: HashMap<String, usize> = HashMap::new();
+    let mut ranked: Vec<(usize, usize, Url)> = Vec::new();
+    for (idx, (url, text)) in site_anchors(base, html).into_iter().enumerate() {
         let Some(rank) = link_rank(url.path(), &text) else {
             continue;
         };
@@ -149,6 +165,39 @@ pub(crate) fn pick_links(base: &Url, html: &str) -> Vec<Url> {
         .take(MAX_PAGES - 1)
         .map(|(_, _, u)| u)
         .collect()
+}
+
+/// Blog / news / press landing pages: the one extra page research reads
+/// (contact lookup ranks these last, see [`WEAK_PATH_TOKENS`]).
+const NEWS_TOKENS: &[&str] = &["blog", "news", "newsroom", "presse", "press", "magazin"];
+
+/// Whether `u` is a blog / news / press page (a whole path token).
+pub(crate) fn is_news_page(u: &Url) -> bool {
+    let path = tokens(u.path());
+    NEWS_TOKENS.iter().any(|k| path.contains(&format!(" {k} ")))
+}
+
+/// The best same-site blog / news / press page of `html`: a whole-token match
+/// on the path or label, preferring the shallowest path (the index, not one
+/// article), then document order. Never `base` itself.
+pub(crate) fn pick_news_link(base: &Url, html: &str) -> Option<Url> {
+    let base_key = page_key(base);
+    let has = |hay: &str, kw: &str| hay.contains(&format!(" {kw} "));
+    site_anchors(base, html)
+        .into_iter()
+        .enumerate()
+        .filter(|(_, (url, text))| {
+            let (path, text) = (tokens(url.path()), tokens(text));
+            NEWS_TOKENS.iter().any(|k| has(&path, k) || has(&text, k)) && page_key(url) != base_key
+        })
+        .min_by_key(|(idx, (url, _))| {
+            (
+                url.path_segments()
+                    .map_or(0, |s| s.filter(|p| !p.is_empty()).count()),
+                *idx,
+            )
+        })
+        .map(|(_, (url, _))| url)
 }
 
 #[cfg(test)]

@@ -583,6 +583,7 @@ const R3_ALLOW: &[&str] = &[
     // backup restore) on the SAME `CompanyContactStore` connection.
     "company_contacts/mod.rs",
     "company_contacts/ops.rs",
+    "company_contacts/research/store.rs",
     // Same store, split only to stay under R8's LOC cap: the read queries
     // (`search`, the two watched-company reads, their row mapper) moved verbatim
     // out of `discovered/mod.rs` and run on the SAME `DiscoveredCompanyStore`

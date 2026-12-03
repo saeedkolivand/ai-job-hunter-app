@@ -182,6 +182,11 @@ export const keys = {
     lookup: (website: string, companyName: string, place?: LookupPlace) =>
       ['companyContacts', 'lookup', website, companyName, place ?? null] as const,
   },
+  companyResearch: {
+    all: ['companyResearch'] as const,
+    detail: (companyId: number) => ['companyResearch', 'detail', companyId] as const,
+    run: (companyId: number) => ['companyResearch', 'run', companyId] as const,
+  },
   // Staged résumé pipeline. `runsForJob` is the per-posting history (≤3, the
   // backend's own retention) and `run` one run's detail — separate keys because
   // a `resolveFabrication` invalidates ONE run's detail while the list's

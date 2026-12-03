@@ -359,6 +359,18 @@ list — star changes propagate immediately without re-editing the autopilot. Se
 _Avoid_: starred company (technically correct but verbose), pinned company (watching is distinct
 from UI pinning in the nav)
 
+**Company page**:
+The per-company screen for a saved company: its contacts and its **Company research**.
+
+**Company research**:
+A user-started lookup on a saved company that gathers public information about it and stores the whole result locally: a **Company brief**, the résumé fit, open roles, website facts, news and GitHub activity (shape: `CompanyResearch` in `packages/shared/src/ipc/contracts/companyResearch.ts`).
+
+**Company brief**:
+The company summary written from the company's own web pages, one part of a **Company research** result; the résumé fit is a separate part (shape: `ResearchBrief`, same file).
+
+**Email hook**:
+A short, company-specific opening line drawn from a **Company brief**, for the user to use when writing to a contact there.
+
 **Company slug**:
 The ATS-specific company identifier embedded in career-page URLs. Examples: `greenhouse.io/boards/{slug}`,
 `lever.co/v0/postings/{slug}`, `{slug}.personio.de`. URL-encoded for path-position boards; DNS-label-validated

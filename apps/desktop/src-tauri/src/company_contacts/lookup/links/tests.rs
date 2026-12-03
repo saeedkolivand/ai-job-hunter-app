@@ -131,3 +131,36 @@ fn a_page_linked_twice_keeps_its_best_rank() {
         r#"<a href="/p/1">Our Team</a><a href="/kontakt">Kontakt</a><a href="/p/1">Impressum</a>"#;
     assert_eq!(paths("https://acme.de/", html), ["/p/1", "/kontakt"]);
 }
+
+#[test]
+fn the_news_page_is_the_shallowest_same_site_blog_or_press_link() {
+    let html = r##"<a href="/blog/2026/big-launch-news">Launch</a>
+        <a href="https://other.example/blog">Their blog</a>
+        <a href="/presse">Presse</a><a href="/blog">Blog</a><a href="/kontakt">Kontakt</a>"##;
+    let got = pick_news_link(&u("https://acme.de/"), html).unwrap();
+    // `/presse` and `/blog` are equally shallow: document order wins.
+    assert_eq!(got.path(), "/presse");
+}
+
+#[test]
+fn no_news_link_means_none_and_substrings_do_not_count() {
+    let html = r#"<a href="/newsletter-signup">Sign up</a><a href="/blogger-tools">Tools</a>
+        <a href="/files/news.pdf">PDF</a><a href="/">Home</a>"#;
+    assert_eq!(pick_news_link(&u("https://acme.de/"), html), None);
+    // The page itself is never its own news page.
+    assert_eq!(
+        pick_news_link(&u("https://acme.de/blog"), r#"<a href="/blog/">Blog</a>"#),
+        None
+    );
+}
+
+#[test]
+fn anchors_keep_every_http_host_and_resolve_relative_links() {
+    let got = anchors(
+        &u("https://acme.de/team/"),
+        r##"<a href="../jobs">J</a><a href="https://github.com/acme#x">G</a>
+        <a href="mailto:a@b.c">M</a><a href="tel:1">T</a>"##,
+    );
+    let urls: Vec<&str> = got.iter().map(|(u, _)| u.as_str()).collect();
+    assert_eq!(urls, ["https://acme.de/jobs", "https://github.com/acme"]);
+}

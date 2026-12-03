@@ -1,0 +1,54 @@
+{
+  "articles": [
+    {
+      "url": "https://www.di.se/nyheter/zalandos-vd-hyllar-stenbeck-naturkraft/",
+      "url_mobile": "",
+      "title": "Robert Gentz : Därför måste Zalando förändras i grunden",
+      "seendate": "20261015T123000Z",
+      "socialimage": "https://static.bonniernews.se/ba/e0ab6b1c-d27e-4601-bc83-b26e93bac21f.jpeg?crop=1200:675&auto=webp&quality=70",
+      "domain": "di.se",
+      "language": "Swedish",
+      "sourcecountry": "Sweden"
+    },
+    {
+      "url": "https://wwd.com/business-news/technology/zalando-partner-day-what-ai-can-and-cant-do-for-fashion-1239280107/",
+      "url_mobile": "",
+      "title": "Zalando Partner Day : What AI Can And Cant Do For Online Fashion",
+      "seendate": "20260927T003000Z",
+      "socialimage": "https://wwd.com/wp-content/uploads/2026/09/ZPD_Main_Stage_1.jpg?&crop=1",
+      "domain": "wwd.com",
+      "language": "English",
+      "sourcecountry": "United States"
+    },
+    {
+      "url": "https://paperjam.lu/article/comment-zalando-va-aider-chacun-de-ses-62-millions-de-clients-a-shabiller",
+      "url_mobile": "",
+      "title": "Comment Zalando va aider chacun de ses 62 millions de clients à shabiller",
+      "seendate": "20261019T153000Z",
+      "socialimage": "https://assets.paperjam.lu/images/articles/comment-zalando-va-aider-chacun-de-ses-62-millions-de-clients-a-shabiller/0.5/0.5/600/400/825022.jpg",
+      "domain": "paperjam.lu",
+      "language": "French",
+      "sourcecountry": "Luxembourg"
+    },
+    {
+      "url": "https://paperjam.lu/article/zalando-deboutee-par-la-cjue-dans-son-recours-contre-bruxelles",
+      "url_mobile": "",
+      "title": "Zalando , confirmée « très grande plateforme » par la justice",
+      "seendate": "20261019T153000Z",
+      "socialimage": "https://assets.paperjam.lu/images/articles/zalando-deboutee-par-la-cjue-dans-son-recours-contre-bruxelles/0.5/0.5/600/400/742495.jpg",
+      "domain": "paperjam.lu",
+      "language": "French",
+      "sourcecountry": "Luxembourg"
+    },
+    {
+      "url": "https://wykop.pl/link/8016225/afera-zalando-kaza-slac-faks-do-berlina-daja-shadowbany-i-lamia-rodo",
+      "url_mobile": "",
+      "title": "AFERA ZALANDO : Każą słać FAKS do Berlina , dają shadowbany i łamią RODO",
+      "seendate": "20260920T104500Z",
+      "socialimage": "https://wykop.pl/cdn/c3397993/6db09f53c250cdcace043cf42036749b4efc8ded9cd2e15cbea92511a880d70e.jpg",
+      "domain": "wykop.pl",
+      "language": "Polish",
+      "sourcecountry": "Poland"
+    }
+  ]
+}

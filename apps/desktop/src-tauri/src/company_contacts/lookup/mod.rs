@@ -7,6 +7,7 @@ mod hunter;
 mod links;
 mod merge;
 mod robots;
+mod site;
 mod sources;
 mod warning;
 
@@ -15,11 +16,14 @@ use std::time::{Duration, Instant};
 use reqwest::Url;
 use serde::Serialize;
 
+pub(crate) use dom::is_invisible;
 pub(crate) use domain::related_domain;
 pub(crate) use extract::PageText;
 pub use extract::{ContactKind, ContactSource, LookupContact};
 pub(crate) use merge::merge;
+pub(crate) use site::{crawl_site, Site};
 pub use sources::Place;
+pub(crate) use sources::{fetch_json, get, lookup_facts, normalize_name, FetchError};
 pub use warning::{LookupWarning, LookupWarningCode};
 
 use crate::ipc_contracts::provider_slots::HUNTER_KEY;
@@ -120,7 +124,7 @@ fn with_sources(mut r: LookupResult, found: sources::Found) -> LookupResult {
 }
 
 /// A bare domain (no path/query): the only case Wikidata is asked about.
-fn is_root_site(u: &Url) -> bool {
+pub(crate) fn is_root_site(u: &Url) -> bool {
     matches!(u.path(), "" | "/") && u.query().is_none()
 }
 
@@ -159,6 +163,16 @@ async fn run(start: Url, company_name: String, place: Place) -> LookupResult {
         )
     });
     with_sources(assembled, found)
+}
+
+/// Every http(s) link of one page, for tests of consumers of [`Site`].
+#[cfg(test)]
+pub(crate) fn anchors_of_page(page_url: &str, html: &str) -> Vec<Url> {
+    let base = Url::parse(page_url).expect("test page url");
+    links::anchors(&base, html)
+        .into_iter()
+        .map(|(u, _)| u)
+        .collect()
 }
 
 /// Registrable domain (eTLD+1) of `website`, the same key `lookup` uses.

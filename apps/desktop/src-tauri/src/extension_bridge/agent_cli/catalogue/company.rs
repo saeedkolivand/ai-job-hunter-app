@@ -51,4 +51,19 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
             CatalogueArg { name: "notes", required: true, fields: None },
         ],
     },
+    CatalogueEntry {
+        command: "company_research_get",
+        description: "The cached research of a saved company, or `null` if it was never run (`company_research_get`).",
+        args: &[
+            CatalogueArg { name: "companyId", required: true, fields: None },
+        ],
+    },
+    CatalogueEntry {
+        command: "company_research_run",
+        description: "Research a saved company now and cache the result; running again refreshes it (`company_research_run` in `apps/desktop/src-tauri/src/commands/company_research.rs`).",
+        args: &[
+            CatalogueArg { name: "companyId", required: true, fields: None },
+            CatalogueArg { name: "resumeId", required: false, fields: None },
+        ],
+    },
 ];

@@ -21,6 +21,7 @@ import { autopilot } from './namespaces/autopilot/index.js';
 import { boards } from './namespaces/boards/index.js';
 import { cliAgents } from './namespaces/cliAgents/index.js';
 import { companyContacts } from './namespaces/companyContacts/index.js';
+import { companyResearch } from './namespaces/companyResearch/index.js';
 import { contactProfile } from './namespaces/contactProfile/index.js';
 import { credentials } from './namespaces/credentials/index.js';
 import { data } from './namespaces/data/index.js';
@@ -95,5 +96,6 @@ export function createTauriInvokeClient(): AppClient {
     discovery: discovery as AppClient['discovery'],
     nearbyCompanies,
     companyContacts,
+    companyResearch,
   } satisfies AppClient;
 }

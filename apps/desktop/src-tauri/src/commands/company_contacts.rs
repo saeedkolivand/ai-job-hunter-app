@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager};
 use crate::company_contacts::{Company, CompanyContactStore, SavedCompany, SavedContact};
 use crate::error::{AppError, AppResult};
 
-async fn with_store<T: Send + 'static>(
+pub(crate) async fn with_store<T: Send + 'static>(
     app: AppHandle,
     f: impl FnOnce(&CompanyContactStore) -> AppResult<T> + Send + 'static,
 ) -> AppResult<T> {

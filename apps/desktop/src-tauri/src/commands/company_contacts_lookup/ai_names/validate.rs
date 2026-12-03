@@ -4,6 +4,7 @@
 use serde::Deserialize;
 use serde_json::Value;
 
+use crate::commands::page_text_ai::{contains_words, found_bounded, norm};
 use crate::company_contacts::lookup::{ContactKind, ContactSource, LookupContact};
 
 const MAX_PEOPLE: usize = 15;
@@ -56,13 +57,6 @@ struct RawPerson {
     page: usize,
 }
 
-pub(super) fn norm(s: &str) -> String {
-    s.split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .to_lowercase()
-}
-
 pub(super) fn clamp(s: &str) -> String {
     s.chars()
         .filter(|c| !c.is_control())
@@ -83,35 +77,6 @@ pub(super) fn canonical_role(role: &str) -> Option<&'static str> {
             r.split(|c: char| !c.is_alphanumeric())
                 .find_map(|w| HIRING_WORDS.iter().find(|(k, _)| *k == w).map(|(_, l)| *l))
         })
-}
-
-/// `needle` occurs in `hay` with `ok_before`/`ok_after` true for the neighbouring
-/// chars (start/end of `hay` always qualify). `ok_after` also sees the char after.
-fn found_bounded(
-    hay: &str,
-    needle: &str,
-    ok_before: impl Fn(char) -> bool,
-    ok_after: impl Fn(char, Option<char>) -> bool,
-) -> bool {
-    if needle.is_empty() {
-        return false;
-    }
-    hay.match_indices(needle).any(|(i, m)| {
-        let before = hay[..i].chars().next_back();
-        let mut rest = hay[i + m.len()..].chars();
-        let (a1, a2) = (rest.next(), rest.next());
-        before.is_none_or(&ok_before) && a1.is_none_or(|c| ok_after(c, a2))
-    })
-}
-
-/// Word-boundary containment on already-normalised (lowercase, single-spaced) text.
-fn contains_words(hay: &str, needle: &str) -> bool {
-    found_bounded(
-        hay,
-        needle,
-        |c| !c.is_alphanumeric(),
-        |c, _| !c.is_alphanumeric(),
-    )
 }
 
 /// A person's name: at least 2 tokens, or one token of at least 4 chars.

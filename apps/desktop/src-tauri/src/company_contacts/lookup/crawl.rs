@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use reqwest::Url;
 
-use super::links::{pick_links, same_site};
+use super::links::{pick_links, pick_news_link, same_site};
 use super::robots::{robots_allows, robots_policy_from_status};
 use super::warning::{LookupWarning, LookupWarningCode as W};
 use crate::error::{AppError, AppResult};
@@ -28,6 +28,9 @@ const ALLOWED_PORTS: [u16; 4] = [80, 443, 8080, 8443];
 pub(crate) struct Page {
     pub url: Url,
     pub html: String,
+    /// The blog / news / press page the crawl picked (by path OR label, kept
+    /// through redirects): its links are never trusted.
+    pub news: bool,
 }
 
 pub(crate) struct Crawl {
@@ -253,6 +256,7 @@ async fn visit(
     Ok(Page {
         url: final_url,
         html,
+        news: false,
     })
 }
 
@@ -260,6 +264,15 @@ async fn visit(
 /// Never errors: any problem becomes a warning and the pages gathered so far
 /// are returned.
 pub(crate) async fn crawl(start: &Url, deadline: Instant) -> Crawl {
+    crawl_with(start, deadline, false).await
+}
+
+/// [`crawl`] plus ONE same-site blog / news / press page (company research).
+pub(crate) async fn crawl_with_news(start: &Url, deadline: Instant) -> Crawl {
+    crawl_with(start, deadline, true).await
+}
+
+async fn crawl_with(start: &Url, deadline: Instant, news: bool) -> Crawl {
     let mut out = Crawl {
         pages: Vec::new(),
         warnings: Vec::new(),
@@ -279,14 +292,22 @@ pub(crate) async fn crawl(start: &Url, deadline: Instant) -> Crawl {
         }
     };
     let (base, html) = (home.url.clone(), home.html.clone());
-    let links = tokio::task::spawn_blocking(move || pick_links(&base, &html))
-        .await
-        .unwrap_or_default();
+    let (links, news_link) = tokio::task::spawn_blocking(move || {
+        let mut links = pick_links(&base, &html);
+        let extra = news.then(|| pick_news_link(&base, &html)).flatten();
+        links.extend(extra.clone().filter(|n| !links.contains(n)));
+        (links, extra)
+    })
+    .await
+    .unwrap_or_default();
     out.pages.push(home);
     for link in links {
         let what = format!("{}{}", link.host_str().unwrap_or_default(), link.path());
         match visit(&link, start, &what, &mut robots, deadline).await {
-            Ok(page) => out.pages.push(page),
+            Ok(mut page) => {
+                page.news = news_link.as_ref() == Some(&link);
+                out.pages.push(page);
+            }
             Err(Skip::Budget) => {
                 out.warnings.push(budget_warning(out.pages.len()));
                 break;
