@@ -26,8 +26,9 @@ use fields::{address, clamp, email, phone, tag, website};
 
 const OVERPASS_URL: &str = "https://overpass-api.de/api/interpreter";
 /// Overpass under load stalls instead of refusing; past this, Photon takes over.
-/// ponytail: a slow but healthy wide `any` search can hit it and get the limited fallback; raise if that shows in the `[nearby]` log.
-const TIMEOUT: Duration = Duration::from_secs(15);
+/// Healthy-but-busy Overpass answers a 1 km query in ~40 s (measured 2026-12); at 15 s every search fell back.
+/// ponytail: fixed budget; stream Photon first and upgrade if users find 45 s too long.
+const TIMEOUT: Duration = Duration::from_secs(45);
 const MIN_RADIUS_KM: f64 = 1.0;
 const MAX_RADIUS_KM: f64 = 50.0;
 /// Rows returned to the renderer.
