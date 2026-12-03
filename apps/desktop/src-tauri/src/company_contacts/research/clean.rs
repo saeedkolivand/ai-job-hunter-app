@@ -178,6 +178,9 @@ impl CompanyResearch {
             open_roles: self.open_roles.and_then(roles),
             facts: self.facts.and_then(facts),
             ai_fetched_at: self.ai_fetched_at,
+            site_language: self.site_language.filter(|l| {
+                (2..=3).contains(&l.len()) && l.bytes().all(|b| b.is_ascii_lowercase())
+            }),
             news: news(self.news),
             github: self.github.and_then(github),
             warnings: self

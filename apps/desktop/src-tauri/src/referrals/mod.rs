@@ -45,7 +45,8 @@ pub struct ReferralContact {
     pub status: String,
     #[serde(default)]
     pub notes: String,
-    /// `'referral' | 'recruiter' | 'hiring_manager' | 'follow_up' | 'thank_you'`.
+    /// `'referral' | 'recruiter' | 'hiring_manager' | 'follow_up' | 'thank_you' | 'cold_intro'`.
+    /// A `cold_intro` row has an empty `job_url` and is listed by company.
     /// Absent on older backups / sync payloads, which are all referrals.
     #[serde(default = "default_purpose")]
     pub purpose: String,
@@ -63,6 +64,7 @@ pub const ALLOWED_PURPOSES: &[&str] = &[
     "hiring_manager",
     "follow_up",
     "thank_you",
+    "cold_intro",
 ];
 
 fn default_purpose() -> String {

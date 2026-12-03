@@ -161,7 +161,7 @@ describe('ReferralUpsertSchema — purpose', () => {
     expect(result.success && result.data.purpose).toBeUndefined();
   });
 
-  it.each(['referral', 'recruiter', 'hiring_manager', 'follow_up', 'thank_you'])(
+  it.each(['referral', 'recruiter', 'hiring_manager', 'follow_up', 'thank_you', 'cold_intro'])(
     'accepts purpose "%s"',
     (purpose) => {
       const result = ReferralUpsertSchema.safeParse({ purpose });

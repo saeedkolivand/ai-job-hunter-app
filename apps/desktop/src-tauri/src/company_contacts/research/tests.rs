@@ -218,3 +218,21 @@ fn sanitizing_bounds_text_links_and_lists_and_is_idempotent() {
     assert_eq!((roles.roles.len(), roles.total), (20, 20));
     assert_eq!(once.clone().sanitized(), once);
 }
+
+#[test]
+fn site_language_is_sanitized_and_absent_in_older_cached_research() {
+    let with = |l: &str| CompanyResearch {
+        site_language: Some(l.into()),
+        ..CompanyResearch::default()
+    };
+    assert_eq!(with("de").sanitized().site_language.as_deref(), Some("de"));
+    assert_eq!(with("DE-de").sanitized().site_language, None);
+    assert_eq!(with("<b>").sanitized().site_language, None);
+    let old = r#"{"fetchedAt":1,"website":"https://a.example/","pagesVisited":[]}"#;
+    assert_eq!(
+        serde_json::from_str::<CompanyResearch>(old)
+            .unwrap()
+            .site_language,
+        None
+    );
+}

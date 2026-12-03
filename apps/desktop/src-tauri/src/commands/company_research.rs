@@ -127,6 +127,7 @@ async fn build(
         github: g.github,
         warnings,
         ai_fetched_at: None,
+        site_language: g.site_language,
     }
 }
 

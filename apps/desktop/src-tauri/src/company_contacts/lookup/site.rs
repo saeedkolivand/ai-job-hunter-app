@@ -27,6 +27,16 @@ pub(crate) struct Site {
     /// anyone can plant (guest posts, comments), so they never name a board or org.
     pub links: Vec<Url>,
     pub warnings: Vec<LookupWarning>,
+    /// Primary language subtag of the home page's `<html lang>` (`de` for `de-DE`).
+    pub lang: Option<String>,
+}
+
+/// Lowercase primary subtag of `<html lang>`, only when it is 2-3 ASCII letters.
+pub(crate) fn html_lang(html: &str) -> Option<String> {
+    let doc = dom::parse(html);
+    let raw = doc.root_element().value().attr("lang")?;
+    let tag = raw.trim().split(['-', '_']).next()?.to_ascii_lowercase();
+    ((2..=3).contains(&tag.len()) && tag.bytes().all(|b| b.is_ascii_lowercase())).then_some(tag)
 }
 
 /// Parsing untrusted HTML is CPU work: kept off the async workers by the caller.
@@ -69,13 +79,18 @@ pub(crate) async fn crawl_site(
     keep: impl Fn(&Url) -> bool + Send + 'static,
 ) -> Site {
     let crawled = crawl::crawl_with_news(start, deadline).await;
-    let (pages, links) = tokio::task::spawn_blocking(move || digest(crawled.pages, &keep))
-        .await
-        .unwrap_or_default();
+    let (pages, links, lang) = tokio::task::spawn_blocking(move || {
+        let lang = crawled.pages.first().and_then(|p| html_lang(&p.html));
+        let (pages, links) = digest(crawled.pages, &keep);
+        (pages, links, lang)
+    })
+    .await
+    .unwrap_or_default();
     Site {
         pages,
         links,
         warnings: crawled.warnings,
+        lang,
     }
 }
 

@@ -7,10 +7,12 @@ export type ReferralStatus = 'draft' | 'sent' | 'replied';
 /**
  * What a stored row is for. `referral` is the referral helper; the other four
  * are Outreach drafts (cold intro to a recruiter / hiring manager, follow-up
- * after applying, thank-you after an interview).
+ * after applying, thank-you after an interview). `cold_intro` is an email to a
+ * company contact with no job posting: the row has an empty `jobUrl` and is
+ * listed by company, never by job.
  */
 export type ReferralPurpose =
-  'referral' | 'recruiter' | 'hiring_manager' | 'follow_up' | 'thank_you';
+  'referral' | 'recruiter' | 'hiring_manager' | 'follow_up' | 'thank_you' | 'cold_intro';
 
 /**
  * A locally-stored "referral contact": a person the user wants to ask for a

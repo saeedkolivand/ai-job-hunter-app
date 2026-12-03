@@ -330,6 +330,30 @@ fn import_and_sync_coerce_an_unknown_purpose_to_referral() {
 }
 
 #[test]
+fn cold_intro_row_round_trips_with_empty_job_url_and_survives_sync() {
+    let dir = TempDir::new().unwrap();
+    let store = ReferralStore::open(dir.path()).unwrap();
+    let mut rec = make_contact("ref-cold", "");
+    rec.purpose = "cold_intro".into();
+    rec.channel = "email".into();
+    let saved = store.save(&rec).unwrap();
+    assert_eq!(
+        (saved.purpose.as_str(), saved.job_url.as_str()),
+        ("cold_intro", "")
+    );
+    // Listed under no job, even the empty one: the by-job read is for real urls.
+    assert!(store.list_by_job("https://acme.com/jobs/1").is_empty());
+
+    let other = TempDir::new().unwrap();
+    let synced = ReferralStore::open(other.path()).unwrap();
+    synced.import(&store.export()).unwrap();
+    assert_eq!(synced.get("ref-cold").unwrap().purpose, "cold_intro");
+    let payload = serde_json::to_value(&rec).unwrap();
+    crate::data_store::SyncSection::upsert_record(&synced, "ref-cold", &payload).unwrap();
+    assert_eq!(synced.get("ref-cold").unwrap().purpose, "cold_intro");
+}
+
+#[test]
 fn save_returns_the_resolved_row_and_errors_when_it_cannot_be_read_back() {
     let dir = TempDir::new().unwrap();
     let store = ReferralStore::open(dir.path()).unwrap();

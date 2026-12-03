@@ -35,6 +35,7 @@ pub(super) struct Gathered {
     pub github: Option<GithubOrg>,
     pub roles: Option<OpenRoles>,
     pub warnings: Vec<Warning>,
+    pub site_language: Option<String>,
 }
 
 /// One source under [`SOURCE_BUDGET`]; running out of time is just a warning.
@@ -137,6 +138,7 @@ pub(super) async fn run(website: &Url, company: &str) -> Gathered {
         pages,
         links,
         warnings,
+        lang,
     } = site;
     let (roles, github) = tokio::join!(
         bounded("job board", roles_stage(&links, &who)),
@@ -154,6 +156,7 @@ pub(super) async fn run(website: &Url, company: &str) -> Gathered {
         github: github.0,
         roles: roles.0,
         warnings: all,
+        site_language: lang,
     }
 }
 
