@@ -184,7 +184,9 @@ jobs:
     # Cold Rust caches (a Cargo.lock change) push the cross-compiled Intel mac
     # build to ~55 min, and the post-step cache saves then hit a 60-min cap
     # after every asset had already uploaded (v0.163.0). Warm builds take ~15.
-    timeout-minutes: 90
+    # A slow macOS arm64 runner took a cold build to 92 min and was cancelled
+    # right after bundling (v0.167.0), so leave headroom over the ~55-min norm.
+    timeout-minutes: 120
     # Uploads installer assets to the GitHub Release (softprops/action-gh-release).
     permissions:
       contents: write
