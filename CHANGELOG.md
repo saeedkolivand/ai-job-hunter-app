@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.168.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.167.0...v0.168.0) (2026-12-04)
+
+### ✨ Features
+
+* redesign the companies map with a split view, synced list and modern controls ([#1643](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1643)) ([0ed6256](https://github.com/saeedkolivand/ai-job-hunter-app/commit/0ed6256b323d1e10aca04bf2b6f0a2f2d04338ce)), closes [#1641](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1641)
+
 ## [0.167.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.166.2...v0.167.0) (2026-12-04)
 
 ### ✨ Features
