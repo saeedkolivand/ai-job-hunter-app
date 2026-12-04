@@ -1,6 +1,6 @@
 {
   "head": {
-    "vars": ["item", "site"]
+    "vars": ["item", "site", "types"]
   },
   "results": {
     "bindings": [
@@ -12,6 +12,10 @@
         "site": {
           "type": "uri",
           "value": "https://about.gitlab.com/"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q35127 Q506883 Q956086 Q965769 Q1668024 Q2727468 Q3077240 Q6576792 Q52990223 Q115203600 Q115217949"
         }
       }
     ]

@@ -27,6 +27,8 @@ use crate::net::http::read_bytes_capped;
 
 /// One HTTP request. The whole source (search + detail call) gets [`BUDGET`].
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(8);
+/// Wikidata's uncached SPARQL queries occasionally exceed [`REQUEST_TIMEOUT`].
+pub(super) const SLOW_REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 const BUDGET: Duration = Duration::from_secs(20);
 const BODY_CAP: usize = 1024 * 1024;
 /// Wikimedia's User-Agent policy wants a descriptive, contactable client string.
@@ -164,6 +166,8 @@ pub(crate) fn person(
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum FetchError {
     Status(u16),
+    /// The request deadline expired (reqwest's `is_timeout`).
+    Timeout,
     Other(String),
 }
 
@@ -172,11 +176,21 @@ pub(crate) enum FetchError {
 pub(crate) async fn fetch_json<T: DeserializeOwned>(
     req: reqwest::RequestBuilder,
 ) -> Result<T, FetchError> {
-    let resp = req
-        .timeout(REQUEST_TIMEOUT)
-        .send()
-        .await
-        .map_err(|e| FetchError::Other(e.without_url().to_string()))?;
+    fetch_json_within(req, REQUEST_TIMEOUT).await
+}
+
+/// [`fetch_json`] with a caller-chosen request timeout, for a slow source.
+pub(crate) async fn fetch_json_within<T: DeserializeOwned>(
+    req: reqwest::RequestBuilder,
+    timeout: Duration,
+) -> Result<T, FetchError> {
+    let resp = req.timeout(timeout).send().await.map_err(|e| {
+        if e.is_timeout() {
+            FetchError::Timeout
+        } else {
+            FetchError::Other(e.without_url().to_string())
+        }
+    })?;
     let status = resp.status().as_u16();
     if !(200..300).contains(&status) {
         return Err(FetchError::Status(status));
@@ -197,6 +211,7 @@ pub(crate) fn get(url: &str) -> reqwest::RequestBuilder {
 /// Warning for a failed register call (`detail` = HTTP status or reason).
 pub(crate) fn failure(label: &str, e: &FetchError) -> LookupWarning {
     let detail = match e {
+        FetchError::Timeout => return LookupWarning::new(W::SourceTimedOut).source(label),
         FetchError::Status(s) => format!("HTTP {s}"),
         FetchError::Other(m) => m.clone(),
     };

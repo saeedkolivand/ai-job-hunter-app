@@ -1,16 +1,20 @@
 //! Recent news from the GDELT DOC 2.0 API: articles whose text contains the
 //! exact company name. The query sends only the name; GDELT sees no profile.
 
+use std::time::Duration;
+
 use serde::Deserialize;
 
 use super::NewsItem;
-use crate::company_contacts::lookup::{fetch_json, get, normalize_name, FetchError};
+use crate::company_contacts::lookup::{fetch_json_within, get, normalize_name, FetchError};
 
 const ENDPOINT: &str = "https://api.gdeltproject.org/api/v2/doc/doc";
 /// Fetched, then filtered to titles that name the company (a text match alone
 /// also hits unrelated namesakes), so more than [`KEEP`] are asked for.
 const ASK: &str = "10";
 const KEEP: usize = 5;
+/// Live answers take 11-13 s; the research run's news stage budget must exceed this.
+pub(crate) const REQUEST_TIMEOUT: Duration = Duration::from_secs(25);
 const MAX_NAME_CHARS: usize = 100;
 
 #[derive(Deserialize)]
@@ -93,7 +97,10 @@ pub(crate) async fn fetch(company: &str) -> Result<Vec<NewsItem>, FetchError> {
         ("timespan", "6m"),
         ("sort", "datedesc"),
     ]);
-    Ok(map(fetch_json::<Response>(req).await?, company))
+    Ok(map(
+        fetch_json_within::<Response>(req, REQUEST_TIMEOUT).await?,
+        company,
+    ))
 }
 
 #[cfg(test)]

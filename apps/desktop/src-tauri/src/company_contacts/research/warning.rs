@@ -70,6 +70,7 @@ impl ResearchWarning {
             FetchError::Status(403 | 429) => {
                 Self::new(ResearchWarningCode::RateLimited).source(label)
             }
+            FetchError::Timeout => Self::new(ResearchWarningCode::SourceTimedOut).source(label),
             FetchError::Status(s) => Self::new(ResearchWarningCode::SourceFailed)
                 .source(label)
                 .detail(format!("HTTP {s}")),

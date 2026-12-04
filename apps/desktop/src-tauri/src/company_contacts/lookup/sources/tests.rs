@@ -111,3 +111,20 @@ fn person_text_is_cleaned_and_clamped() {
     );
     assert_eq!(blank.role, None);
 }
+
+#[test]
+fn a_timeout_is_a_timed_out_warning_not_a_failure() {
+    assert_eq!(
+        failure("Wikidata", &FetchError::Timeout),
+        LookupWarning::new(W::SourceTimedOut).source("Wikidata")
+    );
+}
+
+#[tokio::test]
+async fn a_server_that_never_answers_is_classified_as_a_timeout() {
+    // Loopback listener that accepts and stays silent: hermetic, no real network.
+    let silent = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/", silent.local_addr().unwrap());
+    let r = fetch_json_within::<serde_json::Value>(get(&url), Duration::from_millis(100)).await;
+    assert_eq!(r, Err(FetchError::Timeout));
+}

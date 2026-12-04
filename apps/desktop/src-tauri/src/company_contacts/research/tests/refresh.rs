@@ -243,3 +243,13 @@ fn links_are_stored_normalized_and_credentials_are_refused() {
     let r = r.sanitized();
     assert_eq!(r.pages_visited, ["https://acme.example/b%20c"]);
 }
+
+#[test]
+fn a_fetch_timeout_is_source_timed_out() {
+    use crate::company_contacts::lookup::FetchError;
+    let w = ResearchWarning::fetch("GDELT", &FetchError::Timeout);
+    assert_eq!(
+        (w.code, w.source.as_deref(), w.detail),
+        (ResearchWarningCode::SourceTimedOut, Some("GDELT"), None)
+    );
+}

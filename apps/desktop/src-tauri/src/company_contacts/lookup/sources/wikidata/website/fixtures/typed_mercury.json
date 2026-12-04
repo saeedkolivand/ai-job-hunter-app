@@ -1,19 +1,9 @@
 {
   "head": {
-    "vars": ["item", "site"]
+    "vars": ["item", "site", "types"]
   },
   "results": {
     "bindings": [
-      {
-        "item": {
-          "type": "uri",
-          "value": "http://www.wikidata.org/entity/Q1231263"
-        },
-        "site": {
-          "type": "uri",
-          "value": "http://www.mairie-mercury.com/"
-        }
-      },
       {
         "item": {
           "type": "uri",
@@ -22,6 +12,24 @@
         "site": {
           "type": "uri",
           "value": "http://www.mercurylang.org"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q9143 Q899523 Q3839507 Q12772052 Q28920201"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1231263"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://www.mairie-mercury.com/"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q484170"
         }
       },
       {
@@ -32,6 +40,10 @@
         "site": {
           "type": "uri",
           "value": "https://mercury-corp.co.jp/"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q783794 Q5354754"
         }
       },
       {
@@ -42,6 +54,10 @@
         "site": {
           "type": "uri",
           "value": "http://www.mercury.ru/"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q4830453 Q6881511"
         }
       },
       {
@@ -52,6 +68,10 @@
         "site": {
           "type": "uri",
           "value": "http://books.google.com/books?id=ch3yAAAAMAAJ"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q1002697"
         }
       },
       {
@@ -62,6 +82,10 @@
         "site": {
           "type": "uri",
           "value": "http://books.google.com/books?id=Nx3yAAAAMAAJ"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q1002697"
         }
       },
       {
@@ -72,6 +96,10 @@
         "site": {
           "type": "uri",
           "value": "http://books.google.com/books?id=qCHyAAAAMAAJ"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q1002697"
         }
       },
       {
@@ -82,6 +110,10 @@
         "site": {
           "type": "uri",
           "value": "http://books.google.com/books?id=qhzyAAAAMAAJ"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q1002697"
         }
       },
       {
@@ -92,6 +124,10 @@
         "site": {
           "type": "uri",
           "value": "http://www.astrosociety.org/publications/mercury-magazine/"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q1002697"
         }
       }
     ]

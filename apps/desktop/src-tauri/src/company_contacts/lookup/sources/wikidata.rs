@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-use super::{ambiguous, failure, fetch_json, get, person, Found};
+use super::{ambiguous, failure, fetch_json_within, get, person, Found, SLOW_REQUEST_TIMEOUT};
 use crate::company_contacts::lookup::extract::ContactSource;
 
 mod facts;
@@ -160,7 +160,7 @@ pub(super) async fn lookup(domain: &str) -> Found {
     let req = get(ENDPOINT)
         .header(reqwest::header::ACCEPT, "application/sparql-results+json")
         .query(&[("format", "json"), ("query", query.as_str())]);
-    match fetch_json::<Response>(req).await {
+    match fetch_json_within::<Response>(req, SLOW_REQUEST_TIMEOUT).await {
         Ok(resp) => map(resp),
         Err(e) => Found::warn(failure("Wikidata", &e)),
     }

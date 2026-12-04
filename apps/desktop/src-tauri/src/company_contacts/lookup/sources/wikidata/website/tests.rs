@@ -1,5 +1,6 @@
-//! `fixtures/*.json` are REAL captures of `query.wikidata.org` (2026-12-03): `gitlab`
-//! is one item with one site, `mercury` is a name shared by unrelated items.
+//! `fixtures/typed_*.json` are REAL captures of the typed query on `query.wikidata.org`
+//! (2026-12-03): `gitlab` is one item, `bosch` only a TV series, `spotify` two items on
+//! one domain, `mercury` a name shared by unrelated items.
 
 use super::*;
 
@@ -9,14 +10,14 @@ fn rows_of(json: &str) -> Response {
 
 #[test]
 fn an_exact_label_with_one_item_gives_its_official_site() {
-    let (sites, warnings) = map(rows_of(include_str!("fixtures/gitlab.json")));
+    let (sites, warnings) = map(rows_of(include_str!("fixtures/typed_gitlab.json")));
     assert_eq!(sites, ["https://about.gitlab.com"]);
     assert!(warnings.is_empty());
 }
 
 #[test]
 fn a_name_shared_by_several_items_is_ambiguous_and_gives_nothing() {
-    let (sites, warnings) = map(rows_of(include_str!("fixtures/mercury.json")));
+    let (sites, warnings) = map(rows_of(include_str!("fixtures/typed_mercury.json")));
     assert!(sites.is_empty());
     assert_eq!(warnings, [ambiguous("Wikidata")]);
 }
@@ -85,4 +86,33 @@ fn an_item_with_only_a_rejected_site_still_makes_the_name_ambiguous() {
 fn the_query_leaves_room_for_many_sites_per_item() {
     let q = query("Acme");
     assert!(q.contains("\"Acme\"@en") && q.ends_with("LIMIT 50"));
+}
+
+#[test]
+fn a_name_that_is_only_a_tv_series_gives_no_suggestion() {
+    let (sites, warnings) = map(rows_of(include_str!("fixtures/typed_bosch.json")));
+    assert!(sites.is_empty());
+    assert!(warnings.is_empty(), "dropped, not ambiguous");
+}
+
+#[test]
+fn two_items_on_one_domain_are_not_ambiguous() {
+    let (sites, warnings) = map(rows_of(include_str!("fixtures/typed_spotify.json")));
+    assert_eq!(sites, ["https://open.spotify.com"]);
+    assert!(warnings.is_empty());
+}
+
+#[test]
+fn an_item_without_types_is_kept() {
+    let json = format!(
+        r#"{{"results":{{"bindings":[{}]}}}}"#,
+        row(1, "https://acme.example/")
+    );
+    assert_eq!(map(rows_of(&json)).0, ["https://acme.example"]);
+}
+
+#[test]
+fn the_query_asks_for_types_in_one_grouped_call() {
+    let q = query("Acme");
+    assert!(q.contains("wdt:P31") && q.contains("GROUP BY ?item ?site"));
 }

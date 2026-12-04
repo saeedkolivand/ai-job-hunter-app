@@ -236,3 +236,18 @@ fn job_board_websites_do_not_merge_companies() {
     ];
     assert_eq!(identify("Acme", &rows).unwrap().keys, ["acme"]);
 }
+
+#[test]
+fn an_outreach_row_carries_its_recipient_email_or_empty() {
+    let mut with: ReferralContact = referral("r1", "Acme");
+    with.recipient_email = "jo@acme.example".into();
+    let without = referral("r2", "Acme");
+    let known = identify("Acme", &[]).unwrap();
+    let o = build("Acme", &known, &[], &[with, without], &[], Vec::new());
+    let emails: Vec<_> = o
+        .outreach
+        .iter()
+        .map(|r| r.recipient_email.as_str())
+        .collect();
+    assert_eq!(emails, ["jo@acme.example", ""]);
+}

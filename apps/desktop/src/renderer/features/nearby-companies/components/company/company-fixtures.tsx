@@ -109,7 +109,17 @@ export const OVERVIEW: CompanyOverview = {
       board: 'greenhouse',
     },
   ],
-  outreach: [{ id: 'o1', name: 'Ada', role: 'EM', status: 'sent', jobUrl: '', purpose: '' }],
+  outreach: [
+    {
+      id: 'o1',
+      name: 'Ada',
+      recipientEmail: '',
+      role: 'EM',
+      status: 'sent',
+      jobUrl: '',
+      purpose: '',
+    },
+  ],
   watched: [{ atsKind: 'greenhouse', slug: 'zeta', starred: false }],
 };
 

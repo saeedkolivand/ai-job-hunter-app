@@ -101,33 +101,38 @@ function Outreach({
       testId={TEST_IDS.companies.overviewOutreach}
     >
       <ul className="space-y-1">
-        {items.map((o) => (
-          <li key={o.id}>
-            {o.purpose === 'cold_intro' && onOpenCold ? (
-              <Button
-                variant="unstyled"
-                className="text-left underline underline-offset-2 hover:text-foreground"
-                aria-label={t('companies.company.openColdIntro', {
-                  name: o.name || t('companies.company.coldGeneric'),
-                })}
-                disabled={referrals.isPending}
-                onClick={() => reopen(o.id)}
-              >
-                {o.name || t('companies.company.outreachNoRole')}
-              </Button>
-            ) : (
-              o.name || t('companies.company.outreachNoRole')
-            )}
-            <span className="ml-1.5 text-xs text-foreground/55">
-              {[o.role, o.status].filter(Boolean).join(' · ')}
-            </span>
-            {o.jobUrl && (
-              <span className="ml-1.5">
-                <ExternalLink url={o.jobUrl}>{t('companies.company.postings')}</ExternalLink>
+        {items.map((o) => {
+          const label = o.name || o.recipientEmail || t('companies.company.outreachNoRole');
+          return (
+            <li key={o.id}>
+              {o.purpose === 'cold_intro' && onOpenCold ? (
+                <Button
+                  variant="unstyled"
+                  className="text-left underline underline-offset-2 hover:text-foreground"
+                  aria-label={t('companies.company.openColdIntro', {
+                    name: o.name || o.recipientEmail || t('companies.company.coldGeneric'),
+                  })}
+                  disabled={referrals.isPending}
+                  onClick={() => reopen(o.id)}
+                >
+                  {label}
+                </Button>
+              ) : (
+                label
+              )}
+              <span className="ml-1.5 text-xs text-foreground/55">
+                {[o.role, o.status && t(`autopilot.referral.status.${o.status}`)]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
-            )}
-          </li>
-        ))}
+              {o.jobUrl && (
+                <span className="ml-1.5">
+                  <ExternalLink url={o.jobUrl}>{t('companies.company.postings')}</ExternalLink>
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {referrals.isError && onOpenCold && (
         <p role="alert" className="mt-1 text-xs text-red-300/80">

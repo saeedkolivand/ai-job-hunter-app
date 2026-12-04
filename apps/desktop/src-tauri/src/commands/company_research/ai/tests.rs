@@ -244,12 +244,16 @@ async fn an_empty_fit_answer_and_a_provider_error_are_fit_failures() {
         ),
         Err(AppError::Timeout("slow".into())),
     ] {
+        let mut answer = Some(answer);
         let (f, w) = fit(
             &brief_value(),
             &[],
             Some(&r),
             far(),
-            Some(move |_s: String, _u: String| async move { answer }),
+            Some(move |_s: String, _u: String| {
+                let a = answer.take().unwrap();
+                async move { a }
+            }),
         )
         .await;
         assert!(f.is_none());
