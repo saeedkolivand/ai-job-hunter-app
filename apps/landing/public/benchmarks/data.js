@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796338261538,
+  "lastUpdate": 1796382789041,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "728c1ce8d9a8589b73ef2ac2d3887505e034595c",
-          "message": "fix(release): correct flathub app id and two linter-blocking manifest bugs (#1194)\n\nflathub's linter derives a github url straight from any io.github.* app\nid (underscores to dashes, nothing else) and requires it to resolve,\nwith zero exceptions granted. io.github.saeedkolivand.AIJobHunter\ndemangled to github.com/saeedkolivand/aijobhunter, which 404s — the\nreal repo is ai-job-hunter-app. renamed to\nio.github.saeedkolivand.Ai_Job_Hunter_App, which demangles correctly.\n\nfound via the first real flathub submission's test-build failure log\n(flathub/flathub#10161), alongside two more real bugs fixed in the\nsame pass: a redundant --talk-name=org.freedesktop.portal.Background\nin finish-args (flathub rejects any explicit talk-name to\norg.freedesktop.portal.*, since portal access is granted by default —\nno exception exists for this class), and the icon source path\n(../../icons/icon.png doesn't resolve once update-flathub copies files\nflat into the external flathub repo — added a committed sibling copy\nand wired it into both the manifest and the ci copy list).",
-          "timestamp": "2026-09-10T09:11:32+02:00",
-          "tree_id": "804cfb9a672817384d01651ae01c3e5e87f8f35d",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/728c1ce8d9a8589b73ef2ac2d3887505e034595c"
-        },
-        "date": 1789025470128,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 1466857,
-            "range": "± 81996",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 1850184,
-            "range": "± 82826",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 207782,
-            "range": "± 31048",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 285241,
             "range": "± 22318",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9fd00510802d4f4945a82c7524a2f032e0123cc5",
+          "message": "fix: company research and cold-intro findings from the real-app run (#1630)\n\n* fix: company research and cold-intro findings from the real-app run\n\n- gdelt gets a 25 s timeout and wikidata 15 s; a timeout is reported as sourceTimedOut\n- website suggestions read each item's direct types and drop non-companies (bosch tv series);\n  items on one registrable domain are not ambiguous (spotify)\n- brief hooks are neutral third-person facts; hooks in the company's own voice are dropped\n- the fit is retried once naming the resume language when it comes back in another language\n- overview outreach rows carry recipientEmail; the company page refreshes after a cold-intro\n  save and labels rows by name, email or a generic label with a localized status\n\nCloses #1629\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n* fix: address review findings on the company research checks\n\n- a company-voice pronoun anywhere in a hook drops it (lowercase us only)\n- the fit language check reads the angle on its own\n- a wikidata response at the row limit is ambiguous\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbJ8dUEFHGqWGN8UEN\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-04T11:45:32+01:00",
+          "tree_id": "e9985f26e8005cb8a84d1f9f9c717e92ff668f87",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/9fd00510802d4f4945a82c7524a2f032e0123cc5"
+        },
+        "date": 1796382788614,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 2187913,
+            "range": "± 80282",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2927195,
+            "range": "± 261695",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 555246,
+            "range": "± 22736",
             "unit": "ns/iter"
           }
         ]
