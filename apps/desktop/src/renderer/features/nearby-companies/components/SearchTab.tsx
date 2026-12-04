@@ -78,6 +78,7 @@ export function SearchTab({ draft, onDraftChange, submitted, onSubmitted }: Prop
         onOpenExternal={(url) => openExternal.mutate(url)}
         onSearchArea={handleSearchArea}
         onSearchJobs={(company) => void navigate({ to: '/jobs', search: { company } })}
+        onOpenCompany={(name) => void navigate({ to: '/companies/name/$name', params: { name } })}
       />
     </div>
   );

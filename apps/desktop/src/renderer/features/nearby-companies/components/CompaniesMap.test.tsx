@@ -36,6 +36,7 @@ describe('CompaniesMap (real Leaflet)', () => {
         onToggleCategory={vi.fn()}
         onOpenExternal={vi.fn()}
         onSearchJobs={vi.fn()}
+        onOpenCompany={vi.fn()}
         ariaLabel="map"
         centerLabel="centre"
         distanceLabel={(c) => `${c.distanceKm} km`}

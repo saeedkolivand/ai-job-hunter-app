@@ -1,4 +1,15 @@
-import { Check, Copy, ExternalLink, Globe, Mail, MapPin, Phone, Search, Users } from 'lucide-react';
+import {
+  Building2,
+  Check,
+  Copy,
+  ExternalLink,
+  Globe,
+  Mail,
+  MapPin,
+  Phone,
+  Search,
+  Users,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import type { NearbyCompany, NearbyCompanyCategory } from '@ajh/shared';
@@ -36,6 +47,7 @@ interface Props {
   onToggleContacts: () => void;
   onOpenExternal: (url: string) => void;
   onSearchJobs: (name: string) => void;
+  onOpenCompany: (name: string) => void;
 }
 
 /** One result row: facts, actions, and the expandable contacts panel. */
@@ -55,11 +67,13 @@ export function CompanyRow({
   onToggleContacts,
   onOpenExternal,
   onSearchJobs,
+  onOpenCompany,
 }: Props) {
   const { t } = useTranslation();
   const website = safeHttpUrl(company.website);
   const osm = safeHttpUrl(company.osmUrl);
   const mailto = safeMailto(company.email);
+  const trimmedName = company.name.trim();
   const phone = company.phone?.trim();
   const tel = safeTel(phone);
   const notify = useNotification();
@@ -246,6 +260,18 @@ export function CompanyRow({
               <Button size="sm" variant="ghost" onClick={() => onOpenExternal(osm)}>
                 <ExternalLink size={12} aria-hidden="true" />
                 {t('companies.openOsm')}
+              </Button>
+            )}
+            {trimmedName && (
+              <Button
+                size="sm"
+                variant="ghost"
+                data-testid={TEST_IDS.companies.openCompanyPage}
+                aria-label={t('companies.company.viewCompany', { name: trimmedName })}
+                onClick={() => onOpenCompany(trimmedName)}
+              >
+                <Building2 size={12} aria-hidden="true" />
+                {t('companies.companyPage')}
               </Button>
             )}
             <Button

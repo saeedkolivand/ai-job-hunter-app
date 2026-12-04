@@ -33,6 +33,7 @@ interface Props {
   onViewChange: (view: ViewMode) => void;
   onOpenExternal: (url: string) => void;
   onSearchJobs: (name: string) => void;
+  onOpenCompany: (name: string) => void;
   /** Re-run the search centred on the map's current centre (same radius and category). */
   onSearchArea: (lat: number, lon: number) => void;
 }
@@ -49,6 +50,7 @@ export function ResultsPanel({
   onViewChange,
   onOpenExternal,
   onSearchJobs,
+  onOpenCompany,
   onSearchArea,
 }: Props) {
   const { t } = useTranslation();
@@ -186,6 +188,7 @@ export function ResultsPanel({
       onHover={(i, on) => setHovered(on ? { index: i, from: 'list' } : NONE)}
       onOpenExternal={onOpenExternal}
       onSearchJobs={onSearchJobs}
+      onOpenCompany={onOpenCompany}
       compact={view === 'map'}
     />
   );
@@ -283,6 +286,7 @@ export function ResultsPanel({
               onSearchArea={onSearchArea}
               onOpenExternal={onOpenExternal}
               onSearchJobs={onSearchJobs}
+              onOpenCompany={onOpenCompany}
             />
           </div>
         </div>

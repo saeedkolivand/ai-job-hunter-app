@@ -46,6 +46,7 @@ interface Props {
   onToggleCategory: (key: string) => void;
   onOpenExternal: (url: string) => void;
   onSearchJobs: (name: string) => void;
+  onOpenCompany: (name: string) => void;
   ariaLabel: string;
   centerLabel: string;
   distanceLabel: (c: NearbyCompany) => string;
@@ -99,7 +100,9 @@ export default function CompaniesMap(props: Props) {
           openOsmLabel: t('companies.openOsm'),
           searchJobsLabel: t('companies.searchJobs'),
           onOpenOsm: osm ? () => props.onOpenExternal(osm) : undefined,
+          companyPageLabel: t('companies.companyPage'),
           onSearchJobs: () => props.onSearchJobs(c.name),
+          onOpenCompany: c.name.trim() ? () => props.onOpenCompany(c.name.trim()) : undefined,
         };
       },
     };

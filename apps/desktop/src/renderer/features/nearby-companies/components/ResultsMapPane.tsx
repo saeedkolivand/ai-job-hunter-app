@@ -27,6 +27,7 @@ interface Props {
   onSearchArea: (lat: number, lon: number) => void;
   onOpenExternal: (url: string) => void;
   onSearchJobs: (name: string) => void;
+  onOpenCompany: (name: string) => void;
 }
 
 /** The lazy map with its load/failure fallbacks. */

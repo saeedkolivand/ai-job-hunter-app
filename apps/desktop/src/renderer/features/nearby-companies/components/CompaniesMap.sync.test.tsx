@@ -49,6 +49,7 @@ const ui = (over: Over = {}) => (
     onToggleCategory={vi.fn()}
     onOpenExternal={vi.fn()}
     onSearchJobs={vi.fn()}
+    onOpenCompany={vi.fn()}
     ariaLabel="map"
     centerLabel="centre"
     distanceLabel={(c) => `${c.distanceKm} km`}
@@ -159,7 +160,7 @@ describe('CompaniesMap sync (real Leaflet)', () => {
     const odd = [{ ...companies[0], osmUrl: 'javascript:alert(1)' }] as NearbyCompany[];
     const { container } = render(ui({ companies: odd, categories: buildCategories(odd) }));
     fireEvent.click(pin(container, '1. Acme') as HTMLElement);
-    expect(container.querySelectorAll('.cm-popup-btn')).toHaveLength(1);
+    expect(container.querySelectorAll('.cm-popup-btn')).toHaveLength(2);
     expect(container.querySelector('.cm-popup-btn.is-primary')).not.toBeNull();
   });
 
@@ -180,6 +181,7 @@ describe('CompaniesMap sync (real Leaflet)', () => {
       address: '<script>alert(1)</script>',
       openOsmLabel: 'OSM',
       searchJobsLabel: 'Jobs',
+      companyPageLabel: 'Page',
       onSearchJobs: vi.fn(),
     });
     expect(el.querySelector('img, b, script')).toBeNull();
@@ -196,11 +198,28 @@ describe('CompaniesMap sync (real Leaflet)', () => {
       category: 'c',
       openOsmLabel: 'OSM',
       searchJobsLabel: 'Jobs',
+      companyPageLabel: 'Page',
       onSearchJobs,
     });
     fireEvent.click(el.querySelector('.is-primary') as HTMLElement);
     expect(onSearchJobs).toHaveBeenCalledTimes(1);
     // No OSM link given -> no OSM button.
     expect(el.querySelectorAll('button')).toHaveLength(1);
+
+    const onOpenCompany = vi.fn();
+    const withPage = popupContent({
+      n: 1,
+      name: 'A',
+      distance: '1 km',
+      category: 'c',
+      openOsmLabel: 'OSM',
+      searchJobsLabel: 'Jobs',
+      companyPageLabel: 'Page',
+      onSearchJobs,
+      onOpenCompany,
+    });
+    const page = [...withPage.querySelectorAll('button')].find((b) => b.textContent === 'Page');
+    fireEvent.click(page as HTMLElement);
+    expect(onOpenCompany).toHaveBeenCalledTimes(1);
   });
 });

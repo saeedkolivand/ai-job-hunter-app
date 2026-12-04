@@ -21,6 +21,7 @@ interface Props {
   onHover: (index: number, on: boolean) => void;
   onOpenExternal: (url: string) => void;
   onSearchJobs: (name: string) => void;
+  onOpenCompany: (name: string) => void;
   /** Split view: compact cards (actions revealed on hover/focus/selection, own category). */
   compact?: boolean;
 }
@@ -39,6 +40,7 @@ export function ResultsList({
   onHover,
   onOpenExternal,
   onSearchJobs,
+  onOpenCompany,
   compact = false,
 }: Props) {
   return (
@@ -65,6 +67,7 @@ export function ResultsList({
             onToggleContacts={() => onToggleContacts(key)}
             onOpenExternal={onOpenExternal}
             onSearchJobs={onSearchJobs}
+            onOpenCompany={onOpenCompany}
           />
         );
       })}

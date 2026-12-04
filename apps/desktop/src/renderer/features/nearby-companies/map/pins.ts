@@ -29,8 +29,10 @@ export interface PopupData {
   address?: string | null;
   openOsmLabel: string;
   searchJobsLabel: string;
+  companyPageLabel: string;
   onOpenOsm?: () => void;
   onSearchJobs: () => void;
+  onOpenCompany?: () => void;
 }
 
 function action(label: string, onClick: () => void, primary: boolean): HTMLElement {
@@ -61,6 +63,7 @@ export function popupContent(d: PopupData): HTMLElement {
   const row = document.createElement('div');
   row.className = 'cm-popup-actions';
   if (d.onOpenOsm) row.append(action(d.openOsmLabel, d.onOpenOsm, false));
+  if (d.onOpenCompany) row.append(action(d.companyPageLabel, d.onOpenCompany, false));
   row.append(action(d.searchJobsLabel, d.onSearchJobs, true));
   root.append(row);
   return root;

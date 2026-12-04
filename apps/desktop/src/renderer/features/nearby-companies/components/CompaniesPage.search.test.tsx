@@ -230,6 +230,27 @@ describe('CompaniesPage search tab', () => {
     expect(navigate).toHaveBeenCalledWith({ to: '/jobs', search: { company: 'Alpha GmbH' } });
   });
 
+  it('"Company page" opens the company-name route with the trimmed name', async () => {
+    const user = userEvent.setup();
+    renderPage({ 'nearbyCompanies.search': search });
+    await submitSearch(user);
+    const [, alpha] = await firstRows();
+    await user.click(within(alpha).getByTestId(TEST_IDS.companies.openCompanyPage));
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/companies/name/$name',
+      params: { name: 'Alpha GmbH' },
+    });
+  });
+
+  it('hides "Company page" for a blank company name', async () => {
+    const user = userEvent.setup();
+    search.mockResolvedValue({ companies: [{ ...COMPANIES[0], name: '   ' }], limited: false });
+    renderPage({ 'nearbyCompanies.search': search });
+    await submitSearch(user);
+    const [row] = await firstRows();
+    expect(within(row).queryByTestId(TEST_IDS.companies.openCompanyPage)).toBeNull();
+  });
+
   it('keeps the results when switching to Saved and back', async () => {
     const user = userEvent.setup();
     renderPage({ 'nearbyCompanies.search': search });
