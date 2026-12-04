@@ -1,13 +1,13 @@
 {
-  "version": "0.166.2",
-  "releasedAt": "2026-12-03T09:34:52.162Z",
+  "version": "0.167.0",
+  "releasedAt": "2026-12-04T16:32:07.485Z",
   "installers": {
-    "macArm": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.166.2/macos-AI-Job-Hunter_0.166.2_aarch64-apple-silicon.dmg",
-    "macIntel": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.166.2/macos-AI-Job-Hunter_0.166.2_x64-intel.dmg",
-    "winExe": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.166.2/windows-AI-Job-Hunter_0.166.2_x64-setup.exe",
-    "winMsi": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.166.2/windows-AI-Job-Hunter_0.166.2_x64_en-US.msi",
-    "linuxAppImage": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.166.2/linux-AI-Job-Hunter_0.166.2_amd64.AppImage",
-    "linuxDeb": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.166.2/linux-AI-Job-Hunter_0.166.2_amd64.deb",
-    "linuxRpm": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.166.2/linux-AI-Job-Hunter-0.166.2-1.x86_64.rpm"
+    "macArm": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.167.0/macos-AI-Job-Hunter_0.167.0_aarch64-apple-silicon.dmg",
+    "macIntel": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.167.0/macos-AI-Job-Hunter_0.167.0_x64-intel.dmg",
+    "winExe": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.167.0/windows-AI-Job-Hunter_0.167.0_x64-setup.exe",
+    "winMsi": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.167.0/windows-AI-Job-Hunter_0.167.0_x64_en-US.msi",
+    "linuxAppImage": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.167.0/linux-AI-Job-Hunter_0.167.0_amd64.AppImage",
+    "linuxDeb": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.167.0/linux-AI-Job-Hunter_0.167.0_amd64.deb",
+    "linuxRpm": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/download/v0.167.0/linux-AI-Job-Hunter-0.167.0-1.x86_64.rpm"
   }
 }
