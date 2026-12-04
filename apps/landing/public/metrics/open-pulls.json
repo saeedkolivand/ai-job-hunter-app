@@ -1,16 +1,1 @@
-[
-  {
-    "number": 1614,
-    "title": "fix: fall back to photon when overpass fails and log nearby searches",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1614",
-    "draft": false,
-    "created_at": "2026-12-02T20:50:43Z",
-    "updated_at": "2026-12-02T22:21:31Z",
-    "merged_at": null,
-    "closed_at": null,
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  }
-]
+[]

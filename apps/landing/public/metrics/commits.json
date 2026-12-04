@@ -1,5 +1,245 @@
 [
   {
+    "sha": "929daa3396cb5c5ab350c9a043d0908f6da477c8",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-03T22:51:01Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "9cd5c006fd2e8c43b8a27d3fbbdbf8c992666eca",
+    "commit": {
+      "message": "feat: draft cold emails to company contacts (#1628)",
+      "author": {
+        "date": "2026-12-03T22:28:07Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "01be6935beea109d8d4d7c07566634d3c3a50401",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-03T21:02:34Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "1689b1e0c9ea0398860923180128d50c5b837026",
+    "commit": {
+      "message": "feat: company page for every company, with website suggestions (#1627)",
+      "author": {
+        "date": "2026-12-03T20:34:23Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "1ebb05e1bb499cc889664903f6faa74e82086caf",
+    "commit": {
+      "message": "feat: company page with research for saved companies (#1626)",
+      "author": {
+        "date": "2026-12-03T18:39:46Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "3dce049f64a3b5e91998d89a21e483b3656ae228",
+    "commit": {
+      "message": "feat: company research backend for saved companies (#1625)",
+      "author": {
+        "date": "2026-12-03T18:37:27Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "b041799aa585989641da3ace1ffe6c791a490b40",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-03T13:03:02Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "5a545bfc6eb4b1779ad4d06c793ad5cc998bfbe6",
+    "commit": {
+      "message": "fix: nearby companies e2e findings, add a companies playwright spec (#1623)",
+      "author": {
+        "date": "2026-12-03T12:38:09Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "278f3dc2720c14c462dad3f595f74aded741ebce",
+    "commit": {
+      "message": "fix: render the nearby-companies map and allow its tiles in the dev csp (#1621)",
+      "author": {
+        "date": "2026-12-03T10:40:40Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "deafa34cf5d4f3e83a01157c086ff956f8b42ba2",
+    "commit": {
+      "message": "chore: sync landing download version to v0.166.2",
+      "author": {
+        "date": "2026-12-03T09:34:52Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "805a6affb10b836ed89480dac9a8232833c0ef37",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.166.2 [skip ci]",
+      "author": {
+        "date": "2026-12-03T09:34:18Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "982f41dbdf46cdfde7d981a38a45c261ce435fe8",
+    "commit": {
+      "message": "chore(release): 0.166.2 [skip ci]",
+      "author": {
+        "date": "2026-12-03T08:28:13Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "4ef8b1bf65a437c365915b618abe1b536110597f",
+    "commit": {
+      "message": "fix: keep nearby-companies results across navigation, declutter the job board (#1619)",
+      "author": {
+        "date": "2026-12-03T08:26:50Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "79ca27b400fa4db3548a091448a8ee335d963ebc",
+    "commit": {
+      "message": "chore: sync landing download version to v0.166.1",
+      "author": {
+        "date": "2026-12-03T07:35:59Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "492a950a6d9096708d7472a8bf4bcd495a26d87e",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.166.1 [skip ci]",
+      "author": {
+        "date": "2026-12-03T07:35:19Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "5ca9bf7f225f4fef502358a4658377fe5bf82759",
+    "commit": {
+      "message": "chore(release): 0.166.1 [skip ci]",
+      "author": {
+        "date": "2026-12-03T06:39:41Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "fc67d93912207a0bf110ed00ba90a7f513a82434",
+    "commit": {
+      "message": "ui: show staged progress while a nearby-companies search runs (#1616)",
+      "author": {
+        "date": "2026-12-03T06:38:33Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "49c2e9b019655c3d25293fe9645c975011497333",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-03T05:06:38Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "491af3e1634210af256155b1fbad78f8c7ba7014",
+    "commit": {
+      "message": "fix: fall back to photon when overpass fails and log nearby searches (#1614)",
+      "author": {
+        "date": "2026-12-03T04:46:06Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "d67ab5f2faf5a02e6d936826072a8ce5d0dbf178",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-03T02:09:40Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "c650d9738b32610882660ec90cfe48e31cbac994",
     "commit": {
       "message": "chore: update export benchmark data [skip ci]",
@@ -953,246 +1193,6 @@
       "message": "ci: give release builds 90 minutes so a cold intel mac build can finish (#1543)",
       "author": {
         "date": "2026-11-18T15:04:36Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "12cb04a0f31780b67a0319924d46f657f7f58ec1",
-    "commit": {
-      "message": "chore(release): 0.163.0 [skip ci]",
-      "author": {
-        "date": "2026-11-18T13:21:07Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "4945f1151a3b14ea3993802be7f5758df0721891",
-    "commit": {
-      "message": "build(deps): build docx-rs on zip 9 only and clear the new advisories (#1542)",
-      "author": {
-        "date": "2026-11-18T13:15:55Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "0099f3d36aa59ade4156f98753f47c1bff3c8d5e",
-    "commit": {
-      "message": "feat(insights): outcome insights page and volume nudge (#1539)",
-      "author": {
-        "date": "2026-11-18T12:54:50Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "4a9512bc2807a29c97e65645af9b89f396910577",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-18T11:56:45Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "b51be2390c4bdc536f0201562263cd7f936ca2a4",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-18T11:37:02Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "7c181840d3b51622bc23a86cd877e328e2c5d338",
-    "commit": {
-      "message": "feat(export): record the template each generation was exported with (#1540)",
-      "author": {
-        "date": "2026-11-18T11:30:07Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "fc603745e358f40acd7b6706a037f5f492d347a8",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-18T09:47:15Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "f5a4d0cd0ac0f779acf88b1f91fb6d0647da98c3",
-    "commit": {
-      "message": "feat(export): strict ats view of every exported resume (#1538)",
-      "author": {
-        "date": "2026-11-18T09:21:51Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "4d44df5d68820131bf992b6faa5d8731851f2461",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-18T05:40:40Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "43fa7db17790886192661d47bd4c1084c4e38c44",
-    "commit": {
-      "message": "feat(jobs): ghost-job signals from a posting history (#1537)",
-      "author": {
-        "date": "2026-11-18T05:15:03Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "78012ee92d4966f551d754ce1d2c68e965e90152",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-18T04:36:11Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "0f933cb9930ab10dbd89aa2de1dd6e33ff7c2266",
-    "commit": {
-      "message": "test(eval): truthful cover-letter negatives and a macos release note (#1536)",
-      "author": {
-        "date": "2026-11-18T04:18:28Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "ea7a66e34e54d58ed2426ad6688b6a75c1c92e85",
-    "commit": {
-      "message": "ui(empty-state): raise the description to aa contrast (#1535)",
-      "author": {
-        "date": "2026-11-17T23:04:38Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "42ecc554cee2ae58e46697eb484bd7a416fa8bed",
-    "commit": {
-      "message": "chore: sync landing download version to v0.162.0",
-      "author": {
-        "date": "2026-11-17T12:38:49Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "50b00895d1c2e7dc3b489098a808168a03591171",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.162.0 [skip ci]",
-      "author": {
-        "date": "2026-11-17T12:38:15Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "15582067dc888a704e0c6972a45a6d21198ab0e7",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-17T12:05:50Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "de70d511323a4e9ef286e088b81c49f8ad60ff06",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-17T11:48:10Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "dd1ac98261e18e337953233f2a464518539c4006",
-    "commit": {
-      "message": "chore(release): 0.162.0 [skip ci]",
-      "author": {
-        "date": "2026-11-17T11:46:18Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "b2ab27ca370078b6f7bcf4317a2fc70afd804cad",
-    "commit": {
-      "message": "feat(validate): flag cover letters that restate the same point twice (#1534)",
-      "author": {
-        "date": "2026-11-17T11:45:23Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "1ae44018d2c0bdc279b471be18263ce625768981",
-    "commit": {
-      "message": "ci(release): stop msstore verbose logging that leaked the package upload sas token (#1533)",
-      "author": {
-        "date": "2026-11-16T16:50:16Z"
       }
     },
     "author": {
