@@ -49,3 +49,24 @@ export const useRunCompanyResearch = (companyId: number) => {
 /** Whether a research run for this company is in flight (survives navigation). */
 export const useCompanyResearchRunning = (companyId: number) =>
   useIsMutating({ mutationKey: keys.companyResearch.run(companyId) }) > 0;
+
+/**
+ * The cached brief translated into `language` by the active AI provider. Cached in memory per
+ * company, brief version (`aiFetchedAt`) and language; `enabled` is flipped by the "Translate"
+ * click. `staleTime: Infinity` + `retry: false`: a translation costs an AI call.
+ */
+export const useTranslatedBrief = (
+  companyId: number,
+  aiFetchedAt: number,
+  language: string,
+  enabled: boolean
+) => {
+  const api = useAppClient();
+  return useQuery({
+    enabled,
+    queryKey: keys.companyResearch.translatedBrief(companyId, aiFetchedAt, language),
+    queryFn: () => api.companyResearch.translateBrief(companyId, language),
+    staleTime: Infinity,
+    retry: false,
+  });
+};

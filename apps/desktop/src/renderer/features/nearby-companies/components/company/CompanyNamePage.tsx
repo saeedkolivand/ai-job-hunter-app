@@ -21,7 +21,9 @@ export function CompanyNamePage({ name }: { name: string }) {
   const notify = useNotification();
   const navigate = useNavigate();
   const overview = useCompanyOverview(name);
-  const create = useCreateSavedCompany();
+  const create = useCreateSavedCompany(() =>
+    notify.error({ message: t('companies.company.researchStartFailed') })
+  );
   const savedId = overview.data?.savedCompanyId;
   // Creating invalidates the overview, so `savedId` appears mid-flow: the create callback navigates then.
   const creating = create.isPending || create.isSuccess;

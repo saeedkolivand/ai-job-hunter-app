@@ -21,7 +21,7 @@ import { researchHints } from '../../lib/research';
 import { CompanyContacts } from './CompanyContacts';
 import { CompanyHeader } from './CompanyHeader';
 import { CompanyOverviewSections } from './CompanyOverviewSections';
-import { BriefSection, FitSection, HooksSection } from './ResearchBriefSections';
+import { FitSection } from './ResearchBriefSections';
 import { ResearchNotes } from './ResearchNotes';
 import { ResearchProgress } from './ResearchProgress';
 import {
@@ -30,14 +30,16 @@ import {
   NewsSection,
   OpenRolesSection,
 } from './ResearchSourceSections';
+import { TranslatableBrief } from './TranslatableBrief';
 
-function ResearchResult({ research }: { research: CompanyResearch }) {
+function ResearchResult({ companyId, research }: { companyId: number; research: CompanyResearch }) {
   const hints = researchHints(research.warnings, research.brief !== null);
   return (
     <>
       <ResearchNotes hints={hints} />
-      {research.brief && <BriefSection brief={research.brief} />}
-      {research.brief && <HooksSection brief={research.brief} />}
+      {research.brief && (
+        <TranslatableBrief companyId={companyId} research={research} brief={research.brief} />
+      )}
       {research.fit && <FitSection fit={research.fit} />}
       {research.openRoles && <OpenRolesSection openRoles={research.openRoles} />}
       {research.facts && <FactsSection facts={research.facts} />}
@@ -158,7 +160,7 @@ function CompanyDetail({ companyId }: { companyId: number }) {
             {t('companies.company.idle')}
           </p>
         )}
-        {research.data && <ResearchResult research={research.data} />}
+        {research.data && <ResearchResult companyId={companyId} research={research.data} />}
         {overview.data && <CompanyOverviewSections overview={overview.data} onOpenCold={setCold} />}
         {overview.isError && !overview.data && (
           <ErrorState

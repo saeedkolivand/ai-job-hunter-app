@@ -1,4 +1,4 @@
-//! `company_research_run` / `company_research_get`: on-demand research of one
+//! `company_research_run` / `company_research_get` / `company_research_translate_brief`: on-demand research of one
 //! saved company (its own site, open roles, Wikidata, GDELT news, GitHub org,
 //! an AI brief and a résumé fit), cached in the company-contacts store.
 //! Request/response only (no events), bounded by [`OVERALL_TIMEOUT`]; every
@@ -22,7 +22,7 @@ use self::gather::Gathered;
 use super::company_contacts::with_store;
 use super::page_text_ai::{ask_json, page_text_completer};
 use crate::company_contacts::research::{
-    CompanyResearch, ResearchWarning, ResearchWarningCode as W,
+    Brief, CompanyResearch, ResearchWarning, ResearchWarningCode as W,
 };
 use crate::company_contacts::Company;
 use crate::db::now_ms;
@@ -32,6 +32,8 @@ use crate::observability::sanitize_reason;
 
 /// Backstop only: the crawl, each source and the AI stage keep their own, shorter, budgets.
 const OVERALL_TIMEOUT: Duration = Duration::from_secs(120);
+/// One translation call, provider probe included.
+const TRANSLATE_TIMEOUT: Duration = Duration::from_secs(60);
 /// Kept clear of the backstop so the AI stage can never push past it.
 const AI_MARGIN: Duration = Duration::from_secs(3);
 
@@ -155,6 +157,28 @@ pub async fn company_research_get(
     company_id: i64,
 ) -> AppResult<Option<CompanyResearch>> {
     with_store(app, move |s| s.research(company_id)).await
+}
+
+/// The cached brief translated into `language` by the active AI provider; not stored.
+/// Rejects without a cached brief or a usable provider. Hook links are kept.
+#[tauri::command]
+pub async fn company_research_translate_brief(
+    app: AppHandle,
+    company_id: i64,
+    language: String,
+) -> AppResult<Brief> {
+    let brief = with_store(app.clone(), move |s| s.research(company_id))
+        .await?
+        .and_then(|r| r.brief)
+        .ok_or_else(|| AppError::Validation("There is no brief to translate".into()))?;
+    let deadline = Instant::now() + TRANSLATE_TIMEOUT;
+    let c = page_text_completer(&app, deadline)
+        .await?
+        .ok_or_else(|| AppError::Config("No AI provider is available".into()))?;
+    ai::translate_brief(&brief, &language, deadline, |system, user| async move {
+        ask_json(&c, system, user, ai::TRANSLATE_TOKENS).await
+    })
+    .await
 }
 
 /// Research a saved company now and cache the result (a refresh overwrites; a

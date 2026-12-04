@@ -114,6 +114,9 @@ export const workspaceNamespaces = (): Pick<
       warnings: [],
     }),
     get: async () => null,
+    translateBrief: async () => {
+      throw new Error('No cached brief');
+    },
   },
 
   contactProfile: {

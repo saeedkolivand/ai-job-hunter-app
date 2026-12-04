@@ -61,6 +61,8 @@ export const TEST_IDS = {
     researchPartial: 'company-research-partial',
     researchBrief: 'company-research-brief',
     researchHooks: 'company-research-hooks',
+    briefTranslate: 'company-brief-translate',
+    briefTranslateError: 'company-brief-translate-error',
     researchFit: 'company-research-fit',
     researchRoles: 'company-research-roles',
     researchWatch: 'company-research-watch',

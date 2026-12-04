@@ -72,6 +72,38 @@ describe('CompanyNamePage', () => {
     });
   });
 
+  it('toasts when the research fails to run after the page was left', async () => {
+    const user = userEvent.setup();
+    let rejectRun: (e: Error) => void = () => undefined;
+    const run = vi.fn(() => new Promise((_, reject) => (rejectRun = reject)));
+    const client = createMockClient({
+      'companyOverview.get': vi.fn().mockResolvedValue(UNSAVED),
+      'companyOverview.suggestWebsite': vi.fn().mockResolvedValue({
+        suggestions: [{ url: 'https://zeta.example', source: 'wikidata' }],
+        warnings: [],
+      }),
+      'companyContacts.createCompany': vi.fn().mockResolvedValue(9),
+      'companyContacts.list': vi.fn().mockResolvedValue([]),
+      'companyResearch.run': run,
+      'companyResearch.get': vi.fn().mockResolvedValue(null),
+    });
+    const { rerender } = render(
+      <NotificationProvider>
+        <CompanyNamePage name="Zeta Systems" />
+      </NotificationProvider>,
+      { wrapper: withProviders(client, makeQueryClient()) }
+    );
+    await user.click(await screen.findByRole('button', { name: 'Suggest a website' }));
+    await user.click(await screen.findByRole('button', { name: /Use this website/ }));
+    await waitFor(() => expect(run).toHaveBeenCalled());
+    rerender(<NotificationProvider>{null}</NotificationProvider>);
+    expect(screen.queryByTestId(TEST_IDS.companies.websiteSuggest)).not.toBeInTheDocument();
+    rejectRun(new Error('boom'));
+    expect(
+      await screen.findByText('The company was saved, but its research could not be started.')
+    ).toBeInTheDocument();
+  });
+
   it('rejects a non-http manual website and accepts a valid one', async () => {
     const user = userEvent.setup();
     const o = setup();

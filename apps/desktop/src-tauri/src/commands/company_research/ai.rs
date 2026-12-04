@@ -31,8 +31,10 @@ use crate::observability::sanitize_reason;
 
 mod checks;
 mod prompts;
+mod translate;
 use checks::{fit_language_fix, in_company_voice};
 use prompts::{brief_prompt, fit_prompt, BRIEF_SYSTEM, FIT_SYSTEM};
+pub(super) use translate::{translate_brief, TRANSLATE_TOKENS};
 
 /// Output caps (reasoning tokens count against them, hence the low effort too).
 pub(super) const BRIEF_TOKENS: u32 = 2048;
