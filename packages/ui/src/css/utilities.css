@@ -570,37 +570,58 @@
   opacity: 0.04;
 }
 
-/* ── Scrollbars ──────────────────────────────────────────────────────────── */
+/* ── Scrollbars ──────────────────────────────────────────────────────────────
+   Thin (6px), transparent track, no arrow buttons, and a rounded thumb that only
+   shows while the scroll container is hovered. Deliberately NO standard
+   `scrollbar-width` / `scrollbar-color`: in Chromium 121+ they override these
+   ::-webkit rules. */
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
+*::-webkit-scrollbar-button {
+  display: none;
+}
 *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.06);
+  background: transparent;
   border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
+  transition: background 0.2s;
+}
+*:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.12);
-  background-clip: padding-box;
+  background: rgba(255, 255, 255, 0.26);
 }
 
-/* Scoped thin scrollbar — a class selector out-specifies the global `*` rule
-   so dropdown/menu lists get a 6px bar without touching the 10px page bar. */
+/* Fallbacks for the hover-revealed thumb: keyboard users (focus inside the scroller) and
+   touch/no-hover devices must still see where they are. */
+*:focus-within::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+@media (hover: none) {
+  *::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* `.scrollbar-thin` keeps working as an explicit opt-in (same look as the global bar). */
 .scrollbar-thin::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: transparent;
   border-radius: 999px;
 }
+.scrollbar-thin:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.26);
 }
 
 /* ── Pointer cursor on interactive elements (#48) ─────────────────────────────
@@ -881,20 +902,27 @@ html[data-text-scale='large'] {
   -webkit-background-clip: text;
   background-clip: text;
 }
-[data-color-scheme='light'] *::-webkit-scrollbar-thumb {
-  background: rgba(18, 22, 40, 0.18);
-  background-clip: padding-box;
+[data-color-scheme='light'] *:hover::-webkit-scrollbar-thumb {
+  background: rgba(15, 20, 40, 0.18);
 }
 [data-color-scheme='light'] *::-webkit-scrollbar-thumb:hover {
-  background: rgba(18, 22, 40, 0.3);
-  background-clip: padding-box;
+  background: rgba(15, 20, 40, 0.32);
 }
 
-[data-color-scheme='light'] .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(18, 22, 40, 0.18);
+[data-color-scheme='light'] *:focus-within::-webkit-scrollbar-thumb {
+  background: rgba(15, 20, 40, 0.18);
+}
+@media (hover: none) {
+  [data-color-scheme='light'] *::-webkit-scrollbar-thumb {
+    background: rgba(15, 20, 40, 0.18);
+  }
+}
+
+[data-color-scheme='light'] .scrollbar-thin:hover::-webkit-scrollbar-thumb {
+  background: rgba(15, 20, 40, 0.18);
 }
 [data-color-scheme='light'] .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(18, 22, 40, 0.3);
+  background: rgba(15, 20, 40, 0.32);
 }
 
 /* Named dark surfaces hard-code a dark substrate (graphite gradient, near-opaque

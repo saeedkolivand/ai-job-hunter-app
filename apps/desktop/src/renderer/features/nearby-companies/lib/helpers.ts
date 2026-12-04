@@ -9,10 +9,19 @@ import type { TFunction } from '@ajh/translations';
 
 import { CATEGORY_IDS, OVERPASS_BUSY_PATTERN } from '../constants';
 
-/** Title-case a raw OSM tag value: `"it"` -> `"It"`, `"estate_agent"` -> `"Estate agent"`. */
-function humanize(value: string): string {
+/**
+ * Title-case a raw OSM tag value: `"estate_agent"` -> `"Estate agent"`. Short values are
+ * acronyms (`"it"` -> `"IT"`), so they are upper-cased instead.
+ */
+export function humanizeTag(value: string): string {
   const spaced = value.replace(/[_-]+/g, ' ').trim();
-  return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : '';
+  if (spaced.length <= 3) return spaced.toUpperCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+/** Label of a company's own OSM category (`office=it` -> "IT"), as shown in the legend. */
+export function ownCategoryLabel(tag: string): string {
+  return humanizeTag(tag.split('=')[1] ?? tag);
 }
 
 /**
@@ -27,7 +36,7 @@ export function categoryLabel(
   if (requested !== 'any' && CATEGORY_IDS.includes(requested)) {
     return t(`companies.categories.${requested}`);
   }
-  return humanize(matchedTag.split('=')[1] ?? matchedTag);
+  return humanizeTag(matchedTag.split('=')[1] ?? matchedTag);
 }
 
 /** `NearbyCompany` -> the company payload `company_contacts_save` expects. */

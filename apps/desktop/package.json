@@ -39,6 +39,8 @@
     "@tauri-apps/plugin-store": "^2.5.1",
     "@tauri-apps/plugin-websocket": "^2.5.0",
     "leaflet": "^1.9.4",
+    "leaflet.heat": "1.0.1",
+    "leaflet.markercluster": "2.0.0",
     "lucide-react": "^1.84.0",
     "motion": "^14.14.0",
     "react": "^19.3.1",

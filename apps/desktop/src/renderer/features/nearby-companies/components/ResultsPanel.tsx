@@ -1,26 +1,25 @@
+import type L from 'leaflet';
 import { Building2, List, Map as MapIcon, Search } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { NearbyCompany } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
-import {
-  Button,
-  EmptyState,
-  ErrorBoundary,
-  ErrorState,
-  RowSkeleton,
-  SegmentedControl,
-} from '@ajh/ui';
+import { EmptyState, ErrorState, RowSkeleton, SegmentedControl, Switch } from '@ajh/ui';
 
 import type { SubmittedSearch, ViewMode } from '../constants';
-import { companyKey, isOverpassBusy } from '../lib/helpers';
-import { CompanyRow } from './CompanyRow';
+import { useFitHeight } from '../hooks/useFitHeight';
+import { useSplitWidth } from '../hooks/useMapPrefs';
+import { isOverpassBusy } from '../lib/helpers';
+import { prefersReducedMotion } from '../lib/reduced-motion';
+import { buildCategories } from '../map/categories';
+import type { MapPick } from '../map/useMapLayers';
+import { ResultsList } from './ResultsList';
+import { ResultsMapPane } from './ResultsMapPane';
 import { SearchProgress } from './SearchProgress';
+import { SplitDivider } from './SplitDivider';
 
-const CompaniesMap = lazy(() => import('./CompaniesMap'));
-
-const OSM_COPYRIGHT_URL = 'https://www.openstreetmap.org/copyright';
+const NONE: MapPick = { index: null, from: 'list' };
 
 interface Props {
   search: SubmittedSearch | null;
@@ -34,9 +33,11 @@ interface Props {
   onViewChange: (view: ViewMode) => void;
   onOpenExternal: (url: string) => void;
   onSearchJobs: (name: string) => void;
+  /** Re-run the search centred on the map's current centre (same radius and category). */
+  onSearchArea: (lat: number, lon: number) => void;
 }
 
-/** Results area of the Search tab: idle / loading / error / empty / list (+ map). */
+/** Results area of the Search tab: idle / loading / error / empty / list or split list + map. */
 export function ResultsPanel({
   search,
   companies,
@@ -48,24 +49,56 @@ export function ResultsPanel({
   onViewChange,
   onOpenExternal,
   onSearchJobs,
+  onSearchArea,
 }: Props) {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<MapPick>(NONE);
+  const [hovered, setHovered] = useState<MapPick>(NONE);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [hiddenKeys, setHiddenKeys] = useState<ReadonlySet<string>>(new Set());
+  const [inViewOnly, setInViewOnly] = useState(false);
+  // Bounds live in state only while "only in view" is on, so panning does not re-render the list.
+  const [bounds, setBounds] = useState<L.LatLngBounds | null>(null);
+  const latestBounds = useRef<L.LatLngBounds | null>(null);
+  const splitBox = useRef<HTMLDivElement>(null);
+  const [splitWidth, setSplitWidth, resetSplitWidth] = useSplitWidth();
+  const categories = useMemo(() => buildCategories(companies ?? []), [companies]);
 
-  // A fresh result set invalidates the previous selection.
-  useEffect(() => setSelected(null), [companies]);
+  // A fresh result set invalidates the previous selection and legend filters.
+  useEffect(() => {
+    setSelected(NONE);
+    setHovered(NONE);
+    setHiddenKeys(new Set());
+  }, [companies]);
 
   const listBox = useRef<HTMLDivElement>(null);
+  const fitHeight = useFitHeight(splitBox, view === 'map', companies);
 
-  // Pin click -> scroll the matching row into view. In map view only the capped
-  // list box scrolls: scrollIntoView would move the whole page off the map.
+  // Pin CLICK -> centre its card in the list scroller. Pin hover never scrolls the list.
+  // Only the list box scrolls (scrollIntoView would move the whole page off the map).
+  const scrollToCard = (index: number | null) => {
+    const box = listBox.current;
+    const row = index === null ? null : document.getElementById(`companies-row-${index}`);
+    if (!box || !row) return;
+    const top0 = Math.max(0, row.offsetTop - (box.clientHeight - row.offsetHeight) / 2);
+    if (box.scrollTo)
+      box.scrollTo({ top: top0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    else box.scrollTop = top0;
+  };
   useEffect(() => {
-    if (selected === null) return;
-    const row = document.getElementById(`companies-row-${selected}`);
-    if (view === 'map' && listBox.current && row) listBox.current.scrollTop = row.offsetTop;
-    else row?.scrollIntoView?.({ block: 'nearest' });
+    if (view === 'map' && selected.from === 'map') scrollToCard(selected.index);
   }, [selected, view]);
+
+  const filtering = view === 'map';
+  const visible = useMemo(() => {
+    const out: number[] = [];
+    (companies ?? []).forEach((c, i) => {
+      if (filtering && hiddenKeys.has(categories.keyOf(c))) return;
+      if (filtering && inViewOnly && bounds && !bounds.contains([c.lat, c.lon])) return;
+      out.push(i);
+    });
+    return out;
+  }, [companies, categories, filtering, hiddenKeys, inViewOnly, bounds]);
 
   if (!search) {
     return (
@@ -132,6 +165,30 @@ export function ResultsPanel({
       if (!next.delete(key)) next.add(key);
       return next;
     });
+  const toggleCategory = (key: string) =>
+    setHiddenKeys((cur) => {
+      const next = new Set(cur);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+
+  const list = (
+    <ResultsList
+      search={search}
+      companies={companies}
+      visible={visible}
+      categories={categories}
+      hovered={hovered}
+      selected={selected}
+      expanded={expanded}
+      onToggleContacts={toggle}
+      onSelect={(i) => setSelected({ index: i, from: 'list' })}
+      onHover={(i, on) => setHovered(on ? { index: i, from: 'list' } : NONE)}
+      onOpenExternal={onOpenExternal}
+      onSearchJobs={onSearchJobs}
+      compact={view === 'map'}
+    />
+  );
 
   return (
     <div className="space-y-3">
@@ -164,79 +221,72 @@ export function ResultsPanel({
 
       {notice}
 
-      {view === 'map' && (
-        <div className="space-y-1">
-          <ErrorBoundary
-            fallback={() => (
-              <p role="alert" className="text-xs text-foreground/60">
-                {t('companies.map.loadFailed')}
-              </p>
-            )}
-          >
-            <Suspense
-              fallback={
-                <p role="status" className="text-xs text-foreground/60">
-                  {t('companies.map.loading')}
+      {view === 'list' ? (
+        list
+      ) : (
+        <div
+          ref={splitBox}
+          style={
+            {
+              '--cm-list-w': `${splitWidth}px`,
+              '--cm-split-h': fitHeight ? `${fitHeight}px` : '40rem',
+            } as React.CSSProperties
+          }
+          className="flex flex-col gap-3 lg:h-[var(--cm-split-h)] lg:flex-row lg:gap-0"
+        >
+          <div className="flex min-h-0 flex-col gap-2 lg:w-[var(--cm-list-w)] lg:shrink-0">
+            <Switch
+              size="sm"
+              label={t('companies.map.onlyInView')}
+              checked={inViewOnly}
+              onCheckedChange={(on) => {
+                setInViewOnly(on);
+                setBounds(on ? latestBounds.current : null);
+              }}
+            />
+            <div
+              ref={listBox}
+              className="relative max-h-[28rem] min-h-0 flex-1 overflow-y-auto p-1 pb-6 lg:max-h-none"
+            >
+              {visible.length === 0 ? (
+                <p role="status" className="px-2 py-6 text-center text-sm text-foreground/60">
+                  {t('companies.map.noneVisible')}
                 </p>
-              }
-            >
-              <CompaniesMap
-                center={{ lat: search.lat, lon: search.lon }}
-                radiusKm={search.radiusKm}
-                companies={companies}
-                selectedIndex={selected}
-                onSelect={setSelected}
-                ariaLabel={t('companies.map.label')}
-                centerLabel={t('companies.map.center')}
-                pinLabel={(c, i) =>
-                  t('companies.map.pinLabel', {
-                    n: i + 1,
-                    name: c.name,
-                    km: c.distanceKm.toFixed(1),
-                  })
-                }
-                distanceLabel={(c) => t('companies.distanceKm', { km: c.distanceKm.toFixed(1) })}
-              />
-            </Suspense>
-          </ErrorBoundary>
-          <p className="text-[11px] text-foreground/55">
-            <Button
-              variant="unstyled"
-              onClick={() => onOpenExternal(OSM_COPYRIGHT_URL)}
-              className="underline underline-offset-2 hover:text-foreground/80"
-            >
-              © {t('companies.map.attribution')}
-            </Button>
-          </p>
+              ) : (
+                list
+              )}
+            </div>
+          </div>
+          <SplitDivider
+            width={splitWidth}
+            label={t('companies.map.resize')}
+            onChange={setSplitWidth}
+            onReset={resetSplitWidth}
+          />
+          <div className="order-first h-[22rem] lg:order-none lg:h-auto lg:min-w-0 lg:flex-1">
+            <ResultsMapPane
+              search={search}
+              companies={companies}
+              categories={categories}
+              hiddenKeys={hiddenKeys}
+              hovered={hovered}
+              selected={selected}
+              visibleCount={visible.length}
+              inViewOnly={inViewOnly}
+              onSelect={(i, from) => setSelected({ index: i, from })}
+              onHover={(i, from) => setHovered(i === null ? NONE : { index: i, from })}
+              onBounds={(b) => {
+                latestBounds.current = b;
+                if (inViewOnly) setBounds(b);
+              }}
+              onToggleCategory={toggleCategory}
+              onSearchArea={onSearchArea}
+              onOpenExternal={onOpenExternal}
+              onSearchJobs={onSearchJobs}
+            />
+          </div>
         </div>
       )}
-
-      <div
-        ref={listBox}
-        className={view === 'map' ? 'relative max-h-[28rem] overflow-y-auto' : undefined}
-      >
-        <ul data-testid={TEST_IDS.companies.list} className="space-y-2">
-          {companies.map((c, i) => {
-            const key = companyKey(c);
-            return (
-              <CompanyRow
-                key={key}
-                rowId={`companies-row-${i}`}
-                index={i + 1}
-                company={c}
-                requested={search.category}
-                countryCode={search.countryCode}
-                highlighted={selected === i}
-                onSelect={() => setSelected(i)}
-                expanded={expanded.has(key)}
-                onToggleContacts={() => toggle(key)}
-                onOpenExternal={onOpenExternal}
-                onSearchJobs={onSearchJobs}
-              />
-            );
-          })}
-        </ul>
-      </div>
     </div>
   );
 }

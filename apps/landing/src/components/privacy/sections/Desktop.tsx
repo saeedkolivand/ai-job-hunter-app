@@ -153,8 +153,10 @@ export function Desktop() {
         company-logo lookups, and — if you enable email-confirmation watching — a connection to your{' '}
         <b>IMAP</b> provider. The nearby-companies search sends the coordinates you pick to the{' '}
         <b>OpenStreetMap Overpass</b> service, and opening its map view loads <b>OpenStreetMap</b>{' '}
-        tiles from <b>tile.openstreetmap.org</b> for the area shown; a contact lookup fetches one of
-        the <b>company websites</b>
+        tiles from <b>tile.openstreetmap.org</b> for the area shown (<b>OpenStreetMap France</b> or{' '}
+        <b>OpenTopoMap</b> tiles instead, only if you pick the Humanitarian or Terrain map style).
+        Its “my location” button asks your system for your position once and keeps it on screen
+        only. A contact lookup fetches one of the <b>company websites</b>
         you choose, and the optional <b>Hunter.io</b> lookup sends the company's domain to
         Hunter.io. The website text may be sent to your configured AI provider (local Ollama
         preferred) to find people's names. The lookup may also send the company name and postcode to
