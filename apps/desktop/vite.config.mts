@@ -24,8 +24,11 @@ const moveSourcemapsOutOfDist = {
       try {
         execSync(`npx --yes @sentry/cli@2.58.6 sourcemaps inject "${DIST}"`, { stdio: 'inherit' });
       } catch (e) {
-        // Never fail a release over crash-report symbols; the Sentry step flags it.
-        console.warn('[move-sourcemaps] sentry debug-id injection failed:', e);
+        // Never fail a release over crash-report symbols; the Sentry step flags
+        // unstamped JS. The error text embeds the absolute dist path, so log the
+        // exit status only.
+        const status = (e as { status?: number }).status ?? 'unknown';
+        console.warn(`[move-sourcemaps] sentry debug-id injection failed (exit ${status})`);
       }
     }
     fs.rmSync(SOURCEMAPS, { recursive: true, force: true });

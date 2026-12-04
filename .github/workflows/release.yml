@@ -641,13 +641,28 @@ jobs:
           printf 'Uploading debug files:\n'
           printf '  %s\n' "${DIFS[@]}"
           npx --yes @sentry/cli@2.58.6 debug-files upload "${DIFS[@]}"
-          # Renderer sourcemaps — emitted as 'hidden', debug-ID-stamped and moved to
-          # dist-sourcemaps/ by vite.config.mts before Tauri embedded dist/. Paired
-          # with their (already stamped) JS again for the upload.
-          cp -R apps/desktop/dist-sourcemaps/. apps/desktop/dist/
-          npx --yes @sentry/cli@2.58.6 sourcemaps upload --release "${VERSION#v}" \
-            apps/desktop/dist/
+          # Renderer sourcemaps. Tags with vite.config.mts's moveSourcemapsOutOfDist
+          # stamp debug IDs and move the maps to dist-sourcemaps/ before Tauri embeds
+          # dist/; pair them with their JS again. Older tags (re-run via
+          # build-installers) still have the maps in dist/ and were never stamped.
+          D=apps/desktop/dist
+          if [ -d apps/desktop/dist-sourcemaps ]; then
+            cp -R apps/desktop/dist-sourcemaps/. "$D/"
+          elif compgen -G "$D/assets/*.js.map" >/dev/null; then
+            npx --yes @sentry/cli@2.58.6 sourcemaps inject "$D/"
+          else
+            echo "::error::No renderer source maps in dist-sourcemaps/ or dist/assets/"
+            exit 1
+          fi
+          # The embedded JS must carry the debug IDs its maps are matched by; a
+          # failed injection during the vite build only warned, so check here.
+          UNSTAMPED=$(grep -L 'debugId=' "$D"/assets/*.js || true)
+          npx --yes @sentry/cli@2.58.6 sourcemaps upload --release "${VERSION#v}" "$D/"
           npx --yes @sentry/cli@2.58.6 releases finalize "${VERSION#v}"
+          if [ -n "$UNSTAMPED" ]; then
+            echo "::error::Renderer JS without Sentry debug IDs: $(echo $UNSTAMPED)"
+            exit 1
+          fi
           echo "::endgroup::"
 
       # The visibility half of the trade above. `continue-on-error` keeps the
