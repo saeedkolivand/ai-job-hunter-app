@@ -1,6 +1,6 @@
 import type L from 'leaflet';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import type { NearbyCompany } from '@ajh/shared';
 
@@ -10,8 +10,22 @@ import type { MapPick } from '../map/useMapLayers';
 import CompaniesMap from './CompaniesMap';
 
 const companies = [
-  { name: 'Acme', category: 'office=it', lat: 50.94, lon: 6.95, osmUrl: 'x', distanceKm: 0.8 },
-  { name: 'Beta', category: 'office=company', lat: 50.93, lon: 6.98, osmUrl: 'y', distanceKm: 1.5 },
+  {
+    name: 'Acme',
+    category: 'office=it',
+    lat: 50.94,
+    lon: 6.95,
+    osmUrl: 'https://www.openstreetmap.org/node/1',
+    distanceKm: 0.8,
+  },
+  {
+    name: 'Beta',
+    category: 'office=company',
+    lat: 50.93,
+    lon: 6.98,
+    osmUrl: 'https://www.openstreetmap.org/node/2',
+    distanceKm: 1.5,
+  },
 ] as NearbyCompany[];
 const NONE: MapPick = { index: null, from: 'list' };
 const categories = buildCategories(companies);
@@ -45,6 +59,7 @@ const ui = (over: Over = {}) => (
 
 // jsdom has no canvas 2D context, which the real heat layer draws on; keep the layer lifecycle
 // (add/remove on the map) and drop only the drawing.
+const heatCalls = vi.hoisted(() => [] as unknown[][]);
 vi.mock('leaflet.heat', async () => {
   const L = (await import('leaflet')).default;
   class HeatLayer extends L.Layer {
@@ -58,7 +73,8 @@ vi.mock('leaflet.heat', async () => {
       this.el?.remove();
       return this;
     }
-    setLatLngs() {
+    setLatLngs(points: unknown[]) {
+      heatCalls.push(points);
       return this;
     }
   }
@@ -108,6 +124,43 @@ describe('CompaniesMap sync (real Leaflet)', () => {
     fireEvent.click(toggle);
     expect(container.querySelectorAll('.companies-map-pin')).toHaveLength(2);
     expect(container.querySelector('.leaflet-heatmap-layer')).toBeNull();
+  });
+
+  it('keeps hidden categories out of the heat data', () => {
+    heatCalls.length = 0;
+    render(ui({ hiddenKeys: new Set(['office=company']) }));
+    const last = heatCalls.at(-1) as { lat: number }[];
+    expect(last).toHaveLength(1);
+    expect(last[0]?.lat).toBeCloseTo(50.94);
+  });
+
+  it('a list-originated selection opens that pin popup, also while the heatmap is on', () => {
+    const { container, rerender } = render(ui());
+    rerender(ui({ selected: { index: 1, from: 'list' } }));
+    expect(container.querySelector('.leaflet-popup')?.textContent).toContain('2. Beta');
+    // Heat on: the cluster group is off the map, so the map flies instead of zooming a cluster.
+    fireEvent.click(screen.getByRole('button', { pressed: false, name: /heatmap/i }));
+    rerender(ui({ selected: { index: 0, from: 'list' } }));
+    expect(screen.getByRole('button', { pressed: true, name: /heatmap/i })).toBeTruthy();
+  });
+
+  it('the popup OSM button hands the sanitized url to onOpenExternal', () => {
+    const onOpenExternal = vi.fn();
+    const { container } = render(ui({ onOpenExternal }));
+    fireEvent.click(pin(container, '1. Acme') as HTMLElement);
+    const osm = [...container.querySelectorAll<HTMLElement>('.cm-popup-btn')].find(
+      (b) => !b.classList.contains('is-primary')
+    );
+    fireEvent.click(osm as HTMLElement);
+    expect(onOpenExternal).toHaveBeenCalledWith('https://www.openstreetmap.org/node/1');
+  });
+
+  it('a non-http osmUrl yields a popup without an OSM button', () => {
+    const odd = [{ ...companies[0], osmUrl: 'javascript:alert(1)' }] as NearbyCompany[];
+    const { container } = render(ui({ companies: odd, categories: buildCategories(odd) }));
+    fireEvent.click(pin(container, '1. Acme') as HTMLElement);
+    expect(container.querySelectorAll('.cm-popup-btn')).toHaveLength(1);
+    expect(container.querySelector('.cm-popup-btn.is-primary')).not.toBeNull();
   });
 
   it('removes every Leaflet node on unmount', () => {

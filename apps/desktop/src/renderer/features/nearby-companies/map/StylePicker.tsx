@@ -77,6 +77,7 @@ export function StylePicker({ handle, style, onChange, center }: Props) {
                 onClick={() => {
                   onChange(s.id);
                   setOpen(false);
+                  trigger.current?.focus();
                 }}
                 className={cn('cm-style-opt', s.id === style.id && 'is-on')}
               >

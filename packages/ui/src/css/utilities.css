@@ -613,10 +613,6 @@
   width: 6px;
   height: 6px;
 }
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 999px;
-}
 .scrollbar-thin:hover::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.14);
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TEST_IDS } from '@ajh/test-ids';
@@ -75,10 +75,24 @@ describe('CompaniesPage split view', () => {
     await user.click(must(first));
     expect(first).toHaveAttribute('aria-current', 'true');
     expect(screen.getByTestId('map-selected')).toHaveTextContent('0');
-    must(second).focus();
+    // Selection is a real, named button inside the card (keyboard: Tab to it, Enter/Space).
+    const nameButton = within(must(second)).getByRole('button', { name: /^Alpha GmbH$/ });
+    nameButton.focus();
     await user.keyboard('{Enter}');
     expect(second).toHaveAttribute('aria-current', 'true');
     expect(first).not.toHaveAttribute('aria-current');
+  });
+
+  it('keeps the map highlight while the card is focused, even after the pointer leaves', async () => {
+    renderPage({ 'nearbyCompanies.search': search });
+    const [first] = await rows();
+    const button = within(must(first)).getByRole('button', { name: /^Zeta Systems$/ });
+    fireEvent.mouseEnter(must(first));
+    button.focus();
+    fireEvent.mouseLeave(must(first));
+    expect(screen.getByTestId('map-hovered')).toHaveTextContent('0');
+    fireEvent.blur(button);
+    expect(screen.getByTestId('map-hovered')).toHaveTextContent('null');
   });
 
   it('does not select when a button inside the card is clicked', async () => {

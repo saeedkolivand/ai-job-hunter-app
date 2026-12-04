@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { HeatLayer } from 'leaflet.heat';
 import { MarkerClusterGroup } from 'leaflet.markercluster';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useState } from 'react';
 
 import type { NearbyCompany } from '@ajh/shared';
 
@@ -34,6 +34,8 @@ export interface MapCallbacks {
   pinLabel: (c: NearbyCompany, index: number) => string;
   popup: (c: NearbyCompany, index: number) => PopupData;
   onBounds: (bounds: L.LatLngBounds) => void;
+  /** Translated accessible name of a cluster bubble holding `count` pins. */
+  clusterLabel: (count: number) => string;
   /** Re-applies hover/selection classes to a marker that was (re-)added to the map. */
   paint: (marker: L.Marker, index: number) => void;
 }
@@ -59,8 +61,6 @@ export function useMapInstance({
   centerLabel,
 }: Args): MapHandle | null {
   const [handle, setHandle] = useState<MapHandle | null>(null);
-  const slotRef = useRef(slotOf);
-  slotRef.current = slotOf;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -93,7 +93,8 @@ export function useMapInstance({
     map.on('movestart zoomstart', onStart);
     let baseZoom = map.getZoom();
     const fit = () => {
-      if (reduce) map.fitBounds(searchArea, { animate: false });
+      // Read live: the preference may have changed since the map mounted.
+      if (prefersReducedMotion()) map.fitBounds(searchArea, { animate: false });
       else map.flyToBounds(searchArea, { duration: 0.8 });
     };
 
@@ -110,6 +111,7 @@ export function useMapInstance({
       maxClusterRadius: 40,
       spiderfyOnMaxZoom: true,
       animate: !reduce,
+      clusterLabel: (cluster) => callbacks.current.clusterLabel(cluster.getChildCount()),
       iconCreateFunction: (cluster) => clusterIcon(cluster.getChildCount()),
     });
     // Handlers resolve through the callbacks ref at click time, never a stale closure.
@@ -126,7 +128,7 @@ export function useMapInstance({
       const label = cb.pinLabel(c, i);
       const marker = L.marker([c.lat, c.lon], {
         title: label,
-        icon: pinIcon(i + 1, slotRef.current(c)),
+        icon: pinIcon(i + 1, slotOf(c)),
         riseOnHover: true,
       })
         .bindPopup(popupContent(popupData(c, i)), { offset: [0, -8], autoPanPadding: [60, 60] })
@@ -182,7 +184,7 @@ export function useMapInstance({
       map.remove();
       setHandle(null);
     };
-  }, [containerRef, callbacks, center.lat, center.lon, radiusKm, companies, centerLabel]);
+  }, [containerRef, callbacks, center.lat, center.lon, radiusKm, companies, centerLabel, slotOf]);
 
   return handle;
 }

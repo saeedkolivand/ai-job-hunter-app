@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import type { NearbyCompany } from '@ajh/shared';
 
@@ -69,12 +69,12 @@ export function useMapSync(handle: MapHandle | null, hovered: MapPick, selected:
   const cluster = useRef<HTMLElement | null>(null);
   const zoomed = useRef<MapPick | null>(null);
   const hoveredRef = useRef(hovered);
-  hoveredRef.current = hovered;
 
   // The cluster bubble holding the hovered pin (list hover only). markercluster rebuilds cluster
   // icons on zoom/animation, which drops the class, so it is re-applied from state on those events.
   const highlightCluster = useRef(() => {});
-  highlightCluster.current = () => {
+  // Refreshed in a layout effect below: ref writes must not happen during render.
+  const compute = () => {
     cluster.current?.classList.remove('hl');
     cluster.current = null;
     const { index, from } = hoveredRef.current;
@@ -86,6 +86,11 @@ export function useMapSync(handle: MapHandle | null, hovered: MapPick, selected:
       cluster.current?.classList.add('hl');
     }
   };
+
+  useLayoutEffect(() => {
+    hoveredRef.current = hovered;
+    highlightCluster.current = compute;
+  });
 
   useEffect(() => {
     if (!handle) return;

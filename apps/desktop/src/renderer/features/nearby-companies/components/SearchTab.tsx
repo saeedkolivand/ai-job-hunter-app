@@ -54,7 +54,7 @@ export function SearchTab({ draft, onDraftChange, submitted, onSubmitted }: Prop
       radiusKm: submitted.radiusKm,
       category: submitted.category,
       label: t('companies.map.areaLabel'),
-      countryCode: submitted.countryCode,
+      // The old centre's country does not apply to the new one; omitted until it is known.
     });
   };
 

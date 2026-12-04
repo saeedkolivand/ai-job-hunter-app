@@ -1,5 +1,5 @@
 import { Check, Copy, ExternalLink, Globe, Mail, MapPin, Phone, Search, Users } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { NearbyCompany, NearbyCompanyCategory } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
@@ -65,6 +65,9 @@ export function CompanyRow({
   const notify = useNotification();
   const save = useSaveCompanyContact();
   const [copied, setCopied] = useState(false);
+  // Pointer and keyboard focus are tracked apart: the highlight clears only when both are gone.
+  const pointer = useRef(false);
+  const focused = useRef(false);
 
   const copyEmail = async () => {
     try {
@@ -105,22 +108,27 @@ export function CompanyRow({
       id={rowId}
       data-testid={TEST_IDS.companies.row}
       aria-current={selected ? 'true' : undefined}
-      role="group"
-      aria-label={company.name}
-      tabIndex={0}
-      onMouseEnter={() => onHover(true)}
-      onMouseLeave={() => onHover(false)}
-      onFocusCapture={() => onHover(true)}
-      onBlurCapture={() => onHover(false)}
+      onMouseEnter={() => {
+        pointer.current = true;
+        onHover(true);
+      }}
+      onMouseLeave={() => {
+        pointer.current = false;
+        onHover(focused.current);
+      }}
+      onFocusCapture={() => {
+        focused.current = true;
+        onHover(true);
+      }}
+      onBlurCapture={(e) => {
+        // Focus moving between controls inside the card is not leaving it.
+        if (e.currentTarget.contains(e.relatedTarget)) return;
+        focused.current = false;
+        onHover(pointer.current);
+      }}
       onClick={(e) => {
         // Buttons and links inside the card keep their own meaning.
         if (!(e.target as HTMLElement).closest('a,button,input')) onSelect();
-      }}
-      onKeyDown={(e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
-          e.preventDefault();
-          onSelect();
-        }
       }}
       className={cn(
         'group surface-card cursor-pointer px-4 py-3 shadow-sm transition-[box-shadow,transform,border-color] duration-200 motion-reduce:transition-none',
@@ -135,7 +143,14 @@ export function CompanyRow({
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="flex items-baseline gap-2 text-body-strong text-foreground/90">
-            <span className="truncate">{company.name}</span>
+            <Button
+              variant="unstyled"
+              onClick={onSelect}
+              className="min-w-0 truncate text-left"
+              title={company.name}
+            >
+              {company.name}
+            </Button>
             <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
               {t('companies.distanceKm', { km: company.distanceKm.toFixed(1) })}
             </span>

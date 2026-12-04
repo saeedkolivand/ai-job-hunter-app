@@ -1,5 +1,5 @@
 import type L from 'leaflet';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { NearbyCompany } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
@@ -74,29 +74,36 @@ export default function CompaniesMap(props: Props) {
   }, [locateMessage]);
 
   const state = useRef({ hovered, selected });
-  state.current = { hovered, selected };
+  useLayoutEffect(() => {
+    state.current = { hovered, selected };
+  });
   const callbacks = useRef<MapCallbacks>(null as unknown as MapCallbacks);
-  callbacks.current = {
-    onSelect: props.onSelect,
-    onHover: (i) => props.onHover(i, 'map'),
-    onBounds: props.onBounds,
-    pinLabel: props.pinLabel,
-    paint: (m, i) => paintMarker(m, i, state.current.hovered, state.current.selected),
-    popup: (c, i) => {
-      const osm = safeHttpUrl(c.osmUrl);
-      return {
-        n: i + 1,
-        name: c.name,
-        distance: props.distanceLabel(c),
-        category: ownCategoryLabel(c.category),
-        address: c.address,
-        openOsmLabel: t('companies.openOsm'),
-        searchJobsLabel: t('companies.searchJobs'),
-        onOpenOsm: osm ? () => props.onOpenExternal(osm) : undefined,
-        onSearchJobs: () => props.onSearchJobs(c.name),
-      };
-    },
-  };
+  // Assigned in a layout effect (not during render) so a discarded render never leaks; it runs
+  // before the passive effects that read it.
+  useLayoutEffect(() => {
+    callbacks.current = {
+      onSelect: props.onSelect,
+      onHover: (i) => props.onHover(i, 'map'),
+      onBounds: props.onBounds,
+      clusterLabel: (count) => t('companies.map.clusterLabel', { count }),
+      pinLabel: props.pinLabel,
+      paint: (m, i) => paintMarker(m, i, state.current.hovered, state.current.selected),
+      popup: (c, i) => {
+        const osm = safeHttpUrl(c.osmUrl);
+        return {
+          n: i + 1,
+          name: c.name,
+          distance: props.distanceLabel(c),
+          category: ownCategoryLabel(c.category),
+          address: c.address,
+          openOsmLabel: t('companies.openOsm'),
+          searchJobsLabel: t('companies.searchJobs'),
+          onOpenOsm: osm ? () => props.onOpenExternal(osm) : undefined,
+          onSearchJobs: () => props.onSearchJobs(c.name),
+        };
+      },
+    };
+  });
 
   const handle = useMapInstance({
     containerRef,

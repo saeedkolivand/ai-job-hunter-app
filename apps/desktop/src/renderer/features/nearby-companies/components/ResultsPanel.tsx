@@ -234,7 +234,7 @@ export function ResultsPanel({
           }
           className="flex flex-col gap-3 lg:h-[var(--cm-split-h)] lg:flex-row lg:gap-0"
         >
-          <div className="flex min-h-0 flex-col gap-2 lg:w-[var(--cm-list-w)] lg:shrink-0">
+          <div className="flex min-h-0 flex-col gap-2 lg:w-[var(--cm-list-w)] lg:min-w-0 lg:max-w-[calc(100%-18rem)] lg:shrink">
             <Switch
               size="sm"
               label={t('companies.map.onlyInView')}
