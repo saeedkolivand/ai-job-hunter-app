@@ -31,6 +31,7 @@ export const TEST_IDS = {
     list: 'companies-list',
     row: 'companies-row',
     searchJobs: 'companies-search-jobs',
+    openCompanyPage: 'companies-company-page',
     findContacts: 'companies-find-contacts',
     contactsPanel: 'companies-contacts-panel',
     contactRow: 'companies-contact-row',

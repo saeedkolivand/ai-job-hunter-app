@@ -120,6 +120,7 @@ export function useMapInstance({
       return {
         ...d,
         onOpenOsm: d.onOpenOsm && (() => callbacks.current.popup(c, i).onOpenOsm?.()),
+        onOpenCompany: d.onOpenCompany && (() => callbacks.current.popup(c, i).onOpenCompany?.()),
         onSearchJobs: () => callbacks.current.popup(c, i).onSearchJobs(),
       };
     };
