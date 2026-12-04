@@ -187,9 +187,17 @@ export interface CompanyResearchContract {
 
   /** The cached research of a saved company, or `null` if it was never run (`company_research_get`). */
   get(companyId: number): Promise<CompanyResearch | null>;
+
+  /**
+   * The cached brief of a saved company translated into `language` (a BCP-47 primary subtag such as
+   * `en`) by the active AI provider (`company_research_translate_brief`). Not stored. Rejects when
+   * there is no cached brief or no usable provider. Hook source links are kept as-is.
+   */
+  translateBrief(companyId: number, language: string): Promise<ResearchBrief>;
 }
 
 export const COMPANY_RESEARCH_CHANNELS = {
   run: 'company_research:run',
   get: 'company_research:get',
+  translateBrief: 'company_research:translate_brief',
 } as const;

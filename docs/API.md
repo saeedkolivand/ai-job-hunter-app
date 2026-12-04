@@ -44,7 +44,7 @@ service hook, query key — see `AGENTS.md` rule 14.
 | [`cliAgents`](#cliagents)             | 3       |                                                                                                                                        |
 | [`companyContacts`](#companycontacts) | 7       | Company-contacts namespace:                                                                                                            |
 | [`companyOverview`](#companyoverview) | 2       | Company-overview namespace:                                                                                                            |
-| [`companyResearch`](#companyresearch) | 2       | Company-research namespace:                                                                                                            |
+| [`companyResearch`](#companyresearch) | 3       | Company-research namespace:                                                                                                            |
 | [`contactProfile`](#contactprofile)   | 3       | The candidate's stored contact fields (name, email, phone, location, LinkedIn, GitHub, website, custom links), localized per language. |
 | [`credentials`](#credentials)         | 1       |                                                                                                                                        |
 | [`data`](#data)                       | 2       | Full app-data backup & restore (all persistent stores).                                                                                |
@@ -2341,6 +2341,7 @@ Contract: `CompanyResearchContract` in `packages/shared/src/ipc/contracts/compan
 
 - [`companyResearch.run`](#companyresearchrun)
 - [`companyResearch.get`](#companyresearchget)
+- [`companyResearch.translateBrief`](#companyresearchtranslatebrief)
 
 #### `companyResearch.run`
 
@@ -2364,14 +2365,25 @@ get(companyId: number): Promise<CompanyResearch | null>;
 
 The cached research of a saved company, or `null` if it was never run (`company_research_get`).
 
+#### `companyResearch.translateBrief`
+
+```ts
+translateBrief(companyId: number, language: string): Promise<ResearchBrief>;
+```
+
+The cached brief of a saved company translated into `language` (a BCP-47 primary subtag such as
+`en`) by the active AI provider (`company_research_translate_brief`). Not stored. Rejects when
+there is no cached brief or no usable provider. Hook source links are kept as-is.
+
 ### Channels — `companyResearch`
 
 `COMPANY_RESEARCH_CHANNELS` in `packages/shared/src/ipc/contracts/companyResearch.ts`:
 
-| Key   | Channel                |
-| ----- | ---------------------- |
-| `run` | `company_research:run` |
-| `get` | `company_research:get` |
+| Key              | Channel                            |
+| ---------------- | ---------------------------------- |
+| `run`            | `company_research:run`             |
+| `get`            | `company_research:get`             |
+| `translateBrief` | `company_research:translate_brief` |
 
 ### Types — `companyResearch`
 

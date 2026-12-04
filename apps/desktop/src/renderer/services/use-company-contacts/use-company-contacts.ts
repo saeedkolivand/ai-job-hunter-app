@@ -52,8 +52,10 @@ export const useSaveCompanyContact = () => {
 /**
  * Create the saved company for a CONFIRMED website (no contact) and resolve to its id; an existing
  * company with the same name or domain is reused. Refreshes the saved list and the overview.
+ * `onResearchError` fires when the research it starts fails, even after the page is left (the
+ * callback is captured here, not tied to a mounted component).
  */
-export const useCreateSavedCompany = () => {
+export const useCreateSavedCompany = (onResearchError?: () => void) => {
   const api = useAppClient();
   const qc = useQueryClient();
   return useMutation({
@@ -65,7 +67,7 @@ export const useCreateSavedCompany = () => {
         .getMutationCache()
         .build(qc, companyResearchRunOptions(api, qc, id))
         .execute(undefined)
-        .catch(() => undefined);
+        .catch(() => onResearchError?.());
       return id;
     },
     onSuccess: () =>

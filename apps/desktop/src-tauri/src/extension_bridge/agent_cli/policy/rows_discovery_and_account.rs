@@ -323,5 +323,12 @@ pub(super) const DISCOVERY_AND_ACCOUNT: &[PolicyEntry] = &[
              user-initiated GUI action, not a scripted agent operation",
         ),
     },
+    PolicyEntry {
+        path: "commands::company_research::company_research_translate_brief",
+        effect: Effect::NotExposed(
+            "sends a cached company brief (third-party site text) to the user's AI provider; an \
+             interactive GUI action on the company page, not a scripted agent operation",
+        ),
+    },
 
 ];

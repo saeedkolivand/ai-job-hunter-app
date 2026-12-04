@@ -72,6 +72,16 @@ describe('CompanyNamePage', () => {
     });
   });
 
+  it('toasts when the research it starts fails to run', async () => {
+    const user = userEvent.setup();
+    setup({ 'companyResearch.run': vi.fn().mockRejectedValue(new Error('boom')) });
+    await user.click(await screen.findByRole('button', { name: 'Suggest a website' }));
+    await user.click(await screen.findByRole('button', { name: /Use this website/ }));
+    expect(
+      await screen.findByText('The company was saved, but its research could not be started.')
+    ).toBeInTheDocument();
+  });
+
   it('rejects a non-http manual website and accepts a valid one', async () => {
     const user = userEvent.setup();
     const o = setup();

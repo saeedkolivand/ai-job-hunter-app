@@ -191,6 +191,8 @@ export const keys = {
     all: ['companyResearch'] as const,
     detail: (companyId: number) => ['companyResearch', 'detail', companyId] as const,
     run: (companyId: number) => ['companyResearch', 'run', companyId] as const,
+    translatedBrief: (companyId: number, aiFetchedAt: number, language: string) =>
+      ['companyResearch', 'translatedBrief', companyId, aiFetchedAt, language] as const,
   },
   // Staged résumé pipeline. `runsForJob` is the per-posting history (≤3, the
   // backend's own retention) and `run` one run's detail — separate keys because

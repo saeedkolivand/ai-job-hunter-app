@@ -160,6 +160,7 @@ pub(crate) fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + S
         commands::company_overview::company_website_suggest,
         commands::company_research::company_research_get,
         commands::company_research::company_research_run,
+        commands::company_research::company_research_translate_brief,
         commands::company_contacts::company_contacts_save,
         commands::company_contacts::company_contacts_create_company,
         commands::company_contacts::company_contacts_list,

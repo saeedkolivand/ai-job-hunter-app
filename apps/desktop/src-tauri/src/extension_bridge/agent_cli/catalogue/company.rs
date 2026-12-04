@@ -82,6 +82,14 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         ],
     },
     CatalogueEntry {
+        command: "company_research_translate_brief",
+        description: "The cached brief of a saved company translated into `language` (a BCP-47 primary subtag such as `en`) by the active AI provider (`company_research_translate_brief`).",
+        args: &[
+            CatalogueArg { name: "companyId", required: true, fields: None },
+            CatalogueArg { name: "language", required: true, fields: None },
+        ],
+    },
+    CatalogueEntry {
         command: "company_website_suggest",
         description: "Candidate websites for `name` (`company_website_suggest`): the registrable domain of its own apply links unless that is a job board, and the official website of the one Wikidata item labelled exactly `name`.",
         args: &[
