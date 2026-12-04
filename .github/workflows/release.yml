@@ -304,6 +304,9 @@ jobs:
           # so release installers report and every other build (local, CI checks,
           # contributor clones) compiles with no DSN and cannot transmit at all.
           AJH_SENTRY_DSN: ${{ secrets.AJH_SENTRY_DSN }}
+          # vite.config.mts stamps Sentry debug IDs into the renderer JS + maps
+          # BEFORE Tauri embeds dist/, then moves the maps out of it.
+          AJH_SENTRY_INJECT: '1'
         run: |
           echo "::group::Building Tauri application"
           if [ "${{ runner.os }}" == "macOS" ]; then
@@ -640,12 +643,28 @@ jobs:
           printf 'Uploading debug files:\n'
           printf '  %s\n' "${DIFS[@]}"
           npx --yes @sentry/cli@2.58.6 debug-files upload "${DIFS[@]}"
-          # Renderer sourcemaps — emitted as 'hidden', so they exist on disk here
-          # but were never referenced from the shipped bundle.
-          npx --yes @sentry/cli@2.58.6 sourcemaps inject apps/desktop/dist/
-          npx --yes @sentry/cli@2.58.6 sourcemaps upload --release "${VERSION#v}" \
-            apps/desktop/dist/
+          # Renderer sourcemaps. Tags with vite.config.mts's moveSourcemapsOutOfDist
+          # stamp debug IDs and move the maps to dist-sourcemaps/ before Tauri embeds
+          # dist/; pair them with their JS again. Older tags (re-run via
+          # build-installers) still have the maps in dist/ and were never stamped.
+          D=apps/desktop/dist
+          if [ -d apps/desktop/dist-sourcemaps ]; then
+            cp -R apps/desktop/dist-sourcemaps/. "$D/"
+          elif compgen -G "$D/assets/*.js.map" >/dev/null; then
+            npx --yes @sentry/cli@2.58.6 sourcemaps inject "$D/"
+          else
+            echo "::error::No renderer source maps in dist-sourcemaps/ or dist/assets/"
+            exit 1
+          fi
+          # The embedded JS must carry the debug IDs its maps are matched by; a
+          # failed injection during the vite build only warned, so check here.
+          UNSTAMPED=$(grep -L 'debugId=' "$D"/assets/*.js || true)
+          npx --yes @sentry/cli@2.58.6 sourcemaps upload --release "${VERSION#v}" "$D/"
           npx --yes @sentry/cli@2.58.6 releases finalize "${VERSION#v}"
+          if [ -n "$UNSTAMPED" ]; then
+            echo "::error::Renderer JS without Sentry debug IDs: $(echo $UNSTAMPED)"
+            exit 1
+          fi
           echo "::endgroup::"
 
       # The visibility half of the trade above. `continue-on-error` keeps the
