@@ -638,8 +638,9 @@ jobs:
           printf 'Uploading debug files:\n'
           printf '  %s\n' "${DIFS[@]}"
           npx --yes @sentry/cli@2.58.6 debug-files upload "${DIFS[@]}"
-          # Renderer sourcemaps — emitted as 'hidden', so they exist on disk here
-          # but were never referenced from the shipped bundle.
+          # Renderer sourcemaps — emitted as 'hidden' and moved to dist-sourcemaps/ by
+          # vite.config.mts so the binary doesn't embed them; pair them with their JS again.
+          cp -R apps/desktop/dist-sourcemaps/. apps/desktop/dist/
           npx --yes @sentry/cli@2.58.6 sourcemaps inject apps/desktop/dist/
           npx --yes @sentry/cli@2.58.6 sourcemaps upload --release "${VERSION#v}" \
             apps/desktop/dist/

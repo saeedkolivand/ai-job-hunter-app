@@ -2,10 +2,31 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { TanStackRouterVite } from '@tanstack/router-vite-plugin';
+import fs from 'node:fs';
 import path from 'node:path';
 
 // Tauri expects a fixed port in dev mode.
 const TAURI_DEV_PORT = 5174;
+
+const DIST = path.resolve(import.meta.dirname, 'dist');
+const SOURCEMAPS = path.resolve(import.meta.dirname, 'dist-sourcemaps');
+
+// Tauri embeds every file in `dist` (its frontendDist) into the executable, so the
+// hidden maps would ship as dead weight. Move them aside after the build; the release's
+// Sentry step copies them back before uploading.
+const moveSourcemapsOutOfDist = {
+  name: 'move-sourcemaps-out-of-dist',
+  apply: 'build' as const,
+  closeBundle() {
+    fs.rmSync(SOURCEMAPS, { recursive: true, force: true });
+    for (const rel of fs.readdirSync(DIST, { recursive: true, encoding: 'utf8' })) {
+      if (!rel.endsWith('.map')) continue;
+      const to = path.join(SOURCEMAPS, rel);
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      fs.renameSync(path.join(DIST, rel), to);
+    }
+  },
+};
 
 export default defineConfig({
   resolve: {
@@ -47,6 +68,7 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
+    moveSourcemapsOutOfDist,
   ],
   // Prevent Vite from obscuring Rust errors in the terminal.
   clearScreen: false,
@@ -70,8 +92,8 @@ export default defineConfig({
     minify: false,
     outDir: 'dist',
     // 'hidden' emits the maps but omits the `//# sourceMappingURL` comment, so
-    // they are uploaded to Sentry from CI and never shipped to or fetched by the
-    // WebView. Renderer output is unminified already, so this buys original
+    // they are uploaded to Sentry from CI and never fetched by the WebView;
+    // `moveSourcemapsOutOfDist` keeps them out of the executable. Renderer output is unminified already, so this buys original
     // file/line boundaries rather than readable identifiers.
     sourcemap: 'hidden',
   },
