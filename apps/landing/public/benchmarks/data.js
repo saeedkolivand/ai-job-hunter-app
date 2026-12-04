@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796382789041,
+  "lastUpdate": 1796417670975,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "saeedkolivand1997@gmail.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "saeedkolivand1997@gmail.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "distinct": true,
-          "id": "89d84df1ca998a1a69f6136df0b706f2f78f2cf3",
-          "message": "fix(desktop): pin autostart app_name to kebab-case slug\n\nThe Snap Store's manifest schema rejects a .desktop filename containing\na space, but tauri_plugin_autostart defaulted to productName verbatim\n(\"AI Job Hunter\"), which the Linux autostart XDG file is named after.\nPin app_name to \"ai-job-hunter\" via the plugin's Builder and update the\nsnap manifest's autostart key to match.\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01QGpSqLip51VERGwR6LLqus",
-          "timestamp": "2026-09-10T13:50:42+02:00",
-          "tree_id": "72f203e039d694543854bc18f3fdbcc4f9fe7991",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/89d84df1ca998a1a69f6136df0b706f2f78f2cf3"
-        },
-        "date": 1789042498263,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2187879,
-            "range": "± 8941",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2570493,
-            "range": "± 11042",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 303116,
-            "range": "± 9804",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 555246,
             "range": "± 22736",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0ed6256b323d1e10aca04bf2b6f0a2f2d04338ce",
+          "message": "feat: redesign the companies map with a split view, synced list and modern controls (#1643)\n\n* feat: redesign the companies map with a split view, synced list and modern controls\n\n- map mode becomes a resizable list | map split view; list cards are solid\n  cards, compact in split view, coloured by OSM category\n- two-way list/map sync: hover highlights, card click flies to the pin,\n  pin click scrolls the list to the card\n- radius spotlight, category legend filter, pin clustering\n  (leaflet.markercluster 2.0.0), heatmap toggle (leaflet.heat 1.0.1)\n- map style picker (muted, dark, standard, humanitarian, terrain) with\n  thumbnails; styles follow the app theme until the user picks one\n- glass controls: zoom, fit area, my location, fullscreen, scale,\n  count chip, \"search this area\", \"only show what's on the map\"\n- csp, egress inventory and privacy copy list the two optional tile hosts\n- app-wide thin scrollbar that appears on hover, with touch and\n  keyboard fallbacks\n\nCloses #1641\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix: address review findings on the companies map\n\n- company name is a real button that selects the card; focus keeps the\n  map highlight when the pointer leaves\n- style picker returns focus to its trigger after a pick; translated\n  cluster labels; singular count chips\n- map keeps a minimum width beside a wide list; map-area searches no\n  longer reuse the previous country code; fit honours reduced motion\n- no ref writes during render\n- thin scrollbars keep the keyboard and no-hover fallbacks\n- privacy copy explains that \"my location\" moves the map and loads\n  tiles for that area, and points to the style source\n- tests cover the OSM popup button, heat data filtering, list-origin\n  selection, and exact tile host checks\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-04T21:30:09+01:00",
+          "tree_id": "8a8c5adcecbd7a20e958c58e58df231505a28145",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/0ed6256b323d1e10aca04bf2b6f0a2f2d04338ce"
+        },
+        "date": 1796417669722,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1739701,
+            "range": "± 39839",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2208982,
+            "range": "± 124554",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 408665,
+            "range": "± 14579",
             "unit": "ns/iter"
           }
         ]
