@@ -138,7 +138,7 @@ export default {
       '@semantic-release/github',
       {
         successComment: '🎉 This is included in version ${nextRelease.version}.',
-        failComment: false,
+        failCommentCondition: false,
         addReleases: 'bottom',
       },
     ],
