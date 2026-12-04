@@ -1,0 +1,51 @@
+{
+  "head": {
+    "vars": ["item", "site", "types"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q689141"
+        },
+        "site": {
+          "type": "uri",
+          "value": "https://open.spotify.com/"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q40056 Q431289 Q620615 Q6576792 Q15590336 Q24579448"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q689141"
+        },
+        "site": {
+          "type": "uri",
+          "value": "https://www.spotify.com"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q40056 Q431289 Q620615 Q6576792 Q15590336 Q24579448"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q87067874"
+        },
+        "site": {
+          "type": "uri",
+          "value": "https://www.spotify.com"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q4830453"
+        }
+      }
+    ]
+  }
+}

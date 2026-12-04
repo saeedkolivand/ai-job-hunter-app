@@ -41,7 +41,12 @@ export const useUpsertReferral = () => {
     // before it crosses the IPC boundary.
     mutationFn: (req: ReferralUpsertRequest) =>
       api.referrals.upsert(ReferralUpsertSchema.parse(req)),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.referrals.all }),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: keys.referrals.all }),
+        // The company page's Outreach section reads the overview, not the referral lists.
+        qc.invalidateQueries({ queryKey: keys.companyOverview.all }),
+      ]),
   });
 };
 
@@ -66,6 +71,10 @@ export const useRemoveReferral = () => {
     onError: (_err, _id, ctx) => {
       ctx?.previous?.forEach(([key, data]) => qc.setQueryData(key, data));
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: keys.referrals.all }),
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: keys.referrals.all }),
+        qc.invalidateQueries({ queryKey: keys.companyOverview.all }),
+      ]),
   });
 };

@@ -88,8 +88,9 @@ async fn ai_stage(
     };
     let ask = |tokens: u32| {
         completer.clone().map(|c| {
-            move |system: String, user: String| async move {
-                ask_json(&c, system, user, tokens).await
+            move |system: String, user: String| {
+                let c = c.clone();
+                async move { ask_json(&c, system, user, tokens).await }
             }
         })
     };

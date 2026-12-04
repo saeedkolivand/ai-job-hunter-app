@@ -2277,6 +2277,8 @@ export interface OverviewOutreach {
   jobUrl: string;
   /** `referral` | `recruiter` | `hiring_manager` | `follow_up` | `thank_you` | `cold_intro`. */
   purpose: string;
+  /** Cold-intro recipient address; empty when unset (older rows, non-email outreach). */
+  recipientEmail: string;
 }
 
 /** A job board the company is known on; `starred` means Autopilot tracks it. */

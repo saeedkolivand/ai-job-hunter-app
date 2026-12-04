@@ -54,4 +54,30 @@ describe('company overview sections', () => {
       expect(screen.queryByTestId(id)).not.toBeInTheDocument();
     }
   });
+
+  it('labels outreach rows by name, else email, else generic, with a localized status', async () => {
+    const base = {
+      id: '',
+      name: '',
+      recipientEmail: '',
+      role: '',
+      status: '',
+      jobUrl: '',
+      purpose: '',
+    };
+    const outreach = [
+      { ...base, id: 'o1', name: 'Ada', recipientEmail: 'a@z.io', status: 'sent' },
+      { ...base, id: 'o2', recipientEmail: 'hr@z.io', status: 'draft' },
+      { ...base, id: 'o3', recipientEmail: '', status: 'replied' },
+    ];
+    renderCompany({ 'companyOverview.get': vi.fn().mockResolvedValue({ ...OVERVIEW, outreach }) });
+    const section = await screen.findByTestId(TEST_IDS.companies.overviewOutreach);
+    const rows = within(section).getAllByRole('listitem');
+    expect(rows[0]).toHaveTextContent('Ada');
+    expect(rows[1]).toHaveTextContent('hr@z.io');
+    expect(rows[2]).toHaveTextContent('Contact');
+    expect(section).toHaveTextContent('Sent');
+    expect(section).toHaveTextContent('Draft');
+    expect(section).not.toHaveTextContent('replied');
+  });
 });

@@ -26,6 +26,9 @@ use crate::company_contacts::research::{
 const CRAWL_BUDGET: Duration = Duration::from_secs(40);
 /// Every other source.
 const SOURCE_BUDGET: Duration = Duration::from_secs(20);
+/// GDELT is slow ([`gdelt::REQUEST_TIMEOUT`]); it runs beside the crawl, so this adds no wall time.
+const NEWS_BUDGET: Duration = Duration::from_secs(30);
+const _: () = assert!(NEWS_BUDGET.as_secs() > gdelt::REQUEST_TIMEOUT.as_secs());
 
 #[derive(Default)]
 pub(super) struct Gathered {
@@ -43,7 +46,15 @@ pub(super) async fn bounded<T: Default>(
     label: &str,
     f: impl Future<Output = (T, Vec<Warning>)>,
 ) -> (T, Vec<Warning>) {
-    timeout(SOURCE_BUDGET, f).await.unwrap_or_else(|_| {
+    bounded_for(SOURCE_BUDGET, label, f).await
+}
+
+async fn bounded_for<T: Default>(
+    budget: Duration,
+    label: &str,
+    f: impl Future<Output = (T, Vec<Warning>)>,
+) -> (T, Vec<Warning>) {
+    timeout(budget, f).await.unwrap_or_else(|_| {
         (
             T::default(),
             vec![Warning::new(W::SourceTimedOut).source(label)],
@@ -132,7 +143,7 @@ pub(super) async fn run(website: &Url, company: &str) -> Gathered {
     let (site, facts, news) = tokio::join!(
         crawl_site(website, crawl_deadline, keep_link),
         bounded("Wikidata", facts_stage(domain)),
-        bounded("GDELT", news_stage(company)),
+        bounded_for(NEWS_BUDGET, "GDELT", news_stage(company)),
     );
     let Site {
         pages,

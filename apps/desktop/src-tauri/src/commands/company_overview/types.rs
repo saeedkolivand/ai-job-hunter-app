@@ -46,6 +46,8 @@ pub struct OverviewOutreach {
     /// Empty for a row without a posting.
     pub job_url: String,
     pub purpose: String,
+    /// Cold-intro recipient address; `''` when unset.
+    pub recipient_email: String,
 }
 
 /// A job board the company is known on (`discovered` store).

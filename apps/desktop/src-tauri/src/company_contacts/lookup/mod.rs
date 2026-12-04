@@ -24,7 +24,8 @@ pub(crate) use merge::merge;
 pub(crate) use site::{crawl_site, Site};
 pub use sources::Place;
 pub(crate) use sources::{
-    fetch_json, get, lookup_facts, lookup_official_sites, normalize_name, FetchError,
+    fetch_json, fetch_json_within, get, lookup_facts, lookup_official_sites, normalize_name,
+    FetchError,
 };
 pub use warning::{LookupWarning, LookupWarningCode};
 

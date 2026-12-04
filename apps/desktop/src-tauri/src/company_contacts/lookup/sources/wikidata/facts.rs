@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 use super::{qid, safe_domain, shared_host, site_values, ENDPOINT};
 use crate::company_contacts::lookup::sources::{
-    ambiguous, clean, failure, fetch_json, get, FetchError,
+    ambiguous, clean, failure, fetch_json_within, get, FetchError, SLOW_REQUEST_TIMEOUT,
 };
 use crate::company_contacts::lookup::{LookupWarning, LookupWarningCode};
 
@@ -130,7 +130,7 @@ pub(crate) async fn lookup(domain: &str) -> (Option<WikidataFacts>, Vec<LookupWa
     let req = get(ENDPOINT)
         .header(reqwest::header::ACCEPT, "application/sparql-results+json")
         .query(&[("format", "json"), ("query", q.as_str())]);
-    match fetch_json::<Response>(req).await {
+    match fetch_json_within::<Response>(req, SLOW_REQUEST_TIMEOUT).await {
         Ok(resp) => map(resp),
         Err(FetchError::Status(403 | 429)) => (
             None,

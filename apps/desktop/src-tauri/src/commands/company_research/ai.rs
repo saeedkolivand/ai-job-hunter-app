@@ -29,7 +29,9 @@ use crate::company_contacts::research::{
 use crate::error::AppResult;
 use crate::observability::sanitize_reason;
 
+mod checks;
 mod prompts;
+use checks::{fit_language_fix, in_company_voice};
 use prompts::{brief_prompt, fit_prompt, BRIEF_SYSTEM, FIT_SYSTEM};
 
 /// Output caps (reasoning tokens count against them, hence the low effort too).
@@ -148,10 +150,12 @@ fn parse_brief(raw: &Value, pages: &[(&str, String)]) -> Option<Brief> {
         .filter_map(|h| {
             let (url, page_text) = pages.get(page_index(h.get("page")?)?)?;
             let text = text(h.get("text"), MAX_TEXT_CHARS);
-            (!text.is_empty() && grounded(&text, page_text)).then(|| Hook {
-                text,
-                source_url: (*url).to_string(),
-            })
+            (!text.is_empty() && !in_company_voice(&text) && grounded(&text, page_text)).then(
+                || Hook {
+                    text,
+                    source_url: (*url).to_string(),
+                },
+            )
         })
         .take(MAX_HOOKS)
         .collect();
@@ -267,29 +271,51 @@ where
     .await
 }
 
-/// The brief and `roles` compared with the résumé. No résumé = no call.
+/// The brief and `roles` compared with the résumé. No résumé = no call. When
+/// the answer is confidently in another language than the résumé, ask once more
+/// with the language named; the retry's result is kept whatever it says.
 pub(super) async fn fit<F, Fut>(
     brief: &Brief,
     roles: &[Role],
     resume: Option<&Resume>,
     deadline: Instant,
-    ask: Option<F>,
+    mut ask: Option<F>,
 ) -> (Option<Fit>, Vec<Warning>)
 where
-    F: FnOnce(String, String) -> Fut,
+    F: FnMut(String, String) -> Fut,
     Fut: Future<Output = AppResult<Value>>,
 {
     let Some(resume) = resume.filter(|r| !r.text.trim().is_empty()) else {
         return (None, vec![Warning::new(W::FitNoResume)]);
     };
-    attempt(
+    let prompt = fit_prompt(brief, roles, &resume.text);
+    let codes = (W::FitNoProvider, W::FitTimedOut, W::FitFailed);
+    let parse = |raw: &Value| parse_fit(raw, resume);
+    let first = attempt(
         deadline,
-        ask,
-        (FIT_SYSTEM, fit_prompt(brief, roles, &resume.text)),
-        (W::FitNoProvider, W::FitTimedOut, W::FitFailed),
-        |raw| parse_fit(raw, resume),
+        ask.as_mut(),
+        (FIT_SYSTEM, prompt.clone()),
+        codes,
+        parse,
     )
-    .await
+    .await;
+    let Some(language) = first
+        .0
+        .as_ref()
+        .and_then(|f| fit_language_fix(&resume.text, f))
+    else {
+        return first;
+    };
+    let system = format!(
+        "{FIT_SYSTEM}
+Write in {language}."
+    );
+    let retry = attempt(deadline, ask.as_mut(), (&system, prompt), codes, parse).await;
+    if retry.0.is_some() {
+        retry
+    } else {
+        first
+    }
 }
 
 #[cfg(test)]

@@ -25,9 +25,12 @@ people, email addresses, phone numbers or home addresses). Write in the language
 {\"summary\":\"what the company does, 2-3 sentences\",\"products\":[],\"customers\":[],\
 \"techStack\":[],\"values\":[],\"locations\":[],\"hooks\":[{\"text\":\"...\",\"page\":0}]}. \
 Each list holds at most 8 short items (under 80 characters), empty when the pages say nothing. \
-hooks: 2 or 3 concrete, specific things a job applicant could mention in the first line of a \
-cold email (a product launch, a project, a stated value, a recent milestone), each at most 200 \
-characters and taken from the page whose number n you give as page.";
+hooks: 2 or 3 short, neutral facts about the company that a job applicant could mention in the \
+first line of a cold email (a product launch, a project, a stated value, a milestone), each at \
+most 200 characters and taken from the page whose number n you give as page. Write each hook in \
+the third person, naming the company or saying \"they\" (for example \"Launched X in 2026\" or \
+\"Runs community workshops\"). Never write it in the company's own voice (no \"we\", \"our\", \
+\"wir\", \"unser\"), never address the reader, and never say \"recently\" unless the page dates it.";
 
 pub(super) const FIT_SYSTEM: &str = "You compare a candidate's resume with a company. The user \
 message holds a <company_research> block (a company brief and its open roles, derived from \

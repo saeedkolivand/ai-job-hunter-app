@@ -1,0 +1,23 @@
+{
+  "head": {
+    "vars": ["item", "site", "types"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q16844915"
+        },
+        "site": {
+          "type": "uri",
+          "value": "http://www.amazon.com/Pilot-HD/dp/B00I3MPDP4"
+        },
+        "types": {
+          "type": "literal",
+          "value": "Q5398426"
+        }
+      }
+    ]
+  }
+}

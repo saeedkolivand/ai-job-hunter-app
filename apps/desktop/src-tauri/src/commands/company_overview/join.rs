@@ -206,6 +206,7 @@ pub(super) fn build(
                 status: r.status.clone(),
                 job_url: r.job_url.clone(),
                 purpose: r.purpose.clone(),
+                recipient_email: r.recipient_email.clone(),
             })
             .collect(),
         watched: watched

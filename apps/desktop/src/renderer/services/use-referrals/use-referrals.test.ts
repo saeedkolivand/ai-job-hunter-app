@@ -149,6 +149,9 @@ describe('useUpsertReferral', () => {
     expect(invalidate).toHaveBeenCalledWith(
       expect.objectContaining({ queryKey: keys.referrals.all })
     );
+    expect(invalidate).toHaveBeenCalledWith(
+      expect.objectContaining({ queryKey: keys.companyOverview.all })
+    );
   });
 });
 
