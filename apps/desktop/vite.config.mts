@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { TanStackRouterVite } from '@tanstack/router-vite-plugin';
+import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -13,11 +14,20 @@ const SOURCEMAPS = path.resolve(import.meta.dirname, 'dist-sourcemaps');
 
 // Tauri embeds every file in `dist` (its frontendDist) into the executable, so the
 // hidden maps would ship as dead weight. Move them aside after the build; the release's
-// Sentry step copies them back before uploading.
+// Sentry step uploads them from there. Release builds (AJH_SENTRY_INJECT=1) first stamp
+// Sentry debug IDs into the JS and maps, so the embedded JS can be matched to its map.
 const moveSourcemapsOutOfDist = {
   name: 'move-sourcemaps-out-of-dist',
   apply: 'build' as const,
   closeBundle() {
+    if (process.env.AJH_SENTRY_INJECT === '1') {
+      try {
+        execSync(`npx --yes @sentry/cli@2.58.6 sourcemaps inject "${DIST}"`, { stdio: 'inherit' });
+      } catch (e) {
+        // Never fail a release over crash-report symbols; the Sentry step flags it.
+        console.warn('[move-sourcemaps] sentry debug-id injection failed:', e);
+      }
+    }
     fs.rmSync(SOURCEMAPS, { recursive: true, force: true });
     for (const rel of fs.readdirSync(DIST, { recursive: true, encoding: 'utf8' })) {
       if (!rel.endsWith('.map')) continue;
