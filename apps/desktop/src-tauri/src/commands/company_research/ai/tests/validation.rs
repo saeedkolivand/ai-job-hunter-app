@@ -131,6 +131,24 @@ fn a_hook_in_the_companys_own_voice_is_recognised() {
 }
 
 #[test]
+fn a_company_voice_pronoun_after_an_intro_phrase_is_recognised() {
+    for own in [
+        "In Berlin, we build rocket engines for satellites.",
+        "In Köln entwickeln wir Raketentriebwerke",
+        "Since 2020 our team has grown",
+    ] {
+        assert!(in_company_voice(own), "{own}");
+    }
+    for neutral in [
+        "Expanding into the US market",
+        "Builds rocket engines in Berlin",
+        "In Berlin entwickelt das Team Triebwerke",
+    ] {
+        assert!(!in_company_voice(neutral), "{neutral}");
+    }
+}
+
+#[test]
 fn a_first_person_hook_is_dropped_from_the_brief() {
     let pages = [(
         "https://acme.example/",
@@ -183,6 +201,17 @@ async fn a_fit_in_another_language_is_retried_once_naming_the_resume_language() 
     assert_eq!(seen.len(), 2);
     assert!(seen[1].ends_with("Write in English."));
     assert_eq!(angle, EN_FIT, "the retry's answer is used");
+}
+
+#[test]
+fn a_german_angle_is_not_masked_by_english_overlaps() {
+    let fit = Fit {
+        angle: DE_FIT.into(),
+        overlaps: vec![EN_FIT.into(), EN_FIT.into()],
+        gaps: vec![EN_FIT.into()],
+        resume_id: String::new(),
+    };
+    assert_eq!(fit_language_fix(EN_RESUME, &fit), Some("English"));
 }
 
 #[tokio::test]

@@ -116,3 +116,15 @@ fn the_query_asks_for_types_in_one_grouped_call() {
     let q = query("Acme");
     assert!(q.contains("wdt:P31") && q.contains("GROUP BY ?item ?site"));
 }
+
+#[test]
+fn a_saturated_response_is_ambiguous_because_another_item_may_be_cut_off() {
+    let rows: Vec<String> = (0..ROW_LIMIT)
+        .map(|i| row(1, &format!("https://site{i}.example/")))
+        .collect();
+    let json = format!(r#"{{"results":{{"bindings":[{}]}}}}"#, rows.join(","));
+    assert_eq!(
+        map(rows_of(&json)),
+        (Vec::new(), vec![ambiguous("Wikidata")])
+    );
+}

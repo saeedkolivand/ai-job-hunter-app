@@ -85,15 +85,18 @@ fn literal(name: &str) -> Option<String> {
     Some(name.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
+/// Row cap of the query; a response this long may have cut off another item.
+const ROW_LIMIT: usize = 50;
+
 /// Flat item/site rows with each item's direct types; `map` filters in Rust.
-// ponytail: a DISTINCT-item subquery timed out on live Wikidata (>60 s); one item with 50+
-// sites could still hide a second, which no real company has.
+// ponytail: a DISTINCT-item subquery timed out on live Wikidata (>60 s); a saturated response is
+// treated as ambiguous in `map`.
 fn query(literal: &str) -> String {
     format!(
         "SELECT ?item ?site (GROUP_CONCAT(DISTINCT STRAFTER(STR(?t), 'entity/'); separator=' ') AS ?types) \
          WHERE {{ VALUES ?label {{ \"{literal}\"@en \"{literal}\"@de }} \
          ?item rdfs:label ?label ; wdt:P856 ?site . OPTIONAL {{ ?item wdt:P31 ?t }} }} \
-         GROUP BY ?item ?site LIMIT 50"
+         GROUP BY ?item ?site LIMIT {ROW_LIMIT}"
     )
 }
 
@@ -112,6 +115,9 @@ fn origin(site: &str) -> Option<(String, String)> {
 /// (also when one has no usable http, non-social site) unless every one of them
 /// points at the same registrable domain.
 fn map(resp: Response) -> (Vec<String>, Vec<LookupWarning>) {
+    if resp.results.bindings.len() >= ROW_LIMIT {
+        return (Vec::new(), vec![ambiguous("Wikidata")]);
+    }
     let rows: Vec<&Row> = resp
         .results
         .bindings
