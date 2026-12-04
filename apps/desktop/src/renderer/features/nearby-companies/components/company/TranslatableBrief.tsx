@@ -47,7 +47,12 @@ export function TranslatableBrief({
             size="sm"
             loading={wanted && translated.isFetching}
             disabled={wanted && translated.isFetching}
-            onClick={() => (translated.isError ? void translated.refetch() : setWanted(!wanted))}
+            onClick={() => {
+              if (translated.isError) {
+                setWanted(true);
+                void translated.refetch();
+              } else setWanted(!wanted);
+            }}
             data-testid={TEST_IDS.companies.briefTranslate}
           >
             {translated.isFetching
@@ -62,12 +67,7 @@ export function TranslatableBrief({
               className="text-xs text-red-400"
               data-testid={TEST_IDS.companies.briefTranslateError}
             >
-              {t('companies.company.translateFailed', {
-                reason:
-                  translated.error instanceof Error
-                    ? translated.error.message
-                    : String(translated.error),
-              })}
+              {t('companies.company.translateFailed')}
             </p>
           )}
         </div>

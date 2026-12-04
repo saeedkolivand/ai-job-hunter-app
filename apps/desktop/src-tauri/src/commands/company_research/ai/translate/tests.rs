@@ -84,3 +84,18 @@ async fn the_brief_is_fenced_and_the_language_is_named() {
     assert!(seen.contains("into German"));
     assert!(seen.contains("<company_research>") && !seen.contains("acme.example"));
 }
+
+#[tokio::test]
+async fn an_overlong_summary_is_rejected_not_truncated() {
+    let mut a = good();
+    a["summary"] = json!("a".repeat(MAX_TEXT_CHARS * 2 + 1));
+    assert!(matches!(run("en", a).await, Err(AppError::Validation(_))));
+}
+
+#[tokio::test]
+async fn a_modestly_longer_summary_is_kept_intact() {
+    let long = "a".repeat(MAX_TEXT_CHARS * 13 / 10);
+    let mut a = good();
+    a["summary"] = json!(long);
+    assert_eq!(run("en", a).await.unwrap().summary, long);
+}

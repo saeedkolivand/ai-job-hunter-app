@@ -48,6 +48,20 @@ fn invalid(what: &str) -> AppError {
     AppError::Validation(what.into())
 }
 
+/// A translation may run longer than the source, so each field gets this multiple of its
+/// generation cap; past it the whole translation is rejected, never truncated.
+const TRANSLATION_SLACK: usize = 2;
+
+/// Scrubbed, normalised text of at most `cap * TRANSLATION_SLACK` chars, else `Validation`.
+fn fitted(v: Option<&Value>, cap: usize) -> AppResult<String> {
+    let max = cap * TRANSLATION_SLACK;
+    let s = text(v, max + 1);
+    if s.chars().count() > max {
+        return Err(invalid("The translation is too long"));
+    }
+    Ok(s)
+}
+
 /// `item` slots of `raw[key]`: exactly `n` non-blank strings.
 fn slots(raw: &Value, key: &str, n: usize, max: usize) -> AppResult<Vec<String>> {
     let a = raw
@@ -55,7 +69,10 @@ fn slots(raw: &Value, key: &str, n: usize, max: usize) -> AppResult<Vec<String>>
         .and_then(Value::as_array)
         .filter(|a| a.len() == n)
         .ok_or_else(|| invalid("The translation does not match the brief"))?;
-    let out: Vec<String> = a.iter().map(|v| text(Some(v), max)).collect();
+    let out = a
+        .iter()
+        .map(|v| fitted(Some(v), max))
+        .collect::<AppResult<Vec<_>>>()?;
     if out.iter().any(String::is_empty) {
         return Err(invalid("The translation does not match the brief"));
     }
@@ -63,7 +80,7 @@ fn slots(raw: &Value, key: &str, n: usize, max: usize) -> AppResult<Vec<String>>
 }
 
 fn check(raw: &Value, src: &Brief) -> AppResult<Brief> {
-    let summary = text(raw.get("summary"), MAX_TEXT_CHARS);
+    let summary = fitted(raw.get("summary"), MAX_TEXT_CHARS)?;
     if summary.is_empty() {
         return Err(invalid("The translation has no summary"));
     }

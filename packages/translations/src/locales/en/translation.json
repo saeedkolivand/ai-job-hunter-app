@@ -207,7 +207,7 @@
       "translateBrief": "Translate to {{language}}",
       "translatingBrief": "Translating…",
       "showOriginalBrief": "Show original",
-      "translateFailed": "The brief could not be translated: {{reason}}",
+      "translateFailed": "The brief could not be translated.",
       "fit": "Why you fit",
       "overlaps": "Where you match",
       "gaps": "What your résumé does not show yet",

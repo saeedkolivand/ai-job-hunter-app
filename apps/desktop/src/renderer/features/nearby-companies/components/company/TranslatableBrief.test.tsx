@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TEST_IDS } from '@ajh/test-ids';
@@ -42,18 +42,35 @@ describe('TranslatableBrief', () => {
     expect(translateBrief).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the original and shows the reason when translating fails', async () => {
+  it('keeps the original and shows only the localized message when translating fails', async () => {
     const user = userEvent.setup();
     renderCompany({
       'companyResearch.get': vi.fn().mockResolvedValue(DE),
       'companyResearch.translateBrief': vi.fn().mockRejectedValue(new Error('no provider')),
     });
     await user.click(await screen.findByTestId(TEST_IDS.companies.briefTranslate));
-    await waitFor(() =>
-      expect(screen.getByTestId(TEST_IDS.companies.briefTranslateError)).toHaveTextContent(
-        'no provider'
-      )
-    );
+    const error = await screen.findByTestId(TEST_IDS.companies.briefTranslateError);
+    expect(error).toHaveTextContent('The brief could not be translated.');
+    expect(error).not.toHaveTextContent('no provider');
     expect(screen.getByText(BRIEF.summary)).toBeInTheDocument();
+  });
+
+  it('shows the translation after a retry on a remounted page with a cached failure', async () => {
+    const user = userEvent.setup();
+    const translateBrief = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('no provider'))
+      .mockResolvedValue(TRANSLATED);
+    const first = renderCompany({
+      'companyResearch.get': vi.fn().mockResolvedValue(DE),
+      'companyResearch.translateBrief': translateBrief,
+    });
+    await user.click(await screen.findByTestId(TEST_IDS.companies.briefTranslate));
+    await screen.findByTestId(TEST_IDS.companies.briefTranslateError);
+    first.unmount();
+    renderCompany({}, undefined, 7, first);
+    await user.click(await screen.findByTestId(TEST_IDS.companies.briefTranslate));
+    expect(await screen.findByText(TRANSLATED.summary)).toBeInTheDocument();
+    expect(translateBrief).toHaveBeenCalledTimes(2);
   });
 });
