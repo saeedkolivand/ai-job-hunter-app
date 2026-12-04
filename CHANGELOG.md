@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.169.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.168.0...v0.169.0) (2026-12-04)
+
+### ✨ Features
+
+* open the company page from nearby-company results and map popups ([#1645](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1645)) ([19f0404](https://github.com/saeedkolivand/ai-job-hunter-app/commit/19f0404c9b933f9d23a186d46a13c63055849aeb)), closes [#1644](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1644)
+
 ## [0.168.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.167.0...v0.168.0) (2026-12-04)
 
 ### ✨ Features
