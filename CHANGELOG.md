@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.167.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.166.2...v0.167.0) (2026-12-04)
+
+### ✨ Features
+
+* company page for every company, with website suggestions ([#1627](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1627)) ([1689b1e](https://github.com/saeedkolivand/ai-job-hunter-app/commit/1689b1e0c9ea0398860923180128d50c5b837026))
+* company page with research for saved companies ([#1626](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1626)) ([1ebb05e](https://github.com/saeedkolivand/ai-job-hunter-app/commit/1ebb05e1bb499cc889664903f6faa74e82086caf)), closes [#1624](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1624)
+* company research backend for saved companies ([#1625](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1625)) ([3dce049](https://github.com/saeedkolivand/ai-job-hunter-app/commit/3dce049f64a3b5e91998d89a21e483b3656ae228)), closes [#1624](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1624)
+* draft cold emails to company contacts ([#1628](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1628)) ([9cd5c00](https://github.com/saeedkolivand/ai-job-hunter-app/commit/9cd5c006fd2e8c43b8a27d3fbbdbf8c992666eca)), closes [#1624](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1624)
+* translate the company brief, toast when research fails to start ([#1632](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1632)) ([a38ca2b](https://github.com/saeedkolivand/ai-job-hunter-app/commit/a38ca2b4de17d3c19eb2f41fcf9c79e62424c09b)), closes [#1631](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1631)
+
+### 🐛 Bug Fixes
+
+* company research and cold-intro findings from the real-app run ([#1630](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1630)) ([9fd0051](https://github.com/saeedkolivand/ai-job-hunter-app/commit/9fd00510802d4f4945a82c7524a2f032e0123cc5)), closes [#1629](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1629)
+* nearby companies e2e findings, add a companies playwright spec ([#1623](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1623)) ([5a545bf](https://github.com/saeedkolivand/ai-job-hunter-app/commit/5a545bfc6eb4b1779ad4d06c793ad5cc998bfbe6)), closes [#1622](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1622)
+* render the nearby-companies map and allow its tiles in the dev csp ([#1621](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1621)) ([278f3dc](https://github.com/saeedkolivand/ai-job-hunter-app/commit/278f3dc2720c14c462dad3f595f74aded741ebce)), closes [#1620](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1620)
+
 ## [0.166.2](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.166.1...v0.166.2) (2026-12-03)
 
 ### 🐛 Bug Fixes
