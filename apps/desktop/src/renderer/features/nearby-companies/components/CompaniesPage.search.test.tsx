@@ -14,40 +14,21 @@ import { BERLIN, COMPANIES, renderPage } from './test-harness';
 const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
 
-// jsdom cannot render tiles: a minimal Leaflet that appends one labelled element per marker.
-vi.mock('leaflet', () => {
-  const layer = (el?: HTMLElement) => {
-    const self: Record<string, unknown> = {
-      addTo: (map: { el: HTMLElement }) => {
-        if (el) map.el.appendChild(el);
-        return self;
-      },
-      bindPopup: () => self,
-      on: (ev: string, fn: () => void) => {
-        if (el && ev === 'click') el.addEventListener('click', fn);
-        return self;
-      },
-      getElement: () => el,
-      getBounds: () => ({}),
-      getLatLng: () => ({}),
-      openPopup: () => self,
-    };
-    return self;
-  };
-  const L = {
-    map: (el: HTMLElement) => ({ el, fitBounds: vi.fn(), panTo: vi.fn(), remove: vi.fn() }),
-    tileLayer: () => layer(),
-    circle: () => layer(),
-    divIcon: () => ({}),
-    latLng: () => ({ toBounds: () => ({}) }),
-    marker: (_ll: unknown, o: { title: string }) => {
-      const el = document.createElement('div');
-      el.dataset.pin = o.title;
-      return layer(el);
-    },
-  };
-  return { default: L, ...L };
-});
+// The real Leaflet map is exercised in CompaniesMap.test.tsx; here a stub renders one labelled
+// pin per company so the page wiring (lazy load, selection, scrolling) is what is under test.
+vi.mock('./CompaniesMap', () => ({
+  default: (p: {
+    companies: { name: string; distanceKm: number }[];
+    pinLabel: (c: unknown, i: number) => string;
+    onSelect: (i: number, from: 'map') => void;
+  }) => (
+    <div data-testid="companies-map">
+      {p.companies.map((c, i) => (
+        <span key={c.name} data-pin={p.pinLabel(c, i)} onClick={() => p.onSelect(i, 'map')} />
+      ))}
+    </div>
+  ),
+}));
 
 const search = vi.fn();
 type User = ReturnType<typeof userEvent.setup>;
@@ -97,9 +78,9 @@ describe('CompaniesPage search tab', () => {
       category: 'software',
     });
     expect(rows.map((r) => within(r).getByRole('heading').textContent)).toEqual([
-      '1.Zeta Systems0.8 km',
-      '2.Alpha GmbH2.4 km',
-      '3.Mid Corp3.1 km',
+      'Zeta Systems0.8 km',
+      'Alpha GmbH2.4 km',
+      'Mid Corp3.1 km',
     ]);
     expect(screen.getByText(/3 companies within 10 km of Berlin, Germany/)).toBeInTheDocument();
   });

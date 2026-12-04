@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { NearbyCompany } from '@ajh/shared';
 import type { TFunction } from '@ajh/translations';
 
-import { categoryLabel, companyKey, isOverpassBusy, safeTel } from './helpers';
+import { categoryLabel, companyKey, isOverpassBusy, ownCategoryLabel, safeTel } from './helpers';
 
 const t = ((key: string) => `T:${key}`) as unknown as TFunction;
 
@@ -34,7 +34,10 @@ describe('categoryLabel', () => {
   });
   it('humanizes the matched tag value for "any"', () => {
     expect(categoryLabel(t, 'any', 'office=estate_agent')).toBe('Estate agent');
-    expect(categoryLabel(t, 'any', 'it')).toBe('It');
+    // Short tag values are acronyms.
+    expect(categoryLabel(t, 'any', 'it')).toBe('IT');
+    expect(ownCategoryLabel('office=it')).toBe('IT');
+    expect(ownCategoryLabel('office=company')).toBe('Company');
     expect(categoryLabel(t, 'any', 'office=')).toBe('');
   });
 });

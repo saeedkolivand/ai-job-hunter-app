@@ -48,3 +48,8 @@ export const INITIAL_DRAFT: SearchDraft = {
 
 /** The backend's message for an overloaded Overpass (`AppError::RateLimited` serialises as a plain string). */
 export const OVERPASS_BUSY_PATTERN = /busy/i;
+
+export const SPLIT_WIDTH_STORAGE_KEY = 'ajh.companies.splitWidth';
+export const SPLIT_MIN_PX = 320;
+export const SPLIT_MAX_PX = 760;
+export const SPLIT_DEFAULT_PX = 440;

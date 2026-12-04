@@ -1,5 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 
+import { useTranslation } from '@ajh/translations';
+
 import { useNearbyCompanies, useOpenExternal } from '@/services';
 
 import type { SearchDraft, SubmittedSearch } from '../constants';
@@ -16,6 +18,7 @@ interface Props {
 
 /** Search tab: form + results. One Overpass query per explicit submit. */
 export function SearchTab({ draft, onDraftChange, submitted, onSubmitted }: Props) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const openExternal = useOpenExternal();
   const [view, setView] = useViewMode();
@@ -42,6 +45,19 @@ export function SearchTab({ draft, onDraftChange, submitted, onSubmitted }: Prop
     onSubmitted(next);
   };
 
+  // "Search this area": same radius and category, centred on where the map is now.
+  const handleSearchArea = (lat: number, lon: number) => {
+    if (!submitted) return;
+    handleSubmit({
+      lat,
+      lon,
+      radiusKm: submitted.radiusKm,
+      category: submitted.category,
+      label: t('companies.map.areaLabel'),
+      // The old centre's country does not apply to the new one; omitted until it is known.
+    });
+  };
+
   return (
     <div className="space-y-6">
       <SearchForm
@@ -60,6 +76,7 @@ export function SearchTab({ draft, onDraftChange, submitted, onSubmitted }: Prop
         view={view}
         onViewChange={setView}
         onOpenExternal={(url) => openExternal.mutate(url)}
+        onSearchArea={handleSearchArea}
         onSearchJobs={(company) => void navigate({ to: '/jobs', search: { company } })}
       />
     </div>

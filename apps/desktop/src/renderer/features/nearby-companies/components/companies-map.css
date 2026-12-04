@@ -1,40 +1,465 @@
 /* Leaflet's default marker images break under bundlers, so pins are CSS divIcons. */
-.companies-map-pin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-brand);
-  border: 2px solid white;
+.cm-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 20rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--border-clear);
+  background: var(--color-card);
+}
+.cm-map {
+  position: absolute;
+  inset: 0;
+  font: inherit;
+}
+.cm-map.leaflet-container {
+  background: var(--color-card);
+  font: inherit;
+}
+
+/* ── tile filters ─────────────────────────────────────────────────────── */
+.cm-tiles-muted {
+  filter: grayscale(1) contrast(0.9) brightness(1.06);
+}
+.cm-tiles-dark {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.55) brightness(0.9) contrast(0.9);
+}
+
+/* ── radius spotlight ─────────────────────────────────────────────────── */
+path.cm-spotlight {
+  fill: #0f1428;
+  fill-opacity: 0.3;
+  fill-rule: evenodd;
+}
+.is-dark-style path.cm-spotlight {
+  fill: #000;
+  fill-opacity: 0.45;
+}
+path.companies-map-radius {
+  stroke: var(--color-brand);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+  fill: none;
+}
+
+/* ── pins ─────────────────────────────────────────────────────────────── */
+/* Pins follow the MAP STYLE: light shades on dark tiles, dark shades on light tiles. */
+.cm-map:not(.is-dark-style) .cm-cat-0 {
+  --cm-c: #6d4aff;
+  --cm-on: #fff;
+}
+.cm-map:not(.is-dark-style) .cm-cat-1 {
+  --cm-c: #0f7f80;
+  --cm-on: #fff;
+}
+.cm-map:not(.is-dark-style) .cm-cat-2 {
+  --cm-c: #ad5a08;
+  --cm-on: #fff;
+}
+.cm-map:not(.is-dark-style) .cm-cat-3 {
+  --cm-c: #d6325a;
+  --cm-on: #fff;
+}
+.cm-map:not(.is-dark-style) .cm-cat-4 {
+  --cm-c: #2f62d0;
+  --cm-on: #fff;
+}
+.cm-map:not(.is-dark-style) .cm-cat-5 {
+  --cm-c: #6b7280;
+  --cm-on: #fff;
+}
+.cm-map.is-dark-style .cm-cat-0 {
+  --cm-c: #9d86ff;
+  --cm-on: #14101f;
+}
+.cm-map.is-dark-style .cm-cat-1 {
+  --cm-c: #3fcfc4;
+  --cm-on: #06201e;
+}
+.cm-map.is-dark-style .cm-cat-2 {
+  --cm-c: #f2a64c;
+  --cm-on: #251603;
+}
+.cm-map.is-dark-style .cm-cat-3 {
+  --cm-c: #ff7a95;
+  --cm-on: #2a0711;
+}
+.cm-map.is-dark-style .cm-cat-4 {
+  --cm-c: #6fa8ff;
+  --cm-on: #07142b;
+}
+.cm-map.is-dark-style .cm-cat-5 {
+  --cm-c: #a3a9b5;
+  --cm-on: #14161a;
+}
+
+/* The marker element is positioned by Leaflet's inline translate3d, so it is never transformed
+   here: the visible face is the inner span, which carries the scale and the transition. */
+.companies-map-pin > span {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background: var(--cm-c);
+  color: var(--cm-on);
+  border: 2px solid #fff;
   border-radius: 9999px;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
-  color: white;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
-
-/* Selection is shape + ring, never colour alone. */
-.companies-map-pin.is-selected {
-  outline: 3px solid var(--color-foreground, black);
-  outline-offset: 2px;
-  z-index: 1000 !important;
+.is-dark-style .companies-map-pin > span {
+  border-color: #0d1414;
 }
-
+.companies-map-pin.hl {
+  z-index: 9999 !important;
+}
+.companies-map-pin.hl > span {
+  transform: scale(1.35);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 7px color-mix(in oklab, var(--color-brand) 45%, transparent),
+    0 4px 10px rgb(0 0 0 / 0.3);
+}
+/* Selection is a solid brand ring, distinct from the hover lift. */
+.companies-map-pin.sel {
+  z-index: 10000 !important;
+}
+.companies-map-pin.sel > span {
+  transform: scale(1.4);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 7px var(--color-brand),
+    0 4px 12px rgb(0 0 0 / 0.35);
+}
 .companies-map-pin:focus-visible,
 .companies-map-center:focus-visible {
   outline: 3px solid var(--color-brand);
   outline-offset: 2px;
 }
-
 .companies-map-center {
-  background: white;
+  background: #fff;
   border: 4px solid var(--color-brand);
   border-radius: 9999px;
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-brand) 22%, transparent);
+}
+.cm-me {
+  background: #3d7be0;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 8px rgb(61 123 224 / 0.25);
 }
 
-path.companies-map-radius {
-  stroke: var(--color-brand);
-  fill: var(--color-brand);
-  fill-opacity: 0.06;
-  stroke-width: 2;
+/* ── clusters ─────────────────────────────────────────────────────────── */
+.leaflet-cluster-anim .leaflet-marker-icon,
+.leaflet-cluster-anim .leaflet-marker-shadow {
+  transition:
+    transform 0.25s ease-out,
+    opacity 0.25s ease-in;
+}
+.cm-cluster > span {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 3px solid var(--color-brand);
+  box-shadow:
+    0 0 0 5px color-mix(in oklab, var(--color-brand) 18%, transparent),
+    0 4px 12px rgb(0 0 0 / 0.2);
+  font-size: 12px;
+  font-weight: 700;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+.cm-cluster.hl > span {
+  transform: scale(1.25);
+  background: var(--color-brand);
+  color: #fff;
+}
+
+.cm-thumb-credit {
+  margin: 8px 0 0;
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+/* ── glass overlay controls ───────────────────────────────────────────── */
+.cm-overlay {
+  position: absolute;
+  z-index: 1000;
+}
+.cm-tl {
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cm-tr {
+  top: 12px;
+  right: 12px;
+}
+.cm-tr-lower {
+  top: 60px;
+  right: 12px;
+}
+.cm-tc {
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cm-bl {
+  bottom: 34px;
+  left: 12px;
+}
+.cm-br {
+  bottom: 6px;
+  right: 8px;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  background: color-mix(in oklab, var(--color-card) 82%, transparent);
+  backdrop-filter: blur(10px);
+  color: color-mix(in oklab, var(--color-foreground) 80%, transparent);
+}
+.cm-glass {
+  background: color-mix(in oklab, var(--color-card) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.5);
+  border: 1px solid var(--border-clear);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  color: var(--color-foreground);
+}
+.cm-stack {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.cm-stack .cm-ib + .cm-ib {
+  border-top: 1px solid var(--border-clear);
+}
+.cm-ib {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  color: inherit;
+  transition: background 0.15s;
+}
+.cm-ib:hover {
+  background: color-mix(in oklab, var(--color-foreground) 8%, transparent);
+}
+.cm-ib.is-on {
+  color: var(--color-brand);
+  background: color-mix(in oklab, var(--color-brand) 14%, transparent);
+}
+.cm-chip {
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cm-locate-msg {
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  font-size: 12.5px;
+  max-width: 80%;
+}
+
+.cm-here-wrap {
+  top: 56px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    transform 0.25s ease;
+}
+.cm-here-wrap.is-shown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.cm-here {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 9999px;
+  background: var(--color-foreground);
+  color: var(--color-background);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+}
+
+.cm-panel {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  width: 300px;
+  padding: 10px;
+}
+.cm-panel h4,
+.cm-legend h4 {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.cm-style-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.cm-style-opt {
+  display: block;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cm-th {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 4px;
+  border-radius: 9px;
+  background-size: cover;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px var(--border-clear);
+}
+.cm-style-opt.is-on {
+  color: var(--color-brand);
+}
+.cm-style-opt.is-on .cm-th {
+  border-color: var(--color-brand);
+}
+
+.cm-legend {
+  padding: 10px 12px;
+  min-width: 170px;
+  /* Never covers the top-left tools on a short map. */
+  max-height: calc(100% - 270px);
+  min-height: 4rem;
+  overflow-y: auto;
+}
+.cm-legend-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+.cm-legend-row:hover {
+  background: color-mix(in oklab, var(--color-foreground) 8%, transparent);
+}
+.cm-legend-count {
+  margin-left: auto;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+.cm-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--cm-c);
+}
+.cm-legend-row.is-off {
+  opacity: 0.45;
+}
+.cm-legend-row.is-off .cm-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--cm-c);
+}
+
+.cm-attr-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.leaflet-control-scale-line {
+  background: color-mix(in oklab, var(--color-card) 82%, transparent);
+  color: var(--color-foreground);
+  border-color: var(--color-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ── popup ────────────────────────────────────────────────────────────── */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-card);
+  color: var(--color-foreground);
+}
+.leaflet-popup-content-wrapper {
+  border: 1px solid var(--border-clear);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
+}
+.leaflet-popup-content {
+  margin: 12px 16px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cm-popup-meta {
+  opacity: 0.65;
+  font-size: 12px;
+}
+.cm-popup-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.cm-popup-btn {
+  border: 1px solid var(--border-clear);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.cm-popup-btn.is-primary {
+  color: var(--color-brand);
+  border-color: color-mix(in oklab, var(--color-brand) 40%, transparent);
+  background: color-mix(in oklab, var(--color-brand) 12%, transparent);
+}
+.cm-popup-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companies-map-pin > span,
+  .cm-cluster > span,
+  .cm-here-wrap,
+  .cm-ib,
+  .cm-legend-row,
+  .cm-popup-btn,
+  .leaflet-cluster-anim .leaflet-marker-icon {
+    transition: none;
+  }
 }

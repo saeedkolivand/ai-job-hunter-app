@@ -1,0 +1,66 @@
+/* Category colour slots (0-4 = most frequent categories, 5 = other). Shared by the numbered
+   badges in the list, the pins and the legend.
+   Badge + legend dot follow the APP scheme (they sit on app surfaces): light shades in the dark
+   app, dark shades in the light app. Pins follow the MAP STYLE instead (see companies-map.css). */
+.cm-cat-0 {
+  --cm-c: #9d86ff;
+  --cm-on: #14101f;
+}
+.cm-cat-1 {
+  --cm-c: #3fcfc4;
+  --cm-on: #06201e;
+}
+.cm-cat-2 {
+  --cm-c: #f2a64c;
+  --cm-on: #251603;
+}
+.cm-cat-3 {
+  --cm-c: #ff7a95;
+  --cm-on: #2a0711;
+}
+.cm-cat-4 {
+  --cm-c: #6fa8ff;
+  --cm-on: #07142b;
+}
+.cm-cat-5 {
+  --cm-c: #a3a9b5;
+  --cm-on: #14161a;
+}
+/* Dark shades: white text is >= 4.5:1 on each. */
+html[data-color-scheme='light'] .cm-cat-0 {
+  --cm-c: #6d4aff;
+  --cm-on: #fff;
+}
+html[data-color-scheme='light'] .cm-cat-1 {
+  --cm-c: #0f7f80;
+  --cm-on: #fff;
+}
+html[data-color-scheme='light'] .cm-cat-2 {
+  --cm-c: #ad5a08;
+  --cm-on: #fff;
+}
+html[data-color-scheme='light'] .cm-cat-3 {
+  --cm-c: #d6325a;
+  --cm-on: #fff;
+}
+html[data-color-scheme='light'] .cm-cat-4 {
+  --cm-c: #2f62d0;
+  --cm-on: #fff;
+}
+html[data-color-scheme='light'] .cm-cat-5 {
+  --cm-c: #6b7280;
+  --cm-on: #fff;
+}
+
+.cm-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--cm-c);
+  color: var(--cm-on);
+  font-size: 12px;
+  font-weight: 700;
+}

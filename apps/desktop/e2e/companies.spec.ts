@@ -181,7 +181,14 @@ test.describe('Nearby companies (mock backend)', () => {
     await expect(page.getByTestId('companies-limited-notice')).toBeVisible();
 
     await page.getByRole('radio', { name: /map/i }).click();
-    await expect(page.locator('.companies-map-pin')).toHaveCount(COMPANIES.length);
+    // The fixture companies sit within ~30 m, so the map clusters them: count pins plus cluster sizes.
+    await expect
+      .poll(async () => {
+        const pins = await page.locator('.companies-map-pin').count();
+        const clusters = await page.locator('.cm-cluster').allTextContents();
+        return pins + clusters.reduce((n, text) => n + Number(text), 0);
+      })
+      .toBe(COMPANIES.length);
     await expect(page.getByText('The map could not be loaded')).toHaveCount(0);
     await page.getByRole('radio', { name: /list/i }).click();
 
