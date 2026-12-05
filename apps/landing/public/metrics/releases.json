@@ -1,36 +1,36 @@
 [
   {
-    "tag_name": "v0.166.2",
-    "name": "v0.166.2",
-    "published_at": "2026-12-03T08:28:20Z",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/tag/v0.166.2",
+    "tag_name": "v0.169.0",
+    "name": "v0.169.0",
+    "published_at": "2026-12-04T21:08:50Z",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/tag/v0.169.0",
     "assets": [
       {
-        "name": "ai-job-hunter-extension-chrome-0.166.2.zip",
+        "name": "ai-job-hunter-extension-chrome-0.169.0.zip",
         "download_count": 1
       },
       {
-        "name": "ai-job-hunter-extension-firefox-0.166.2.zip",
+        "name": "ai-job-hunter-extension-firefox-0.169.0.zip",
         "download_count": 1
       },
       {
         "name": "latest.json",
-        "download_count": 41
+        "download_count": 19
       },
       {
-        "name": "linux-AI-Job-Hunter-0.166.2-1.x86_64.rpm",
+        "name": "linux-AI-Job-Hunter-0.169.0-1.x86_64.rpm",
         "download_count": 1
       },
       {
-        "name": "linux-AI-Job-Hunter_0.166.2_amd64.AppImage",
+        "name": "linux-AI-Job-Hunter_0.169.0_amd64.AppImage",
         "download_count": 2
       },
       {
-        "name": "linux-AI-Job-Hunter_0.166.2_amd64.AppImage.sig",
+        "name": "linux-AI-Job-Hunter_0.169.0_amd64.AppImage.sig",
         "download_count": 1
       },
       {
-        "name": "linux-AI-Job-Hunter_0.166.2_amd64.deb",
+        "name": "linux-AI-Job-Hunter_0.169.0_amd64.deb",
         "download_count": 2
       },
       {
@@ -50,24 +50,184 @@
         "download_count": 1
       },
       {
-        "name": "macos-AI-Job-Hunter_0.166.2_aarch64-apple-silicon.dmg",
+        "name": "macos-AI-Job-Hunter_0.169.0_aarch64-apple-silicon.dmg",
         "download_count": 1
+      },
+      {
+        "name": "macos-AI-Job-Hunter_0.169.0_x64-intel.dmg",
+        "download_count": 1
+      },
+      {
+        "name": "windows-AI-Job-Hunter_0.169.0_x64-setup.exe",
+        "download_count": 2
+      },
+      {
+        "name": "windows-AI-Job-Hunter_0.169.0_x64-setup.exe.sig",
+        "download_count": 1
+      },
+      {
+        "name": "windows-AI-Job-Hunter_0.169.0_x64_en-US.msi",
+        "download_count": 1
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.168.0",
+    "name": "v0.168.0",
+    "published_at": "2026-12-04T20:43:28Z",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/tag/v0.168.0",
+    "assets": [
+      {
+        "name": "ai-job-hunter-extension-chrome-0.168.0.zip",
+        "download_count": 1
+      },
+      {
+        "name": "ai-job-hunter-extension-firefox-0.168.0.zip",
+        "download_count": 1
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.167.0",
+    "name": "v0.167.0",
+    "published_at": "2026-12-04T13:32:13Z",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/tag/v0.167.0",
+    "assets": [
+      {
+        "name": "ai-job-hunter-extension-chrome-0.167.0.zip",
+        "download_count": 4
+      },
+      {
+        "name": "ai-job-hunter-extension-firefox-0.167.0.zip",
+        "download_count": 4
+      },
+      {
+        "name": "latest.json",
+        "download_count": 12
+      },
+      {
+        "name": "linux-AI-Job-Hunter-0.167.0-1.x86_64.rpm",
+        "download_count": 2
+      },
+      {
+        "name": "linux-AI-Job-Hunter_0.167.0_amd64.AppImage",
+        "download_count": 2
+      },
+      {
+        "name": "linux-AI-Job-Hunter_0.167.0_amd64.AppImage.sig",
+        "download_count": 2
+      },
+      {
+        "name": "linux-AI-Job-Hunter_0.167.0_amd64.deb",
+        "download_count": 4
+      },
+      {
+        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
+        "download_count": 2
+      },
+      {
+        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz.sig",
+        "download_count": 2
+      },
+      {
+        "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
+        "download_count": 2
+      },
+      {
+        "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
+        "download_count": 2
+      },
+      {
+        "name": "macos-AI-Job-Hunter_0.167.0_aarch64-apple-silicon.dmg",
+        "download_count": 7
+      },
+      {
+        "name": "macos-AI-Job-Hunter_0.167.0_x64-intel.dmg",
+        "download_count": 2
+      },
+      {
+        "name": "windows-AI-Job-Hunter_0.167.0_x64-setup.exe",
+        "download_count": 3
+      },
+      {
+        "name": "windows-AI-Job-Hunter_0.167.0_x64-setup.exe.sig",
+        "download_count": 2
+      },
+      {
+        "name": "windows-AI-Job-Hunter_0.167.0_x64_en-US.msi",
+        "download_count": 2
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.166.2",
+    "name": "v0.166.2",
+    "published_at": "2026-12-03T08:28:20Z",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/tag/v0.166.2",
+    "assets": [
+      {
+        "name": "ai-job-hunter-extension-chrome-0.166.2.zip",
+        "download_count": 2
+      },
+      {
+        "name": "ai-job-hunter-extension-firefox-0.166.2.zip",
+        "download_count": 2
+      },
+      {
+        "name": "latest.json",
+        "download_count": 58
+      },
+      {
+        "name": "linux-AI-Job-Hunter-0.166.2-1.x86_64.rpm",
+        "download_count": 2
+      },
+      {
+        "name": "linux-AI-Job-Hunter_0.166.2_amd64.AppImage",
+        "download_count": 4
+      },
+      {
+        "name": "linux-AI-Job-Hunter_0.166.2_amd64.AppImage.sig",
+        "download_count": 2
+      },
+      {
+        "name": "linux-AI-Job-Hunter_0.166.2_amd64.deb",
+        "download_count": 3
+      },
+      {
+        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
+        "download_count": 2
+      },
+      {
+        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz.sig",
+        "download_count": 2
+      },
+      {
+        "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
+        "download_count": 2
+      },
+      {
+        "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
+        "download_count": 2
+      },
+      {
+        "name": "macos-AI-Job-Hunter_0.166.2_aarch64-apple-silicon.dmg",
+        "download_count": 2
       },
       {
         "name": "macos-AI-Job-Hunter_0.166.2_x64-intel.dmg",
-        "download_count": 1
+        "download_count": 2
       },
       {
         "name": "windows-AI-Job-Hunter_0.166.2_x64-setup.exe",
-        "download_count": 5
+        "download_count": 7
       },
       {
         "name": "windows-AI-Job-Hunter_0.166.2_x64-setup.exe.sig",
-        "download_count": 1
+        "download_count": 2
       },
       {
         "name": "windows-AI-Job-Hunter_0.166.2_x64_en-US.msi",
-        "download_count": 2
+        "download_count": 3
       }
     ]
   },
@@ -523,7 +683,7 @@
       },
       {
         "name": "linux-AI-Job-Hunter-0.163.0-1.x86_64.rpm",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "linux-AI-Job-Hunter_0.163.0_amd64.AppImage",
@@ -547,7 +707,7 @@
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
@@ -627,7 +787,7 @@
       },
       {
         "name": "macos-AI-Job-Hunter_0.162.0_aarch64-apple-silicon.dmg",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "macos-AI-Job-Hunter_0.162.0_x64-intel.dmg",
@@ -655,7 +815,7 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.161.1.zip",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.161.1.zip",
@@ -731,7 +891,7 @@
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.161.0.zip",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "latest.json",
@@ -779,7 +939,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.161.0_x64-setup.exe",
-        "download_count": 16
+        "download_count": 17
       },
       {
         "name": "windows-AI-Job-Hunter_0.161.0_x64-setup.exe.sig",
@@ -851,7 +1011,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.160.0_x64-setup.exe",
-        "download_count": 11
+        "download_count": 12
       },
       {
         "name": "windows-AI-Job-Hunter_0.160.0_x64-setup.exe.sig",
@@ -1218,7 +1378,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.156.0_x64-setup.exe",
-        "download_count": 13
+        "download_count": 14
       },
       {
         "name": "windows-AI-Job-Hunter_0.156.0_x64-setup.exe.sig",
@@ -1290,7 +1450,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.155.1_x64-setup.exe",
-        "download_count": 8
+        "download_count": 9
       },
       {
         "name": "windows-AI-Job-Hunter_0.155.1_x64-setup.exe.sig",
@@ -1362,7 +1522,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.155.0_x64-setup.exe",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "windows-AI-Job-Hunter_0.155.0_x64-setup.exe.sig",
@@ -1434,7 +1594,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.154.0_x64-setup.exe",
-        "download_count": 12
+        "download_count": 13
       },
       {
         "name": "windows-AI-Job-Hunter_0.154.0_x64-setup.exe.sig",
@@ -1506,7 +1666,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.153.2_x64-setup.exe",
-        "download_count": 7
+        "download_count": 8
       },
       {
         "name": "windows-AI-Job-Hunter_0.153.2_x64-setup.exe.sig",
@@ -1578,7 +1738,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.153.1_x64-setup.exe",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "windows-AI-Job-Hunter_0.153.1_x64-setup.exe.sig",
@@ -1657,7 +1817,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.152.0_x64-setup.exe",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "windows-AI-Job-Hunter_0.152.0_x64-setup.exe.sig",
@@ -1736,7 +1896,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.150.0_x64-setup.exe",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "windows-AI-Job-Hunter_0.150.0_x64-setup.exe.sig",
@@ -1745,222 +1905,6 @@
       {
         "name": "windows-AI-Job-Hunter_0.150.0_x64_en-US.msi",
         "download_count": 2
-      }
-    ]
-  },
-  {
-    "tag_name": "v0.149.0",
-    "name": "v0.149.0",
-    "published_at": "2026-09-07T11:58:15Z",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/tag/v0.149.0",
-    "assets": [
-      {
-        "name": "ai-job-hunter-extension-chrome-0.149.0.zip",
-        "download_count": 1
-      },
-      {
-        "name": "ai-job-hunter-extension-firefox-0.149.0.zip",
-        "download_count": 1
-      },
-      {
-        "name": "latest.json",
-        "download_count": 16
-      },
-      {
-        "name": "linux-AI-Job-Hunter-0.149.0-1.x86_64.rpm",
-        "download_count": 2
-      },
-      {
-        "name": "linux-AI-Job-Hunter_0.149.0_amd64.AppImage",
-        "download_count": 2
-      },
-      {
-        "name": "linux-AI-Job-Hunter_0.149.0_amd64.AppImage.sig",
-        "download_count": 2
-      },
-      {
-        "name": "linux-AI-Job-Hunter_0.149.0_amd64.deb",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz.sig",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter_0.149.0_aarch64-apple-silicon.dmg",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter_0.149.0_x64-intel.dmg",
-        "download_count": 2
-      },
-      {
-        "name": "windows-AI-Job-Hunter_0.149.0_x64-setup.exe",
-        "download_count": 5
-      },
-      {
-        "name": "windows-AI-Job-Hunter_0.149.0_x64-setup.exe.sig",
-        "download_count": 2
-      },
-      {
-        "name": "windows-AI-Job-Hunter_0.149.0_x64_en-US.msi",
-        "download_count": 2
-      }
-    ]
-  },
-  {
-    "tag_name": "v0.148.0",
-    "name": "v0.148.0",
-    "published_at": "2026-09-05T05:55:43Z",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/tag/v0.148.0",
-    "assets": [
-      {
-        "name": "ai-job-hunter-extension-chrome-0.148.0.zip",
-        "download_count": 6
-      },
-      {
-        "name": "ai-job-hunter-extension-firefox-0.148.0.zip",
-        "download_count": 6
-      },
-      {
-        "name": "latest.json",
-        "download_count": 16
-      },
-      {
-        "name": "linux-AI-Job-Hunter-0.148.0-1.x86_64.rpm",
-        "download_count": 4
-      },
-      {
-        "name": "linux-AI-Job-Hunter_0.148.0_amd64.AppImage",
-        "download_count": 4
-      },
-      {
-        "name": "linux-AI-Job-Hunter_0.148.0_amd64.AppImage.sig",
-        "download_count": 2
-      },
-      {
-        "name": "linux-AI-Job-Hunter_0.148.0_amd64.deb",
-        "download_count": 4
-      },
-      {
-        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
-        "download_count": 3
-      },
-      {
-        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz.sig",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
-        "download_count": 4
-      },
-      {
-        "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter_0.148.0_aarch64-apple-silicon.dmg",
-        "download_count": 4
-      },
-      {
-        "name": "macos-AI-Job-Hunter_0.148.0_x64-intel.dmg",
-        "download_count": 4
-      },
-      {
-        "name": "windows-AI-Job-Hunter_0.148.0_x64-setup.exe",
-        "download_count": 10
-      },
-      {
-        "name": "windows-AI-Job-Hunter_0.148.0_x64-setup.exe.sig",
-        "download_count": 2
-      },
-      {
-        "name": "windows-AI-Job-Hunter_0.148.0_x64_en-US.msi",
-        "download_count": 5
-      }
-    ]
-  },
-  {
-    "tag_name": "v0.147.0",
-    "name": "v0.147.0",
-    "published_at": "2026-09-04T23:38:13Z",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/releases/tag/v0.147.0",
-    "assets": [
-      {
-        "name": "ai-job-hunter-extension-chrome-0.147.0.zip",
-        "download_count": 5
-      },
-      {
-        "name": "ai-job-hunter-extension-firefox-0.147.0.zip",
-        "download_count": 5
-      },
-      {
-        "name": "latest.json",
-        "download_count": 4
-      },
-      {
-        "name": "linux-AI-Job-Hunter-0.147.0-1.x86_64.rpm",
-        "download_count": 4
-      },
-      {
-        "name": "linux-AI-Job-Hunter_0.147.0_amd64.AppImage",
-        "download_count": 4
-      },
-      {
-        "name": "linux-AI-Job-Hunter_0.147.0_amd64.AppImage.sig",
-        "download_count": 2
-      },
-      {
-        "name": "linux-AI-Job-Hunter_0.147.0_amd64.deb",
-        "download_count": 4
-      },
-      {
-        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
-        "download_count": 4
-      },
-      {
-        "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz.sig",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
-        "download_count": 4
-      },
-      {
-        "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
-        "download_count": 2
-      },
-      {
-        "name": "macos-AI-Job-Hunter_0.147.0_aarch64-apple-silicon.dmg",
-        "download_count": 4
-      },
-      {
-        "name": "macos-AI-Job-Hunter_0.147.0_x64-intel.dmg",
-        "download_count": 4
-      },
-      {
-        "name": "windows-AI-Job-Hunter_0.147.0_x64-setup.exe",
-        "download_count": 5
-      },
-      {
-        "name": "windows-AI-Job-Hunter_0.147.0_x64-setup.exe.sig",
-        "download_count": 2
-      },
-      {
-        "name": "windows-AI-Job-Hunter_0.147.0_x64_en-US.msi",
-        "download_count": 4
       }
     ]
   }

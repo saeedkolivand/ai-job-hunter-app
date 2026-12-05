@@ -1,5 +1,209 @@
 [
   {
+    "sha": "f48041f119bd3ac2ac8d4cf5839c65e06cfe4935",
+    "commit": {
+      "message": "chore: sync landing download version to v0.169.0",
+      "author": {
+        "date": "2026-12-04T22:39:31Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "35ea41845c5b7ce6a91d34e4ade9f9aca7d0fd5f",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.169.0 [skip ci]",
+      "author": {
+        "date": "2026-12-04T22:39:02Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "0a80813be943b894e23212da3d134ecbd2105f2e",
+    "commit": {
+      "message": "chore(release): 0.169.0 [skip ci]",
+      "author": {
+        "date": "2026-12-04T21:08:46Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "19f0404c9b933f9d23a186d46a13c63055849aeb",
+    "commit": {
+      "message": "feat: open the company page from nearby-company results and map popups (#1645)",
+      "author": {
+        "date": "2026-12-04T21:06:22Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "b4c5055a447a7fdd1238bd06aaa195375f268d1a",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-04T20:54:31Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "51830324b29abd38d47cd6dd4c21806a35ffcba8",
+    "commit": {
+      "message": "chore(release): 0.168.0 [skip ci]",
+      "author": {
+        "date": "2026-12-04T20:43:23Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "0ed6256b323d1e10aca04bf2b6f0a2f2d04338ce",
+    "commit": {
+      "message": "feat: redesign the companies map with a split view, synced list and modern controls (#1643)",
+      "author": {
+        "date": "2026-12-04T20:30:09Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "d6966848ceada05a673fbfe80de961b06555f77a",
+    "commit": {
+      "message": "chore: sync landing download version to v0.167.0",
+      "author": {
+        "date": "2026-12-04T16:32:07Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "4263db581ef352554cd223e2324a6ee771929d68",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.167.0 [skip ci]",
+      "author": {
+        "date": "2026-12-04T16:31:46Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "507f2a9bb7064b7dd99c812bdbe7fff983fdd7fd",
+    "commit": {
+      "message": "build: keep renderer source maps out of the desktop executable (#1638)",
+      "author": {
+        "date": "2026-12-04T16:00:58Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "c4f32a9a4b3d12e91d1ebc9b545bd7a21120fe40",
+    "commit": {
+      "message": "ci: raise the release build job limit to 120 minutes (#1636)",
+      "author": {
+        "date": "2026-12-04T15:51:44Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "3fe6c031645df4068bbacbbf55b9726996bb52a9",
+    "commit": {
+      "message": "ci: replace deprecated failComment false with failCommentCondition (#1634)",
+      "author": {
+        "date": "2026-12-04T13:35:22Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "45dc591e12affb1799a6065170fc8e0e8bbbb2dc",
+    "commit": {
+      "message": "chore(release): 0.167.0 [skip ci]",
+      "author": {
+        "date": "2026-12-04T13:32:07Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "a38ca2b4de17d3c19eb2f41fcf9c79e62424c09b",
+    "commit": {
+      "message": "feat: translate the company brief, toast when research fails to start (#1632)",
+      "author": {
+        "date": "2026-12-04T13:31:03Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "c23565d0c3575e50ab07ee1e504967b43838ea80",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-04T11:13:09Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "9fd00510802d4f4945a82c7524a2f032e0123cc5",
+    "commit": {
+      "message": "fix: company research and cold-intro findings from the real-app run (#1630)",
+      "author": {
+        "date": "2026-12-04T10:45:32Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "a8fa97dbec4212226e226aff59b18f151ead925c",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-04T04:12:50Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "929daa3396cb5c5ab350c9a043d0908f6da477c8",
     "commit": {
       "message": "chore: update export benchmark data [skip ci]",
@@ -989,210 +1193,6 @@
       "message": "feat: review batches, job availability, portable preferences sync and grounded fit notes (#1557)",
       "author": {
         "date": "2026-11-24T13:32:33Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "6d24ea0a8c5fdb44bdb77a42d57d9b4669c7479e",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-24T11:55:48Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "da198059a8b400648e9c50700d606d6cb9f2d9f2",
-    "commit": {
-      "message": "fix: generation grounding (invented skills, cross-role bullets) and mcp export to file (#1556)",
-      "author": {
-        "date": "2026-11-24T11:30:32Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "71efc5c9b1fa5df9f1a1ab9c3eed52bb35879a36",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-24T10:58:59Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "658ee9546b96bc2fa652355ffd882d3476d692c2",
-    "commit": {
-      "message": "fix: open-issue sweep (crash redaction, export locale, benefits, projects, tailor template, status errors) (#1555)",
-      "author": {
-        "date": "2026-11-24T10:39:55Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "24986a5d3940f7ba9c55d87b7691e07c3a502636",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-23T12:31:55Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "a7afda4c722d5c790155bc6d6eff1f4bb8662ae3",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-22T11:18:39Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "eafdfcf254b09a90d625799bbf6325c8a2698520",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-21T10:57:44Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "5cea36a870f2d7e3072e78aa0a75748e0f244406",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-20T11:33:33Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "cfeddd0b827584d4e622978dea99cc85d75055b9",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-19T11:35:17Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "98789c188632503c55126740742c990ea99297b0",
-    "commit": {
-      "message": "chore: bump semantic-release from 25.0.9 to 26.0.1 (#1548)",
-      "author": {
-        "date": "2026-11-19T00:24:50Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "acec9e436e3d25fc2ff4f1e8b534a36eecb0cb64",
-    "commit": {
-      "message": "chore: bump the javascript group with 34 updates (#1547)",
-      "author": {
-        "date": "2026-11-19T00:22:08Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "5d5b388de658b631ffd6ae3bf5a92348c6f3f81a",
-    "commit": {
-      "message": "chore: bump rusqlite from 0.41.1 to 0.43.0 in /apps/desktop/src-tauri (#1546)",
-      "author": {
-        "date": "2026-11-18T16:16:51Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "a7fd399c320d797961b0c5f1ba0478bc6d6f9126",
-    "commit": {
-      "message": "chore: bump the desktop-rust group (#1545)",
-      "author": {
-        "date": "2026-11-18T16:16:31Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "52099983c7e8fddb3e6d84a4db5b37fc064867c0",
-    "commit": {
-      "message": "chore: bump taiki-e/install-action (#1544)",
-      "author": {
-        "date": "2026-11-18T16:16:08Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "72992194725486f7f7af7dfe423a31dff7b37961",
-    "commit": {
-      "message": "chore: sync landing download version to v0.163.0",
-      "author": {
-        "date": "2026-11-18T15:06:02Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "fbd19c1bbde91b7c9a9db839fb167468b07e771d",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.163.0 [skip ci]",
-      "author": {
-        "date": "2026-11-18T15:05:48Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "7ea4ab20b19540e9aca1411fd002ff4c0813672b",
-    "commit": {
-      "message": "ci: give release builds 90 minutes so a cold intel mac build can finish (#1543)",
-      "author": {
-        "date": "2026-11-18T15:04:36Z"
       }
     },
     "author": {
