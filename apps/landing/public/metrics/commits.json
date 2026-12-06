@@ -1,5 +1,17 @@
 [
   {
+    "sha": "67c8b39fb41cb2c0c657c641530b74a52972b0c1",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-05T11:53:17Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "f48041f119bd3ac2ac8d4cf5839c65e06cfe4935",
     "commit": {
       "message": "chore: sync landing download version to v0.169.0",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "4b0672270fc398ebec9b4c01384f2c558df94045",
-    "commit": {
-      "message": "feat: review batches, job availability, portable preferences sync and grounded fit notes (#1557)",
-      "author": {
-        "date": "2026-11-24T13:32:33Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
     }
   }
 ]
