@@ -145,3 +145,7 @@ truthfully advertise that they collapse to a linear single column under ATS mode
 - Shared contract: `packages/shared/src/ipc/contracts/documents.ts` (`TemplateId`, `accent`, `letterLayoutId`).
 - App-UI accent (distinct concept): [ADR 0004](0004-single-source-user-customizable-accent-color.md).
 - Full contract + roster: [`docs/EXPORT_TEMPLATES.md`](../../EXPORT_TEMPLATES.md); glossary: [`docs/CONTEXT.md`](../../CONTEXT.md).
+
+## Addendum (2026-12-08): font family and body size (#1648)
+
+The document font family and body size follow the same rule: request-level overrides on `ExportRequest` (`font_family`, `body_pt`), applied by `Template::with_font_override` / `with_size_override`, not new templates. Unlike the accent, they are remembered in the renderer preferences store and applied by the export and preview request builders (`apps/desktop/src/renderer/lib/generate/export/document-overrides.ts`), because users set them once rather than per document. A template default (no override) leaves output unchanged.

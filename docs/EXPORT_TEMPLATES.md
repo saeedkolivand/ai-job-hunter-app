@@ -495,6 +495,8 @@ representative, not exhaustive. Carlito provides Calibri-metric compatibility so
 exported PDFs measure identically to the DOCX Calibri fallback. Cyrillic coverage
 comes from **Inter** (no Noto face is bundled).
 
+The template mapping is a default: `ExportRequest.font_family` / `body_pt` override it per request (remembered user preference; see the addendum in [ADR 0007](knowledge/decision-records/0007-document-color-is-a-knob-not-a-template.md)).
+
 **CJK (zh/ja/ko) limitation:** the bundled fonts do not include CJK glyphs; see
 [Output languages](#output-languages-11-supported) above.
 
