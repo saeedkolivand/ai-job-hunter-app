@@ -18,6 +18,8 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 
+import { errorClass, errorDetail } from '@/lib/error-class';
+
 type Level = 'info' | 'warn' | 'error';
 
 /** `LogLevel` discriminants from the plugin's Rust `commands::log`. */
@@ -115,13 +117,14 @@ export function logTheme(scheme: string, textScale: string): void {
 /** Forward uncaught errors / rejections to the log file. Never preventDefault and
  *  never console.* — the crash SDK owns those events and must still see them. */
 export function installWindowErrorLogging(): void {
+  // Length-capped message via `errorDetail` (never a raw object dump): the
+  // message is the diagnostic here, but it can embed personal data.
   window.addEventListener('error', (e) => {
-    const err = e.error as unknown;
-    const what = err instanceof Error ? `${err.name}: ${err.message}` : e.message;
-    logError(`[uncaught] ${what} at ${e.filename}:${e.lineno}`);
+    const err = (e.error as unknown) ?? e.message;
+    logError(`[uncaught] ${errorClass(err)}: ${errorDetail(err)} at ${e.filename}:${e.lineno}`);
   });
   window.addEventListener('unhandledrejection', (e) => {
-    logError(`[unhandledrejection] ${stringifyArg(e.reason)}`);
+    logError(`[unhandledrejection] ${errorClass(e.reason)}: ${errorDetail(e.reason)}`);
   });
 }
 

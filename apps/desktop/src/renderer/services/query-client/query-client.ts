@@ -2,6 +2,8 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import type { LookupPlace } from '@ajh/shared';
 
+import { errorClass } from '@/lib/error-class';
+
 /**
  * Named duration constants for React Query staleTime / gcTime / refetchInterval.
  * All values are in milliseconds. Co-locate here so every service hook references
@@ -44,16 +46,18 @@ export const QUERY_TIMES = {
  */
 export const queryClient = new QueryClient({
   // Failed queries/mutations reach the diagnostics log (console.warn is bridged
-  // to the log file by log-bridge.ts). Only the key's namespace is logged: later
-  // key segments can carry user input such as a search query.
+  // to the log file by log-bridge.ts). Only the key's namespace and the error's
+  // CLASS are logged: later key segments can carry user input (a search query),
+  // and messages can embed personal data (see `errorClass`). The Rust side logs
+  // its own half of each failed command.
   queryCache: new QueryCache({
-    onError: (error, query) => console.warn(`[query] ${String(query.queryKey[0])} failed:`, error),
+    onError: (error, query) =>
+      console.warn(`[query] ${String(query.queryKey[0])} failed: ${errorClass(error)}`),
   }),
   mutationCache: new MutationCache({
     onError: (error, _vars, _result, mutation) =>
       console.warn(
-        `[mutation] ${String(mutation.options.mutationKey?.[0] ?? 'unkeyed')} failed:`,
-        error
+        `[mutation] ${String(mutation.options.mutationKey?.[0] ?? 'unkeyed')} failed: ${errorClass(error)}`
       ),
   }),
   defaultOptions: {
