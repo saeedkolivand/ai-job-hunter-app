@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import type { LookupPlace } from '@ajh/shared';
 
@@ -43,6 +43,19 @@ export const QUERY_TIMES = {
  *                                    one retry is sufficient.
  */
 export const queryClient = new QueryClient({
+  // Failed queries/mutations reach the diagnostics log (console.warn is bridged
+  // to the log file by log-bridge.ts). Only the key's namespace is logged: later
+  // key segments can carry user input such as a search query.
+  queryCache: new QueryCache({
+    onError: (error, query) => console.warn(`[query] ${String(query.queryKey[0])} failed:`, error),
+  }),
+  mutationCache: new MutationCache({
+    onError: (error, _vars, _result, mutation) =>
+      console.warn(
+        `[mutation] ${String(mutation.options.mutationKey?.[0] ?? 'unkeyed')} failed:`,
+        error
+      ),
+  }),
   defaultOptions: {
     queries: {
       staleTime: QUERY_TIMES.MEDIUM,
