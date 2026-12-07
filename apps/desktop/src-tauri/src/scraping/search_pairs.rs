@@ -26,19 +26,20 @@ pub struct SearchLocation {
 }
 
 /// The locations a legacy single-`location`/`countryCode` pair stands for: none
-/// when no location was given. A `countryCode` with no location names no place,
-/// so it is dropped here (callers keep it on the template for a location-less pair).
+/// when neither was given. A bare `countryCode` becomes a location-less pair
+/// (empty `location`, country kept), which [`expand`] turns back into
+/// `location: None` + that country, so its market routing and history key are unchanged.
 pub fn legacy_locations(
     location: Option<String>,
     country_code: Option<String>,
 ) -> Vec<SearchLocation> {
-    location
-        .map(|location| SearchLocation {
-            location,
+    match (location, country_code) {
+        (None, None) => Vec::new(),
+        (location, country_code) => vec![SearchLocation {
+            location: location.unwrap_or_default(),
             country_code,
-        })
-        .into_iter()
-        .collect()
+        }],
+    }
 }
 
 /// Number of pairs `queries` x `locations` expands to (no location counts as one).
@@ -100,7 +101,8 @@ pub fn expand(
             let mut input = template.clone();
             input.query = query.clone();
             if let Some(p) = place {
-                input.location = Some(p.location.clone());
+                // An empty location is the bare-country legacy pair: no place text.
+                input.location = Some(p.location.clone()).filter(|l| !l.is_empty());
                 input.country_code = p.country_code.clone();
             }
             if !one_point {

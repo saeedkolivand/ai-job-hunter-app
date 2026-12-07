@@ -16,9 +16,11 @@ use crate::scraping::search_pairs::{legacy_locations, SearchLocation};
 pub(super) struct AutopilotTargetWire {
     #[serde(alias = "board", deserialize_with = "string_or_vec")]
     boards: Vec<String>,
-    /// New shape, or the legacy `query` string (`string_or_vec` takes both).
-    #[serde(default, alias = "query", deserialize_with = "string_or_vec")]
+    #[serde(default)]
     queries: Vec<String>,
+    /// Legacy single `query` (string, or an array). Used only when `queries` is empty.
+    #[serde(default, deserialize_with = "string_or_vec")]
+    query: Vec<String>,
     #[serde(default)]
     locations: Vec<SearchLocation>,
     // Legacy single location. Used only when `locations` is empty.
@@ -44,9 +46,14 @@ impl From<AutopilotTargetWire> for AutopilotTarget {
         } else {
             w.locations
         };
+        let queries = if w.queries.is_empty() {
+            w.query
+        } else {
+            w.queries
+        };
         Self {
             boards: w.boards,
-            queries: w.queries,
+            queries,
             locations,
             work_types: w.work_types,
             pages: w.pages,

@@ -180,6 +180,15 @@ fn autopilot_style_no_spend_target_stays_none_on_every_pair() {
         .all(|p| p.provider_amount.is_none()));
 }
 
+#[test]
+fn a_bare_legacy_country_expands_to_no_location_with_the_country_kept() {
+    // Same input a pre-multi-search `{query, countryCode}` autopilot built.
+    let locations = legacy_locations(None, Some("de".into()));
+    let pairs = expand(&template(), &["rust".into()], &locations).unwrap();
+    assert_eq!(pairs[0].location, None);
+    assert_eq!(pairs[0].country_code.as_deref(), Some("de"));
+}
+
 // ── legacy single fields ─────────────────────────────────────────────────────
 
 #[test]
@@ -192,6 +201,10 @@ fn legacy_location_and_country_become_one_location() {
         legacy_locations(Some("Berlin".into()), None),
         vec![loc("Berlin", None)]
     );
-    assert!(legacy_locations(None, Some("de".into())).is_empty());
+    // A bare country is kept as a location-less pair, not dropped.
+    assert_eq!(
+        legacy_locations(None, Some("de".into())),
+        vec![loc("", Some("de"))]
+    );
     assert!(legacy_locations(None, None).is_empty());
 }

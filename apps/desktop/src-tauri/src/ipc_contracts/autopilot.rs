@@ -34,9 +34,15 @@ pub struct AutopilotCreateRequest {
 #[allow(dead_code)]
 pub struct AutopilotCreateRequestTarget {
     pub boards: Vec<String>,
-    #[serde(default = "default_autopilot_create_request_target_queries")]
+    #[serde(
+        default = "default_autopilot_create_request_target_queries",
+        skip_serializing_if = "Vec::is_empty"
+    )]
     pub queries: Vec<String>,
-    #[serde(default = "default_autopilot_create_request_target_locations")]
+    #[serde(
+        default = "default_autopilot_create_request_target_locations",
+        skip_serializing_if = "Vec::is_empty"
+    )]
     pub locations: Vec<AutopilotCreateRequestTargetLocation>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub query: Option<String>,
@@ -112,9 +118,15 @@ pub struct AutopilotUpdateRequest {
 #[allow(dead_code)]
 pub struct AutopilotUpdateRequestTarget {
     pub boards: Vec<String>,
-    #[serde(default = "default_autopilot_update_request_target_queries")]
+    #[serde(
+        default = "default_autopilot_update_request_target_queries",
+        skip_serializing_if = "Vec::is_empty"
+    )]
     pub queries: Vec<String>,
-    #[serde(default = "default_autopilot_update_request_target_locations")]
+    #[serde(
+        default = "default_autopilot_update_request_target_locations",
+        skip_serializing_if = "Vec::is_empty"
+    )]
     pub locations: Vec<AutopilotUpdateRequestTargetLocation>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub query: Option<String>,

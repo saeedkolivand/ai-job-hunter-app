@@ -8,9 +8,15 @@ use serde::{Deserialize, Serialize};
 #[allow(dead_code)]
 pub struct ScrapeBoardsRequest {
     pub boards: Vec<String>,
-    #[serde(default = "default_scrape_boards_request_queries")]
+    #[serde(
+        default = "default_scrape_boards_request_queries",
+        skip_serializing_if = "Vec::is_empty"
+    )]
     pub queries: Vec<String>,
-    #[serde(default = "default_scrape_boards_request_locations")]
+    #[serde(
+        default = "default_scrape_boards_request_locations",
+        skip_serializing_if = "Vec::is_empty"
+    )]
     pub locations: Vec<ScrapeBoardsRequestLocation>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub query: Option<String>,
