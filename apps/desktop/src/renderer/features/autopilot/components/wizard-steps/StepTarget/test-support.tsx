@@ -1,8 +1,8 @@
 /**
  * Shared mocks + fixtures for the StepTarget suites.
  *
- * Mock strategy: @ajh/ui's LocationInput is replaced with a test double that
- * exposes buttons firing onSelectSuggestion / onChange (the real one uses a
+ * Mock strategy: @ajh/ui's LocationTagInput is replaced with a test double that
+ * exposes buttons firing onChange (the real one uses a
  * portal + async geocoding fetch that is impractical to drive from jsdom); all
  * heavy dependencies (boards catalog, AppClient, provider keys) are stubbed with
  * the lightest possible fakes. This module registers every `vi.mock` (hoisted
@@ -29,17 +29,18 @@ vi.mock('@ajh/translations', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 
-// Replace LocationInput with a test double backed by a vi.fn() so individual
-// tests can override the emitted suggestion via mockImplementation.
-// All other @ajh/ui exports pass through so the component renders normally.
+// Replace LocationTagInput (the geocode-backed multi-place picker) with a test
+// double backed by a vi.fn() so individual tests can override its behaviour via
+// mockImplementation. Its own picker behaviour is covered in packages/ui. All
+// other @ajh/ui exports pass through so the component renders normally.
 export type LocationInputStubProps = {
-  onChange?: (v: string) => void;
-  onSelectSuggestion?: (s: { display: string; countryCode?: string | null }) => void;
+  value: { location: string; countryCode?: string }[];
+  onChange: (v: { location: string; countryCode?: string }[]) => void;
 };
 
-export function defaultLocationInputImpl({ onChange, onSelectSuggestion }: LocationInputStubProps) {
-  const pick = () => onSelectSuggestion?.({ display: 'London, UK', countryCode: 'gb' });
-  const editManually = () => onChange?.('Lon');
+export function defaultLocationInputImpl({ value, onChange }: LocationInputStubProps) {
+  const pick = () => onChange([...value, { location: 'London, UK', countryCode: 'gb' }]);
+  const clear = () => onChange([]);
   return (
     <>
       <div
@@ -56,13 +57,13 @@ export function defaultLocationInputImpl({ onChange, onSelectSuggestion }: Locat
       <div
         role="button"
         tabIndex={0}
-        data-testid="location-input-manual-edit"
-        onClick={editManually}
+        data-testid="location-input-clear"
+        onClick={clear}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') editManually();
+          if (e.key === 'Enter' || e.key === ' ') clear();
         }}
       >
-        edit-location
+        clear-locations
       </div>
     </>
   );
@@ -74,7 +75,7 @@ vi.mock('@ajh/ui', async (importOriginal) => {
   const real = await importOriginal<typeof AjhUi>();
   return {
     ...real,
-    LocationInput: (props: LocationInputStubProps) => locationInputImpl(props),
+    LocationTagInput: (props: LocationInputStubProps) => locationInputImpl(props),
   };
 });
 
@@ -138,8 +139,8 @@ function makeForm(overrides: Partial<WizardState> = {}): WizardState {
   return {
     name: 'Test run',
     boards: ['aggregator'],
-    query: 'react developer',
-    location: '',
+    queries: ['react developer'],
+    locations: [],
     workTypes: [],
     pages: 2,
     dateFilter: '24h',
@@ -157,7 +158,7 @@ function makeForm(overrides: Partial<WizardState> = {}): WizardState {
 }
 
 /**
- * Exposes the live countryCode + pages fields, plus resolver validity, as JSON.
+ * Exposes the live locations + pages fields, plus resolver validity, as JSON.
  *
  * `isValid` is what actually gates the wizard's "Next"/"Create", so it is the only
  * honest way to assert "the user is not blocked". Subscribing to it also makes RHF
@@ -166,11 +167,12 @@ function makeForm(overrides: Partial<WizardState> = {}): WizardState {
  */
 function Probe() {
   const { watch, formState } = useFormContext<WizardState>();
-  const countryCode = watch('countryCode');
+  const locations = watch('locations');
+  const queries = watch('queries');
   const pages = watch('pages');
   return (
     <output data-testid={TEST_IDS.autopilot.probe}>
-      {JSON.stringify({ countryCode, pages, isValid: formState.isValid })}
+      {JSON.stringify({ queries, locations, pages, isValid: formState.isValid })}
     </output>
   );
 }
@@ -196,10 +198,16 @@ export function renderStep(overrides: Partial<WizardState> = {}) {
   return render(<Host />);
 }
 
-export function readProbe(): { countryCode: string | undefined; pages: number; isValid: boolean } {
+export function readProbe(): {
+  queries: string[];
+  locations: { location: string; countryCode?: string }[];
+  pages: number;
+  isValid: boolean;
+} {
   const text = screen.getByTestId(TEST_IDS.autopilot.probe).textContent ?? '{}';
   return JSON.parse(text) as {
-    countryCode: string | undefined;
+    queries: string[];
+    locations: { location: string; countryCode?: string }[];
     pages: number;
     isValid: boolean;
   };

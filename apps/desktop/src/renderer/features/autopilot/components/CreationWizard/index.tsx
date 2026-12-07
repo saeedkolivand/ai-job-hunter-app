@@ -32,7 +32,7 @@ const STEPS = ['Target', 'Filter', 'Action', 'Schedule'] as const;
 // `handleSubmit(onValid)` with no onInvalid branch, where a rejected value would
 // silently do nothing instead of surfacing an error.
 const STEP_FIELDS: Partial<Record<number, (keyof WizardState)[]>> = {
-  0: ['name', 'boards', 'query', 'pages'],
+  0: ['name', 'boards', 'queries', 'locations', 'pages'],
 };
 
 export function CreationWizard({ onDone, onCancel }: CreationWizardProps) {

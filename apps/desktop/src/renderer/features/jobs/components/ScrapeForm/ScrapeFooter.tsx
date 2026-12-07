@@ -1,13 +1,18 @@
 import { Search } from 'lucide-react';
 
+import { MAX_SEARCH_PAIRS, searchPairCount } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
 import { Button, cn } from '@ajh/ui';
 
+import { SearchPairsNote } from '@/components/scrape/SearchPairsNote';
+
 interface ScrapeFooterProps {
   scraping: boolean;
   scrapeOutcome: { ok: boolean; note?: string } | null;
-  queryEmpty: boolean;
+  /** Titles that will be searched (committed chips plus any pending text). */
+  titleCount: number;
+  locationCount: number;
   /** Selected `auth === 'required'` boards that are not connected yet. */
   unconnectedRequired: string[];
   onStart: () => void;
@@ -18,16 +23,21 @@ interface ScrapeFooterProps {
 export function ScrapeFooter({
   scraping,
   scrapeOutcome,
-  queryEmpty,
+  titleCount,
+  locationCount,
   unconnectedRequired,
   onStart,
   onCancel,
 }: ScrapeFooterProps) {
   const { t } = useTranslation();
   const blockedByRequiredLogin = unconnectedRequired.length > 0;
+  const queryEmpty = titleCount === 0;
+  const capExceeded =
+    searchPairCount(Array<null>(titleCount), Array<null>(locationCount)) > MAX_SEARCH_PAIRS;
 
   return (
     <div className="shrink-0 border-t border-[var(--border-clear)] px-5 py-3">
+      <SearchPairsNote id="scrape-pairs-note" titles={titleCount} locations={locationCount} />
       {!scraping && blockedByRequiredLogin && (
         <p
           id="scrape-blocked-hint"
@@ -65,9 +75,15 @@ export function ScrapeFooter({
         <Button
           variant="primary"
           onClick={onStart}
-          disabled={scraping || queryEmpty || blockedByRequiredLogin}
+          disabled={scraping || queryEmpty || capExceeded || blockedByRequiredLogin}
           loading={scraping}
-          aria-describedby={!scraping && blockedByRequiredLogin ? 'scrape-blocked-hint' : undefined}
+          aria-describedby={
+            !scraping && blockedByRequiredLogin
+              ? 'scrape-blocked-hint'
+              : capExceeded
+                ? 'scrape-pairs-note'
+                : undefined
+          }
           data-testid={TEST_IDS.jobs.scrapeStartButton}
           className="shrink-0 transition-all duration-150 ease-out"
         >

@@ -195,7 +195,7 @@ function sentPayload(callIndex: number): Record<string, unknown> {
 
 async function search(query: string) {
   await act(async () => {
-    scrapeForm.onFormChange?.({ query });
+    scrapeForm.onFormChange?.({ queries: [query] });
   });
   await act(async () => {
     scrapeForm.onStart?.();
@@ -277,16 +277,16 @@ describe('JobsPage — "Show more" after a route change (defect 1: data loss)', 
   it('two form changes in one tick both survive (#884 — the store patch re-reads state)', async () => {
     renderPage();
 
-    // A location pick fires onChange then onSelectSuggestion in the SAME tick.
-    // Both must compose; spreading a render-captured form would drop the first.
+    // A location pick fires onChange (the list) then onPick (coordinates) in the
+    // SAME tick. Both must compose; spreading a render-captured form would drop the first.
     await act(async () => {
-      scrapeForm.onFormChange?.({ location: 'Berlin' });
-      scrapeForm.onFormChange?.({ countryCode: 'DE' });
+      scrapeForm.onFormChange?.({ locations: [{ location: 'Berlin', countryCode: 'DE' }] });
+      scrapeForm.onFormChange?.({ latitude: 52.5 });
     });
 
     const stored = useSessionStore.getState().jobs.scrapeForm;
-    expect(stored.location).toBe('Berlin');
-    expect(stored.countryCode).toBe('DE');
+    expect(stored.locations).toEqual([{ location: 'Berlin', countryCode: 'DE' }]);
+    expect(stored.latitude).toBe(52.5);
   });
 
   it('a genuinely new search after a route change still replaces', async () => {

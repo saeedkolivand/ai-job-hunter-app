@@ -124,8 +124,8 @@ type FormBoards = { boards: string[] };
 function buildForm(boards: string[]): Parameters<typeof ScrapeForm>[0]['form'] {
   return {
     boards,
-    query: '',
-    location: '',
+    queries: [],
+    locations: [],
     radiusKm: 0,
     amount: 25,
     dateFilter: '' as const,
@@ -320,8 +320,8 @@ const CATALOG_WITH_REQUIRED: BoardCatalogEntry[] = [
 function buildFormWithQuery(boards: string[]): Parameters<typeof ScrapeForm>[0]['form'] {
   return {
     boards,
-    query: 'software engineer',
-    location: '',
+    queries: ['software engineer'],
+    locations: [],
     radiusKm: 0,
     amount: 25,
     dateFilter: '' as const,

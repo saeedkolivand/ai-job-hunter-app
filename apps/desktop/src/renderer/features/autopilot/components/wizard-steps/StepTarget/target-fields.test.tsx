@@ -3,7 +3,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TEST_IDS } from '@ajh/test-ids';
@@ -13,40 +13,51 @@ import {
   DEFAULT_CATALOG,
   defaultLocationInputImpl,
   locationInputImpl,
-  type LocationInputStubProps,
   readProbe,
   renderStep,
 } from './test-support';
 
-describe('StepTarget — countryCode wiring (Fix A)', () => {
+describe('StepTarget — locations wiring', () => {
   afterEach(() => {
     // Restore the default 'gb' implementation so tests are independent.
     locationInputImpl.mockImplementation(defaultLocationInputImpl);
   });
 
-  it('writes countryCode into the form when a location suggestion is picked', async () => {
+  it('writes the picked place, with its countryCode, into the form', async () => {
     const user = userEvent.setup();
-    renderStep({ countryCode: undefined });
+    renderStep({ locations: [] });
 
-    // The stub LocationInput renders a button; clicking it fires onSelectSuggestion
-    // with { display: 'London, UK', countryCode: 'gb' }.
+    // The stub picker renders a button; clicking it appends London, UK / gb.
     await user.click(screen.getByTestId('location-input-stub'));
 
-    expect(readProbe().countryCode).toBe('gb');
+    expect(readProbe().locations).toEqual([{ location: 'London, UK', countryCode: 'gb' }]);
   });
 
-  it('shows the derived "Country" line after a suggestion pick, and hides it again on manual edit', async () => {
+  it('keeps every picked place (several chips, not just one)', async () => {
     const user = userEvent.setup();
-    renderStep({ countryCode: undefined });
+    renderStep({ locations: [{ location: 'Berlin', countryCode: 'de' }] });
+
+    await user.click(screen.getByTestId('location-input-stub'));
+
+    expect(readProbe().locations).toEqual([
+      { location: 'Berlin', countryCode: 'de' },
+      { location: 'London, UK', countryCode: 'gb' },
+    ]);
+  });
+
+  it('shows the derived "Country" line for a single place, and hides it when cleared or when several are set', async () => {
+    const user = userEvent.setup();
+    renderStep({ locations: [] });
 
     expect(screen.queryByText('autopilot.wizard.target.countryResolved')).toBeNull();
 
     await user.click(screen.getByTestId('location-input-stub'));
     expect(screen.getByText('autopilot.wizard.target.countryResolved')).toBeInTheDocument();
 
-    // Manually editing the location clears countryCode (index.tsx's onChange
-    // handler) — the derived-country line must disappear with it.
-    await user.click(screen.getByTestId('location-input-manual-edit'));
+    await user.click(screen.getByTestId('location-input-stub'));
+    expect(screen.queryByText('autopilot.wizard.target.countryResolved')).toBeNull();
+
+    await user.click(screen.getByTestId('location-input-clear'));
     expect(screen.queryByText('autopilot.wizard.target.countryResolved')).toBeNull();
   });
 
@@ -58,37 +69,56 @@ describe('StepTarget — countryCode wiring (Fix A)', () => {
     expect(alert).toBeInTheDocument();
     expect(alert).toHaveTextContent('jobs.aggregatorKeyHint');
   });
+});
 
-  it('coerces null countryCode to undefined via the ?? undefined guard', async () => {
-    // LocationInput.Suggestion allows countryCode: string | null | undefined.
-    // The production handler does `s.countryCode ?? undefined` — null must not
-    // bleed through; the form value must be undefined, not null.
-    //
-    // Use mockImplementation (not Once) — re-renders from the board-normalization
-    // useEffect would consume a mockImplementationOnce before the click fires.
-    locationInputImpl.mockImplementation(({ onSelectSuggestion }: LocationInputStubProps) => {
-      const handler = () => onSelectSuggestion?.({ display: 'Berlin', countryCode: null });
-      return (
-        <div
-          role="button"
-          tabIndex={0}
-          data-testid="location-input-stub"
-          onClick={handler}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') handler();
-          }}
-        >
-          pick-location
-        </div>
-      );
-    });
+// ── Several titles ──────────────────────────────────────────────────────────
 
+describe('StepTarget — several job titles', () => {
+  it('adds titles as chips on Enter, keeping the existing ones', async () => {
     const user = userEvent.setup();
-    renderStep({ countryCode: undefined });
+    renderStep({ queries: ['react developer'] });
 
-    await user.click(screen.getByTestId('location-input-stub'));
+    await user.type(
+      screen.getByRole('textbox', { name: 'autopilot.wizard.target.query' }),
+      'Vue Dev{Enter}'
+    );
 
-    expect(readProbe().countryCode).toBeUndefined();
+    expect(readProbe().queries).toEqual(['react developer', 'Vue Dev']);
+  });
+
+  it('commits a typed-but-unentered title when focus leaves the field (Next click)', async () => {
+    const user = userEvent.setup();
+    renderStep({ queries: [] });
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'autopilot.wizard.target.query' }),
+      'Go Dev'
+    );
+    await user.tab();
+
+    expect(readProbe().queries).toEqual(['Go Dev']);
+  });
+
+  it('is invalid with no title at all', () => {
+    renderStep({ queries: [] });
+    expect(readProbe().isValid).toBe(false);
+  });
+
+  it('shows the search count for 3 titles x 2 places and no error', async () => {
+    renderStep({
+      queries: ['a', 'b', 'c'],
+      locations: [{ location: 'Berlin' }, { location: 'Paris' }],
+    });
+    expect(screen.getByText('common.searchCount')).toBeInTheDocument();
+    await waitFor(() => expect(readProbe().isValid).toBe(true));
+  });
+
+  it('shows the cap error above 12 pairs (validity is pinned in schema.test)', () => {
+    renderStep({
+      queries: ['a', 'b', 'c', 'd', 'e'],
+      locations: [{ location: 'A' }, { location: 'B' }, { location: 'C' }],
+    });
+    expect(screen.getByText('common.searchCapExceeded')).toBeInTheDocument();
   });
 });
 
@@ -100,12 +130,12 @@ describe('StepTarget — countryCode wiring (Fix A)', () => {
 describe('StepTarget — location filter note (PR F integration)', () => {
   it('shows the note when a location is set and the selected board does not support it', () => {
     // catalog stub: aggregator, listed, no `supportsLocation` — falsy, non-supporting.
-    renderStep({ boards: ['aggregator'], location: 'Berlin' });
+    renderStep({ boards: ['aggregator'], locations: [{ location: 'Berlin' }] });
     expect(screen.getByRole('note')).toBeInTheDocument();
   });
 
   it('hides the note when no location is set (default empty location)', () => {
-    renderStep({ boards: ['aggregator'], location: '' });
+    renderStep({ boards: ['aggregator'], locations: [] });
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 });

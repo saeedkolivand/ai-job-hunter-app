@@ -35,7 +35,7 @@ export function StepSchedule() {
   // single Controller). RHF stays the single source of truth.
   const name = useWatch({ control, name: 'name' });
   const boards = useWatch({ control, name: 'boards' });
-  const query = useWatch({ control, name: 'query' });
+  const queries = useWatch({ control, name: 'queries' });
   const minMatchScore = useWatch({ control, name: 'minMatchScore' });
   const schedule = useWatch({ control, name: 'schedule' });
   const scheduleHour = useWatch({ control, name: 'scheduleHour' });
@@ -182,7 +182,7 @@ export function StepSchedule() {
             t('autopilot.wizard.schedule.summaryBoard'),
             boards?.map((id) => t(`jobs.boards.${id}`, { defaultValue: id })).join(', ') || '—',
           ],
-          [t('autopilot.wizard.schedule.summaryQuery'), query || '—'],
+          [t('autopilot.wizard.schedule.summaryQuery'), queries.join(', ') || '—'],
           [t('autopilot.wizard.schedule.summarySchedule'), scheduleSummary],
           [
             t('autopilot.wizard.schedule.summaryMinScore'),

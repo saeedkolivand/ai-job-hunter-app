@@ -138,8 +138,8 @@ const SEEDED_CATALOG: BoardCatalogEntry[] = [
 
 const DEFAULT_FORM = {
   boards: ['greenhouse'],
-  query: '',
-  location: '',
+  queries: [],
+  locations: [] as { location: string; countryCode?: string }[],
   radiusKm: 0,
   amount: 25,
   dateFilter: '' as const,
@@ -358,12 +358,14 @@ describe('ScrapeForm — pinned drawer-panel chrome', () => {
 describe('ScrapeForm — location filter note (PR F integration)', () => {
   it('shows the note when a location is set and the selected board does not support it', () => {
     // greenhouse (LISTED_CATALOG) has no `supportsLocation` — falsy, non-supporting.
-    renderForm({ form: { ...DEFAULT_FORM, boards: ['greenhouse'], location: 'Berlin' } });
+    renderForm({
+      form: { ...DEFAULT_FORM, boards: ['greenhouse'], locations: [{ location: 'Berlin' }] },
+    });
     expect(screen.getByRole('note')).toBeInTheDocument();
   });
 
   it('hides the note when no location is set (default form)', () => {
-    renderForm({ form: { ...DEFAULT_FORM, boards: ['greenhouse'], location: '' } });
+    renderForm({ form: { ...DEFAULT_FORM, boards: ['greenhouse'], locations: [] } });
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 });
@@ -380,7 +382,7 @@ describe('ScrapeForm — seeded companies disclosure (#621 integration)', () => 
   it('shows the disclosure for a selected board with seededCompanies, truncated to 5 names + more', () => {
     renderForm({
       catalog: SEEDED_CATALOG,
-      form: { ...DEFAULT_FORM, boards: ['greenhouse'], location: '' },
+      form: { ...DEFAULT_FORM, boards: ['greenhouse'], locations: [] },
     });
     const note = screen.getByRole('note');
     expect(note.textContent).toContain('Stripe');
@@ -393,7 +395,7 @@ describe('ScrapeForm — seeded companies disclosure (#621 integration)', () => 
 
   it('shows no disclosure for a selected board with no seededCompanies', () => {
     // Default LISTED_CATALOG's greenhouse entry carries no seededCompanies.
-    renderForm({ form: { ...DEFAULT_FORM, boards: ['greenhouse'], location: '' } });
+    renderForm({ form: { ...DEFAULT_FORM, boards: ['greenhouse'], locations: [] } });
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 });

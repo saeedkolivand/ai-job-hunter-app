@@ -184,9 +184,16 @@ export function AutopilotCardHeader({
             ))}
         </div>
         <div className="flex items-center gap-4 text-[10px] text-foreground/35">
-          <span>"{ap.target.queries.join(', ')}"</span>
+          {/* First entry + "+N"; the full list rides in the tooltip. */}
+          <span title={ap.target.queries.join(', ')}>
+            "{ap.target.queries[0]}"
+            {ap.target.queries.length > 1 && ` +${ap.target.queries.length - 1}`}
+          </span>
           {ap.target.locations.length > 0 && (
-            <span>· {ap.target.locations.map((l) => l.location).join(', ')}</span>
+            <span title={ap.target.locations.map((l) => l.location).join(', ')}>
+              · {ap.target.locations[0]?.location}
+              {ap.target.locations.length > 1 && ` +${ap.target.locations.length - 1}`}
+            </span>
           )}
           <span>
             · {t('autopilot.wizard.lastRun')} {lastRun}

@@ -107,8 +107,8 @@ function buildForm(
 ): Parameters<typeof ScrapeForm>[0]['form'] {
   return {
     boards,
-    query: 'engineer',
-    location: '',
+    queries: ['engineer'],
+    locations: [],
     radiusKm: 0,
     amount: 25,
     dateFilter: '' as const,

@@ -88,10 +88,8 @@ export function JobsPage({ initialCompany }: JobsPageProps = {}) {
     setJobs({ scrapeForm: { ...useSessionStore.getState().jobs.scrapeForm, ...updates } });
 
   useCompanyPrefill(initialCompany, (company) => {
-    patchScrapeForm({
-      companies: [company],
-      query: useSessionStore.getState().jobs.scrapeForm.query || company,
-    });
+    const { queries } = useSessionStore.getState().jobs.scrapeForm;
+    patchScrapeForm({ companies: [company], queries: queries.length > 0 ? queries : [company] });
     setShowScrapeForm(true);
   });
 
@@ -108,14 +106,18 @@ export function JobsPage({ initialCompany }: JobsPageProps = {}) {
     // The ref is per-mount, but the form is not: on a remount the stored
     // location already satisfies this guard, so re-seeding is a no-op.
     const form = useSessionStore.getState().jobs.scrapeForm;
-    if (form.location) return;
+    if (form.locations.length > 0) return;
     setJobs({
       scrapeForm: {
         ...form,
-        location: jobPrefs.location ?? '',
-        // `?? undefined`: nullish on the wire (an explicit `null` clears it),
-        // optional-only on the scrape form.
-        countryCode: jobPrefs.countryCode ?? undefined,
+        locations: [
+          {
+            location: jobPrefs.location ?? '',
+            // `?? undefined`: nullish on the wire (an explicit `null` clears it),
+            // optional-only on the scrape form.
+            ...(jobPrefs.countryCode ? { countryCode: jobPrefs.countryCode } : {}),
+          },
+        ],
       },
     });
   }, [jobPrefs?.location, jobPrefs?.countryCode, setJobs]);
@@ -277,10 +279,11 @@ export function JobsPage({ initialCompany }: JobsPageProps = {}) {
   // drawer), unmounted the very CTA the drawer would restore focus to, dropping
   // focus to <body>. Closing on the click also means a scrape that returns ZERO
   // results still closes the drawer instead of stranding it open (WCAG 2.4.3).
-  const handleStartScrape = () => {
+  const handleStartScrape = (committed?: Partial<ScrapeFormState>) => {
     setJobs({ scrapeSummaries: [], scrapeFailureNote: null });
+    if (committed) patchScrapeForm(committed);
     setShowScrapeForm(false);
-    void startScrape();
+    void startScrape(undefined, committed);
   };
 
   // "Show more" (#36): fetch the next batch by raising the requested job count

@@ -1,10 +1,15 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
-import { type DATE_FILTER_OPTIONS, WORK_TYPE_OPTIONS, type WorkTypeOption } from '@ajh/shared';
+import {
+  type DATE_FILTER_OPTIONS,
+  MAX_SEARCH_LOCATIONS,
+  WORK_TYPE_OPTIONS,
+  type WorkTypeOption,
+} from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
-import { Button, cn, Dropdown, LocationInput, NumberField } from '@ajh/ui';
+import { Button, cn, Dropdown, LocationTagInput, NumberField } from '@ajh/ui';
 
 import { AUTH_BENEFITS } from '../../constants';
 import type { ScrapeFormState } from './constants';
@@ -36,34 +41,26 @@ export function ScrapeFilters({ form, scraping, boardConnected, onFormChange, on
       {/* Location — primary filter, always visible. */}
       <div>
         <label className={LABEL}>{t('jobs.location')}</label>
-        <LocationInput
-          value={form.location}
-          // Freehand typing invalidates the previously PICKED suggestion, so drop
-          // the whole structured payload it captured. `countryCode` is the part
-          // that changes behavior today: a stale one searches the old market AND
-          // suppresses the backend's geocode backfill (which only runs when it is
-          // absent). lat/lon go with it for consistency — no board consumes them
-          // yet, but they ride into the same `LocationSpec`, and coordinates from
-          // a city the user just typed away from would make that spec incoherent.
-          // Mirrors autopilot's StepTarget.
-          onChange={(v) =>
+        <LocationTagInput
+          value={form.locations}
+          // Coordinates describe ONE picked place, so they only survive while it is
+          // the sole location (a stale pair next to several places would make the
+          // `LocationSpec` incoherent). Each chip keeps its own `countryCode`.
+          onChange={(locations) =>
             onFormChange({
-              location: v,
-              countryCode: undefined,
-              latitude: undefined,
-              longitude: undefined,
+              locations,
+              ...(locations.length === 1 ? {} : { latitude: undefined, longitude: undefined }),
             })
           }
-          onSelectSuggestion={(s) =>
-            onFormChange({
-              location: s.display,
-              countryCode: s.countryCode ?? undefined,
-              latitude: s.lat ?? undefined,
-              longitude: s.lon ?? undefined,
-            })
-          }
+          onPick={(s) => {
+            if (form.locations.length === 0) {
+              onFormChange({ latitude: s.lat ?? undefined, longitude: s.lon ?? undefined });
+            }
+          }}
+          max={MAX_SEARCH_LOCATIONS}
           placeholder={t('jobs.locationPlaceholder')}
           clearLabel={t('common.clearLocation')}
+          removeLabel={(name) => t('common.removeItem', { name })}
           disabled={scraping}
           onFetchSuggestions={onGeocode}
         />

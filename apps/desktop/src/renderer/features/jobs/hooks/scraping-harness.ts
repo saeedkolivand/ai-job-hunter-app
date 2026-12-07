@@ -35,8 +35,8 @@ vi.mock('@/services', async (importActual) => {
 export function makeForm(overrides: Partial<ScrapeFormState> = {}): ScrapeFormState {
   return {
     boards: ['linkedin'],
-    query: 'engineer',
-    location: '',
+    queries: ['engineer'],
+    locations: [],
     radiusKm: 0,
     amount: 25,
     dateFilter: '',
@@ -66,9 +66,13 @@ export const mountForm = (form: ScrapeFormState) =>
 type Mounted = ReturnType<typeof mount>;
 
 /** `startScrape(amount?)` inside `act`. */
-export async function start(view: Pick<Mounted, 'result'>, amount?: number) {
+export async function start(
+  view: Pick<Mounted, 'result'>,
+  amount?: number,
+  formOverride?: Partial<ScrapeFormState>
+) {
   await act(async () => {
-    await view.result.current.startScrape(amount);
+    await view.result.current.startScrape(amount, formOverride);
   });
 }
 

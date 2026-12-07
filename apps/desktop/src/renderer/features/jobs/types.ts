@@ -5,6 +5,7 @@ import {
   type JobTrustAssessment,
   type WorkTypeOption,
 } from '@ajh/shared';
+import type { LocationTag } from '@ajh/ui';
 
 export interface Posting {
   id: string;
@@ -78,10 +79,11 @@ export interface ScrapeOutcome {
  */
 export interface ScrapeFormState {
   boards: string[];
-  query: string;
-  location: string;
-  /** Structured location captured from a picked geocode suggestion (#49/#40). */
-  countryCode?: string;
+  /** Job titles searched (1–`MAX_SEARCH_QUERIES` once committed). */
+  queries: string[];
+  /** Places searched, each with the market code of its picked geocode suggestion (#49/#40). */
+  locations: LocationTag[];
+  /** Coordinates of the picked suggestion; only meaningful while exactly one location is set. */
   latitude?: number;
   longitude?: number;
   /** Search radius in km; 0 = exact location (no radius). */
@@ -112,8 +114,8 @@ export interface ScrapeFormState {
 export function makeScrapeFormDefaults(): ScrapeFormState {
   return {
     boards: [AGGREGATOR_BOARD_ID],
-    query: '',
-    location: '',
+    queries: [],
+    locations: [],
     radiusKm: 0,
     amount: 25,
     dateFilter: '',

@@ -115,8 +115,8 @@ const CATALOG_WITH_AGGREGATOR: BoardCatalogEntry[] = [
 function buildForm(boards: string[]): Parameters<typeof ScrapeForm>[0]['form'] {
   return {
     boards,
-    query: '',
-    location: '',
+    queries: [],
+    locations: [],
     radiusKm: 0,
     amount: 25,
     dateFilter: '' as const,
