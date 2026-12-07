@@ -1,0 +1,16 @@
+Backend Engineer
+
+You will build and scale our payments API in Rust and PostgreSQL, deploy it
+with Docker on Kubernetes, and work closely with the data team on Kafka event
+streams.
+
+Requirements
+
+- Solid Rust or Go experience
+- PostgreSQL, Docker and Kubernetes in production
+
+Acme Payments is an Equal
+Opportunity Employer and does not discriminate on the basis of race,
+religion, color, national origin, gender, sexual orientation, age, marital
+status, veteran status, or disability status. We celebrate diversity and are
+committed to creating an inclusive environment for all employees.

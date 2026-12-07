@@ -1,0 +1,49 @@
+About Us
+
+Northwind Logistics Software is a leading provider of freight visibility
+and supply-chain planning tools. Founded in 2009 and headquartered in
+Chicago, we help shippers, carriers and brokers achieve reliable delivery
+through a single platform. Our mission is to make every shipment
+predictable.
+
+Senior Platform Engineer
+
+We are looking for a Senior Platform Engineer to own the infrastructure
+behind our tracking pipeline. You will design, build and operate
+Kubernetes clusters on AWS, automate provisioning with Terraform, and
+keep our Python and Go services observable and fast.
+
+Responsibilities
+
+- Design and run production Kubernetes clusters on AWS
+- Automate infrastructure with Terraform and CI/CD pipelines
+- Build observability with Prometheus and Grafana
+- Mentor engineers and lead incident reviews
+- Communicate clearly with product and support teams
+
+Requirements
+
+- 5+ years of experience with Linux, Docker and Kubernetes
+- Strong Python or Go programming skills
+- Experience with PostgreSQL and Kafka
+- Excellent communication and teamwork skills
+
+What We Offer
+
+Competitive salary, 401(k) matching, medical, dental and vision coverage,
+flexible time off and a home-office stipend.
+
+Equal Opportunity Employer
+
+Northwind Logistics Software is an equal opportunity employer. All
+qualified applicants will receive consideration for employment without
+regard to race, color, religion, sex, sexual orientation, gender identity,
+national origin, disability, protected veteran status, or any other
+characteristic protected by law. In accordance with applicable law,
+Northwind administered its hiring programs to avoid any adverse impact on
+affirmative action goals.
+
+If you need reasonable accommodations to complete the application
+process, please contact our recruiting team. Individuals with
+disabilities are encouraged to apply. By applying, you consent to the
+processing of your personal data in accordance with our Privacy Notice.

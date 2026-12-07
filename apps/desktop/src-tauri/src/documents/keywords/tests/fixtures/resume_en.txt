@@ -1,0 +1,11 @@
+Jordan Lee, Senior Software Engineer
+
+Experience
+Built and operated Kubernetes clusters on AWS for a freight tracking platform.
+Automated provisioning with Terraform and CI/CD pipelines. Wrote Python and Go
+services backed by PostgreSQL and Kafka. Added Prometheus and Grafana
+dashboards, led incident reviews and mentored four engineers. Strong written
+and spoken communication across product and support teams.
+
+Skills
+Linux, Docker, Kubernetes, Terraform, Python, Go, PostgreSQL, Kafka, AWS
