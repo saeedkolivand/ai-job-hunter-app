@@ -21,6 +21,7 @@ mod persist;
 mod relax;
 mod runs;
 mod sync_section;
+mod target_wire;
 
 pub use fit::{
     needs_regeneration, notes_basis, notes_stale, FitCategory, NoteFitView, NoteSnapshot,
@@ -88,9 +89,8 @@ impl AutopilotStore {
             target: serde_json::from_value(input["target"].clone()).unwrap_or_else(|_| {
                 AutopilotTarget {
                     boards: Vec::new(),
-                    query: String::new(),
-                    location: None,
-                    country_code: None,
+                    queries: Vec::new(),
+                    locations: Vec::new(),
                     work_types: None,
                     pages: 1,
                     date_filter: None,

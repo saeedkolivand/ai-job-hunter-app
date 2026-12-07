@@ -28,9 +28,10 @@ export function wizardStateToPayload(form: WizardState): AutopilotCreate {
     name: form.name,
     target: {
       boards: form.boards,
-      query: form.query,
-      location: form.location || undefined,
-      countryCode: form.countryCode || undefined,
+      queries: [form.query],
+      locations: form.location
+        ? [{ location: form.location, countryCode: form.countryCode || undefined }]
+        : [],
       // Empty array = the form's "any" sentinel; collapse to undefined so an
       // old autopilot round-trips clean, matching the `dateFilter` precedent below.
       workTypes: form.workTypes.length > 0 ? form.workTypes : undefined,
@@ -95,9 +96,9 @@ export function autopilotToWizardState(ap: Autopilot): WizardState {
   return {
     name: ap.name,
     boards,
-    query: target.query,
-    location: target.location ?? '',
-    countryCode: target.countryCode,
+    query: target.queries[0] ?? '',
+    location: target.locations[0]?.location ?? '',
+    countryCode: target.locations[0]?.countryCode,
     workTypes: target.workTypes ?? [],
     pages: target.pages,
     dateFilter: target.dateFilter ?? '',

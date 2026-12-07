@@ -241,7 +241,7 @@ const makeAutopilot = (boards: string[]): Autopilot => ({
   _id: 'ap-1',
   name: 'Test autopilot',
   status: 'active',
-  target: { boards, query: 'engineer', pages: 1 },
+  target: { boards, queries: ['engineer'], locations: [], pages: 1 },
   filter: { minMatchScore: 0 },
   schedule: 'manual',
   totalFound: 0,

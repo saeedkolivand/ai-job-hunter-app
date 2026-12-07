@@ -9,6 +9,7 @@ pub mod http;
 pub mod linkedin;
 pub mod rate_limiter;
 pub mod scrape_url;
+pub mod search_pairs;
 pub mod trust;
 pub mod types;
 

@@ -142,9 +142,9 @@ pub(super) async fn autopilot_run(app: AppHandle, autopilot_id: String) -> Value
     );
 
     let queue_hook = crate::commands::jobs::scrape_queue_hook(&app, &job_id);
-    let (postings, summaries) =
+    let (postings, summaries, runs) =
         match autopilot_scrape(&engine, &target, &job_id, &app, queue_hook).await {
-            Ok(out) => out,
+            Ok(out) => (out.postings, out.summaries, out.runs),
             Err(e) => {
                 engine.unregister_token(&job_id).await;
                 // A Stop before any item streamed surfaces as `Err("scrape cancelled")`
@@ -182,10 +182,6 @@ pub(super) async fn autopilot_run(app: AppHandle, autopilot_id: String) -> Value
             "scrape",
         );
     }
-
-    // Every scraped posting, before any filtering, for the posting history below
-    // (first/last-seen reflect the board, not the user's keywords).
-    let history_seen = crate::commands::ghost::seen_of(&postings);
 
     // Raw count BEFORE the keyword filter, so `scrape_done` can distinguish "no
     // board returned anything" from "boards returned jobs but your keyword filter
@@ -318,13 +314,19 @@ pub(super) async fn autopilot_run(app: AppHandle, autopilot_id: String) -> Value
     // Posting history (ghost-job signals), recorded only now that the run is
     // known to be complete (a Stopped run saw a partial result and is never
     // recorded), then attached to every row this run saves.
-    let ghost = crate::commands::ghost::record_scrape(
-        &app,
-        &history_seen,
-        &crate::commands::ghost::target_key(&target),
-        &summaries,
-        crate::autopilot_helpers::AUTOPILOT_ITEM_CAP as usize,
-    );
+    // One recording PER PAIR, from every posting the pair scraped before any
+    // filtering (first/last-seen reflect the board, not the user's keywords): a
+    // job under "Berlin" and absent under "Munich" must not read as a repost.
+    let mut ghost = std::collections::HashMap::new();
+    for run in &runs {
+        ghost.extend(crate::commands::ghost::record_scrape(
+            &app,
+            &crate::commands::ghost::seen_of(&run.postings),
+            &crate::commands::ghost::target_key(&target, &run.input),
+            &run.summaries,
+            crate::autopilot_helpers::AUTOPILOT_ITEM_CAP as usize,
+        ));
+    }
     for job in &mut found_jobs {
         job.ghost_signals = crate::posting_history::ghost_key(&job.company, &job.title)
             .and_then(|key| ghost.get(&key).cloned());

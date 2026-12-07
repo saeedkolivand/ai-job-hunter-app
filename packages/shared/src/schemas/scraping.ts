@@ -83,7 +83,45 @@ export const MATCH_TIER_CUTS = {
   combined: { high: 75, medium: 50 },
 } as const;
 
-export const ScrapeBoardsRequestSchema = z.object({
+/** Most job titles one search (manual or autopilot) may carry. Mirrored to Rust by `pnpm gen:ipc`. */
+export const MAX_SEARCH_QUERIES = 5;
+/** Most locations one search may carry (0 = no location). Mirrored to Rust by `pnpm gen:ipc`. */
+export const MAX_SEARCH_LOCATIONS = 5;
+/** Most title x location pairs one search may expand to; an empty location list counts as 1. */
+export const MAX_SEARCH_PAIRS = 12;
+
+/** ISO 3166-1 alpha-2, as the geocode suggestion's `countryCode` always is. */
+export const CountryCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z]{2}$/);
+
+/** One searched place: free text plus the market code of a picked geocode suggestion. */
+export const SearchLocationSchema = z.object({
+  location: z.string().min(1),
+  countryCode: CountryCodeSchema.optional(),
+});
+
+/** Title x location pairs a search expands to (an empty location list counts as one). */
+export const searchPairCount = (queries: readonly unknown[], locations: readonly unknown[]) =>
+  queries.length * Math.max(1, locations.length);
+
+/**
+ * The titles and locations a request effectively searches: the lists, or the legacy single
+ * `query`/`location` when a list is empty. One place so the schemas and their pair-cap checks agree.
+ */
+export const effectiveSearch = (r: {
+  queries: readonly string[];
+  locations: readonly unknown[];
+  query?: string | undefined;
+  location?: string | undefined;
+}): [readonly unknown[], readonly unknown[]] => [
+  r.queries.length ? r.queries : r.query === undefined ? [] : [r.query],
+  r.locations.length ? r.locations : r.location ? [r.location] : [],
+];
+
+export const ScrapeBoardsRequestSchema = z
+  .object({
   // Bounded by the catalog size (not a fixed number) so selecting every listed
   // board always validates and adding a board needs no schema edit.
   //
@@ -95,7 +133,15 @@ export const ScrapeBoardsRequestSchema = z.object({
   // payload likewise lives server-side in the Rust engine (registry-size cap
   // over the deduped set).
   boards: z.array(z.enum(BOARD_IDS)).min(1).max(BOARD_IDS.length),
-  query: z.string().min(1),
+  // 1-5 job titles; with `locations`, every title x location pair is its own search
+  // (a title x location grid of at most `MAX_SEARCH_PAIRS`). Defaults to [] only so a
+  // legacy single-`query` caller still parses; the refinement below requires one.
+  queries: z.array(z.string().min(1)).max(MAX_SEARCH_QUERIES).default([]),
+  // 0-5 locations; empty = no location. Their lat/long: see `latitude` below.
+  locations: z.array(SearchLocationSchema).max(MAX_SEARCH_LOCATIONS).default([]),
+  /** @deprecated Legacy single title; used only when `queries` is empty. */
+  query: z.string().min(1).optional(),
+  /** @deprecated Legacy single location; used only when `locations` is empty. */
   location: z.string().optional(),
   // Target number of postings to collect per board. The backend paginates each
   // board at its real page size until it has ~amount results (or hits the
@@ -110,11 +156,10 @@ export const ScrapeBoardsRequestSchema = z.object({
   // by precise place/country/radius instead of fuzzy free text (#49/#40).
   // ISO 3166-1 alpha-2 (the geocode suggestion's countryCode is always 2 letters);
   // validated here so a malformed value can't propagate through IPC/scraping.
-  countryCode: z
-    .string()
-    .trim()
-    .regex(/^[A-Za-z]{2}$/)
-    .optional(),
+  /** @deprecated Legacy single market; used only with the legacy `location`. */
+  countryCode: CountryCodeSchema.optional(),
+  // `latitude`/`longitude` belong to ONE picked place, so the backend honors them only when
+  // the search has at most one location (dropped for several). `radiusKm` applies to each.
   latitude: z.number().optional(),
   longitude: z.number().optional(),
   radiusKm: z.number().int().min(0).max(200).optional(),
@@ -143,7 +188,15 @@ export const ScrapeBoardsRequestSchema = z.object({
   // `boards-api.greenhouse.io/v1/boards/{company}/jobs`). Absent/empty = no
   // company filter; only ATS boards read it, every other board ignores it.
   companies: z.array(z.string().trim().min(1)).optional(),
-});
+  })
+  .refine((r) => r.queries.length > 0 || r.query !== undefined, {
+    message: 'at least one query is required',
+    path: ['queries'],
+  })
+  .refine((r) => searchPairCount(...effectiveSearch(r)) <= MAX_SEARCH_PAIRS, {
+    message: `at most ${MAX_SEARCH_PAIRS} title x location pairs`,
+    path: ['queries'],
+  });
 
 export const ScrapeUrlRequestSchema = z.object({
   url: z.string().url(),

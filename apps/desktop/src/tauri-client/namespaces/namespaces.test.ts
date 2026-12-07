@@ -58,9 +58,9 @@ describe('tauri-client namespaces', () => {
     system.agentCliInfo();
     expect(invoke).toHaveBeenCalledWith('system_agent_cli_info');
 
-    scrape.boards({ boards: ['linkedin'], query: 'react', amount: 25 });
+    scrape.boards({ boards: ['linkedin'], queries: ['react'], locations: [], amount: 25 });
     expect(invoke).toHaveBeenCalledWith('scrape_boards', {
-      req: { boards: ['linkedin'], query: 'react', amount: 25 },
+      req: { boards: ['linkedin'], queries: ['react'], locations: [], amount: 25 },
     });
 
     scrape.removeInteraction({ jobId: 'https://example.com/job/1', interactionType: 'dismissed' });

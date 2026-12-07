@@ -25,6 +25,7 @@ import {
   genDateFilters,
   genGenerationDepths,
   genMatchTiers,
+  genSearchCaps,
   genSlots,
   genStreamTimeouts,
 } from './gen-ipc-rust/constants.js';
@@ -54,6 +55,7 @@ const outputs: { outFile: string; content: string }[] = [
       ['context_window', genContextWindowBounds],
       ['generation_depths', genGenerationDepths],
       ['match_tiers', genMatchTiers],
+      ['search_caps', genSearchCaps],
     ] as const
   ).map(([name, gen]) => ({ outFile: `${CONTRACTS_DIR}/${name}.rs`, content: gen() })),
 ];

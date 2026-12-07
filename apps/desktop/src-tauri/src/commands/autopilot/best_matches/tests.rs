@@ -40,7 +40,7 @@ fn autopilot(id: &str, status: AutopilotStatus, found_jobs: Vec<FoundJob>) -> Au
         status,
         target: AutopilotTarget {
             boards: Vec::new(),
-            query: String::new(),
+            queries: Vec::new(),
             ..target_fixture()
         },
         total_found: found_jobs.len() as u32,

@@ -66,9 +66,15 @@ export function useScraping(
   const doScrape = async (amount: number, replace: boolean) => {
     const res = (await scrapeBoards.mutateAsync({
       boards: scrapeForm.boards,
-      query: scrapeForm.query,
-      ...(scrapeForm.location ? { location: scrapeForm.location } : {}),
-      ...(scrapeForm.countryCode ? { countryCode: scrapeForm.countryCode } : {}),
+      queries: [scrapeForm.query],
+      locations: scrapeForm.location
+        ? [
+            {
+              location: scrapeForm.location,
+              ...(scrapeForm.countryCode ? { countryCode: scrapeForm.countryCode } : {}),
+            },
+          ]
+        : [],
       ...(scrapeForm.latitude != null ? { latitude: scrapeForm.latitude } : {}),
       ...(scrapeForm.longitude != null ? { longitude: scrapeForm.longitude } : {}),
       ...(scrapeForm.radiusKm > 0 ? { radiusKm: scrapeForm.radiusKm } : {}),

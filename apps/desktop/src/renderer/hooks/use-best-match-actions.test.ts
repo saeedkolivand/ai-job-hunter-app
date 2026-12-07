@@ -80,7 +80,7 @@ function makeAutopilot(overrides: Partial<Autopilot> = {}): Autopilot {
     _id: 'ap-1',
     name: 'Berlin roles',
     status: 'active',
-    target: { boards: ['linkedin'], query: 'engineer', pages: 1 },
+    target: { boards: ['linkedin'], queries: ['engineer'], locations: [], pages: 1 },
     filter: { minMatchScore: 0 },
     schedule: 'daily',
     totalFound: 0,

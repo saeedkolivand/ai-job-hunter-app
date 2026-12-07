@@ -53,7 +53,7 @@ describe('useScraping — the scrape survives a route change', () => {
 
     expect(mutateAsync).toHaveBeenCalledTimes(2);
     expect(sentReplace(1)).toBeUndefined();
-    expect(sentPayload(1)).toMatchObject({ query: 'engineer', amount: 50 });
+    expect(sentPayload(1)).toMatchObject({ queries: ['engineer'], amount: 50 });
   });
 
   it('a genuinely different search after a remount still REPLACES', async () => {

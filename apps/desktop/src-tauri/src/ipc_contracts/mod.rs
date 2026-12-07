@@ -30,3 +30,4 @@ pub mod referrals;
 pub mod resume;
 pub mod resume_pipeline;
 pub mod scrape;
+pub mod search_caps;

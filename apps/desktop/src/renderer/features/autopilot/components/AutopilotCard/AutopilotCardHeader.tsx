@@ -184,8 +184,10 @@ export function AutopilotCardHeader({
             ))}
         </div>
         <div className="flex items-center gap-4 text-[10px] text-foreground/35">
-          <span>"{ap.target.query}"</span>
-          {ap.target.location && <span>· {ap.target.location}</span>}
+          <span>"{ap.target.queries.join(', ')}"</span>
+          {ap.target.locations.length > 0 && (
+            <span>· {ap.target.locations.map((l) => l.location).join(', ')}</span>
+          )}
           <span>
             · {t('autopilot.wizard.lastRun')} {lastRun}
           </span>

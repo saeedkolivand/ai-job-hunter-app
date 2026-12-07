@@ -3,13 +3,21 @@
 
 use super::super::*;
 use super::support::*;
+use crate::scraping::search_pairs::SearchLocation;
 use crate::scraping::types::WorkType;
+
+fn loc(location: &str, country_code: Option<&str>) -> SearchLocation {
+    SearchLocation {
+        location: location.into(),
+        country_code: country_code.map(Into::into),
+    }
+}
 
 #[test]
 fn test_autopilot_target_serialization() {
     let target = AutopilotTarget {
-        query: "software engineer".to_string(),
-        location: Some("Berlin".to_string()),
+        queries: vec!["software engineer".to_string()],
+        locations: vec![loc("Berlin", None)],
         pages: 5,
         ..target_fixture()
     };
@@ -41,7 +49,7 @@ fn work_types_mixed_validity_drops_bad_entry_keeps_boards_and_query() {
     let target: AutopilotTarget = serde_json::from_value(raw)
         .expect("a single unrecognised workTypes entry must not fail the whole target");
     assert_eq!(target.boards, vec!["linkedin".to_string()]);
-    assert_eq!(target.query, "rust");
+    assert_eq!(target.queries, vec!["rust"]);
     assert_eq!(
         target.work_types,
         Some(vec![WorkType::Remote, WorkType::Hybrid]),
@@ -155,57 +163,83 @@ fn target_round_trips_as_boards_array() {
     assert_eq!(restored.boards, vec!["linkedin", "remotive"]);
 }
 
-// ── AutopilotTarget country_code serde ───────────────────────────────────────
+// ── Multi-search: `queries` x `locations`, and the pre-multi-search shape ────
 
 #[test]
-fn target_country_code_absent_deserializes_to_none() {
-    // Backward-compat: a persisted autopilot that pre-dates the country_code field
-    // (i.e. the JSON simply omits "countryCode") must still deserialize cleanly and
-    // yield country_code: None. This guarantees old autopilots continue to load.
-    let json = r#"{
-        "boards": ["aggregator"],
-        "query": "rust developer",
-        "location": "London",
-        "pages": 2,
-        "topN": 3
-    }"#;
-    let target: AutopilotTarget =
-        serde_json::from_str(json).expect("missing countryCode must not fail deserialization");
-    assert!(
-        target.country_code.is_none(),
-        "absent countryCode field must deserialize to None"
+fn legacy_single_query_location_and_country_fold_into_the_lists() {
+    // Every record in an existing `autopilots.json` looks like this.
+    let target: AutopilotTarget = serde_json::from_value(serde_json::json!({
+        "boards": ["aggregator"], "query": "rust developer", "location": "London",
+        "countryCode": "gb", "pages": 2, "topN": 3,
+    }))
+    .expect("a pre-multi-search record must still load");
+    assert_eq!(target.queries, vec!["rust developer"]);
+    assert_eq!(target.locations, vec![loc("London", Some("gb"))]);
+}
+
+#[test]
+fn legacy_record_without_location_has_no_locations() {
+    let target: AutopilotTarget = serde_json::from_value(serde_json::json!({
+        "boards": ["aggregator"], "query": "rust", "pages": 2,
+    }))
+    .unwrap();
+    assert!(target.locations.is_empty());
+}
+
+#[test]
+fn legacy_record_without_a_country_code_loads_with_none() {
+    let target: AutopilotTarget = serde_json::from_value(serde_json::json!({
+        "boards": ["aggregator"], "query": "rust", "location": "London", "pages": 2,
+    }))
+    .unwrap();
+    assert_eq!(target.locations, vec![loc("London", None)]);
+}
+
+#[test]
+fn the_new_lists_win_over_stray_legacy_location_fields() {
+    let target: AutopilotTarget = serde_json::from_value(serde_json::json!({
+        "boards": ["linkedin"], "queries": ["rust", "go"], "pages": 1,
+        "locations": [{"location": "Berlin", "countryCode": "de"}, {"location": "Munich"}],
+        "location": "Hamburg",
+    }))
+    .unwrap();
+    assert_eq!(target.queries, vec!["rust", "go"]);
+    assert_eq!(
+        target.locations,
+        vec![loc("Berlin", Some("de")), loc("Munich", None)]
     );
 }
 
 #[test]
-fn target_country_code_round_trips_and_none_is_omitted() {
-    // Round-trip: Some("us") survives serialize → deserialize.
-    // Absence (None) must be omitted from JSON entirely (skip_serializing_if).
+fn target_serializes_only_the_new_shape_and_round_trips() {
     let with_code = AutopilotTarget {
-        boards: vec!["aggregator".to_string()],
-        query: "frontend engineer".to_string(),
-        country_code: Some("us".to_string()),
+        queries: vec!["frontend engineer".into(), "ui engineer".into()],
+        locations: vec![loc("Austin", Some("us")), loc("Remote", None)],
         ..target_fixture()
     };
-    let json = serde_json::to_string(&with_code).unwrap();
-    // camelCase rename_all means the field is "countryCode" on the wire.
-    assert!(
-        json.contains("\"countryCode\":\"us\""),
-        "country_code Some(\"us\") must serialize as camelCase countryCode"
+    let json = serde_json::to_value(&with_code).unwrap();
+    assert_eq!(
+        json["queries"],
+        serde_json::json!(["frontend engineer", "ui engineer"])
     );
-    let restored: AutopilotTarget = serde_json::from_str(&json).unwrap();
-    assert_eq!(restored.country_code, Some("us".to_string()));
+    assert_eq!(
+        json["locations"],
+        serde_json::json!([{"location": "Austin", "countryCode": "us"}, {"location": "Remote"}])
+    );
+    for legacy in ["query", "location", "countryCode"] {
+        assert!(json.get(legacy).is_none(), "{legacy} must not be written");
+    }
+    let back: AutopilotTarget = serde_json::from_value(json).unwrap();
+    assert_eq!(back.queries, with_code.queries);
+    assert_eq!(back.locations, with_code.locations);
+}
 
-    // None must be omitted — not written as null or empty string.
-    let without_code = AutopilotTarget {
-        country_code: None,
-        ..with_code
-    };
-    let json_none = serde_json::to_string(&without_code).unwrap();
-    assert!(
-        !json_none.contains("countryCode"),
-        "country_code None must be omitted from serialized JSON (skip_serializing_if)"
-    );
+#[test]
+fn an_empty_locations_list_is_still_written() {
+    // `AutopilotStore::update` replaces the target wholesale, but a reader merging
+    // JSON must not mistake an absent key for "keep the old locations".
+    let json = serde_json::to_value(target_fixture()).unwrap();
+    assert_eq!(json["locations"], serde_json::json!([]));
 }
 
 #[test]
@@ -216,7 +250,7 @@ fn unknown_date_filter_is_dropped_not_a_failed_load() {
     }))
     .expect("a bad dateFilter must not fail the whole target");
     assert_eq!(target.date_filter, None);
-    assert_eq!(target.query, "rust");
+    assert_eq!(target.queries, vec!["rust"]);
     let ok: AutopilotTarget = serde_json::from_value(serde_json::json!({
         "boards": ["linkedin"], "query": "rust", "pages": 1, "dateFilter": "week",
     }))

@@ -283,7 +283,7 @@ export function makeAutopilot(foundJobs: AutopilotFoundJob[] = []): Autopilot {
     _id: 'ap-1',
     name: 'My Autopilot',
     status: 'active',
-    target: { boards: ['linkedin'], query: 'engineer', pages: 1 },
+    target: { boards: ['linkedin'], queries: ['engineer'], locations: [], pages: 1 },
     filter: { minMatchScore: 0 },
     schedule: 'daily',
     totalFound: foundJobs.length,

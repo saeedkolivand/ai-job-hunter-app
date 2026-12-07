@@ -367,9 +367,10 @@ export interface Autopilot {
   status: AutopilotStatus;
   target: {
     boards: string[];
-    query: string;
-    location?: string;
-    countryCode?: string;
+    /** Job titles (1-5); each title x location pair is its own search. */
+    queries: string[];
+    /** Locations (0-5; empty = no location), each with its own market code. */
+    locations: { location: string; countryCode?: string }[];
     workTypes?: WorkTypeOption[];
     pages: number;
     dateFilter?: string;

@@ -43,9 +43,8 @@ fn the_audited_field_is_the_key_the_real_autopilot_struct_serializes_its_dead_co
         status: AutopilotStatus::Active,
         target: AutopilotTarget {
             boards: vec!["linkedin".into()],
-            query: "engineer".into(),
-            location: None,
-            country_code: None,
+            queries: vec!["engineer".into()],
+            locations: Vec::new(),
             work_types: None,
             pages: 1,
             date_filter: None,

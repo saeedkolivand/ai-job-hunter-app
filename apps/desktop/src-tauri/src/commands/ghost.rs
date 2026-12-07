@@ -55,13 +55,14 @@ pub(crate) fn input_key(i: &BoardSearchInput) -> String {
     )
 }
 
-/// The search an autopilot run ran (its target, minus the board list).
-pub(crate) fn target_key(t: &AutopilotTarget) -> String {
+/// The search one pair of an autopilot run ran: its target (minus the board
+/// list) narrowed to that pair's title and location.
+pub(crate) fn target_key(t: &AutopilotTarget, pair: &BoardSearchInput) -> String {
     format!(
         "{}|{:?}|{:?}|{:?}|{:?}|{:?}|{:?}",
-        t.query,
-        t.location,
-        t.country_code,
+        pair.query,
+        pair.location,
+        pair.country_code,
         t.date_filter,
         t.work_types,
         t.watched_companies_only,

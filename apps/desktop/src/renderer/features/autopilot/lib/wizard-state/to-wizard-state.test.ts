@@ -12,8 +12,8 @@ const BASE_AUTOPILOT: Autopilot = {
   status: 'active',
   target: {
     boards: ['linkedin'],
-    query: 'react developer',
-    location: 'Berlin',
+    queries: ['react developer'],
+    locations: [{ location: 'Berlin' }],
     workTypes: ['remote'],
     pages: 2,
     dateFilter: '24h',
@@ -187,7 +187,7 @@ describe('autopilotToWizardState()', () => {
   it('round-trips countryCode when target carries one (Fix A)', () => {
     const ap: Autopilot = {
       ...BASE_AUTOPILOT,
-      target: { ...BASE_AUTOPILOT.target, countryCode: 'us' },
+      target: { ...BASE_AUTOPILOT.target, locations: [{ location: 'Berlin', countryCode: 'us' }] },
     };
     const state = autopilotToWizardState(ap);
     expect(state.countryCode).toBe('us');

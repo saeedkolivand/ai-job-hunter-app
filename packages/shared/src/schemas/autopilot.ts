@@ -1,25 +1,40 @@
 import { z } from 'zod';
 
-import { DATE_FILTER_OPTIONS, WORK_TYPE_OPTIONS } from './scraping.js';
+import {
+  DATE_FILTER_OPTIONS,
+  MAX_SEARCH_LOCATIONS,
+  MAX_SEARCH_PAIRS,
+  MAX_SEARCH_QUERIES,
+  CountryCodeSchema,
+  SearchLocationSchema,
+  effectiveSearch,
+  WORK_TYPE_OPTIONS,
+  searchPairCount,
+} from './scraping.js';
 
 // ─── Autopilot schemas ────────────────────────────────────────────────────────
 
-export const AutopilotTargetSchema = z.object({
+export const AutopilotTargetSchema = z
+  .object({
   // Free-text (not `BoardId`-typed) deliberately, so a saved target with a since-
   // retired board id still deserializes. The 64 ceiling is just a generous sanity
   // bound against a corrupt/hostile autopilots.json — the real bound is the Rust
   // engine's server-side registry dedup+truncate (`max_boards_per_batch()`), so
   // this never needs to change as the board catalog grows.
   boards: z.array(z.string().min(1)).min(1).max(64),
-  query: z.string().min(1),
+  // 1-5 titles x 0-5 locations (empty = no location), at most `MAX_SEARCH_PAIRS` pairs; each pair
+  // is its own search. `countryCode` (ISO 3166-1 alpha-2, from a picked geocode suggestion) rides on
+  // each location. `queries` defaults to [] only so a legacy single-`query` caller still parses;
+  // the refinement below requires one. The Rust store normalizes legacy records on load and only
+  // ever writes this shape.
+  queries: z.array(z.string().min(1)).max(MAX_SEARCH_QUERIES).default([]),
+  locations: z.array(SearchLocationSchema).max(MAX_SEARCH_LOCATIONS).default([]),
+  /** @deprecated Legacy single title; used only when `queries` is empty. */
+  query: z.string().min(1).optional(),
+  /** @deprecated Legacy single location; used only when `locations` is empty. */
   location: z.string().optional(),
-  // ISO 3166-1 alpha-2 (sourced from the same geocode suggestion as the manual
-  // search); validated here so a malformed value can't propagate to scraping.
-  countryCode: z
-    .string()
-    .trim()
-    .regex(/^[A-Za-z]{2}$/)
-    .optional(),
+  /** @deprecated Legacy single market; used only with the legacy `location`. */
+  countryCode: CountryCodeSchema.optional(),
   // Requested work arrangement(s) — same `WORK_TYPE_OPTIONS` vocabulary the
   // manual search filter uses. Multi-select; empty/absent = no filter. Same
   // `.max` CWE-770 cap as `ScrapeBoardsRequestSchema.workTypes` above.
@@ -31,7 +46,15 @@ export const AutopilotTargetSchema = z.object({
   // those per-ATS company slugs (instead of the curated seed). Additive +
   // optional so old autopilots deserialize unchanged.
   watchedCompaniesOnly: z.boolean().optional(),
-});
+  })
+  .refine((t) => t.queries.length > 0 || t.query !== undefined, {
+    message: 'at least one query is required',
+    path: ['queries'],
+  })
+  .refine((t) => searchPairCount(...effectiveSearch(t)) <= MAX_SEARCH_PAIRS, {
+    message: `at most ${MAX_SEARCH_PAIRS} title x location pairs`,
+    path: ['queries'],
+  });
 
 export const AutopilotFilterSchema = z.object({
   // Default 0 = keep everything. A non-zero default silently dropped jobs a

@@ -34,7 +34,12 @@ pub struct AutopilotCreateRequest {
 #[allow(dead_code)]
 pub struct AutopilotCreateRequestTarget {
     pub boards: Vec<String>,
-    pub query: String,
+    #[serde(default = "default_autopilot_create_request_target_queries")]
+    pub queries: Vec<String>,
+    #[serde(default = "default_autopilot_create_request_target_locations")]
+    pub locations: Vec<AutopilotCreateRequestTargetLocation>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub query: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub location: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -47,6 +52,15 @@ pub struct AutopilotCreateRequestTarget {
     pub date_filter: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub watched_companies_only: Option<bool>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
+pub struct AutopilotCreateRequestTargetLocation {
+    pub location: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country_code: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -98,7 +112,12 @@ pub struct AutopilotUpdateRequest {
 #[allow(dead_code)]
 pub struct AutopilotUpdateRequestTarget {
     pub boards: Vec<String>,
-    pub query: String,
+    #[serde(default = "default_autopilot_update_request_target_queries")]
+    pub queries: Vec<String>,
+    #[serde(default = "default_autopilot_update_request_target_locations")]
+    pub locations: Vec<AutopilotUpdateRequestTargetLocation>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub query: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub location: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -116,6 +135,15 @@ pub struct AutopilotUpdateRequestTarget {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[allow(dead_code)]
+pub struct AutopilotUpdateRequestTargetLocation {
+    pub location: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country_code: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 pub struct AutopilotUpdateRequestFilter {
     #[serde(default = "default_autopilot_update_request_filter_min_match_score")]
     pub min_match_score: f64,
@@ -125,12 +153,30 @@ pub struct AutopilotUpdateRequestFilter {
     pub exclude_keywords: Option<Vec<String>>,
 }
 
+fn default_autopilot_create_request_target_queries() -> Vec<String> {
+    Vec::new()
+}
+
+fn default_autopilot_create_request_target_locations() -> Vec<AutopilotCreateRequestTargetLocation>
+{
+    Vec::new()
+}
+
 fn default_autopilot_create_request_target_pages() -> u32 {
     2
 }
 
 fn default_autopilot_create_request_filter_min_match_score() -> f64 {
     0.0
+}
+
+fn default_autopilot_update_request_target_queries() -> Vec<String> {
+    Vec::new()
+}
+
+fn default_autopilot_update_request_target_locations() -> Vec<AutopilotUpdateRequestTargetLocation>
+{
+    Vec::new()
 }
 
 fn default_autopilot_update_request_target_pages() -> u32 {
