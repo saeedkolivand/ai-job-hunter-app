@@ -6,6 +6,7 @@ mod support;
 mod contact_wrap;
 mod dev_tools;
 mod extract_section;
+mod font_size_override;
 mod generate_basic;
 mod header_fallback;
 mod links;

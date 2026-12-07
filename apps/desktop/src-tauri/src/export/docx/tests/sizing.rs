@@ -66,6 +66,8 @@ fn no_cover_letter_font_size_exceeds_sane_ceiling() {
                 locale: None,
                 contact: None,
                 accent: None,
+                font_family: None,
+                body_pt: None,
                 letter_layout: layout,
             };
             let xml = document_xml(&generate_docx(&request).expect("docx"));
@@ -120,6 +122,8 @@ fn cover_letter_docx_declares_a4_page_size() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let bytes = generate_docx(&request).expect("docx");

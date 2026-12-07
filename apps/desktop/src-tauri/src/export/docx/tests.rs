@@ -4,6 +4,7 @@
 mod support;
 
 mod basics;
+mod font_size_override;
 mod layout_classic_and_variants;
 mod layout_variants;
 mod letter_completion;

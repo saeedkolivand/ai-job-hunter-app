@@ -252,6 +252,56 @@ impl Template {
         }
         self
     }
+
+    /// Template for `request` with the per-export font + size knobs applied
+    /// (the résumé-PDF path, which carries accent via `RenderOpts` instead).
+    pub fn for_request_layout(request: &super::types::ExportRequest) -> Self {
+        Self::get(request.template_id)
+            .with_font_override(request.font_family)
+            .with_size_override(request.body_pt)
+    }
+
+    /// [`Self::for_request_layout`] plus the document accent — the letter and
+    /// DOCX paths, which read the accent off the template.
+    pub fn for_request(request: &super::types::ExportRequest) -> Self {
+        Self::for_request_layout(request).with_accent_override(request.accent.as_deref())
+    }
+
+    /// Smallest / largest per-export body size (pt) a user may pick.
+    pub const BODY_PT_MIN: f32 = 9.0;
+    pub const BODY_PT_MAX: f32 = 12.0;
+
+    /// Per-export **font family** override: name, heading and body all use
+    /// `family`. `None` is a no-op. The cover letter inherits it through
+    /// `style_from_template`; DOCX keeps its existing font-mapping fallback.
+    #[must_use]
+    pub fn with_font_override(mut self, family: Option<FontFamily>) -> Self {
+        if let Some(f) = family {
+            self.fonts = TemplateFonts {
+                name_family: f,
+                heading_family: f,
+                body_family: f,
+            };
+        }
+        self
+    }
+
+    /// Per-export **body size** override: `body_pt` is clamped to
+    /// [`Self::BODY_PT_MIN`]..=[`Self::BODY_PT_MAX`], then name and section
+    /// sizes scale by the new/old body ratio. `None` or a non-finite value is
+    /// a no-op (template defaults).
+    #[must_use]
+    pub fn with_size_override(mut self, body_pt: Option<f32>) -> Self {
+        let Some(pt) = body_pt.filter(|v| v.is_finite()) else {
+            return self;
+        };
+        let pt = pt.clamp(Self::BODY_PT_MIN, Self::BODY_PT_MAX);
+        let ratio = pt / self.body_pt;
+        self.name_pt *= ratio;
+        self.section_pt *= ratio;
+        self.body_pt = pt;
+        self
+    }
 }
 
 /// Calculate dynamic spacing based on content type and context.

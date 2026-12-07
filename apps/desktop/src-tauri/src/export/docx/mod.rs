@@ -69,8 +69,7 @@ pub fn generate_docx(request: &ExportRequest) -> Result<Vec<u8>> {
     // when a valid override is present. `setup_colors` reads `emphasis_color`, so
     // the accent surfaces on emphasized runs for both the résumé and cover-letter
     // DOCX paths (both derive from this `template`). No-op when absent/malformed.
-    let template =
-        Template::get(request.template_id).with_accent_override(request.accent.as_deref());
+    let template = Template::for_request(request);
 
     // The DOCX path collapses two-column templates to a single column since
     // DOCX doesn't replicate the sidebar layout.

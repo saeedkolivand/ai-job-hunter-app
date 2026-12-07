@@ -216,6 +216,8 @@ pub(super) async fn handle_document_export(
         locale,
         contact,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: parsed.letter_layout,
     };
 

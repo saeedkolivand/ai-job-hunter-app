@@ -43,6 +43,8 @@ pub(super) fn request(
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     }
 }

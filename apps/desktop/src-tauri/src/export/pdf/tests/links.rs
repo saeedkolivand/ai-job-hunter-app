@@ -18,6 +18,8 @@ fn resume_pdf_embeds_contact_link_annotations() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let bytes = generate_pdf(&request).expect("resume pdf");
@@ -48,6 +50,8 @@ fn single_column_template_resume_pdf_is_generated() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let bytes = generate_pdf(&request).expect("modern resume pdf");

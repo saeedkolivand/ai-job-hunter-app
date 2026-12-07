@@ -61,7 +61,7 @@ struct ResumeRenderInputs {
 /// page geometry, and photo resolution. Behaviour-preserving extraction of the
 /// résumé arm that previously lived inline in [`generate_pdf`].
 fn prepare_resume_render(request: &ExportRequest) -> ResumeRenderInputs {
-    let template = Template::get(request.template_id);
+    let template = Template::for_request_layout(request);
 
     let text = extract_section(
         &request.text,
@@ -186,8 +186,7 @@ pub fn generate_pdf(request: &ExportRequest) -> AppResult<Vec<u8>> {
         DocumentType::CoverLetter => {
             // Document accent threads through the resume template's style, which
             // the cover letter inherits (`letter_style_from_template`).
-            let template =
-                Template::get(request.template_id).with_accent_override(request.accent.as_deref());
+            let template = Template::for_request(request);
             let (text, lang) = prepare_letter_text(request);
             let meta_name = request
                 .meta
@@ -258,8 +257,7 @@ pub fn generate_preview_svg(request: &ExportRequest) -> AppResult<Vec<String>> {
         DocumentType::CoverLetter => {
             // Same document-accent threading as the PDF cover-letter path so the
             // live preview matches the export.
-            let template =
-                Template::get(request.template_id).with_accent_override(request.accent.as_deref());
+            let template = Template::for_request(request);
             let (text, lang) = prepare_letter_text(request);
             let meta_name = request
                 .meta
