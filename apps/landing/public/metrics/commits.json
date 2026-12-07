@@ -1,5 +1,17 @@
 [
   {
+    "sha": "1555ccacf04bd5d40ba32165cfbf5810eb793bde",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-06T11:49:58Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "67c8b39fb41cb2c0c657c641530b74a52972b0c1",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "github"
-    }
-  },
-  {
-    "sha": "e3aa8c9dfe1e62819a02a5888e2221f7892aa3d3",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-24T13:39:08Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
     }
   }
 ]
