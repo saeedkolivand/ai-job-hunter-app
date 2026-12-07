@@ -9,7 +9,7 @@ import ReactDOM from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 
-import { ErrorBoundary, restoreTheme } from '@ajh/ui';
+import { ErrorBoundary, onThemeApplied, restoreTheme } from '@ajh/ui';
 
 import { registerWindowControls } from '@/lib/window-controls-registry';
 import { AiConfigBoot } from '@/providers/AiConfigBoot';
@@ -19,7 +19,13 @@ import { routeTree } from '@/routeTree.gen';
 import { queryClient } from '@/services/query-client';
 
 import { installDesktopNativeBehaviors } from './desktop-native';
-import { installConsoleLogBridge } from './log-bridge';
+import {
+  installConsoleLogBridge,
+  installWindowErrorLogging,
+  logNavigation,
+  logStartup,
+  logTheme,
+} from './log-bridge';
 import { createTauriInvokeClient } from './tauri-client/index.js';
 import { TauriWindowControls } from './TauriWindowControls';
 
@@ -31,16 +37,23 @@ import './styles.css';
 // devtools nobody opens.
 installConsoleLogBridge();
 
+installWindowErrorLogging();
+
 installDesktopNativeBehaviors();
 
 registerWindowControls(TauriWindowControls);
 
+onThemeApplied((prefs) => logTheme(prefs.scheme, prefs.textScale));
 restoreTheme();
 
 const router = createRouter({
   routeTree,
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 0,
+});
+
+router.subscribe('onResolved', (e) => {
+  if (e.pathChanged) logNavigation(e.toLocation.pathname);
 });
 
 void router.navigate({ to: '/', replace: true });
@@ -52,6 +65,8 @@ declare module '@tanstack/react-router' {
 }
 
 const tauriClient = createTauriInvokeClient();
+
+void tauriClient.system.getVersion().then(logStartup, () => logStartup('unknown'));
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement, {
   // React 19 routes UNCAUGHT render errors to `window.reportError` by default,
