@@ -10,6 +10,7 @@
 // tighter WITHIN a group (bullets) — stronger visual hierarchy / scannability.
 #let lead             = 0.78em   // paragraph line-spacing (leading)
 #let sp-para          = 1.0em    // space between paragraphs / summary lines
+#let sp-line          = 1.0em    // gap between separate lines of a skills/runs block; must stay > lead so a wrapped line never sits closer than the next line (#1646)
 #let sp-section-above = 20pt     // space above a section heading
 #let sp-rule-below    = 4pt      // space between heading text and the rule
 #let sp-after-rule    = 8pt      // space after the rule before first block

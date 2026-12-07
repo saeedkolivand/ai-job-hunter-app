@@ -184,7 +184,7 @@
 
 #let render-block(b, bold-title) = {
   if b.kind == "paragraph" {
-    if "runs" in b { block(below: 4pt, render-runs(b.runs)) }
+    if "runs" in b { block(below: sp-line, render-runs(b.runs)) }
   } else if b.kind == "bullet" {
     if "runs" in b { list.item(render-runs(b.runs)) }
   } else if b.kind == "entry" {
