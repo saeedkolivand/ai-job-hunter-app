@@ -99,8 +99,10 @@ describe('useApplicationEvents', () => {
     expect(calledKeys).toContainEqual(keys.postings.all);
     // The open Insights report is derived from the applications table.
     expect(calledKeys).toContainEqual(keys.insights.outcomes);
-    // Exactly three invalidations per event — no extra side-effects.
-    expect(invalidate).toHaveBeenCalledTimes(3);
+    // A company page's overview counts this company's applications (#1624).
+    expect(calledKeys).toContainEqual(keys.companyOverview.all);
+    // Exactly four invalidations per event — no extra side-effects.
+    expect(invalidate).toHaveBeenCalledTimes(4);
   });
 
   it('forwards the event to the optional onChanged callback', async () => {

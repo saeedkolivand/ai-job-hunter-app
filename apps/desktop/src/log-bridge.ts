@@ -18,6 +18,8 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 
+import { errorClass, errorDetail } from '@/lib/error-class';
+
 type Level = 'info' | 'warn' | 'error';
 
 /** `LogLevel` discriminants from the plugin's Rust `commands::log`. */
@@ -81,6 +83,49 @@ export function shouldForward(message: string): boolean {
 /** Test-only: reset the once-per-session latch. */
 export function resetLogBridgeState(): void {
   staleCallbackReported = false;
+}
+
+/** Write one info line straight to the log file. Bypasses `console` on purpose:
+ *  the crash SDK hooks console errors, so routing diagnostics through it could
+ *  double-report. Best-effort. Codes/values only — never résumé/job text (ADR-027). */
+export function logInfo(message: string): void {
+  void forward('info', message).catch(() => {});
+}
+
+/** Same as `logInfo` but at error level, for uncaught failures. */
+function logError(message: string): void {
+  void forward('error', message).catch(() => {});
+}
+
+/** Startup breadcrumb: app version, platform, webview engine (WebKit-only bugs). */
+export function logStartup(version: string): void {
+  logInfo(`[startup] version=${version} platform=${navigator.platform} ua=${navigator.userAgent}`);
+}
+
+/** Navigation breadcrumb: pathname ONLY — search params and hash are dropped. */
+export function logNavigation(pathname: string): void {
+  logInfo(`[nav] ${pathname.split(/[?#]/)[0]}`);
+}
+
+/** Theme breadcrumb: preference vs. what actually resolved on the root. */
+export function logTheme(scheme: string, textScale: string): void {
+  logInfo(
+    `[theme] scheme=${scheme} resolved=${document.documentElement.dataset.colorScheme ?? 'none'} textScale=${textScale}`
+  );
+}
+
+/** Forward uncaught errors / rejections to the log file. Never preventDefault and
+ *  never console.* — the crash SDK owns those events and must still see them. */
+export function installWindowErrorLogging(): void {
+  // Length-capped message via `errorDetail` (never a raw object dump): the
+  // message is the diagnostic here, but it can embed personal data.
+  window.addEventListener('error', (e) => {
+    const err = (e.error as unknown) ?? e.message;
+    logError(`[uncaught] ${errorClass(err)}: ${errorDetail(err)} at ${e.filename}:${e.lineno}`);
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    logError(`[unhandledrejection] ${errorClass(e.reason)}: ${errorDetail(e.reason)}`);
+  });
 }
 
 function stringifyArg(arg: unknown): string {

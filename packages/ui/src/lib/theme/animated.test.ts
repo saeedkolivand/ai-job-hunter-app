@@ -17,8 +17,11 @@ describe('applyThemeAnimated — view-transition gating', () => {
     restoreThemeEnv();
   });
 
-  it('calls startViewTransition on non-Linux UA when the API is present', () => {
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' });
+  it('calls startViewTransition on the Windows (WebView2) UA when the API is present', () => {
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0',
+    });
     const spy = vi.fn((cb: () => void) => {
       cb();
     });
@@ -31,10 +34,15 @@ describe('applyThemeAnimated — view-transition gating', () => {
     expect(document.documentElement.dataset.colorScheme).toBe('dark');
   });
 
-  it('does NOT call startViewTransition on Linux UA — applies theme directly', () => {
-    vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15',
-    });
+  it.each([
+    ['Linux (WebKitGTK)', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15'],
+    // #1651: WKWebView left the body canvas in the old scheme after the crossfade.
+    [
+      'macOS (WKWebView)',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)',
+    ],
+  ])('does NOT call startViewTransition on %s — applies theme directly', (_, userAgent) => {
+    vi.stubGlobal('navigator', { userAgent });
     const spy = vi.fn();
     setStartViewTransition(spy);
 

@@ -80,6 +80,7 @@ export const defaultPreferences: Preferences = {
   version: 1,
   language: 'en',
   outputTone: 'professional',
+  outputLanguage: 'auto',
   performanceMode: 'balanced',
   promptQuality: 'auto',
   debugMode: false,
@@ -108,6 +109,7 @@ interface PreferencesActions {
   setProviderSettings: (provider: AiProvider, settings: Partial<PerProviderSettings>) => void;
   setLocalModelLimits: (model: string, limits: Partial<LocalModelLimits>) => void;
   setOutputTone: (outputTone: Preferences['outputTone']) => void;
+  setOutputLanguage: (outputLanguage: string) => void;
   setResume: (resume: Preferences['resume']) => void;
   setApplicant: (applicant: Preferences['applicant']) => void;
   setPerformanceMode: (performanceMode: Preferences['performanceMode']) => void;
@@ -194,6 +196,8 @@ export const usePreferencesStore = create<PreferencesStore>()(
           }),
 
         setOutputTone: (outputTone: Preferences['outputTone']) => patch({ outputTone }),
+
+        setOutputLanguage: (outputLanguage: string) => patch({ outputLanguage }),
 
         setResume: (resume: Preferences['resume']) => patch({ resume }),
 
@@ -287,6 +291,8 @@ export const useDocumentBodyPt = () => usePreferencesStore((s) => s.documentBody
 export const useUserName = () => usePreferencesStore((state) => state.userName);
 export const useAiProviderConfig = () => usePreferencesStore((state) => state.aiProviderConfig);
 export const useOutputTone = () => usePreferencesStore((state) => state.outputTone);
+export const useOutputLanguage = () =>
+  usePreferencesStore((state) => state.outputLanguage ?? 'auto');
 export const useOnboardingCompleted = () =>
   usePreferencesStore((state) => state.onboardingCompleted);
 export const useContactPromptSeen = () =>

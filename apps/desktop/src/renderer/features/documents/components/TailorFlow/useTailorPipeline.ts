@@ -24,6 +24,7 @@ import { RESUME_PIPELINE_BUSY_STATES } from '@/lib/machines/resume-pipeline.mach
 import { keys } from '@/services/query-client';
 import { useGenerateConfig } from '@/services/use-ai-provider';
 import { usePipelineRunsForJob } from '@/services/use-resume-pipeline';
+import { useOutputLanguage } from '@/store/preferences-store';
 
 import { pipelineStepForStage } from './lib/pipeline-steps';
 import type { TailorWizardState } from './lib/tailor-state';
@@ -223,6 +224,7 @@ export function useTailorPipeline({
   // is a confident one (see {@link resolveTargetLanguage}'s doc comment for
   // the owner decision this chain implements: persist/prefer only a confident
   // value, never a guess).
+  const outputLanguage = useOutputLanguage();
   const { language: targetLanguage, confident: targetLanguageConfident } = useMemo(
     () =>
       resolveTargetLanguage(
@@ -230,9 +232,10 @@ export function useTailorPipeline({
           targetLanguage: latestGeneration?.targetLanguage,
           jobAdLanguage: latestGeneration?.jobAdLanguage,
         },
-        jobDesc
+        jobDesc,
+        outputLanguage
       ),
-    [jobDesc, latestGeneration?.targetLanguage, latestGeneration?.jobAdLanguage]
+    [jobDesc, latestGeneration?.targetLanguage, latestGeneration?.jobAdLanguage, outputLanguage]
   );
 
   // Export/preview market — derived from the found job's free-text `location`
