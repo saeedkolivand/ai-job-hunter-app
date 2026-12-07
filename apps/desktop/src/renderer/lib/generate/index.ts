@@ -51,6 +51,11 @@ export {
   VALID_LOCALES,
 } from './locales';
 export {
+  applyOutputLanguage,
+  explicitOutputLanguage,
+  OUTPUT_LANGUAGE_AUTO,
+} from './outputLanguage';
+export {
   computeQualityReport,
   hashText,
   mergeRecheckedReport,

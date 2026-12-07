@@ -158,6 +158,9 @@ export const PreferencesSchema = z.object({
   // the home of the renderer-side tuning knobs (effort, modelLimits).
   aiProviderConfig: AiProviderConfigSchema.optional(),
   outputTone: OutputToneSchema.default('professional'),
+  // Language generated résumés/cover letters are written in: 'auto' (match the
+  // job ad) or an output-language code. Unknown values are treated as 'auto'.
+  outputLanguage: z.string().default('auto'),
 
   // Resume Preferences
   resume: ResumePreferenceSchema.optional(),

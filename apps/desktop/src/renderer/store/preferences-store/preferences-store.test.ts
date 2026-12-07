@@ -23,6 +23,15 @@ beforeEach(() => {
 });
 
 describe('usePreferencesStore', () => {
+  it('defaults outputLanguage to auto and remembers a chosen one', () => {
+    expect(usePreferencesStore.getState().outputLanguage).toBe('auto');
+    usePreferencesStore.getState().setOutputLanguage('en');
+    expect(usePreferencesStore.getState().outputLanguage).toBe('en');
+    expect(
+      JSON.parse(localStorage.getItem('ai-job-hunter-preferences') ?? '{}').state.outputLanguage
+    ).toBe('en');
+  });
+
   it('updates scalar preferences', () => {
     const s = usePreferencesStore.getState();
     s.setUserName('Ada');

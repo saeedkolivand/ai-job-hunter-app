@@ -1757,6 +1757,11 @@
     "continue": "Save & continue",
     "cancel": "Cancel"
   },
+  "outputLanguage": {
+    "label": "Output language",
+    "auto": "Match job ad",
+    "hint": "The language your résumé and cover letter are written in."
+  },
   "aiGenerate": {
     "title": "AI Generate",
     "subtitle": "Upload your resume and target job ad to generate tailored, ATS-optimized documents.",
@@ -1784,7 +1789,7 @@
     "role": "Role",
     "company": "Company",
     "languages": "Languages",
-    "languageMismatch": "Language mismatch — output will be localized to {{lang}}",
+    "languageMismatch": "Language mismatch — output will be localized to {{lang}}. You can pick the output language in Fine-tune.",
     "cjkUnsupported": "Chinese, Japanese & Korean aren't supported in PDF export yet — those characters won't render. DOCX and text export still work.",
     "generate": "Generate",
     "style": "Style",

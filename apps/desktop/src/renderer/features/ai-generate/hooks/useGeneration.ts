@@ -13,7 +13,9 @@ import {
   type QualityReport,
   serializeQualityReport,
 } from '@/lib/generate';
+import { applyOutputLanguage } from '@/lib/generate/outputLanguage';
 import { resolveActiveProvider } from '@/lib/generate/provider-context';
+import { usePreferencesStore } from '@/store/preferences-store';
 
 type AIGenerateStage = 'idle' | 'extracting' | 'configuring' | 'generating' | 'done';
 
@@ -90,9 +92,14 @@ export function useGeneration(
 
   const handleGenerate = async () => {
     if (!meta || !selectedModel) return;
+    // The user's Output language (remembered preference) overrides the job-ad target
+    // language; `mismatch` is recomputed. Pushed to `setMeta` so the export + regenerate
+    // bar read the chosen language too. 'auto' leaves today's meta untouched.
+    const baseMeta = applyOutputLanguage(meta, usePreferencesStore.getState().outputLanguage);
+    if (baseMeta !== meta) setMeta(baseMeta);
     // Fold the user's emphasis directives (#15) into the meta the prompt builders
     // read. Kept separate from the stored `meta` (extracted) so the wizard owns it.
-    const genMeta: GenerationMeta = emphasis.length ? { ...meta, emphasis } : meta;
+    const genMeta: GenerationMeta = emphasis.length ? { ...baseMeta, emphasis } : baseMeta;
     setError(null);
     // Clear the previous generation's report too — otherwise the 'both'-mode
     // progressive-reveal window (stage 'done' while the cover still streams)
@@ -151,8 +158,8 @@ export function useGeneration(
       const report = await computeQualityReport({
         sourceResume: resume,
         jobAd,
-        topRequirements: meta.topRequirements,
-        targetLanguage: meta.targetLanguage,
+        topRequirements: baseMeta.topRequirements,
+        targetLanguage: baseMeta.targetLanguage,
         resumeText,
         coverLetterText,
       });
@@ -167,14 +174,14 @@ export function useGeneration(
       let saved: AiGenerationSaveResult | null = null;
       try {
         saved = await saveAiGeneration.mutateAsync({
-          candidateName: meta.candidateName,
-          jobTitle: meta.jobTitle,
-          companyName: meta.companyName,
-          resumeLanguage: meta.resumeLanguage,
-          jobAdLanguage: meta.jobAdLanguage,
-          targetLanguage: meta.targetLanguage,
-          mismatch: meta.mismatch,
-          topRequirements: meta.topRequirements,
+          candidateName: baseMeta.candidateName,
+          jobTitle: baseMeta.jobTitle,
+          companyName: baseMeta.companyName,
+          resumeLanguage: baseMeta.resumeLanguage,
+          jobAdLanguage: baseMeta.jobAdLanguage,
+          targetLanguage: baseMeta.targetLanguage,
+          mismatch: baseMeta.mismatch,
+          topRequirements: baseMeta.topRequirements,
           mode,
           resumeText,
           coverLetterText,

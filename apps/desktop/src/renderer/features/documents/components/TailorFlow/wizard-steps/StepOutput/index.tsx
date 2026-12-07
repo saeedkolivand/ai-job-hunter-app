@@ -3,6 +3,8 @@ import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from '@ajh/translations';
 import { SegmentedControl } from '@ajh/ui';
 
+import { OutputLanguageSelect } from '@/components/ui/OutputLanguageSelect';
+
 import type { TailorWizardState } from '../../lib/tailor-state';
 import type { TailorTarget } from '../../lib/tailor-target';
 
@@ -41,6 +43,8 @@ export function StepOutput() {
           />
         )}
       />
+
+      <OutputLanguageSelect />
     </div>
   );
 }

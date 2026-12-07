@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Gauge, type LucideIcon, SlidersHorizontal, Zap } 
 import { useTranslation } from '@ajh/translations';
 import { Button, cn, Dropdown } from '@ajh/ui';
 
+import { OutputLanguageSelect } from '@/components/ui/OutputLanguageSelect';
 import { useNeedsResearchKey } from '@/hooks/use-needs-research-key';
 import {
   EMPHASIS_OPTIONS,
@@ -87,6 +88,8 @@ export function StepFineTune({
 
   return (
     <div className="space-y-5">
+      <OutputLanguageSelect />
+
       {/* Style / tone */}
       <div>
         <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/55">

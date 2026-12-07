@@ -1,5 +1,7 @@
 import { detectLanguage, toLanguageCode } from '@ajh/shared';
 
+import { explicitOutputLanguage } from '@/lib/generate/outputLanguage';
+
 /** {@link resolveTargetLanguage}'s result: the language to actually use for
  *  THIS run, plus whether that answer is confident. `language` is always a
  *  real 2-letter code (every downstream consumer — the prompt, the date
@@ -16,6 +18,8 @@ interface TargetLanguageResolution {
  * never be preferred over a confident answer, and must never be REMEMBERED
  * as one either.
  *
+ * 0. The user's explicit Output-language choice (anything but 'auto') — always wins and
+ *    is confident, so it is remembered like any user-stated language.
  * 1. The persisted `targetLanguage` — the field the STAGED PIPELINE actually
  *    writes (`target_language` → `AiGenerationRecord.targetLanguage`,
  *    `commands/resume_pipeline/mod.rs:712`). #1003's "keep the regenerate
@@ -68,8 +72,12 @@ export function resolveTargetLanguage(
   // full record to prove `resumeLanguage` is present on the input yet never
   // read.
   latestGeneration: { targetLanguage?: string; jobAdLanguage?: string } | undefined,
-  jobDesc: string
+  jobDesc: string,
+  /** The user's explicit Output-language choice (a locale code); 'auto'/unknown/absent = none. */
+  explicitLanguage?: string
 ): TargetLanguageResolution {
+  const explicit = explicitOutputLanguage(explicitLanguage);
+  if (explicit) return { language: explicit, confident: true };
   const persistedTarget = toLanguageCode(latestGeneration?.targetLanguage ?? '');
   if (/^[a-z]{2}$/.test(persistedTarget)) {
     return { language: persistedTarget, confident: true };
