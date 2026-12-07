@@ -103,3 +103,79 @@ fn text_without_boilerplate_is_unchanged() {
     let ad = "Build Rust services.\nDeploy with Docker.\n- Kafka experience\n";
     assert_eq!(strip_boilerplate(ad), ad.trim_end_matches('\n'));
 }
+
+fn blob(ad: &str) -> String {
+    super::super::posting_text_blob("", Some(ad), None)
+        .unwrap_or_default()
+        .to_lowercase()
+}
+
+#[test]
+fn single_newline_ads_keep_the_requirements_after_a_boilerplate_section() {
+    // No blank lines anywhere: a pasted ad. Each probe used to lose its requirement.
+    let a = blob("About us\nWe build payments.\nYour role\nYou will write Rust and Kubernetes services.\nRequirements\n- Rust");
+    assert!(
+        a.contains("rust and kubernetes") && !a.contains("payments"),
+        "{a}"
+    );
+    let b = blob("Über uns\nWir bauen Software.\nÜber dich\nDu kennst Java und Kubernetes.");
+    assert!(
+        b.contains("java und kubernetes") && !b.contains("software"),
+        "{b}"
+    );
+    let c = blob(
+        "Hiring process\nWe talk to you twice.\nWhat we expect\nRust, Kafka, Docker experience",
+    );
+    assert!(
+        c.contains("rust, kafka, docker") && !c.contains("talk to you"),
+        "{c}"
+    );
+    let d = blob("About us:\nWe are a small team.\n- Must know Rust\n- Must know Kafka");
+    assert!(
+        d.contains("must know rust") && d.contains("must know kafka") && !d.contains("small team"),
+        "{d}"
+    );
+}
+
+#[test]
+fn a_hard_wrapped_eeo_paragraph_without_blank_lines_ends_at_the_next_title() {
+    let ad = "Equal Opportunity Employer\nAcme is an equal opportunity employer and welcomes\n\
+              applicants of every background and\nexperience level.\nYour Impact\nYou will own Terraform modules.";
+    let out = blob(ad);
+    assert!(
+        !out.contains("welcomes") && !out.contains("experience level"),
+        "{out}"
+    );
+    assert!(out.contains("terraform modules"), "{out}");
+}
+
+#[test]
+fn a_skills_list_naming_a_boilerplate_heading_keeps_its_neighbours() {
+    let out = blob("Skills\nGDPR\nData protection\nISO 27001\nPenetration testing");
+    assert!(
+        out.contains("iso 27001") && out.contains("penetration testing"),
+        "{out}"
+    );
+    let de = blob("Kenntnisse\nJava\nKontakt\nKubernetes\nDocker");
+    assert!(de.contains("kubernetes") && de.contains("docker"), "{de}");
+}
+
+#[test]
+fn sentences_that_carry_skills_survive_even_with_a_legal_looking_opening() {
+    for (ad, kept) in [
+        (
+            "Qualified applicants will have 5+ years of Rust and Kubernetes experience.",
+            "rust and kubernetes",
+        ),
+        (
+            "You must be authorized to work in the US and have strong Terraform skills.",
+            "terraform",
+        ),
+        (
+            "Headquartered in Berlin, we run Rust and Kafka on Kubernetes.",
+            "rust and kafka",
+        ),
+    ] {
+        assert!(blob(ad).contains(kept), "dropped: {ad}");
+    }
+}

@@ -87,7 +87,6 @@ const SENTENCE_PHRASES: &[&str] = &[
     "protected veteran",
     "veteran status",
     "protected by law",
-    "qualified applicants",
     "reasonable accommodation",
     "individuals with disabilities",
     "applicants with disabilities",
@@ -107,14 +106,9 @@ const SENTENCE_PHRASES: &[&str] = &[
     "by applying, you",
     "by applying you",
     "you consent to",
-    "authorized to work",
-    "authorised to work",
-    "right to work in",
     "is a leading provider",
     "is a global leader",
     "is a leading global",
-    "headquartered in",
-    "our mission is",
     "chancengleichheit",
     "gleichbehandlung",
     "unabhängig von geschlecht",
@@ -138,36 +132,78 @@ fn is_block_start(line: &str) -> bool {
     is_markdown_heading(line) || t.starts_with(['-', '*', '•', '–', '·', '+'])
 }
 
-/// A short, unpunctuated, capitalised line after a blank line reads as a plain-text heading
-/// ("Your impact"), the one kind of section break a flattened ad has no marker for.
-fn is_plain_heading(line: &str, after_blank: bool) -> bool {
+/// Headings that end a boilerplate section on top of [`OTHER_HEADINGS`] — the ones a real ad opens
+/// its requirements with.
+const CLOSING_HEADINGS: &[&str] = &[
+    "your role",
+    "your responsibilities",
+    "your mission",
+    "what we expect",
+    "what we're looking for",
+    "what you'll bring",
+    "what you bring",
+    "what you'll need",
+    "who you are",
+    "the position",
+    "job description",
+    "über dich",
+    "über sie",
+    "dein profil",
+    "dein aufgabenbereich",
+    "deine aufgaben",
+    "dein einsatzgebiet",
+    "was wir erwarten",
+    "was du mitbringst",
+    "was sie mitbringen",
+    "ihr aufgabengebiet",
+    "ihre qualifikation",
+    "stellenbeschreibung",
+];
+
+/// A short, unpunctuated, capitalised line that follows a blank line or a finished sentence reads
+/// as a plain-text heading ("Your impact"). A wrapped line does not end in a full stop, so a
+/// mid-paragraph fragment never qualifies.
+fn is_plain_heading(line: &str, prev_ended: bool) -> bool {
     let t = line.trim();
-    after_blank
+    prev_ended
         && !is_block_start(line)
         && t.split_whitespace().count() <= 6
         && !t.ends_with(['.', ',', ';', '!', '?'])
         && t.chars().next().is_some_and(char::is_uppercase)
 }
 
-/// Pass 1: remove every boilerplate section.
+fn is_bullet(line: &str) -> bool {
+    is_block_start(line) && !is_markdown_heading(line)
+}
+
+/// Pass 1: remove every boilerplate section. It ends at the next heading of any kind or at a
+/// bullet list — under-stripping beats swallowing requirements, so every doubt ends the skip.
 fn strip_sections(text: &str) -> String {
     let mut skipping: Option<usize> = None; // the md level that opened it (0 = plain/bold)
-    let mut after_blank = true;
+    let mut prev_ended = true; // the previous line was blank or finished a sentence
+    let mut prev_blank = true;
     let mut kept: Vec<&str> = Vec::new();
     for line in text.lines() {
         let h = heading_text(line);
-        if SECTION_HEADINGS.contains(&h.as_str()) {
-            skipping = Some(line.trim().chars().take_while(|&c| c == '#').count());
+        let t = line.trim();
+        // A bare heading line opens a section only where a heading can stand: after a blank
+        // line, marked up, or with a colon, never inside a list (a skills list with "Data protection").
+        let may_open = prev_blank || is_markdown_heading(line) || t.ends_with(':');
+        if may_open && SECTION_HEADINGS.contains(&h.as_str()) {
+            skipping = Some(t.chars().take_while(|&c| c == '#').count());
         } else if let Some(open) = skipping {
             let ends = OTHER_HEADINGS.contains(&h.as_str())
+                || CLOSING_HEADINGS.contains(&h.as_str())
                 || (is_markdown_heading(line) && (open == 0 || md_level(line) <= open))
                 || is_short_label(line)
-                || is_plain_heading(line, after_blank);
+                || is_bullet(line)
+                || is_plain_heading(line, prev_ended);
             if ends {
                 skipping = None;
             }
         }
-        after_blank = line.trim().is_empty();
+        prev_blank = t.is_empty();
+        prev_ended = prev_blank || t.ends_with(['.', '!', '?', ':']);
         if skipping.is_none() {
             kept.push(line);
         }
