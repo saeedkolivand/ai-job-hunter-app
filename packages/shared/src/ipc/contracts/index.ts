@@ -230,6 +230,7 @@ export {
   type ContactFieldConflict,
   DOCUMENTS_CHANNELS,
   type DocumentsContract,
+  type ExportFontFamily,
   type ExportIssue,
   type ExportIssueSeverity,
   type ExportReport,

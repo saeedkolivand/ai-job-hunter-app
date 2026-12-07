@@ -5,6 +5,8 @@ import { clearOnboardingMirror, markOnboardingComplete } from '@/lib/onboarding-
 
 import {
   type AiProvider,
+  DOCUMENT_BODY_PT_MAX,
+  DOCUMENT_BODY_PT_MIN,
   type LocalModelLimits,
   type PerformanceProfile,
   type PerProviderSettings,
@@ -128,6 +130,10 @@ interface PreferencesActions {
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setFetchCompanyLogos: (enabled: boolean) => void;
+  /** Remembered export font family; `undefined` = template default. */
+  setDocumentFontFamily: (family: Preferences['documentFontFamily']) => void;
+  /** Remembered export body size in pt (clamped to the allowed range); `undefined` = template default. */
+  setDocumentBodyPt: (pt: number | undefined) => void;
   resetPreferences: () => void;
 }
 
@@ -245,7 +251,23 @@ export const usePreferencesStore = create<PreferencesStore>()(
 
         setFetchCompanyLogos: (fetchCompanyLogos: boolean) => patch({ fetchCompanyLogos }),
 
-        resetPreferences: () => patch({ ...defaultPreferences, customPerformance: undefined }),
+        setDocumentFontFamily: (documentFontFamily) => patch({ documentFontFamily }),
+
+        setDocumentBodyPt: (pt) =>
+          patch({
+            documentBodyPt:
+              pt === undefined || !Number.isFinite(pt)
+                ? undefined
+                : Math.min(DOCUMENT_BODY_PT_MAX, Math.max(DOCUMENT_BODY_PT_MIN, pt)),
+          }),
+
+        resetPreferences: () =>
+          patch({
+            ...defaultPreferences,
+            customPerformance: undefined,
+            documentFontFamily: undefined,
+            documentBodyPt: undefined,
+          }),
       };
     },
     {
@@ -260,6 +282,8 @@ export const usePreferencesStore = create<PreferencesStore>()(
 );
 
 // Selectors for common use cases
+export const useDocumentFontFamily = () => usePreferencesStore((s) => s.documentFontFamily);
+export const useDocumentBodyPt = () => usePreferencesStore((s) => s.documentBodyPt);
 export const useUserName = () => usePreferencesStore((state) => state.userName);
 export const useAiProviderConfig = () => usePreferencesStore((state) => state.aiProviderConfig);
 export const useOutputTone = () => usePreferencesStore((state) => state.outputTone);
