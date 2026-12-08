@@ -46,19 +46,25 @@ fn save_unknown_id_is_a_validation_error() {
 fn caps_and_required_fields_are_enforced_after_cleaning() {
     let (_d, s) = store();
     assert!(s.save(None, "   ", "T", "x").is_err());
-    assert!(s.save(None, "A", "T", "\u{7}\t ").is_err());
+    assert!(s.save(None, "A", "T", "x").is_err(), "one-char company");
+    assert!(s.save(None, "EY", "T", "x").is_ok());
+    assert!(
+        s.save(None, &"c".repeat(100_000), "T", "x").is_err(),
+        "oversized raw input"
+    );
+    assert!(s.save(None, "Ab", "T", "\u{7}\t ").is_err());
     assert!(s.save(None, &"c".repeat(121), "T", "x").is_err());
-    assert!(s.save(None, "A", &"t".repeat(121), "x").is_err());
-    assert!(s.save(None, "A", "T", &"x".repeat(301)).is_err());
+    assert!(s.save(None, "Ab", &"t".repeat(121), "x").is_err());
+    assert!(s.save(None, "Ab", "T", &"x".repeat(301)).is_err());
     assert!(s
         .save(None, &"c".repeat(120), &"t".repeat(120), &"x".repeat(300))
         .is_ok());
     // Multi-byte chars count as one each; empty title is allowed.
     let f = s.save(None, "Ünï", "", &"é".repeat(300)).unwrap();
     assert_eq!(f.title, "");
-    // Control chars: whitespace ones become a space, others are dropped.
+    // Every control char becomes a space; edges are trimmed.
     let g = s.save(None, "A\u{0}cme", "T", "up\n40%\u{7}").unwrap();
-    assert_eq!((g.company.as_str(), g.text.as_str()), ("Acme", "up 40%"));
+    assert_eq!((g.company.as_str(), g.text.as_str()), ("A cme", "up 40%"));
 }
 
 #[test]
@@ -146,7 +152,6 @@ fn import_skips_bad_rows_and_rejects_non_arrays_without_clearing() {
     let (_d, s) = store();
     s.save(None, "Keep", "", "x 1").unwrap();
     assert!(s.import(&serde_json::json!({"a": 1})).is_err());
-    assert!(s.import(&serde_json::json!([{"id": 3}])).is_err());
     assert_eq!(s.list().unwrap().len(), 1);
 
     let rows = serde_json::json!([
@@ -163,5 +168,123 @@ fn clear_all_empties_the_store() {
     let (_d, s) = store();
     s.save(None, "Acme", "", "x 1").unwrap();
     s.clear_all().unwrap();
+    assert!(s.list().unwrap().is_empty());
+}
+
+fn cleaned(raw: &str) -> String {
+    let (_d, s) = store();
+    s.save(None, "Acme", "T", raw).unwrap().text
+}
+
+#[test]
+fn clean_replaces_controls_and_whitespace_with_one_space_never_fusing() {
+    assert_eq!(cleaned("a\u{1}b"), "a b");
+    assert_eq!(cleaned("a\u{2028}b\u{2029}c"), "a b c");
+    assert_eq!(cleaned("a\u{A0}b\u{3000}c"), "a b c");
+    assert_eq!(cleaned("  a \t\n\r  b  "), "a b");
+    // A split closing tag must not fuse into a live one.
+    assert_eq!(cleaned("</fa\u{1}ct>"), "</fa ct>");
+}
+
+#[test]
+fn clean_drops_format_characters() {
+    assert_eq!(cleaned("a\u{202E}b\u{2066}c\u{2069}d"), "abcd"); // bidi
+    assert_eq!(cleaned("a\u{200B}b\u{200D}c\u{2060}d"), "abcd"); // zero-width
+    assert_eq!(cleaned("\u{FEFF}up 40%"), "up 40%"); // BOM
+    assert_eq!(cleaned("a\u{E0041}\u{E007F}b"), "ab"); // tag block
+}
+
+#[test]
+fn company_filter_uses_word_boundaries_and_a_two_char_minimum() {
+    let f = |c: &str| vec![fact(c)];
+    assert!(
+        filter_for_resume(f("A"), "A a A").is_empty(),
+        "one char never matches"
+    );
+    assert!(filter_for_resume(f("SAP"), "worked with sapphire").is_empty());
+    assert_eq!(filter_for_resume(f("SAP"), "Engineer at SAP.").len(), 1);
+    assert_eq!(filter_for_resume(f("SAP"), "sap, then more").len(), 1);
+    assert_eq!(filter_for_resume(f("EY"), "EY").len(), 1);
+    assert!(filter_for_resume(f("HP"), "ahp").is_empty());
+    assert!(
+        filter_for_resume(f("HP"), "hp2").is_empty(),
+        "digit is a word char"
+    );
+    // A later whole-word occurrence still counts after an embedded one.
+    assert_eq!(filter_for_resume(f("SAP"), "sapphire then SAP").len(), 1);
+    // German umlauts: `ü` is a letter, so there is no boundary inside a word.
+    assert!(filter_for_resume(f("Bau"), "Bauüber").is_empty());
+    assert!(filter_for_resume(f("Über"), "Überall").is_empty());
+    assert_eq!(filter_for_resume(f("Über"), "bei ÜBER, Köln").len(), 1);
+    assert_eq!(
+        filter_for_resume(f("Müller GmbH"), "Müller GmbH (2019)").len(),
+        1
+    );
+}
+
+#[test]
+fn import_validates_ids_dedupes_and_cleans_like_save() {
+    let (_d, s) = store();
+    let row = |id: &str, company: &str, text: &str| {
+        serde_json::json!({"id": id, "company": company, "title": " T\u{202E}", "text": text,
+                           "createdAt": 1, "updatedAt": 1})
+    };
+    let rows = serde_json::json!([
+        row("ok_1-A", "Acme", "up\n40%"),
+        row("ok_1-A", "Dup", "second with the same id"),
+        row("", "NoId", "x"),
+        row("bad id", "Space", "x"),
+        row("é", "Uni", "x"),
+        row(&"i".repeat(65), "Long", "x"),
+        row(&"i".repeat(64), "Max", "x"),
+        row("short", "A", "company too short"),
+        serde_json::json!({"id": 5}),
+    ]);
+    assert_eq!(
+        s.import(&rows).unwrap(),
+        2,
+        "one bad row never skips the section"
+    );
+    let facts = s.list().unwrap();
+    let acme = facts.iter().find(|f| f.id == "ok_1-A").unwrap();
+    assert_eq!(
+        (
+            acme.company.as_str(),
+            acme.title.as_str(),
+            acme.text.as_str()
+        ),
+        ("Acme", "T", "up 40%")
+    );
+}
+
+#[test]
+fn generated_ids_pass_the_import_id_check() {
+    let (_d, s) = store();
+    let f = s.save(None, "Acme", "", "x 1").unwrap();
+    assert!(valid_id(&f.id), "{}", f.id);
+    assert_eq!(s.import(&s.export()).unwrap(), 1);
+}
+
+#[test]
+fn try_export_reports_a_failed_read_instead_of_an_empty_list() {
+    let (_d, s) = store();
+    s.save(None, "Acme", "", "x 1").unwrap();
+    assert_eq!(s.try_export().unwrap().as_array().unwrap().len(), 1);
+    s.conn
+        .lock()
+        .execute("DROP TABLE achievement_facts", [])
+        .unwrap();
+    assert!(s.try_export().is_err());
+}
+
+#[test]
+fn import_of_only_invalid_rows_errors_and_keeps_the_store_but_empty_array_clears() {
+    let (_d, s) = store();
+    s.save(None, "Keep", "", "x 1").unwrap();
+    let bad = serde_json::json!([{"id": 3}, {"id": "bad id", "company": "Acme", "title": "",
+        "text": "x", "createdAt": 1, "updatedAt": 1}]);
+    assert_eq!(s.import(&bad).unwrap_err().code(), "VALIDATION");
+    assert_eq!(s.list().unwrap().len(), 1);
+    assert_eq!(s.import(&serde_json::json!([])).unwrap(), 0);
     assert!(s.list().unwrap().is_empty());
 }

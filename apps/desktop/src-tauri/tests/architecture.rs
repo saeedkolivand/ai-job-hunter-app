@@ -577,6 +577,9 @@ const R3_ALLOW: &[&str] = &[
     // this store so backup, restore, sync and factory reset cover it. Split out of
     // `ai_config/mod.rs`, which sits at the R8 cap.
     "ai_config/search_settings.rs",
+    // Per-role achievement facts: persistence stays entirely inside the
+    // `achievement_facts` domain store (own `achievement_facts.db`), same posture as
+    // `referrals/mod.rs`; commands reach it only through the store's methods.
     "achievement_facts/mod.rs",
     "referrals/mod.rs",
     "dedup/mod.rs",

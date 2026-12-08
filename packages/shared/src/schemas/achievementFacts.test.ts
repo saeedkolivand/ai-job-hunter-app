@@ -11,16 +11,17 @@ describe('AchievementFactSaveSchema', () => {
     });
     expect(r.company).toHaveLength(120);
     expect(
-      AchievementFactSaveSchema.safeParse({ id: 'f1', company: 'A', title: '', text: 'x' }).success
+      AchievementFactSaveSchema.safeParse({ id: 'f1', company: 'EY', title: '', text: 'x' }).success
     ).toBe(true);
   });
 
   it.each([
     { company: '', title: '', text: 'x' },
-    { company: 'A', title: '', text: '   ' },
+    { company: 'A', title: '', text: 'x' },
+    { company: 'Ab', title: '', text: '   ' },
     { company: 'c'.repeat(121), title: '', text: 'x' },
-    { company: 'A', title: 't'.repeat(121), text: 'x' },
-    { company: 'A', title: '', text: 'x'.repeat(301) },
+    { company: 'Ab', title: 't'.repeat(121), text: 'x' },
+    { company: 'Ab', title: '', text: 'x'.repeat(301) },
   ])('rejects %j', (input) => {
     expect(AchievementFactSaveSchema.safeParse(input).success).toBe(false);
   });

@@ -8,6 +8,7 @@ mod agent_call_frame_cap;
 mod dispatch_classify;
 mod dispatch_confirm;
 mod dispatch_contact_profile;
+mod fence_achievement_fact;
 mod fence_basic;
 mod fence_document_shape_a;
 mod fence_document_shape_b;

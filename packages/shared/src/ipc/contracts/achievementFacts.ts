@@ -16,7 +16,7 @@ export interface AchievementFact {
 /**
  * Create or update one fact. The Rust store trims every field, strips control
  * characters, and enforces the caps (company and title at most 120 characters,
- * text at most 300; company and text required; at most 200 facts in total).
+ * text at most 300; company (at least 2 characters) and text required; at most 200 facts in total).
  */
 export interface AchievementFactSaveRequest {
   /** Absent → insert a new fact; present → overwrite that fact (an unknown id is an error). */

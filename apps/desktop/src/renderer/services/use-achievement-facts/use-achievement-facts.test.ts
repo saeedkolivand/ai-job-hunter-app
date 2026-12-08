@@ -62,10 +62,10 @@ describe('use-achievement-facts hooks', () => {
 
   it.each([
     ['empty company', { company: '  ', title: '', text: 'x' }],
-    ['empty text', { company: 'A', title: '', text: ' ' }],
+    ['empty text', { company: 'Ab', title: '', text: ' ' }],
     ['company over 120', { company: 'c'.repeat(121), title: '', text: 'x' }],
-    ['title over 120', { company: 'A', title: 't'.repeat(121), text: 'x' }],
-    ['text over 300', { company: 'A', title: '', text: 'x'.repeat(301) }],
+    ['title over 120', { company: 'Ab', title: 't'.repeat(121), text: 'x' }],
+    ['text over 300', { company: 'Ab', title: '', text: 'x'.repeat(301) }],
   ])('useSaveAchievementFact rejects %s before IPC', async (_label, req) => {
     const save = vi.fn();
     const client = createMockClient({ 'achievementFacts.save': save });

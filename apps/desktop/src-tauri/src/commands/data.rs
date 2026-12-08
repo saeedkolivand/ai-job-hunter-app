@@ -132,8 +132,9 @@ pub(crate) fn build_bundle(app: &AppHandle) -> Value {
     if let Some(s) = app.try_state::<ReferralStore>() {
         stores.insert(s.key().to_string(), s.export());
     }
+    // A failed read omits the section so a restore keeps the facts instead of wiping them.
     if let Some(s) = app.try_state::<AchievementFactStore>() {
-        stores.insert(s.key().to_string(), s.export());
+        omit_on_error(&mut stores, s.key(), s.try_export(), "achievement facts");
     }
     if let Some(s) = app.try_state::<std::sync::Arc<Mutex<AutopilotStore>>>() {
         let guard = s.lock();

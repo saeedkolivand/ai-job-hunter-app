@@ -16,6 +16,7 @@ use crate::data_store::DataStore;
 use crate::db::{now_ms, run_migrations, ts_from_db, ts_to_db, Migration};
 use crate::error::{AppError, AppResult};
 
+pub const MIN_COMPANY_CHARS: usize = 2;
 pub const MAX_COMPANY_CHARS: usize = 120;
 pub const MAX_TITLE_CHARS: usize = 120;
 pub const MAX_TEXT_CHARS: usize = 300;
@@ -36,25 +37,61 @@ pub struct AchievementFact {
     pub updated_at: u64,
 }
 
-/// Control whitespace becomes a space, other control chars are dropped, then trim.
-fn clean(raw: &str) -> String {
-    raw.chars()
-        .filter_map(|c| match c {
-            '\n' | '\r' | '\t' => Some(' '),
-            c if c.is_control() => None,
-            c => Some(c),
-        })
-        .collect::<String>()
-        .trim()
-        .to_string()
+/// Unicode format (Cf) characters that carry no visible text but can hide or reorder it:
+/// bidi controls, zero-width characters, the BOM, and the tag block. Dropped by [`clean`].
+fn is_format_char(c: char) -> bool {
+    matches!(c,
+        '\u{00AD}' | '\u{061C}' | '\u{180E}'
+        | '\u{200B}'..='\u{200F}'
+        | '\u{202A}'..='\u{202E}'
+        | '\u{2060}'..='\u{2064}'
+        | '\u{2066}'..='\u{206F}'
+        | '\u{FEFF}'
+        | '\u{FFF9}'..='\u{FFFB}'
+        | '\u{E0000}'..='\u{E007F}')
 }
 
-fn checked(label: &str, raw: &str, max: usize, required: bool) -> AppResult<String> {
-    let value = clean(raw);
-    if required && value.is_empty() {
-        return Err(AppError::Validation(format!("{label} is required")));
+/// Normalise user text: control (Cc), line/paragraph separator (Zl, Zp) and every
+/// whitespace char becomes ONE space (never deleted: deleting would fuse the halves of a
+/// split `</fact>` into a live tag); format chars (see [`is_format_char`]) are dropped;
+/// runs of spaces collapse; the result is trimmed.
+fn clean(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len().min(1024));
+    let mut pending_space = false;
+    for c in raw.chars() {
+        if is_format_char(c) {
+            continue;
+        }
+        if c.is_control() || c.is_whitespace() || c == '\u{2028}' || c == '\u{2029}' {
+            pending_space = !out.is_empty();
+            continue;
+        }
+        if pending_space {
+            out.push(' ');
+            pending_space = false;
+        }
+        out.push(c);
     }
-    if value.chars().count() > max {
+    out
+}
+
+fn checked(label: &str, raw: &str, min: usize, max: usize) -> AppResult<String> {
+    // A char is at most 4 bytes, so anything longer cannot fit: refuse before allocating.
+    if raw.len() > max * 4 {
+        return Err(AppError::Validation(format!(
+            "{label} must be at most {max} characters"
+        )));
+    }
+    let value = clean(raw);
+    let n = value.chars().count();
+    if n < min {
+        return Err(AppError::Validation(if min == 0 {
+            format!("{label} is required")
+        } else {
+            format!("{label} must be at least {min} characters")
+        }));
+    }
+    if n > max {
         return Err(AppError::Validation(format!(
             "{label} must be at most {max} characters"
         )));
@@ -62,14 +99,54 @@ fn checked(label: &str, raw: &str, max: usize, required: bool) -> AppResult<Stri
     Ok(value)
 }
 
-/// The facts whose company occurs in `resume_text` (case-insensitive, Unicode
-/// lowercase), at most [`MAX_FACTS_PER_RESUME`], in the order given. Pure, so
-/// the renderer's mirror of it can be pinned against the same cases.
+fn clean_fields(company: &str, title: &str, text: &str) -> AppResult<(String, String, String)> {
+    Ok((
+        checked("company", company, MIN_COMPANY_CHARS, MAX_COMPANY_CHARS)?,
+        checked("title", title, 0, MAX_TITLE_CHARS)?,
+        checked("text", text, 1, MAX_TEXT_CHARS)?,
+    ))
+}
+
+/// A stored id: 1-64 chars of `[A-Za-z0-9_-]` (what [`make_id`] generates).
+fn valid_id(id: &str) -> bool {
+    (1..=64).contains(&id.len())
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
+
+fn is_word_char(c: char) -> bool {
+    c.is_alphanumeric()
+}
+
+/// True when `needle` occurs in `haystack` with a non-alphanumeric char (or the string
+/// edge) on both sides. Both arguments are already lowercased.
+fn contains_word(haystack: &str, needle: &str) -> bool {
+    haystack.match_indices(needle).any(|(i, m)| {
+        let before = haystack[..i].chars().next_back();
+        let after = haystack[i + m.len()..].chars().next();
+        !before.is_some_and(is_word_char) && !after.is_some_and(is_word_char)
+    })
+}
+
+/// The facts whose company occurs in `resume_text`, at most [`MAX_FACTS_PER_RESUME`], in
+/// the order given. Pure, so the renderer's mirror of it can be pinned against the same cases.
+///
+/// Exact semantics (the TS mirror must match): both sides are lowercased with Unicode
+/// `to_lowercase`; a company matches when its lowercase form occurs in the lowercase résumé
+/// text as a WHOLE WORD run, meaning the character before the occurrence and the one after it
+/// are each absent (text edge) or not Unicode-alphanumeric (`char::is_alphanumeric`: letters
+/// and digits of any script, so `ü` counts as a letter). Any occurrence qualifies. Companies
+/// shorter than [`MIN_COMPANY_CHARS`] never match. No Unicode normalisation or whitespace
+/// folding is applied beyond what [`clean`] did at save time.
 pub fn filter_for_resume(facts: Vec<AchievementFact>, resume_text: &str) -> Vec<AchievementFact> {
     let haystack = resume_text.to_lowercase();
     facts
         .into_iter()
-        .filter(|f| !f.company.is_empty() && haystack.contains(&f.company.to_lowercase()))
+        .filter(|f| {
+            f.company.chars().count() >= MIN_COMPANY_CHARS
+                && contains_word(&haystack, &f.company.to_lowercase())
+        })
         .take(MAX_FACTS_PER_RESUME)
         .collect()
 }
@@ -130,6 +207,12 @@ impl AchievementFactStore {
         Ok(facts)
     }
 
+    /// Like [`DataStore::export`], but a failed read is an error, so a backup can leave the
+    /// section out instead of exporting an empty one that a restore would apply as a wipe.
+    pub fn try_export(&self) -> AppResult<serde_json::Value> {
+        Ok(serde_json::json!(self.list()?))
+    }
+
     /// Facts for the roles a résumé holds; see [`filter_for_resume`]. A store
     /// read failure yields none: generation then simply has no facts to use.
     pub fn facts_for_resume(&self, resume_text: &str) -> Vec<AchievementFact> {
@@ -151,9 +234,7 @@ impl AchievementFactStore {
         title: &str,
         text: &str,
     ) -> AppResult<AchievementFact> {
-        let company = checked("company", company, MAX_COMPANY_CHARS, true)?;
-        let title = checked("title", title, MAX_TITLE_CHARS, false)?;
-        let text = checked("text", text, MAX_TEXT_CHARS, true)?;
+        let (company, title, text) = clean_fields(company, title, text)?;
         let now = now_ms();
         let conn = self.conn.lock();
         let id = match id.filter(|i| !i.is_empty()) {
@@ -223,35 +304,45 @@ impl DataStore for AchievementFactStore {
     }
 
     fn export(&self) -> serde_json::Value {
-        serde_json::json!(self.list().unwrap_or_default())
+        self.try_export().unwrap_or_else(|e| {
+            log::warn!("[achievement_facts] export read failed: {}", e.code());
+            serde_json::json!([])
+        })
     }
 
-    /// Replace semantics. A backup is untrusted: rows are cleaned, a row that
-    /// breaks the caps or lacks a company/text is skipped, and rows past
-    /// [`MAX_FACTS`] are dropped, so one bad value never fails the restore.
+    /// Replace semantics. A backup is untrusted: each row is parsed on its own and cleaned
+    /// and capped exactly like [`Self::save`]; a row that does not parse, has an id outside
+    /// `[A-Za-z0-9_-]{1,64}`, repeats an earlier id, or breaks the caps is skipped, and rows
+    /// past [`MAX_FACTS`] are dropped, so one bad value never fails the restore. A non-array payload,
+    /// or a non-empty array with no valid row (a corrupt or tampered bundle), is an error and
+    /// leaves the store untouched; an empty array clears it.
     fn import(&self, data: &serde_json::Value) -> AppResult<usize> {
         let items = data
             .as_array()
             .ok_or("achievementFacts: expected an array")?;
+        // Parsed row by row: one malformed row is skipped, never the whole section.
+        let mut seen = std::collections::HashSet::new();
         let records: Vec<AchievementFact> = items
             .iter()
-            .map(|item| serde_json::from_value::<AchievementFact>(item.clone()))
-            .collect::<Result<_, _>>()
-            .map_err(AppError::from)?;
-        let records: Vec<AchievementFact> = records
-            .into_iter()
-            .filter(|r| !r.id.is_empty())
+            .filter_map(|item| serde_json::from_value::<AchievementFact>(item.clone()).ok())
+            .filter(|r| valid_id(&r.id) && seen.insert(r.id.clone()))
             .filter_map(|r| {
+                let (company, title, text) = clean_fields(&r.company, &r.title, &r.text).ok()?;
                 Some(AchievementFact {
-                    company: checked("company", &r.company, MAX_COMPANY_CHARS, true).ok()?,
-                    title: checked("title", &r.title, MAX_TITLE_CHARS, false).ok()?,
-                    text: checked("text", &r.text, MAX_TEXT_CHARS, true).ok()?,
+                    company,
+                    title,
+                    text,
                     ..r
                 })
             })
             .take(MAX_FACTS)
             .collect();
 
+        if records.is_empty() && !items.is_empty() {
+            return Err(AppError::Validation(
+                "achievementFacts: no valid rows in the backup".into(),
+            ));
+        }
         let mut guard = self.conn.lock();
         let tx = guard.transaction()?;
         tx.execute("DELETE FROM achievement_facts", [])?;
