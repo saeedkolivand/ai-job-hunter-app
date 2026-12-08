@@ -30,7 +30,7 @@ export interface AutopilotContract {
   /**
    * Resolves with the saved record; `warning` is set when no resume text and no default document exist (agent/MCP callers read it; the wizard shows a localized notice).
    *
-   * @agent Create a scheduled job-search autopilot. Body `{"req": {...}}` (JSON Schema in `args[].schema`): required `name`, `target` ({boards[], query, optional location/countryCode/workTypes/pages/dateFilter}), `filter` ({minMatchScore 0-100, optional keywords/excludeKeywords}) and `schedule` (manual|hourly|daily|twice_daily); `scheduleHour`/`scheduleMinute` set the clock time. `resumeText` is the text runs score against; leave it out or blank and each run uses the default document's text instead, and the reply carries a `warning` when neither exists. `dateFilter` outside its allowed values is refused. The reply is the saved record plus the optional `warning`.
+   * @agent Create a scheduled job-search autopilot. Body `{"req": {...}}` (JSON Schema in `args[].schema`): required `name`, `target` ({boards[], queries[] (1-5), optional locations[] ({location, countryCode?}, 0-5), workTypes/pages/dateFilter}; legacy query/location/countryCode work), `filter` ({minMatchScore 0-100, optional keywords/excludeKeywords}) and `schedule` (manual|hourly|daily|twice_daily); `scheduleHour`/`scheduleMinute` set the clock time. `resumeText` is the text runs score against; leave it out or blank and each run uses the default document's text instead, and the reply carries a `warning` when neither exists. `dateFilter` outside its allowed values is refused. The reply is the saved record plus the optional `warning`.
    */
   create(req: AutopilotCreate): Promise<Autopilot & { warning?: string }>;
 
