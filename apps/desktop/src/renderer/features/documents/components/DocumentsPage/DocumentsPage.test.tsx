@@ -41,6 +41,10 @@ vi.mock('@ajh/translations', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+vi.mock('@/features/documents/components/AchievementFacts', () => ({
+  AchievementFactsSection: () => null,
+}));
+
 // ── motion/react ──────────────────────────────────────────────────────────────
 
 vi.mock('motion/react', () => ({
