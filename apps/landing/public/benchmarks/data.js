@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796726837540,
+  "lastUpdate": 1796763367342,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "dbb36fe20af0d7fac23e4dd0725c6f5360a497d0",
-          "message": "feat(extension): Check-fit on the page — fit badge, results stamps, salary facts (#1205)\n\n* feat(extension): check-fit on the page — fit badge, results stamps, salary facts\n\nA new batched applied lookup answers a whole results page in one round trip, reusing the single-URL\nresolver's normalization, capped and refusing rather than truncating over the cap, throttled per\npairing, and returning only the status each stamp needs. Salary facts ride the existing match reply\nas optional fields: the desktop extracts a pay range from the posting text it just scored and pairs\nit with the saved expectation, both verbatim, absent unless a real range was found, and never a\ncomparison or a verdict.\n\nOn the page, a fit badge shows the score with its source qualifier and a saved or applied chip,\nexpanding on click to the missing keywords, the salary facts and a single link into the panel, and a\nresults page can be stamped with what is already saved or applied. Both render inside a closed shadow\nroot so the page cannot read the score, keywords or salary back out, both are off by default behind\nthe appearance toggles PR0 left hidden, and neither offers any form action. A palette module carries\nthe design tokens into the injected scripts, with a parity test against the stylesheet.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011ocEc45NGuZTYhxdJheNTL\n\n* fix(extension): review round — honest salary ranges, no auto-track from a results page\n\nThe pay-range pattern let an ungrouped second bound stop after three digits, so a posting offering\n100,000 to 120,000 was shown as a range ending at 120 — a fabricated figure in a surface whose whole\npremise is quoting the posting verbatim. The number pattern now splits into a grouped branch that\nrequires a separator and a bounded raw-digit branch, and a candidate whose match ends against another\ndigit is rejected as truncated rather than returned. The rule that a saved salary expectation never\ntravels without a posting range is now a pure function with its own tests.\n\nStamping a results page armed the auto-track submit watcher on that page, where a later submit-like\ninteraction could mark a saved application as applied from a search page the user never applied on.\nStamping is read-only, so it no longer arms anything. The badge also resolved the active tab three\nseparate times and rendered after the round trip, which could paint one page's score onto another;\nthe tab and URL are now captured once and re-verified before the badge is drawn.\n\nThe expand control exposes its state to assistive technology, the shared request schema enforces the\nsame cap the desktop does, two tests that could not fail were repaired, and the comments and docs no\nlonger claim the closed shadow root hides that a card matched, only what the marker says.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011ocEc45NGuZTYhxdJheNTL\n\n* refactor(extension): move salary parsing to the domain layer and pin the batch cap\n\nThe salary parser was pure text extraction living in the bridge, which the layer rules ask to stay\nthin, so it moves to the domain extraction module that already owns pulling structured values out of\ntext. The regex, its percentage and truncation rejections, the clamp and all its tests move verbatim;\nthe bridge keeps the call and the wire mapping. Nothing there duplicated an existing parser, and the\nbridge module drops back under its size cap as a side effect.\n\nThe shared cap constant claimed in its own doc comment to be pinned by a parity test against the\ndesktop constant, and no such test existed. It does now, modelled on the one guarding the answer\nassist cap, so changing either side alone fails the build.\n\nThe badge's tab check ran before two later awaits, so a navigation in that window could still land a\nstale badge on a different posting. The expected URL now travels into the injected call and the page\ncompares it against its own location as the last step before rendering, strictly, because relaxing it\nwould reopen the single-page-app case the guard exists for.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011ocEc45NGuZTYhxdJheNTL\n\n---------\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
-          "timestamp": "2026-09-16T04:50:27+02:00",
-          "tree_id": "7ce0e868b12b9bbd86d958a306b0d658bf6cfc23",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/dbb36fe20af0d7fac23e4dd0725c6f5360a497d0"
-        },
-        "date": 1789528462201,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2192430,
-            "range": "± 6537",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2579317,
-            "range": "± 8769",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 299027,
-            "range": "± 8711",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 387492,
             "range": "± 12822",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "498e59909a7a8e3eaada31b00cdfb32e19d989cf",
+          "message": "feat(resume): reviewer feedback — summary scope, page target, outcome bullets, short projects (#1660)\n\n* docs(context): page target, applicant preferences and achievement fact\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* test(export): no template's extracted resume text carries a line-drawing rule\n\nSection rules are vector shapes in PDF and absent from the resume DOCX, so\nthey never reach the text an ATS parses. Pin it for every template.\n\nRefs #1658\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* feat(prompts): domain-and-scope summary, problem-to-outcome bullets, one-line projects\n\nBoth resume paths (AI Generate and the tailor pipeline) share the new rules:\nthe summary names domains and scope, then strengths, up to two soft skills from\nthe user's own list, and one closing line with work authorization, earliest start\nand languages. Salary never reaches a resume. Bullets frame problem, action and\noutcome from source facts only. Projects keep one sentence of at most 20 words,\nenforced in the deterministic project render too. A page target sets a length\nbudget; absent, the market's page norm applies.\n\nRefs #1656 #1657 #1658\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* feat(resume): page target picker, work authorization and soft skills, shrink to fit\n\nA remembered Resume length (market default, 1 or 2 pages) sits beside the\ndocument font in AI Generate and in the tailor flow, and both generation paths\nreceive it. Applicant details gain work authorization and a soft-skills list.\nThe trim panel measures against the page target and offers Shrink text to fit,\nhalf a point at a time down to 9.5pt.\n\nRefs #1656 #1657\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(resume): shrink from the template's own size, drop invalid stored page target\n\nShrink text to fit now starts from the active template's body size, so a 10.5pt\ntemplate steps half a point. A stored page target outside 1 or 2, or an over-cap\nsoft-skills list, is dropped on load without touching other preferences. The\nsettings hint and the glossary now name exactly what the resume summary may state.\n\nRefs #1656 #1657\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(resume): keep abbreviations whole in project cuts, defuse forged fact blocks\n\nThe one-sentence project cut no longer ends on e.g., Inc. or U.S., ignores stray\nparentheses, and caps CJK descriptions by characters. A job ad or resume that\ncarries its own applicant_facts block can no longer forge a work authorization:\nevery untrusted part of the AI Generate prompt neutralizes the resume fence tags,\nas the Rust pipeline already did. The repair stage keeps the summary's closing\nline, the summary uses the target job title again, and AI Generate sends no page\nbudget on Market default until it knows the market.\n\nRefs #1656 #1657 #1658\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(resume): hide page target in resume builder, validate each stored applicant field\n\nResume Builder renders the same template step but ignores the page target, so\nthe picker now shows only where generation honours it. A stored applicant value\nof the wrong type is dropped on its own instead of breaking every generation.\n\nRefs #1656 #1657\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(resume): coderabbit round on fences, project cuts and summary grounding\n\nRegister applicant_facts in the fence-tag test vocabulary, neutralize fence tags\nin extracted top requirements, let applicant facts ground the summary's closing\nline only, end sentences on .NET and Node.js while keeping initialisms whole,\ndrop a link whole when a character cut lands inside it, catch a rule paragraph\nbetween DOCX paragraphs, and test the new resume pipeline request fields.\n\nRefs #1656 #1657 #1658\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T21:31:20+01:00",
+          "tree_id": "19d6da763e3b65a14381881afa8b968cb6e5cce4",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/498e59909a7a8e3eaada31b00cdfb32e19d989cf"
+        },
+        "date": 1796763366131,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1757934,
+            "range": "± 35017",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2149062,
+            "range": "± 22725",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 399243,
+            "range": "± 11510",
             "unit": "ns/iter"
           }
         ]
