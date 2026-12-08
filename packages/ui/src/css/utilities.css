@@ -481,35 +481,39 @@
 }
 
 /*
- * MOTION: closed-loop keyframes (above) driven with `ease-in-out` so each
- * direction change at a keyframe stop eases through zero velocity — a smooth,
- * organic drift with no hard snap-back at the loop boundary. The long
- * (multi-tens-of-seconds) durations + negative delays keep the layers
- * desynchronized and the overall motion slow and calm.
+ * MOTION: closed-loop keyframes (above), so there is no snap-back at the loop
+ * boundary. The long (multi-tens-of-seconds) durations + negative delays keep
+ * the layers desynchronized and the overall motion slow and calm.
  */
+/* TIMING: `steps(225)` (not ease-in-out). Every keyframe set has 4 segments
+   (0/25/50/75/100%), so each segment of the 70-95 s cycles lasts 17.5-23.75 s
+   and 225 steps per segment means a step of <=~105 ms (~10 Hz, <1 px of drift).
+   Between steps nothing changes, so Chromium stops re-compositing every frame
+   (measured ~86% -> ~15-19% of a GPU core on a 480 Hz display). The blur
+   below is kept by owner choice, so it is re-rasterised once per step. */
 .animate-aurora-1 {
   filter: blur(120px);
-  animation: aurora-1 90s ease-in-out infinite;
+  animation: aurora-1 90s steps(225) infinite;
   animation-delay: -10s;
 }
 .animate-aurora-2 {
   filter: blur(140px);
-  animation: aurora-2 95s ease-in-out infinite;
+  animation: aurora-2 95s steps(225) infinite;
   animation-delay: -48s;
 }
 .animate-aurora-3 {
   filter: blur(120px);
-  animation: aurora-3 85s ease-in-out infinite;
+  animation: aurora-3 85s steps(225) infinite;
   animation-delay: -22s;
 }
 .animate-nebula-1 {
   filter: blur(80px);
-  animation: nebula-1 70s ease-in-out infinite;
+  animation: nebula-1 70s steps(225) infinite;
   animation-delay: -18s;
 }
 .animate-nebula-2 {
   filter: blur(80px);
-  animation: nebula-2 75s ease-in-out infinite;
+  animation: nebula-2 75s steps(225) infinite;
   animation-delay: -50s;
 }
 /* Retina/high-DPR (esp. macOS WKWebView): a 120px blur on a 60vw layer has a

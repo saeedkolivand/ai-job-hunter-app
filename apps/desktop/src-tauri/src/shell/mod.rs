@@ -11,11 +11,13 @@ mod panic_hook;
 mod setup;
 mod state;
 mod store_open;
+mod webview_visibility;
 
 pub(crate) use deep_link::{handle_deep_link, log_rejected_deep_link};
 pub(crate) use handler::invoke_handler;
 pub(crate) use panic_hook::install_crash_log_hook;
 pub(crate) use setup::setup;
+pub(crate) use webview_visibility::set_webview_visible;
 
 /// True once a store failed to open and the app is shutting down.
 pub(crate) fn store_open_failed() -> bool {
