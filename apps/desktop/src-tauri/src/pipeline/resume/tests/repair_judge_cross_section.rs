@@ -11,6 +11,7 @@ use crate::validate::Severity;
 /// [`criticals`] above.
 fn cross_section_warnings(code: &'static str, count: usize) -> ContentReport {
     ContentReport {
+        missing_metrics: Vec::new(),
         ok: true,
         issues: (0..count)
             .map(|n| ContentIssue {

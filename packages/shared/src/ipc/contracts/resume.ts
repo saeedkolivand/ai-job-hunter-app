@@ -65,6 +65,24 @@ export interface ContentReportPayload {
     rolesSource: number;
     rolesOutput: number;
   };
+  /**
+   * Experience bullets of a generated résumé that state no number, in document
+   * order and capped by Rust (per role and in total). Always empty for a cover
+   * letter. `company`/`title` are best-effort from the role header (`null` when
+   * unknown). Optional in this mirror ONLY so older payload literals and reports
+   * persisted before the field existed keep type-checking; Rust always
+   * serializes it. Read it as `missingMetrics ?? []`.
+   */
+  missingMetrics?: MissingMetric[];
+}
+
+/** One bullet with no number, plus the role it sits under (`validate::content::MissingMetric`). */
+export interface MissingMetric {
+  company: string | null;
+  title: string | null;
+  /** The role entry's header line, as written. */
+  roleLine: string;
+  bullet: string;
 }
 
 export const RESUME_CHANNELS = {

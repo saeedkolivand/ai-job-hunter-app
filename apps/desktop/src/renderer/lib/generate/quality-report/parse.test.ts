@@ -272,3 +272,28 @@ describe('parse → serialize round-trip of a staged-pipeline wrapper', () => {
     expect(parseQualityReport(historicMax)?.pipeline).toBe('max');
   });
 });
+
+describe('missingMetrics', () => {
+  const slot = (missingMetrics: unknown) =>
+    JSON.stringify({
+      schemaVersion: 2,
+      pipeline: 'fast',
+      generatedAt: 1,
+      resume: { report: { ...OK_REPORT, missingMetrics }, sourceTextHash: 1 },
+    });
+  const entry = { company: 'Acme', title: null, roleLine: 'Acme | 2020', bullet: 'Wrote docs' };
+
+  it('keeps valid entries, drops malformed ones, and round-trips them', () => {
+    const parsed = parseQualityReport(slot([entry, { bullet: 3 }, 'x']));
+    expect(parsed?.resume?.report.missingMetrics).toEqual([entry]);
+    expect(JSON.parse(serializeQualityReport(parsed) ?? '').resume.report.missingMetrics).toEqual([
+      entry,
+    ]);
+  });
+
+  it('leaves the field absent for a report stored before it existed', () => {
+    expect(parseQualityReport(slot(undefined))?.resume?.report).not.toHaveProperty(
+      'missingMetrics'
+    );
+  });
+});

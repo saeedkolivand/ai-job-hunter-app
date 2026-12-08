@@ -53,6 +53,7 @@ mod issues;
 mod language;
 mod letter;
 pub mod lexicon;
+mod missing_metrics;
 mod restated;
 mod text;
 mod voice;
@@ -62,6 +63,7 @@ pub(crate) use self::analysis::{normalize_language, split_sections, Analysis, Se
 pub(crate) use self::dashes::strip_long_dashes;
 pub(crate) use self::issues::{cap_issues, issue};
 use self::language::language_issues;
+pub use self::missing_metrics::MissingMetric;
 // `jaccard` is shared with `crate::insights` (near-copy letters), same similarity family.
 pub(crate) use self::text::jaccard;
 use self::text::{
@@ -399,6 +401,9 @@ pub struct ContentReport {
     pub ok: bool,
     pub issues: Vec<ContentIssue>,
     pub metrics: ContentMetrics,
+    /// Experience bullets that state no number (résumé only; empty for a letter).
+    /// See [`missing_metrics`].
+    pub missing_metrics: Vec<MissingMetric>,
 }
 
 // ── Entry point ─────────────────────────────────────────────────────────────
@@ -483,9 +488,15 @@ pub fn validate_content(input: &ContentInput) -> ContentReport {
 
     cap_issues(&mut issues);
 
+    let missing_metrics = match input.doc_kind {
+        DocKind::Resume => missing_metrics::missing_metrics(&ctx),
+        DocKind::CoverLetter => Vec::new(),
+    };
+
     ContentReport {
         ok: criticals == 0,
         issues,
         metrics,
+        missing_metrics,
     }
 }

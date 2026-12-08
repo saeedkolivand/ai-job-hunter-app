@@ -287,6 +287,7 @@ fn humanize_is_worse_still_reverts_on_a_new_critical_even_with_fewer_voice_flags
 #[test]
 fn humanize_is_worse_reverts_on_a_coverage_drop_even_with_nothing_else_worse() {
     let with_coverage = |coverage: f64| ContentReport {
+        missing_metrics: Vec::new(),
         ok: true,
         issues: Vec::new(),
         metrics: ContentMetrics {

@@ -223,6 +223,7 @@ fn resolution_reads_the_anchored_line_not_a_recurring_bare_token() {
 fn an_absent_source_link_blocks_the_run_without_entering_the_review_panel() {
     let generated = "PROJECTS\n**Tool** · https://example.test/invented\n";
     let report = ContentReport {
+        missing_metrics: Vec::new(),
         ok: false,
         issues: vec![
             // Arm 1: the source URL the output lost — absent from `generated`.
