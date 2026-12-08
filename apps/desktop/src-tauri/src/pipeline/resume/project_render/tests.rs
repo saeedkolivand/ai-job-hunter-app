@@ -1,6 +1,8 @@
 use super::render_project;
 use crate::pipeline::resume::project_seed::ProjectOut;
-use crate::validate::content::lexicon::PROJECT_DESCRIPTION_MAX_WORDS;
+use crate::validate::content::lexicon::{
+    PROJECT_DESCRIPTION_MAX_CJK_CHARS, PROJECT_DESCRIPTION_MAX_WORDS,
+};
 
 fn project(description: &str) -> ProjectOut {
     ProjectOut {
@@ -73,4 +75,55 @@ fn the_tier_rules_for_an_empty_stack_or_description_are_unchanged() {
         "• Atlas · https://github.com/x/atlas"
     );
     assert_eq!(render_project(&project("")).lines().count(), 2);
+}
+
+#[test]
+fn an_abbreviation_does_not_end_the_sentence() {
+    for (text, want) in [
+        (
+            "Built a CLI, e.g. a parser for logs. Then more.",
+            "Built a CLI, e.g. a parser for logs.",
+        ),
+        (
+            "Search engine for Acme Inc. powering the shop. More.",
+            "Search engine for Acme Inc. powering the shop.",
+        ),
+        (
+            "Served the U.S. market with a team. Next.",
+            "Served the U.S. market with a team.",
+        ),
+        ("Faster vs. the old one. Next.", "Faster vs. the old one."),
+        (
+            "Parsers, linters, etc. for many tools. Next.",
+            "Parsers, linters, etc. for many tools.",
+        ),
+    ] {
+        assert_eq!(last_line(&render_project(&project(text))), want);
+    }
+}
+
+#[test]
+fn a_stray_parenthesis_does_not_collapse_the_cut() {
+    let steps = format!(
+        "Steps: 1) ingest logs 2) parse them {}",
+        (1..=30)
+            .map(|i| format!("w{i}"))
+            .collect::<Vec<_>>()
+            .join(" ")
+    );
+    let line = last_line(&render_project(&project(&steps))).to_string();
+    assert_eq!(
+        line.split_whitespace().count(),
+        PROJECT_DESCRIPTION_MAX_WORDS
+    );
+}
+
+#[test]
+fn cjk_text_ends_at_a_fullwidth_stop_and_is_capped_by_characters() {
+    let out = render_project(&project("ログを解析するツールを作った。次の文です。"));
+    assert_eq!(last_line(&out), "ログを解析するツールを作った。");
+    let kanji = "漢".repeat(100);
+    let line = last_line(&render_project(&project(&kanji))).to_string();
+    assert_eq!(line.chars().count(), PROJECT_DESCRIPTION_MAX_CJK_CHARS + 1);
+    assert!(line.ends_with('…'));
 }

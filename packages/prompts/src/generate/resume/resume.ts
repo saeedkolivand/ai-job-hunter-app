@@ -21,8 +21,8 @@ import {
 import {
   buildResumeFactsBlock,
   BULLET_STORY_RULES,
-  DEFAULT_PAGE_TARGET,
-  pageBudgetRule,
+  neutralizeResumeFences,
+  pageBudgetFor,
   type PageTarget,
   PROJECT_ITEM_RULES,
   SUMMARY_RULES,
@@ -290,8 +290,10 @@ No markdown other than **bold**. No explanations. Output ONLY the resume. Do NOT
 
 /** Optional résumé-request inputs. Absent fields leave the prompt as it was. */
 export interface ResumePromptOptions {
-  /** The user's page target; absent = the default ({@link DEFAULT_PAGE_TARGET}). */
+  /** The user's page target; absent = the market norm when known, else no length budget (as before). */
   pageTarget?: PageTarget;
+  /** The target market's customary page count (Rust `LocaleProfile.max_pages`); the default when no `pageTarget`. */
+  marketMaxPages?: number;
   /** Only work authorization, earliest start and soft skills reach the résumé. */
   applicant?: ApplicantPreferences;
 }
@@ -314,14 +316,15 @@ export function buildResumePrompt(
     : `Write in ${meta.targetLanguage}.`;
   const conventionsNote = `CONVENTIONS (target market: ${meta.targetLanguage}): use these section headers — ${conv.headers.Summary} / ${conv.headers.Experience} / ${conv.headers.Education} / ${conv.headers.Skills}; and one consistent date format like ${conv.dateExample}.`;
 
-  const { block: linksBlock } = parseLinksFromResume(resume);
+  const { block: rawLinksBlock } = parseLinksFromResume(resume);
+  const linksBlock = neutralizeResumeFences(rawLinksBlock);
   // Project / publication / portfolio links that belong on their own items (#18) —
   // re-surfaced for the model since stripLinkBlock() removes the reference block.
-  const bodyLinksBlock = buildBodyLinksBlock(resume);
+  const bodyLinksBlock = neutralizeResumeFences(buildBodyLinksBlock(resume));
   // Section-aware truncation: keep the whole résumé when it fits the model's
   // token budget, otherwise preserve high-value sections (Experience, Skills)
   // instead of blindly cutting the tail.
-  const resumeBody = truncateResume(stripLinkBlock(resume), truncation);
+  const resumeBody = neutralizeResumeFences(truncateResume(stripLinkBlock(resume), truncation));
 
   const emphasisBlock = buildEmphasisBlock(meta.topRequirements ?? [], resumeBody);
   const directivesBlock = buildEmphasisDirectivesBlock(meta.emphasis);
@@ -346,7 +349,7 @@ export function buildResumePrompt(
 ${resumeBody}
 </candidate_resume>
 
-${buildJobAdBlock(jobAd, jobAdChars)}
+${buildJobAdBlock(neutralizeResumeFences(jobAd), jobAdChars)}
 ${
   factsBlock
     ? `
@@ -357,9 +360,9 @@ ${factsBlock}
 Every skill, job title, company, date, achievement, and responsibility in your output must come from <candidate_resume>, because the output goes to employers under the candidate's name.
 
 ### CONTEXT ###
-Candidate: ${meta.candidateName || 'Unknown'}
-Target Role: ${meta.jobTitle || 'Unknown'}
-Company: ${meta.companyName || 'Unknown'}
+Candidate: ${neutralizeResumeFences(meta.candidateName) || 'Unknown'}
+Target Role: ${neutralizeResumeFences(meta.jobTitle) || 'Unknown'}
+Company: ${neutralizeResumeFences(meta.companyName) || 'Unknown'}
 ${langNote}
 ${conventionsNote}
 ${directivesBlock ? `${directivesBlock}\n` : ''}${emphasisBlock}
@@ -378,8 +381,7 @@ Rewriting rules:
 
 ${SUMMARY_RULES}
 
-${pageBudgetRule(options.pageTarget ?? DEFAULT_PAGE_TARGET)}
-
+${pageBudgetFor(options.pageTarget ?? options.marketMaxPages)}
 Work Experience (most recent first):
 - Write every bullet in ${meta.targetLanguage}. If a source bullet is in another language, TRANSLATE it into ${meta.targetLanguage} — never leave source-language text. Keep employer, title, and dates factual (do not translate proper nouns like company names).
 - Include EVERY role from <candidate_resume> — same employer, title, and dates. Never drop, merge, or summarise away a role, even if it seems less relevant to this job.

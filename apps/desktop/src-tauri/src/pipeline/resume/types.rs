@@ -355,7 +355,11 @@ pub struct ResumeFacts {
 
 /// One line, no angle brackets (a fence tag cannot be forged from it), capped.
 fn clean(text: &str, max: usize) -> String {
-    let flat: String = text.chars().filter(|c| !matches!(c, '<' | '>')).collect();
+    let flat: String = text
+        .chars()
+        .take(max * 4)
+        .filter(|c| !matches!(c, '<' | '>'))
+        .collect();
     flat.split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")

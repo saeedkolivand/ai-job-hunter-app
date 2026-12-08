@@ -110,3 +110,11 @@ fn the_request_deserializes_with_and_without_the_new_fields() {
         Some(&["Mentoring".to_string()][..])
     );
 }
+
+/// A summary repair keeps the closing logistics line: the Languages section may
+/// have been omitted because that line carries it.
+#[test]
+fn the_repair_prompt_keeps_a_summary_closing_line() {
+    let p = super::super::prompts::repair_system("en", false);
+    assert!(p.contains("closing line of work authorization, availability and spoken languages"));
+}

@@ -6,10 +6,22 @@
  * for the staged pipeline's `draft` stage, so the two cannot drift.
  */
 
-import type { ApplicantPreferences } from '../emphasis/index.js';
+import { type ApplicantPreferences, neutralizeFenceTag } from '../emphasis/index.js';
 
 /** The facts block's tag. The Rust fence list (`prompt_fence.rs`) registers the same name. */
 export const APPLICANT_FACTS_TAG = 'applicant_facts';
+
+/** Every fence tag the résumé prompt uses. Each untrusted piece is scrubbed of ALL of them. */
+const RESUME_FENCE_TAGS = [APPLICANT_FACTS_TAG, 'candidate_resume', 'job_ad'] as const;
+
+/**
+ * Neutralize every résumé-prompt fence tag inside untrusted text, so a job ad or
+ * résumé cannot forge a sibling block (an `<applicant_facts>` the summary rule
+ * trusts). Same cross-tag rule as the Rust `fenced`. Benign text is unchanged.
+ */
+export function neutralizeResumeFences(text: string): string {
+  return RESUME_FENCE_TAGS.reduce((t, tag) => neutralizeFenceTag(t, tag), text);
+}
 
 /**
  * The summary, in order: domains + scope, strengths, soft skills from the
@@ -23,6 +35,7 @@ export const SUMMARY_RULES = `SUMMARY (compact, in the output language):
 - Close with ONE line stating, only when supplied: work authorization and earliest start / availability from <applicant_facts>, and spoken languages with their levels exactly as the résumé's own languages section gives them. Omit every part that is not supplied; never guess one.
 - NEVER state salary, salary expectation, notice period or remote preference anywhere on the résumé.
 - If that closing line names EVERY language of the résumé's languages section, omit the separate languages section; otherwise keep the section.
+- Include the target job's title naturally.
 - Every fact must come from <candidate_resume> or <applicant_facts>.`;
 
 /** Bullets: problem/context, then action, then outcome, from the résumé's own facts only. */
@@ -31,14 +44,18 @@ export const BULLET_STORY_RULES = `BULLET STORY: where the résumé gives them, 
 /** Longest project description, in words. Stated in the rule, so one number. */
 export const PROJECT_DESCRIPTION_MAX_WORDS = 20;
 
+/**
+ * The same cap for text written without spaces (Japanese, Chinese, Korean),
+ * where words cannot be counted: characters, about what 20 words read as.
+ * Enforced by the Rust renderer only (`project_render`); not stated in the prompt.
+ */
+export const PROJECT_DESCRIPTION_MAX_CJK_CHARS = 40;
+
 /** Projects: linked name, tech line, ONE short sentence. Cut descriptions, never items. */
 export const PROJECT_ITEM_RULES = `PROJECT ITEMS: each project is its name (keep its link), its technologies on their own line, then ONE sentence of at most ${PROJECT_DESCRIPTION_MAX_WORDS} words. Shorten descriptions to fit the page budget; never drop a project.`;
 
 /** Body words one printed résumé page holds at normal type size. The one input of the page budget. */
 export const RESUME_WORDS_PER_PAGE = 450;
-
-/** Page count used when the caller gives none and has no market norm (the Anglophone/intl norm). */
-export const DEFAULT_PAGE_TARGET = 2;
 
 /** Pages the budget text is generated for in Rust (the market norms are 2 or 3; a user target is 1 or 2). */
 export const PAGE_BUDGET_PAGES = [1, 2, 3] as const;
@@ -92,3 +109,10 @@ ${lines.join('\n')}
 </${APPLICANT_FACTS_TAG}>
 ${APPLICANT_FACTS_NOTE}`;
 }
+
+/** The budget line plus its blank line, or nothing when no page count is known (AI Generate has no market resolver yet). */
+export const pageBudgetFor = (pages?: number): string =>
+  pages
+    ? `${pageBudgetRule(pages)}
+`
+    : '';

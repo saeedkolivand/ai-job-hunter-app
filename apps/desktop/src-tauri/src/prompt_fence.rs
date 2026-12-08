@@ -330,9 +330,11 @@ fn neutralize_one(body: &str, tag: &str, pattern: &regex::Regex) -> String {
 ///
 /// **Deliberate, documented divergence from `@ajh/prompts`' TS
 /// `neutralizeFenceTag`:** the TS helper only scrubs the SAME tag being
-/// wrapped (same-tag-only) — sufficient there because every TS prompt builder
-/// fences exactly one untrusted block in isolation (see
-/// `packages/prompts/src/generate/emphasis/emphasis.ts`). This Rust helper
+/// wrapped (same-tag-only) for single-block builders (see
+/// `packages/prompts/src/generate/emphasis/emphasis.ts`). A TS builder that
+/// composes several fenced blocks, such as the résumé prompt with its trusted
+/// `<applicant_facts>`, must instead scrub every one of its tags in each
+/// untrusted piece (`neutralizeResumeFences`), the rule this helper applies. This Rust helper
 /// also backs `extension_bridge::answer_assist::build_user_message`, which
 /// composes SIX fenced blocks (`candidate_resume`/`job_posting`/
 /// `company_research`/`question`/`web_search_notes`/`salary_context`) into

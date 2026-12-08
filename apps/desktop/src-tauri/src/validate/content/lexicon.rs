@@ -76,6 +76,9 @@ pub const BULLET_CHAR_CEILING: usize = 200;
 /// and `project_render::render_project` enforces it.
 pub const PROJECT_DESCRIPTION_MAX_WORDS: usize = 20;
 
+/// The same cap in characters for text without spaces (CJK), where words cannot be counted.
+pub const PROJECT_DESCRIPTION_MAX_CJK_CHARS: usize = 40;
+
 const AI_TELL_LEXICAL_EN: &[&str] = &[
     "delve",
     "leverage",

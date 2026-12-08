@@ -3,7 +3,9 @@
 //! (`stages::sections`).
 
 use crate::pipeline::resume::project_seed::ProjectOut;
-use crate::validate::content::lexicon::PROJECT_DESCRIPTION_MAX_WORDS;
+use crate::validate::content::lexicon::{
+    PROJECT_DESCRIPTION_MAX_CJK_CHARS, PROJECT_DESCRIPTION_MAX_WORDS,
+};
 
 /// The `·` the locked project signature separates with. A constant because it
 /// is the format, not a preference.
@@ -47,29 +49,85 @@ pub(crate) fn render_project(project: &ProjectOut) -> String {
     entry
 }
 
-fn balanced(text: &str) -> bool {
+/// Words that end in `.` without ending a sentence.
+const ABBREVIATIONS: [&str; 16] = [
+    "inc", "ltd", "co", "corp", "vs", "etc", "approx", "incl", "dr", "mr", "mrs", "ms", "st", "jr",
+    "sr", "no",
+];
+
+/// Inside an unfinished `[label](url)` link: a cut or sentence end here would
+/// split it. Only real link syntax counts, so a stray `1)` never does.
+fn in_link(text: &str) -> bool {
     let n = |c| text.matches(c).count();
-    n('[') == n(']') && n('(') == n(')')
+    n('[') > n(']') || text.rfind("](").is_some_and(|i| !text[i..].contains(')'))
 }
 
-/// A project description as ONE short sentence: the first sentence, cut at a
-/// word boundary to `max_words` with a trailing `…` when still longer. Words are
-/// whitespace tokens, so a URL is never split, and a cut never lands inside an
-/// open `[label](url)` link.
+fn is_abbreviation(token: &str) -> bool {
+    let stem = token.trim_end_matches('.').to_lowercase();
+    stem.contains('.') || ABBREVIATIONS.contains(&stem.as_str())
+}
+
+/// Whether `token` ends a sentence: a terminator, not an abbreviation, and
+/// followed by a capital, a digit or nothing.
+fn ends_sentence(token: &str, next: Option<&str>) -> bool {
+    token.ends_with(['.', '!', '?'])
+        && !is_abbreviation(token)
+        && next.is_none_or(|n| n.chars().next().is_some_and(|c| !c.is_lowercase()))
+}
+
+fn is_cjk(c: char) -> bool {
+    matches!(c, '\u{3040}'..='\u{30ff}' | '\u{3400}'..='\u{9fff}' | '\u{ac00}'..='\u{d7af}')
+}
+
+/// Cut `text` to `max` chars, backing up over a token a cut would split (a URL
+/// or the start of a link), then end with `…`.
+fn cut_chars(text: &str, max: usize) -> String {
+    let end = text.char_indices().nth(max).map_or(text.len(), |(i, _)| i);
+    let mut cut = &text[..end];
+    let token_start = cut.rfind(char::is_whitespace).map_or(0, |i| i + 1);
+    if cut[token_start..].contains("://") || in_link(cut) {
+        cut = cut[..token_start].trim_end();
+    }
+    format!(
+        "{}…",
+        cut.trim_end_matches([',', ';', ':', '.', '、', '。'])
+    )
+}
+
+/// A project description as ONE short sentence: the first sentence, cut to
+/// `max_words` words (or, for text with CJK characters, which has no spaces to
+/// count, to `PROJECT_DESCRIPTION_MAX_CJK_CHARS` characters) with a trailing
+/// `…`. Words are whitespace tokens, so a URL is never split and a cut never
+/// lands inside an open `[label](url)` link.
 fn one_line(description: &str, max_words: usize) -> String {
+    let tokens: Vec<&str> = description.split_whitespace().collect();
     let mut words: Vec<&str> = Vec::new();
-    for word in description.split_whitespace() {
+    for (i, word) in tokens.iter().enumerate() {
         words.push(word);
-        let ends = word.ends_with(['.', '!', '?']);
-        if ends && balanced(&words.join(" ")) {
+        if ends_sentence(word, tokens.get(i + 1).copied()) && !in_link(&words.join(" ")) {
             break;
         }
     }
+    let mut text = words.join(" ");
+    if text.chars().any(is_cjk) {
+        if let Some((i, c)) = text
+            .char_indices()
+            .find(|(_, c)| matches!(c, '。' | '！' | '？'))
+        {
+            text.truncate(i + c.len_utf8());
+        }
+        let long = text.chars().count() > PROJECT_DESCRIPTION_MAX_CJK_CHARS;
+        return if long {
+            cut_chars(&text, PROJECT_DESCRIPTION_MAX_CJK_CHARS)
+        } else {
+            text
+        };
+    }
     if words.len() <= max_words {
-        return words.join(" ");
+        return text;
     }
     words.truncate(max_words);
-    while words.len() > 1 && !balanced(&words.join(" ")) {
+    while words.len() > 1 && in_link(&words.join(" ")) {
         words.pop();
     }
     let cut = words.join(" ");

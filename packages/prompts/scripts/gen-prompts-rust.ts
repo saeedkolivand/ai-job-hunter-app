@@ -55,8 +55,9 @@ import {
   APPLICANT_FACTS_NOTE,
   BULLET_STORY_RULES,
   PAGE_BUDGET_PAGES,
-  PROJECT_DESCRIPTION_MAX_WORDS,
   pageBudgetRule,
+  PROJECT_DESCRIPTION_MAX_CJK_CHARS,
+  PROJECT_DESCRIPTION_MAX_WORDS,
   PROJECT_ITEM_RULES,
   SUMMARY_RULES,
 } from '../src/generate/resume/resume-rules.js';
@@ -117,6 +118,8 @@ function generate(): string {
     '/// Longest project description, in words (`PROJECT_DESCRIPTION_MAX_WORDS`): the prompt states it\n' +
       '/// and `project_render::render_project` enforces it.\n' +
       `pub const PROJECT_DESCRIPTION_MAX_WORDS: usize = ${PROJECT_DESCRIPTION_MAX_WORDS};`,
+    '/// The same cap in characters for text without spaces (CJK), where words cannot be counted.\n' +
+      `pub const PROJECT_DESCRIPTION_MAX_CJK_CHARS: usize = ${PROJECT_DESCRIPTION_MAX_CJK_CHARS};`,
     rustArray('AI_TELL_LEXICAL_EN', AI_TELL_LEXICAL_WORDS_EN),
     rustArray('AI_TELL_LEXICAL_DE', AI_TELL_LEXICAL_WORDS_DE),
     rustArray('AI_TELL_LEXICAL_IT', AI_TELL_LEXICAL_WORDS_IT),
