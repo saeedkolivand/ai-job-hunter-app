@@ -9,7 +9,7 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         command: "documents_export_and_save",
         description: "Render, ask the user where to save, and write the file; resolves to the saved path.",
         args: &[
-            CatalogueArg { name: "request", required: true, fields: Some(&["text", "format", "documentType", "templateId", "meta", "atsMode", "locale", "contact", "accent", "letterLayoutId"]) },
+            CatalogueArg { name: "request", required: true, fields: Some(&["text", "format", "documentType", "templateId", "meta", "atsMode", "locale", "contact", "accent", "fontFamily", "bodyPt", "letterLayoutId"]) },
             CatalogueArg { name: "generationId", required: false, fields: None },
         ],
     },
@@ -17,7 +17,7 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         command: "documents_export_document",
         description: "",
         args: &[
-            CatalogueArg { name: "request", required: true, fields: Some(&["text", "format", "documentType", "templateId", "meta", "atsMode", "locale", "contact", "accent", "letterLayoutId"]) },
+            CatalogueArg { name: "request", required: true, fields: Some(&["text", "format", "documentType", "templateId", "meta", "atsMode", "locale", "contact", "accent", "fontFamily", "bodyPt", "letterLayoutId"]) },
         ],
     },
     CatalogueEntry {
@@ -57,7 +57,7 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         command: "documents_render_preview_images",
         description: "Render the same document to per-page images for the live preview, shown via `<img>` (CSP `img-src 'self' data: blob:`) instead of the PDF→iframe path.",
         args: &[
-            CatalogueArg { name: "request", required: true, fields: Some(&["text", "format", "documentType", "templateId", "meta", "atsMode", "locale", "contact", "accent", "letterLayoutId"]) },
+            CatalogueArg { name: "request", required: true, fields: Some(&["text", "format", "documentType", "templateId", "meta", "atsMode", "locale", "contact", "accent", "fontFamily", "bodyPt", "letterLayoutId"]) },
         ],
     },
     CatalogueEntry {
