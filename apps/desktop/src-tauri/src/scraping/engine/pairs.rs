@@ -219,13 +219,19 @@ impl ScraperEngine {
 }
 
 /// One summary per board (first-seen order) folded over every pair: `count`
-/// summed; `error`/`skipped`/`truncated` the first pair's that had one; `notes`
-/// unioned. `health` is left unset - it is attached once, after the merge.
-fn merge_summaries<'a>(
+/// summed; `truncated` the first pair's; `error`/`skipped` the first pair's only
+/// when NO pair ran the board to an answer (a board that answered in any pair is a
+/// success for health, however another pair fared); `notes` merged by
+/// [`merge_note`]. `health` is left unset - it is attached once, after the merge.
+pub(super) fn merge_summaries<'a>(
     per_pair: impl Iterator<Item = &'a [BoardScrapeSummary]>,
 ) -> Vec<BoardScrapeSummary> {
     let mut out: Vec<BoardScrapeSummary> = Vec::new();
+    let mut answered: HashSet<String> = HashSet::new();
     for s in per_pair.flatten() {
+        if s.error.is_none() && s.skipped.is_none() {
+            answered.insert(s.board.clone());
+        }
         match out.iter_mut().find(|m| m.board == s.board) {
             None => out.push(BoardScrapeSummary {
                 health: None,
@@ -237,12 +243,37 @@ fn merge_summaries<'a>(
                 m.skipped = m.skipped.take().or_else(|| s.skipped.clone());
                 m.truncated = m.truncated.take().or_else(|| s.truncated.clone());
                 for note in &s.notes {
-                    if !m.notes.contains(note) {
-                        m.notes.push(note.clone());
-                    }
+                    merge_note(&mut m.notes, note);
                 }
             }
         }
     }
+    for m in &mut out {
+        if answered.contains(&m.board) {
+            m.error = None;
+            m.skipped = None;
+        }
+    }
     out
+}
+
+/// Count-valued notes (`location-filtered:<n>`, `work-type-filtered:<n>`; see
+/// `BoardScrapeSummary::notes`) add up across pairs, a zero marker included; every
+/// other note (`guessed-market:<cc>`, a board's own) stays a distinct value.
+fn merge_note(notes: &mut Vec<String>, note: &str) {
+    const COUNTED: [&str; 2] = ["location-filtered", "work-type-filtered"];
+    if let Some((kind, n)) = note.split_once(':').filter(|(k, _)| COUNTED.contains(k)) {
+        if let Ok(n) = n.parse::<u64>() {
+            let prefix = format!("{kind}:");
+            if let Some(held) = notes.iter_mut().find(|h| h.starts_with(&prefix)) {
+                if let Ok(total) = held[prefix.len()..].parse::<u64>() {
+                    *held = format!("{prefix}{}", total + n);
+                    return;
+                }
+            }
+        }
+    }
+    if !notes.iter().any(|h| h == note) {
+        notes.push(note.to_string());
+    }
 }

@@ -101,8 +101,13 @@ pub fn expand(
             let mut input = template.clone();
             input.query = query.clone();
             if let Some(p) = place {
-                // An empty location is the bare-country legacy pair: no place text.
-                input.location = Some(p.location.clone()).filter(|l| !l.is_empty());
+                // Empty text WITH a country is the bare-country legacy pair (it never had a
+                // location); an explicit empty `location` keeps its old `Some("")`.
+                input.location = if p.location.is_empty() && p.country_code.is_some() {
+                    None
+                } else {
+                    Some(p.location.clone())
+                };
                 input.country_code = p.country_code.clone();
             }
             if !one_point {

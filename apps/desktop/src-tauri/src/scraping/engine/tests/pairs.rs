@@ -3,6 +3,7 @@
 
 use std::sync::{Arc, Mutex};
 
+use super::super::pairs::merge_summaries;
 use super::super::*;
 use crate::scraping::types::JobPosting;
 
@@ -241,4 +242,97 @@ async fn no_pairs_is_rejected() {
     assert!(run(&engine, board, Vec::new(), "job", None, None)
         .await
         .is_err());
+}
+
+/// A board that failed for one pair but answered for another worked: it must fold
+/// into health as a success, not extend a failure streak.
+#[tokio::test]
+async fn a_board_that_answered_in_any_pair_records_as_a_success() {
+    let dir = tempfile::TempDir::new().unwrap();
+    let store = Arc::new(crate::scraping::BoardHealthStore::open(dir.path()).unwrap());
+    let engine = ScraperEngine::new();
+    engine.set_health_store(store.clone());
+
+    let out = run(
+        &engine,
+        PairBoard::failing_on("b"),
+        vec![pair("a"), pair("b")],
+        "run-1",
+        None,
+        None,
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(out.summaries[0].error, None);
+    let h = store.health_for("pair-board").unwrap();
+    assert_eq!(h.consecutive_failures, 0);
+    assert!(h.last_success_at.is_some());
+}
+
+#[tokio::test]
+async fn a_board_that_failed_every_pair_stays_a_failure() {
+    let engine = ScraperEngine::new();
+    let out = run(
+        &engine,
+        PairBoard::leak(true, None),
+        vec![pair("a"), pair("b")],
+        "run-1",
+        None,
+        None,
+    )
+    .await
+    .unwrap();
+    assert_eq!(out.summaries[0].error.as_deref(), Some("board error"));
+}
+
+fn summary(board: &str, notes: &[&str]) -> BoardScrapeSummary {
+    BoardScrapeSummary {
+        board: board.into(),
+        count: 1,
+        error: None,
+        skipped: None,
+        truncated: None,
+        notes: notes.iter().map(|n| n.to_string()).collect(),
+        health: None,
+    }
+}
+
+#[test]
+fn counted_notes_add_up_across_pairs_and_other_notes_stay_distinct() {
+    let a = [summary(
+        "x",
+        &[
+            "location-filtered:2",
+            "work-type-filtered:0",
+            "guessed-market:de",
+        ],
+    )];
+    let b = [summary(
+        "x",
+        &[
+            "location-filtered:2",
+            "work-type-filtered:0",
+            "guessed-market:de",
+            "broadened:fr",
+        ],
+    )];
+    let merged = merge_summaries([a.as_slice(), b.as_slice()].into_iter());
+    assert_eq!(
+        merged[0].notes,
+        [
+            "location-filtered:4",
+            "work-type-filtered:0",
+            "guessed-market:de",
+            "broadened:fr"
+        ]
+    );
+}
+
+#[test]
+fn a_counted_note_present_in_one_pair_only_is_kept() {
+    let a = [summary("x", &[])];
+    let b = [summary("x", &["location-filtered:3"])];
+    let merged = merge_summaries([a.as_slice(), b.as_slice()].into_iter());
+    assert_eq!(merged[0].notes, ["location-filtered:3"]);
 }

@@ -49,21 +49,7 @@ fn harvest_ats_slugs(app: &AppHandle, refs: impl IntoIterator<Item = (String, St
 /// `true` is still honored by the engine rather than lost to a freshly minted
 /// token. Takes a bare token + `&mut BoardSearchInput` so it is unit-testable
 /// without an `AppHandle`.
-async fn backfill_country_code(
-    token: &tokio_util::sync::CancellationToken,
-    input: &mut BoardSearchInput,
-) -> bool {
-    // Owned so the lookup future doesn't borrow `input` while we write to it.
-    let location = input.location.clone();
-    backfill_country_code_with(
-        token,
-        input,
-        crate::commands::geocoding::derive_country_code(location.as_deref()),
-    )
-    .await
-}
-
-/// [`backfill_country_code`] with the geocode lookup injected, so the
+/// Fill `input.country_code` with the geocode lookup injected, so the
 /// cancellation behavior is testable against a hung / instant / never-polled
 /// future instead of the real geocode lookup (no network, and no bundled-index
 /// build, in tests).
@@ -193,7 +179,7 @@ pub async fn scrape_boards(app: AppHandle, req: ScrapeBoardsRequest) -> Value {
         };
 
         // Fill in the market for a typed (not picked) location, unless the user
-        // already cancelled — see [`backfill_country_code`].
+        // already cancelled — see [`backfill_country_code_with`].
         if !backfill_pairs(&cancel_token, &mut pairs).await {
             // `jobs_cancel` already emitted `job.cancelled`, so there is no
             // terminal event to report here — just release the slot and the

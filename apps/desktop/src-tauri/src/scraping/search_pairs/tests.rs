@@ -189,6 +189,26 @@ fn a_bare_legacy_country_expands_to_no_location_with_the_country_kept() {
     assert_eq!(pairs[0].country_code.as_deref(), Some("de"));
 }
 
+/// Compatibility with the pre-pair key construction (`location` was `Some(text)` for any
+/// typed value, `None` only when absent): an explicit empty location keeps `Some("")`,
+/// the bare-country legacy pair keeps `None`.
+#[test]
+fn legacy_empty_and_bare_country_locations_keep_their_old_location_value() {
+    let go = |l: Option<&str>, cc: Option<&str>| {
+        let locs = legacy_locations(l.map(Into::into), cc.map(Into::into));
+        expand(&template(), &["rust".into()], &locs)
+            .unwrap()
+            .remove(0)
+    };
+    assert_eq!(go(Some(""), None).location.as_deref(), Some(""));
+    assert_eq!(go(None, Some("de")).location, None);
+    assert_eq!(go(None, Some("de")).country_code.as_deref(), Some("de"));
+    assert_eq!(
+        go(Some("Berlin"), Some("de")).location.as_deref(),
+        Some("Berlin")
+    );
+}
+
 // ── legacy single fields ─────────────────────────────────────────────────────
 
 #[test]

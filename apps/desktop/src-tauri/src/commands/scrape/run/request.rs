@@ -2,7 +2,7 @@
 //! title x location lists (legacy single fields folded in) and the per-pair
 //! country backfill. Split out of `run.rs` for R8.
 
-use super::backfill_country_code;
+use super::backfill_country_code_with;
 use crate::ipc_contracts::scrape::ScrapeBoardsRequest;
 use crate::scraping::search_pairs::{legacy_locations, SearchLocation};
 use crate::scraping::{BoardSearchInput, WorkType};
@@ -95,26 +95,48 @@ pub(super) fn request_search(req: &ScrapeBoardsRequest) -> (Vec<String>, Vec<Sea
     (queries, locations)
 }
 
-/// [`backfill_country_code`] over every pair, asking the geocoder once per
+/// [`backfill_country_code_with`] over every pair, asking the geocoder once per
 /// distinct typed location (five titles in one city are one lookup, not five).
 /// False when the run was cancelled.
 pub(super) async fn backfill_pairs(
     token: &tokio_util::sync::CancellationToken,
     pairs: &mut [BoardSearchInput],
 ) -> bool {
-    let mut looked_up: std::collections::HashMap<Option<String>, Option<String>> =
+    backfill_pairs_with(token, pairs, |l| async move {
+        crate::commands::geocoding::derive_country_code(l.as_deref()).await
+    })
+    .await
+}
+
+/// [`backfill_pairs`] with the lookup injected (no network in tests). Only a
+/// code DERIVED for a pair that had none is cached: an explicit code belongs to
+/// its own pair and must not become the market of the same text typed elsewhere.
+async fn backfill_pairs_with<F, Fut>(
+    token: &tokio_util::sync::CancellationToken,
+    pairs: &mut [BoardSearchInput],
+    lookup: F,
+) -> bool
+where
+    F: Fn(Option<String>) -> Fut,
+    Fut: std::future::Future<Output = Option<String>>,
+{
+    let mut derived: std::collections::HashMap<Option<String>, Option<String>> =
         std::collections::HashMap::new();
     for input in pairs {
-        if input.country_code.is_none() {
-            if let Some(cc) = looked_up.get(&input.location) {
-                input.country_code = cc.clone();
-                continue;
-            }
+        if input.country_code.is_some() {
+            continue;
         }
-        if !backfill_country_code(token, input).await {
+        if let Some(cc) = derived.get(&input.location) {
+            input.country_code = cc.clone();
+            continue;
+        }
+        if !backfill_country_code_with(token, input, lookup(input.location.clone())).await {
             return false;
         }
-        looked_up.insert(input.location.clone(), input.country_code.clone());
+        derived.insert(input.location.clone(), input.country_code.clone());
     }
     true
 }
+
+#[cfg(test)]
+mod tests;

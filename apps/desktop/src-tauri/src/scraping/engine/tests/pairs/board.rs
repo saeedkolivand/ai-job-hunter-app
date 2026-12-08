@@ -12,17 +12,32 @@ use crate::scraping::types::{BoardSearchInput, JobPosting, ScrapeContext, Scrape
 /// can cancel `token` once it has answered the search for `cancel_on`.
 pub(super) struct PairBoard {
     fail: bool,
+    /// Fails only the search for this query (a board that works for one pair).
+    pub(super) fail_query: Option<&'static str>,
     cancel: Option<(String, tokio_util::sync::CancellationToken)>,
     pub(super) queries: Mutex<Vec<String>>,
 }
 
 impl PairBoard {
+    /// Healthy except for the search for `query`.
+    pub(super) fn failing_on(query: &'static str) -> &'static Self {
+        let mut b = Self {
+            fail: false,
+            fail_query: None,
+            cancel: None,
+            queries: Mutex::default(),
+        };
+        b.fail_query = Some(query);
+        Box::leak(Box::new(b))
+    }
+
     pub(super) fn leak(
         fail: bool,
         cancel: Option<(&str, tokio_util::sync::CancellationToken)>,
     ) -> &'static Self {
         Box::leak(Box::new(Self {
             fail,
+            fail_query: None,
             cancel: cancel.map(|(q, t)| (q.to_string(), t)),
             queries: Mutex::default(),
         }))
@@ -63,7 +78,7 @@ impl Scraper for PairBoard {
         ctx: ScrapeContext,
     ) -> anyhow::Result<Vec<JobPosting>> {
         self.queries.lock().unwrap().push(input.query.clone());
-        if self.fail {
+        if self.fail || self.fail_query == Some(input.query.as_str()) {
             return Err(anyhow::anyhow!("board error"));
         }
         let out = vec![
