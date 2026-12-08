@@ -61,7 +61,9 @@ use serde_json::{json, Value};
 use crate::commands::ai_provider::{AiGenerateRequest, AiGenerateRequestMessage};
 use crate::error::AppResult;
 use crate::pipeline::resume::projects::{self, ProjectsNormalizeOutcome};
-use crate::pipeline::resume::prompts::{draft_language_retry_note, draft_system, draft_user};
+use crate::pipeline::resume::prompts::{
+    draft_language_retry_note, draft_system_for, draft_user_with_facts,
+};
 use crate::pipeline::resume::{QualityCtx, RunDeadline};
 use crate::pipeline::{Completer, Stage};
 
@@ -117,15 +119,20 @@ impl<'a> Stage<QualityCtx<'a>> for Draft {
             messages: vec![
                 AiGenerateRequestMessage {
                     role: "system".to_string(),
-                    content: draft_system(input.target_language, input.market),
+                    content: draft_system_for(
+                        input.target_language,
+                        input.market,
+                        input.facts.page_target,
+                    ),
                 },
                 AiGenerateRequestMessage {
                     role: "user".to_string(),
-                    content: draft_user(
+                    content: draft_user_with_facts(
                         input.source_resume,
                         input.job_ad,
                         &ctx.strategy,
                         &top_requirements,
+                        input.facts,
                     ),
                 },
             ],

@@ -136,11 +136,17 @@ const ResumePreferenceSchema = z.object({
 // availability, notice, remote). Fed to the cover letter (market inclusions such
 // as the DACH salary expectation + earliest start date) and to autopilot
 // application answers. User-supplied ONLY; never inferred or auto-filled.
-const ApplicantPreferencesSchema = z.object({
+/** Résumé-summary soft skills: at most this many entries, each this long. */
+export const SOFT_SKILLS_MAX = 8;
+export const SOFT_SKILL_MAX_CHARS = 60;
+
+export const ApplicantPreferencesSchema = z.object({
   salaryExpectation: z.string().optional(),
   earliestStartDate: z.string().optional(),
   noticePeriod: z.string().optional(),
   remotePreference: z.string().optional(),
+  workAuthorization: z.string().optional(),
+  softSkills: z.array(z.string().max(SOFT_SKILL_MAX_CHARS)).max(SOFT_SKILLS_MAX).optional(),
 });
 
 // Remembered per-export document font + body size (GitHub #1648). Unlike the
@@ -149,6 +155,8 @@ const ApplicantPreferencesSchema = z.object({
 export const DOCUMENT_FONT_FAMILIES = ['calibri', 'inter', 'source-serif-4', 'manrope'] as const;
 export const DOCUMENT_BODY_PT_MIN = 9;
 export const DOCUMENT_BODY_PT_MAX = 12;
+/** "Shrink text to fit" never goes below this (readability floor). */
+export const DOCUMENT_BODY_PT_SHRINK_FLOOR = 9.5;
 
 // Main preferences schema
 export const PreferencesSchema = z.object({
@@ -222,6 +230,9 @@ export const PreferencesSchema = z.object({
   // Per-export document font family / body size (pt) — see DOCUMENT_FONT_FAMILIES.
   documentFontFamily: z.enum(DOCUMENT_FONT_FAMILIES).optional(),
   documentBodyPt: z.number().min(DOCUMENT_BODY_PT_MIN).max(DOCUMENT_BODY_PT_MAX).optional(),
+
+  // Remembered résumé page target (1 | 2); undefined = the market default.
+  pageTarget: z.union([z.literal(1), z.literal(2)]).optional(),
 
   // Metadata
   lastUpdated: z.string().optional(),

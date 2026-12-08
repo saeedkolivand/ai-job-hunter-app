@@ -7,6 +7,7 @@ import { Button, cn, Image } from '@ajh/ui';
 import { AccentPicker } from '@/components/generation/AccentPicker';
 import { DocumentFontPicker } from '@/components/generation/DocumentFontPicker';
 import { LetterLayoutPicker } from '@/components/generation/LetterLayoutPicker';
+import { ResumeLengthPicker } from '@/components/generation/ResumeLengthPicker';
 import {
   atsModeHintKey,
   isDecoratedLetterLayout,
@@ -25,6 +26,12 @@ interface StepTemplateProps {
   onTemplateChange: (id: TemplateId) => void;
   onAtsModeChange: (enabled: boolean) => void;
   target?: 'resume' | 'cover' | 'both';
+  /**
+   * Show the remembered résumé-length picker. Opt-in: only hosts that pass the
+   * page target through to generation (AI Generate) set it — the résumé builder
+   * doesn't, so a control there would do nothing.
+   */
+  showPageTarget?: boolean;
   /** Per-export document accent (6-hex) — undefined = template palette. */
   accent?: string;
   /**
@@ -48,6 +55,7 @@ export function StepTemplate({
   onTemplateChange,
   onAtsModeChange,
   target = 'resume',
+  showPageTarget = false,
   accent,
   onAccentChange,
   letterLayoutId,
@@ -204,6 +212,8 @@ export function StepTemplate({
       {onAccentChange && <AccentPicker value={accent} onChange={onAccentChange} />}
       {/* Font + body size — remembered (preferences store), read by preview + export. */}
       <DocumentFontPicker />
+      {/* Résumé length — remembered page target; a cover-only run has no résumé. */}
+      {showPageTarget && !isCover && <ResumeLengthPicker />}
 
       {/* Letter layout — arrangement picker for any run that produces a cover
           letter ('cover' or 'both'; palette/fonts still inherit the résumé

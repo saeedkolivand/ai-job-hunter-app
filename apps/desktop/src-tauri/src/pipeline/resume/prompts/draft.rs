@@ -1,10 +1,13 @@
 //! The `draft` stage's prompt: the whole-body résumé, plus the language-retry
 //! note the stage appends after a wrong-language first attempt.
 
+use crate::locale::LocaleProfile;
 use crate::pipeline::resume::prompt_blocks::{
-    resume_conventions, ATS_PRECEDENCE, BULLET_EVIDENCE_RULES, FACTUAL_GROUNDING_RULES,
-    HUMANIZE_LEXICAL,
+    resume_conventions, APPLICANT_FACTS_NOTE, ATS_PRECEDENCE, BULLET_EVIDENCE_RULES,
+    BULLET_STORY_RULES, FACTUAL_GROUNDING_RULES, HUMANIZE_LEXICAL, PAGE_BUDGET_1, PAGE_BUDGET_2,
+    PAGE_BUDGET_3, PROJECT_ITEM_RULES, SUMMARY_RULES,
 };
+use crate::pipeline::resume::types::ResumeFacts;
 use crate::pipeline::resume::types::ResumeStrategy;
 use crate::prompt_fence::{fenced, JOB_CAP, RESUME_CAP};
 
@@ -55,6 +58,23 @@ pub(in crate::pipeline::resume) fn section_order_prompt_list(lang: &str, market:
 /// noise, not a correctness fix; it is also why the "exactly as given" clause
 /// on the employment-entry line below needs no edit.
 pub fn draft_system(lang: &str, market: &str) -> String {
+    draft_system_for(lang, market, None)
+}
+
+/// The length budget for `pages` pages — the generated `PAGE_BUDGET_*` blocks
+/// (one source: `pageBudgetRule` in `packages/prompts`). Markets top out at 3.
+fn page_budget(pages: u8) -> &'static str {
+    match pages {
+        0 | 1 => PAGE_BUDGET_1,
+        2 => PAGE_BUDGET_2,
+        _ => PAGE_BUDGET_3,
+    }
+}
+
+/// [`draft_system`] with the user's page target: `None` falls back to the
+/// market's own `LocaleProfile::max_pages`.
+pub fn draft_system_for(lang: &str, market: &str, page_target: Option<u8>) -> String {
+    let budget = page_budget(page_target.unwrap_or_else(|| LocaleProfile::get(market).max_pages));
     let conventions = resume_conventions(lang);
     let order = section_order_prompt_list(lang, market);
     let lang = system_language_name(lang);
@@ -68,6 +88,14 @@ pub fn draft_system(lang: &str, market: &str) -> String {
 {BULLET_EVIDENCE_RULES}
 
 {HUMANIZE_LEXICAL}
+
+{SUMMARY_RULES}
+
+{BULLET_STORY_RULES}
+
+{PROJECT_ITEM_RULES}
+
+{budget}
 
 Structure:
 - Write EVERY line of body content in {lang}: the summary, every experience bullet, \
@@ -136,18 +164,66 @@ fn top_requirements_block(requirements: &[String]) -> String {
     fenced("top_requirements", &requirements.join("\n"), ARTIFACT_CAP)
 }
 
+/// The fenced `<applicant_facts>` block the summary rules point at: work
+/// authorization, earliest start and soft skills ONLY (never salary, notice
+/// period or remote preference). Empty, and so absent from the prompt, when
+/// the user supplied none, so an old request is byte-identical.
+fn applicant_facts_block(facts: &ResumeFacts) -> String {
+    let mut lines = Vec::new();
+    if !facts.work_authorization.is_empty() {
+        lines.push(format!(
+            "- Work authorization: {}",
+            facts.work_authorization
+        ));
+    }
+    if !facts.earliest_start.is_empty() {
+        lines.push(format!(
+            "- Earliest start / availability: {}",
+            facts.earliest_start
+        ));
+    }
+    if !facts.soft_skills.is_empty() {
+        lines.push(format!("- Soft skills: {}", facts.soft_skills.join("; ")));
+    }
+    if lines.is_empty() {
+        return String::new();
+    }
+    format!(
+        "\n\n{}\n{APPLICANT_FACTS_NOTE}",
+        fenced("applicant_facts", &lines.join("\n"), ARTIFACT_CAP)
+    )
+}
+
 pub fn draft_user(
     resume: &str,
     job_ad: &str,
     strategy: &ResumeStrategy,
     top_requirements: &[String],
 ) -> String {
+    draft_user_with_facts(
+        resume,
+        job_ad,
+        strategy,
+        top_requirements,
+        &ResumeFacts::default(),
+    )
+}
+
+/// [`draft_user`] plus the user's applicant facts as a fenced block.
+pub fn draft_user_with_facts(
+    resume: &str,
+    job_ad: &str,
+    strategy: &ResumeStrategy,
+    top_requirements: &[String],
+    facts: &ResumeFacts,
+) -> String {
     format!(
-        "{}\n\n{}\n\n{}\n\n{}",
+        "{}\n\n{}\n\n{}\n\n{}{}",
         fenced("candidate_resume", resume, RESUME_CAP),
         fenced("job_posting", job_ad, JOB_CAP),
         fenced_artifact("resume_strategy", strategy),
         top_requirements_block(top_requirements),
+        applicant_facts_block(facts),
     )
 }
 

@@ -42,7 +42,7 @@ mod strategy;
 
 pub use analyze_job::{analyze_job_user, ANALYZE_JOB_SYSTEM};
 pub use cover_letter::{letter_system, letter_user};
-pub use draft::{draft_system, draft_user};
+pub use draft::{draft_system, draft_system_for, draft_user, draft_user_with_facts};
 pub use humanize::{
     humanize_patch_schema, humanize_rewrite_system, humanize_system, humanize_user, HumanizeTier,
     HUMANIZE_PATCH_EXAMPLE,

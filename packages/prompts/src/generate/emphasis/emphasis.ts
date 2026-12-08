@@ -452,6 +452,10 @@ export interface ApplicantPreferences {
   noticePeriod?: string;
   /** Remote / hybrid / on-site preference, free text. */
   remotePreference?: string;
+  /** Right to work in the target market, free text (e.g. "EU citizen", "Blue Card"). */
+  workAuthorization?: string;
+  /** The candidate's own soft skills. The résumé summary may name at most two. */
+  softSkills?: string[];
 }
 
 /**

@@ -74,3 +74,22 @@ describe('ApplicantDetailsSection — salaryExpectation write-through', () => {
     expect(mockMutate).toHaveBeenCalledWith(undefined);
   });
 });
+
+describe('ApplicantDetailsSection — work authorization + soft skills', () => {
+  it('stores work authorization and caps/dedupes soft skills (case-insensitive, trimmed, ≤8)', async () => {
+    const user = userEvent.setup();
+    render(<ApplicantDetailsSection />);
+
+    await user.type(screen.getByLabelText('Work authorization'), 'EU Blue Card');
+    expect(usePreferencesStore.getState().applicant?.workAuthorization).toBe('EU Blue Card');
+
+    const input = screen.getByLabelText('Soft skills');
+    await user.type(input, 'Mentoring{Enter}  mentoring {Enter}');
+    for (const s of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) {
+      await user.type(input, `${s}{Enter}`);
+    }
+    const skills = usePreferencesStore.getState().applicant?.softSkills ?? [];
+    expect(skills).toHaveLength(8);
+    expect(skills.filter((s) => s.toLowerCase() === 'mentoring')).toHaveLength(1);
+  });
+});

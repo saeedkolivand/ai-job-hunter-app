@@ -65,7 +65,6 @@ use parking_lot::Mutex;
 use serde_json::{json, Value};
 
 use crate::ai_provider::SearchBackend;
-use crate::error::AppResult;
 use crate::pipeline::budget::{Budget, StoppedReason};
 use crate::pipeline::cache::KvCache;
 use crate::pipeline::enrichment::ResearchStatus;
@@ -270,6 +269,8 @@ pub struct QualityInput<'a> {
     /// The cross-provider reasoning-effort token, threaded to the draft's
     /// stream request and to the run deadline.
     pub effort: Option<&'a str>,
+    /// Page target and applicant facts for the draft prompt (cleaned; `Default` = none).
+    pub facts: &'a types::ResumeFacts,
     /// The run's umbrella job id — the draft and cover_letter stages stream
     /// under it.
     pub job_id: &'a str,
@@ -561,7 +562,7 @@ impl<'a> QualityCtx<'a> {
     /// [`Completer::complete_json`](crate::pipeline::Completer::complete_json) —
     /// see [`guard_deadline`]. Owned (an `Arc` clone plus a `Copy` clock), so it
     /// does not borrow the context across the call it guards.
-    pub fn deadline_guard(&self) -> impl Fn() -> AppResult<()> + 'static + use<> {
+    pub fn deadline_guard(&self) -> impl Fn() -> crate::error::AppResult<()> + 'static + use<> {
         let ledger = Arc::clone(&self.ledger);
         let deadline = self.deadline;
         move || guard_deadline(&ledger, deadline)

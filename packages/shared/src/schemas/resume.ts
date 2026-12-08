@@ -174,6 +174,19 @@ export const ResumePipelineRunSchema = z
      *  existing caller gets byte-identical behavior (no extra call, no new
      *  block). */
     researchCompany: z.boolean().default(false),
+    /** How many pages the résumé aims to fit (1 or 2). Absent = the market's own
+     *  norm (`LocaleProfile.max_pages`). Drives the draft prompt's length budget
+     *  only; it never drops a role. */
+    pageTarget: z.number().int().min(1).max(2).optional(),
+    /** Applicant facts for the résumé summary's closing line, user-supplied
+     *  ONLY (never inferred); each is fenced as untrusted data in the draft
+     *  prompt. Salary, notice period and remote preference are deliberately not
+     *  fields here: a résumé never states them. Absent/empty = nothing added. */
+    workAuthorization: z.string().max(200).optional(),
+    /** Earliest start / availability (e.g. "immediately"). */
+    earliestStart: z.string().max(200).optional(),
+    /** The user's own soft skills; the summary may name at most two of them. */
+    softSkills: z.array(z.string().max(60)).max(8).optional(),
   })
   .refine((data) => data.resumeId.trim() !== '' || data.resumeText.trim() !== '', {
     message: 'either resumeId or resumeText is required',

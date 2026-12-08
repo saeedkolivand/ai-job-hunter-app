@@ -4,6 +4,8 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { usePreferencesStore } from '@/store/preferences-store';
+
 import {
   activeConfig,
   detail,
@@ -51,6 +53,16 @@ describe('useTailorPipeline — start() builds the id-wins run request', () => {
     await startResumeRun(result, { outputType });
     expect(sessionBus.start).toHaveBeenLastCalledWith(expect.objectContaining(flags));
   });
+
+  it.each([[1], [2], [undefined]] as const)(
+    'sends the remembered page target (%s) on the run request',
+    async (pageTarget) => {
+      usePreferencesStore.getState().setPageTarget(pageTarget);
+      const { result } = render();
+      await startResumeRun(result);
+      expect(sessionBus.start).toHaveBeenLastCalledWith(expect.objectContaining({ pageTarget }));
+    }
+  );
 
   it('never fabricates a jobUrl — sends exactly what it was given, including empty', async () => {
     await expectStartRequest({ jobUrl: '' }, { jobUrl: '' });

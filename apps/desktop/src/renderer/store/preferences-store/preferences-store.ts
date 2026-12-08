@@ -5,6 +5,7 @@ import { clearOnboardingMirror, markOnboardingComplete } from '@/lib/onboarding-
 
 import {
   type AiProvider,
+  ApplicantPreferencesSchema,
   DOCUMENT_BODY_PT_MAX,
   DOCUMENT_BODY_PT_MIN,
   type LocalModelLimits,
@@ -20,6 +21,34 @@ const STORE_VERSION = 5;
 
 // Cap on the persisted "Recent locations" list (most-recent first).
 const MAX_RECENT_LOCATIONS = 5;
+
+/**
+ * Drops a persisted value the schema would refuse (a hand-edited or stale
+ * `pageTarget`, an over-cap `softSkills`) so it never reaches the backend —
+ * only that field goes; every other preference survives.
+ */
+export const sanitizePersisted = (state: Record<string, unknown>): Record<string, unknown> => {
+  const next = { ...state };
+  if (next.pageTarget !== undefined && next.pageTarget !== 1 && next.pageTarget !== 2) {
+    delete next.pageTarget;
+  }
+  // Each applicant field is validated on its own, so one bad value (a number where
+  // text belongs) is dropped without costing the user the valid siblings.
+  if (next.applicant && typeof next.applicant === 'object') {
+    const shape = ApplicantPreferencesSchema.shape;
+    const applicant: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(next.applicant)) {
+      const field = (shape as Record<string, { safeParse: (v: unknown) => { success: boolean } }>)[
+        key
+      ];
+      if (field?.safeParse(value).success) applicant[key] = value;
+    }
+    next.applicant = applicant;
+  } else {
+    delete next.applicant;
+  }
+  return next;
+};
 
 const migratePreferences = (state: Record<string, unknown>, version: number): Preferences => {
   // v0 → v1: baseline
@@ -136,6 +165,8 @@ interface PreferencesActions {
   setDocumentFontFamily: (family: Preferences['documentFontFamily']) => void;
   /** Remembered export body size in pt (clamped to the allowed range); `undefined` = template default. */
   setDocumentBodyPt: (pt: number | undefined) => void;
+  /** Remembered résumé page target; `undefined` = market default. */
+  setPageTarget: (target: Preferences['pageTarget']) => void;
   resetPreferences: () => void;
 }
 
@@ -265,12 +296,15 @@ export const usePreferencesStore = create<PreferencesStore>()(
                 : Math.min(DOCUMENT_BODY_PT_MAX, Math.max(DOCUMENT_BODY_PT_MIN, pt)),
           }),
 
+        setPageTarget: (pageTarget) => patch({ pageTarget }),
+
         resetPreferences: () =>
           patch({
             ...defaultPreferences,
             customPerformance: undefined,
             documentFontFamily: undefined,
             documentBodyPt: undefined,
+            pageTarget: undefined,
           }),
       };
     },
@@ -278,6 +312,10 @@ export const usePreferencesStore = create<PreferencesStore>()(
       name: 'ai-job-hunter-preferences',
       storage: createJSONStorage(() => localStorage),
       version: STORE_VERSION,
+      merge: (persisted, current) => ({
+        ...current,
+        ...sanitizePersisted((persisted ?? {}) as Record<string, unknown>),
+      }),
       migrate: (persistedState: unknown, version: number) => {
         return migratePreferences(persistedState as Record<string, unknown>, version);
       },

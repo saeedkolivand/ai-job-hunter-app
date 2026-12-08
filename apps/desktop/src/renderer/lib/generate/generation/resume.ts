@@ -12,6 +12,7 @@ import {
   getBodyLinkMap,
   getLinkMap,
   injectLinksIntoGeneratedText,
+  type PageTarget,
 } from '@ajh/prompts/generate';
 
 import { usePreferencesStore } from '@/store/preferences-store';
@@ -29,13 +30,15 @@ export async function generateResume(
   onToken: (tok: string) => void,
   locale = 'en',
   signal?: AbortSignal,
-  onThinking?: (tok: string) => void
+  onThinking?: (tok: string) => void,
+  /** The user's page target; absent = the market default. */
+  pageTarget?: PageTarget
 ): Promise<string> {
   const profile = buildProviderProfile(model);
-  const tone = usePreferencesStore.getState().outputTone;
+  const { outputTone: tone, applicant } = usePreferencesStore.getState();
 
   const system = buildResumeSystemPrompt(mode, profile, tone, meta.targetLanguage);
-  const user = buildResumePrompt(resume, jobAd, meta, mode, profile);
+  const user = buildResumePrompt(resume, jobAd, meta, mode, profile, { pageTarget, applicant });
   // Résumé generation is `deterministic`: exact, non-creative output — the
   // exact job-ad keyword repetition ATS matching needs must survive verbatim.
   const raw = await streamGenerate(model, system, user, 'resume', 'deterministic', {
