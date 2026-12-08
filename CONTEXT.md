@@ -15,7 +15,8 @@ Domain glossary. Terms and one-line meanings only; behaviour lives in the code a
 - **ATS view**: What an applicant-tracking system extracts from an exported résumé, judged per field as found, missing or suspicious. Advisory only.
 - **Output language**: The language a generated résumé and cover letter are written in. The user's choice; "Match job ad" (the default) uses the job ad's language; re-tailoring a document keeps the language of its earlier run. Distinct from the app's UI language.
 - **Applicant preferences**: Facts about the user that a résumé can't answer, entered by the user: salary expectation, earliest start, notice period, remote preference, work authorization, soft skills. The résumé summary may state only work authorization, earliest start and soft skills; letters and application answers may state any of them.
-- **Achievement fact**: A result the user supplied for one role of one résumé (usually a metric). Kept beside the résumé, never written into it, and treated by generation as source truth.
+- **Achievement fact**: A result the user supplied for one role (a company and job title), usually a metric. Kept apart from every résumé, never written into one, and treated by generation as source truth for any résumé that holds that role.
+- **Missing metrics**: The bullets of a generated résumé that state no number, listed after generation so the user can answer each with an Achievement fact. Generation never invents the number itself.
 - **Page target**: How many pages a generated résumé aims to fit. The market's norm by default; the user's last choice is remembered. Generation writes to it and the trim suggestions measure against it.
 - **Document font**: The font family and body size of an exported résumé and its cover letter. The template's own by default; the user's last choice is remembered.
 
