@@ -13,7 +13,8 @@ const places = (n: number) => Array.from({ length: n }, (_, i) => ({ location: `
 
 const scrape = (extra: object) =>
   ScrapeBoardsRequestSchema.safeParse({ boards: ['linkedin'], ...extra });
-const target = (extra: object) => AutopilotTargetSchema.safeParse({ boards: ['linkedin'], ...extra });
+const target = (extra: object) =>
+  AutopilotTargetSchema.safeParse({ boards: ['linkedin'], ...extra });
 
 describe.each([
   ['ScrapeBoardsRequestSchema', scrape],
