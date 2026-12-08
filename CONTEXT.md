@@ -8,19 +8,12 @@ Domain glossary. Terms and one-line meanings only; behaviour lives in the code a
 - **Open long**: The posting has been seen for a long time, measured from the first time we saw it.
 - **Repost**: A posting that disappeared from a source that could have shown it, then came back there.
 - **Source**: One board plus one search; the unit a repost is judged against.
-- **Search pair**: One job title plus one location. A search over several titles and locations runs each pair once, and each pair is its own search for a source.
 
 ## Export
 
 - **ATS view**: What an applicant-tracking system extracts from an exported résumé, judged per field as found, missing or suspicious. Advisory only.
-- **Output language**: The language a generated résumé and cover letter are written in. The user's choice; "Match job ad" (the default) uses the job ad's language. Distinct from the app's UI language.
+- **Output language**: The language a generated résumé and cover letter are written in. The user's choice; "Match job ad" (the default) uses the job ad's language; re-tailoring a document keeps the language of its earlier run. Distinct from the app's UI language.
 - **Document font**: The font family and body size of an exported résumé and its cover letter. The template's own by default; the user's last choice is remembered.
-
-## Match score
-
-- **Job keyword**: A term from the job ad's own content that the match score looks for in the résumé. Boilerplate (benefits, equal-opportunity and legal notices, company blurbs) is never a job keyword.
-- **Hard skill**: A job keyword found in the bundled skills list (a tool, technology, method or qualification). Weighs most in the match score.
-- **Soft skill**: A transversal job keyword such as communication or teamwork. Weighs less than a hard skill.
 
 ## Outcome insights
 
