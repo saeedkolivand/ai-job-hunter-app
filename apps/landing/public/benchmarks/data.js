@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796417670975,
+  "lastUpdate": 1796719261904,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "dd5b0d9081c41905a70ab558d1668afc8f7219a5",
-          "message": "feat(extension): read-only agent tier + live settings switches (ADR-050) (#1203)\n\n* feat(extension): read-only agent tier + live settings switches (adr-050)\n\nThe paired extension gets its own CallerClass on the bridge: agent.query/agent.call dispatch\nonly Effect::Read rows, only with the Assisted-autofill opt-in on, behind a per-pairing throttle\nand a dedicated 256 KiB reply cap (refuse, never truncate); every other row answers a fixed\nsentinel and never enters the CLI confirm ceremony. The CLI path is unchanged. New settings.get /\nsettings.set verbs let the extension's Settings page flip its own consent switches through the\nsame setters the desktop uses, with a Notification Center entry on every actual change. The\noptions page toggles go live (optimistic flip, rollback, in-flight guard) and the side panel trust\nline reads the followed job's title and company through the curated job resource.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019MiSvmrSngrTR8dYb9kEPF\n\n* style(extension): format options page markup\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019MiSvmrSngrTR8dYb9kEPF\n\n* test(ui): move the storybook browser port pin to test.api for vitest 5\n\nvitest 5 deprecated browser.api, so the 6317 pin was ignored and the default 63315 fell inside a\nwindows hyper-v port exclusion block, failing every pre-push run with zero failing tests.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019MiSvmrSngrTR8dYb9kEPF\n\n* test(bridge): assert the settings.set notification through a pure helper\n\nthe two source-text-scanning tests carried a lone closing brace inside a string literal, which the\negress guard's naive brace counter read as the end of the test module; notification_for() makes\nthe once-per-actual-change rule directly testable instead.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019MiSvmrSngrTR8dYb9kEPF\n\n* build(deps): bump rustls to the rustsec-2026-0285 fix version\n\ncargo deny rejects the tls 1.3 handshake advisory on every branch until the lock moves; a plain\ncargo update stops at 0.23.43, so the fix version was pinned with --precise, pulling rustls-webpki\nand aws-lc-sys along (all msrv 1.71, no toolchain change).\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019MiSvmrSngrTR8dYb9kEPF\n\n* fix(extension): review round 1 — bounded req ids, serialized opt-in writes, flat wire contracts\n\nBridge: reqId is capped once at the protocol boundary (MAX_REQ_ID_BYTES) with a fixed refusal that\nnever echoes the raw id; the three consent setters hold one write lock across swap + persist and\nreport whether the value changed, so settings.set's compare and write are one critical section.\nShared/extension: agent request schemas model the flat wire shapes, refusal detail/retryAfterMs\nsurvive parsing and normalization, settings.get is strict, success guards require data, dispose()\nsettles in-flight requests, the explicit resource wins over params, the options page surfaces\nsettings failures, and a stale trust-line response is pinned by a test. Docs trimmed to pointers.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019MiSvmrSngrTR8dYb9kEPF\n\n---------\n\nCo-authored-by: Claude Fable 5.1 <noreply@anthropic.com>",
-          "timestamp": "2026-09-14T23:45:38+02:00",
-          "tree_id": "f514df53a4803149168fb399b8cb4d3778031863",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/dd5b0d9081c41905a70ab558d1668afc8f7219a5"
-        },
-        "date": 1789423785462,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2279048,
-            "range": "± 19348",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2661332,
-            "range": "± 17193",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 295894,
-            "range": "± 11061",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 408665,
             "range": "± 14579",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "17c18fd3c24226b7015382d625f36b34b7469024",
+          "message": "fix: user feedback round — output language, document font, skill-line spacing, macos theme, frontend logs (#1653)\n\n* fix(theme): skip the scheme crossfade on macos webkit too\n\nmacOS WKWebView left the body canvas in the old scheme after the view\ntransition, so light mode showed a dark canvas behind light cards. Gate the\ntransition to the Chromium (Windows) shell only, as Linux already was.\n\nRefs #1651\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* feat(diagnostics): log frontend breadcrumbs and uncaught errors to the log file\n\nThe diagnostics bundle carried no renderer lines, so a UI-only bug left no\ntrace. Log a startup line (version, platform, webview user agent), pathname-only\nnavigation, each applied theme, and uncaught errors/rejections straight to the\nlog file, bypassing console so crash reporting never double-reports.\n\nCloses #1652\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* feat(diagnostics): log failed queries and mutations by key namespace\n\nRefs #1652\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(applications): expect the company-overview invalidation added in #1624\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix(diagnostics): log error classes and capped messages, never raw errors\n\nQuery/mutation failures log only the error class; uncaught errors and\nrejections log a length-capped message via errorDetail instead of the raw\nobject, since messages can embed personal data.\n\nRefs #1652\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix(export): keep a wrapped skill line closer to its first line than the next\n\nParagraph blocks sat 4pt apart while wrapped lines got the 0.78em leading, so a\nwrapped continuation read as belonging to the next skills line. One shared\nsp-line token (1em, above the leading) replaces the hardcoded gap in every\ntemplate.\n\nCloses #1646\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs(context): add output language, document font, search pair and match-score terms\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* feat(export): per-export font family and body size overrides\n\nExportRequest gains optional fontFamily (bundled fonts) and bodyPt (clamped\n9-12pt; name and section sizes scale with it). Applied on the resume PDF,\npreview, cover letter and DOCX paths; None leaves output unchanged.\n\nRefs #1648\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* feat(generate): let the user choose the output language of the resume and letter\n\nAn Output language dropdown (Match job ad by default, or any supported\nlanguage) in AI Generate and the documents tailor flow, remembered in\npreferences. An explicit choice overrides the job ad's language and is the\ntop, confident tier of the tailor flow's language resolution.\n\nCloses #1647\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* feat(export): font and size controls next to the accent picker, remembered\n\nA Document font dropdown (template default or a bundled font) and a size\ncontrol (Small/Default/Large presets plus a 9-12pt field) beside the accent\npicker. The last choice is remembered and applied to every export and preview\nrequest, so the preview and the exported file always agree.\n\nCloses #1648\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs(export): adr-0007 addendum for remembered document font and size\n\nRefs #1648\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* build(deps): bump serde_json to 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* chore(agent-cli): regenerate the catalogue for the export font and size fields\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* test(agent-call): walk all 194 policy rows after #1632\n\ntable_coverage already pins 194; these two walkers still expected 193.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs(context): keep only this pr's glossary terms; qualify match job ad for re-tailoring\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(generate): address review of output language and document font\n\n- the size field no longer saves 10pt on an unedited focus and blur\n- the document font picker shows wherever the template step does\n- resume section headings follow the output language, not the ad's\n- match job ad restores the automatic target even for an unknown ad\n- re-opened tailor results keep the language they were written in; the\n  preference only applies to the next run\n- tests for the query and mutation failure log lines\n\nRefs #1647, #1648, #1652\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(export): atelier honours the font and size overrides; pin the skill-line gap\n\nAtelier hardcoded its fonts and body size, so PDF and preview ignored the\ndocument font controls while DOCX applied them; default output is unchanged.\nA rendered-geometry test fails if a wrapped skill line's gap to the next item\nfalls back below its own line gap.\n\nRefs #1646, #1648\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T09:13:51+01:00",
+          "tree_id": "c8e39c3820a99d2ce89af5c005fe42ac60eea47c",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/17c18fd3c24226b7015382d625f36b34b7469024"
+        },
+        "date": 1796719260657,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 2172890,
+            "range": "± 39866",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2677205,
+            "range": "± 79910",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 544458,
+            "range": "± 7071",
             "unit": "ns/iter"
           }
         ]
