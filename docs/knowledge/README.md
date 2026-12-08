@@ -1,6 +1,6 @@
 # Knowledge base (`docs/knowledge/`)
 
-Last updated: 2026-11-18
+Last updated: 2026-12-08
 
 A **thin, pointer-style** index for AI agents (and humans). It describes _shape and contracts_ and points at the **owning source symbol**; it deliberately does **not** copy drift-prone literals (scoring weights, template/board counts) — those live in code.
 
@@ -100,6 +100,7 @@ Read the minimum; **stop at ~90% confidence**.
 | [ADR-051](decision-records/adr-051-optional-self-hosted-multi-device-sync.md)                | Optional self-hosted multi-device sync: client-only HTTP protocol, diff of the export bundle at sync time, whole-record last-sync-wins, TLS expected (warned `http://`), no E2EE in v1                                                                                        |
 | [ADR-052](decision-records/adr-052-ghost-job-signals-posting-history.md)                     | Ghost-job signals: own company+title key, per-source repost rule, persisted and synced history with device-local markers                                                                                                                                                      |
 | [ADR-053](decision-records/adr-053-tiered-keyword-kernel-over-skills-taxonomy.md)            | Tiered keyword kernel: boilerplate stripped, ESCO-based skill tiers, weighted coverage, tier-ordered gaps                                                                                                                                                                     |
+| [ADR-054](decision-records/adr-054-achievement-facts-own-store-keyed-by-role.md)             | Achievement facts: own per-role store, fenced into both generation paths, grounded per role, never written into résumé text                                                                                                                                                   |
 
 ### The `NNNN-` series (closed)
 
