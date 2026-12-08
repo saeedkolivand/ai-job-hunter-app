@@ -326,3 +326,66 @@ impl SectionKey {
         }
     }
 }
+
+// The user-supplied inputs of the `draft` stage that the source résumé cannot
+// answer: the page target and the applicant facts the summary's closing line
+// may state. Cleaned HERE, once, so the prompt builders never see raw text.
+//
+// Mirrors `packages/prompts/src/generate/resume/resume-rules.ts`
+// (`buildResumeFactsBlock`'s `cleanFact` and caps): serde enforces none of the
+// wire schema's limits, and these strings land in a prompt.
+
+/// Longest work-authorization / earliest-start text, in chars.
+const FACT_MAX_CHARS: usize = 200;
+/// Longest single soft skill, in chars.
+const SOFT_SKILL_MAX_CHARS: usize = 60;
+/// Most soft skills kept.
+const MAX_SOFT_SKILLS: usize = 8;
+
+/// Cleaned résumé facts. `Default` is the "old request" shape: nothing set,
+/// nothing added to the prompt.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ResumeFacts {
+    /// The user's page target (1 or 2); `None` = the market's `max_pages`.
+    pub page_target: Option<u8>,
+    pub work_authorization: String,
+    pub earliest_start: String,
+    pub soft_skills: Vec<String>,
+}
+
+/// One line, no angle brackets (a fence tag cannot be forged from it), capped.
+fn clean(text: &str, max: usize) -> String {
+    let flat: String = text.chars().filter(|c| !matches!(c, '<' | '>')).collect();
+    flat.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+        .take(max)
+        .collect::<String>()
+        .trim()
+        .to_string()
+}
+
+impl ResumeFacts {
+    /// Build from the request's optional wire fields. An out-of-range page
+    /// target is dropped (market default), never clamped into a different one.
+    pub fn from_wire(
+        page_target: Option<u32>,
+        work_authorization: Option<&str>,
+        earliest_start: Option<&str>,
+        soft_skills: Option<&[String]>,
+    ) -> Self {
+        Self {
+            page_target: page_target.filter(|p| matches!(p, 1 | 2)).map(|p| p as u8),
+            work_authorization: clean(work_authorization.unwrap_or_default(), FACT_MAX_CHARS),
+            earliest_start: clean(earliest_start.unwrap_or_default(), FACT_MAX_CHARS),
+            soft_skills: soft_skills
+                .unwrap_or_default()
+                .iter()
+                .map(|s| clean(s, SOFT_SKILL_MAX_CHARS))
+                .filter(|s| !s.is_empty())
+                .take(MAX_SOFT_SKILLS)
+                .collect(),
+        }
+    }
+}

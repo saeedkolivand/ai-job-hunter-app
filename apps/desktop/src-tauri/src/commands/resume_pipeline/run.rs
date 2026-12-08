@@ -253,6 +253,7 @@ async fn execute(
             company_name: &meta.company,
             research_company: req.research_company,
             effort: req.effort.as_deref(),
+            facts: &clamped.facts,
             job_id,
         },
         &completer,

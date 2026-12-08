@@ -51,6 +51,15 @@ import {
   BULLET_CHAR_CEILING,
   BULLET_EVIDENCE_RULES,
 } from '../src/generate/resume/resume.js';
+import {
+  APPLICANT_FACTS_NOTE,
+  BULLET_STORY_RULES,
+  PAGE_BUDGET_PAGES,
+  PROJECT_DESCRIPTION_MAX_WORDS,
+  pageBudgetRule,
+  PROJECT_ITEM_RULES,
+  SUMMARY_RULES,
+} from '../src/generate/resume/resume-rules.js';
 import { rustResumeConventions } from './gen-prompts-rust/resume-conventions.js';
 import { rustArray, rustLookupFn, rustStrConst } from './gen-prompts-rust/rust-emit.js';
 
@@ -105,6 +114,9 @@ function generate(): string {
       '/// `ats::MAX_BULLET_CHARS` aliases it, so the advisory `ats.long_bullet` check\n' +
       '/// grades the exact rule the model was given.\n' +
       `pub const BULLET_CHAR_CEILING: usize = ${BULLET_CHAR_CEILING};`,
+    '/// Longest project description, in words (`PROJECT_DESCRIPTION_MAX_WORDS`): the prompt states it\n' +
+      '/// and `project_render::render_project` enforces it.\n' +
+      `pub const PROJECT_DESCRIPTION_MAX_WORDS: usize = ${PROJECT_DESCRIPTION_MAX_WORDS};`,
     rustArray('AI_TELL_LEXICAL_EN', AI_TELL_LEXICAL_WORDS_EN),
     rustArray('AI_TELL_LEXICAL_DE', AI_TELL_LEXICAL_WORDS_DE),
     rustArray('AI_TELL_LEXICAL_IT', AI_TELL_LEXICAL_WORDS_IT),
@@ -175,6 +187,34 @@ function generateBlocks(): string {
         '/// under a character ceiling. Composed by the `draft` stage.',
       'BULLET_EVIDENCE_RULES',
       BULLET_EVIDENCE_RULES
+    ),
+    rustStrConst(
+      '/// The summary shape: domains + scope, strengths, soft skills from the user list\n' +
+        '/// only, one closing availability line, never salary. Composed by `draft`.',
+      'SUMMARY_RULES',
+      SUMMARY_RULES
+    ),
+    rustStrConst(
+      "/// Bullets as problem/context, action, outcome, from the résumé's own facts.",
+      'BULLET_STORY_RULES',
+      BULLET_STORY_RULES
+    ),
+    rustStrConst(
+      '/// Project items: linked name, tech line, ONE short sentence; never drop one.',
+      'PROJECT_ITEM_RULES',
+      PROJECT_ITEM_RULES
+    ),
+    rustStrConst(
+      '/// Trails the fenced `<applicant_facts>` block of the draft prompt.',
+      'APPLICANT_FACTS_NOTE',
+      APPLICANT_FACTS_NOTE
+    ),
+    ...PAGE_BUDGET_PAGES.map((pages) =>
+      rustStrConst(
+        `/// Length budget for a ${pages}-page résumé (\`pageBudgetRule(${pages})\`).`,
+        `PAGE_BUDGET_${pages}`,
+        pageBudgetRule(pages)
+      )
     ),
     rustStrConst(
       "/// The letter centres on ONE real achievement that answers the job's top\n" +

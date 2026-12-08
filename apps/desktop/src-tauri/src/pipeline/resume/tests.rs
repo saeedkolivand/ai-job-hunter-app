@@ -40,6 +40,7 @@ mod humanize_predicates;
 mod letter_ahead;
 mod pipeline_integration;
 mod pipeline_stages;
+mod prompts_draft_facts;
 mod prompts_draft_language;
 mod prompts_draft_shape;
 mod prompts_fence;

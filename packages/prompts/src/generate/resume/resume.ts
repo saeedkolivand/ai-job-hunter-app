@@ -4,6 +4,7 @@ import { truncateResume } from '../../context-manager/index.js';
 import { resumeConventions } from '../../locale/index.js';
 import { type PromptTarget, resolveProfile } from '../../provider/index.js';
 import {
+  type ApplicantPreferences,
   buildEmphasisBlock,
   buildEmphasisDirectivesBlock,
   buildGroundingBlock,
@@ -17,6 +18,15 @@ import {
   type OutputTone,
   toneDirective,
 } from '../natural-voice/index.js';
+import {
+  buildResumeFactsBlock,
+  BULLET_STORY_RULES,
+  DEFAULT_PAGE_TARGET,
+  pageBudgetRule,
+  type PageTarget,
+  PROJECT_ITEM_RULES,
+  SUMMARY_RULES,
+} from './resume-rules.js';
 
 /**
  * ATS keyword match outranks the anti-AI-tell word bans: an exact <job_ad> term
@@ -278,12 +288,21 @@ Standard section headers, "•" for bullets.
 No markdown other than **bold**. No explanations. Output ONLY the resume. Do NOT wrap it in XML tags or a code fence (\`\`\`).`;
 }
 
+/** Optional résumé-request inputs. Absent fields leave the prompt as it was. */
+export interface ResumePromptOptions {
+  /** The user's page target; absent = the default ({@link DEFAULT_PAGE_TARGET}). */
+  pageTarget?: PageTarget;
+  /** Only work authorization, earliest start and soft skills reach the résumé. */
+  applicant?: ApplicantPreferences;
+}
+
 export function buildResumePrompt(
   resume: string,
   jobAd: string,
   meta: GenerationMeta,
   _mode: GenerationMode,
-  target: PromptTarget = 'large'
+  target: PromptTarget = 'large',
+  options: ResumePromptOptions = {}
 ): string {
   const { jobAdChars, truncation } = resolveProfile(target);
   // Section headers + date format follow the OUTPUT language (the user may override
@@ -321,12 +340,20 @@ export function buildResumePrompt(
         ? 'Bold the skills that appear in the KEYWORD EMPHASIS list'
         : 'Bold the skills most relevant to this job ad';
 
+  const factsBlock = buildResumeFactsBlock(options.applicant);
+
   return `${linksBlock ? `${linksBlock}\n\n` : ''}${bodyLinksBlock ? `${bodyLinksBlock}\n\n` : ''}<candidate_resume>
 ${resumeBody}
 </candidate_resume>
 
 ${buildJobAdBlock(jobAd, jobAdChars)}
-
+${
+  factsBlock
+    ? `
+${factsBlock}
+`
+    : ''
+}
 Every skill, job title, company, date, achievement, and responsibility in your output must come from <candidate_resume>, because the output goes to employers under the candidate's name.
 
 ### CONTEXT ###
@@ -349,17 +376,16 @@ Job ad requires: Python, Kubernetes, GCP
 
 Rewriting rules:
 
-Professional Summary (3 sentences max):
-- Sentence 1: Seniority + domain + years of experience + specific value for THIS role
-- Sentence 2: Top 1-2 relevant technical strengths (use bolded keywords)
-- Sentence 3: A specific career achievement or differentiator
-- Include the job title from the ad naturally
+${SUMMARY_RULES}
+
+${pageBudgetRule(options.pageTarget ?? DEFAULT_PAGE_TARGET)}
 
 Work Experience (most recent first):
 - Write every bullet in ${meta.targetLanguage}. If a source bullet is in another language, TRANSLATE it into ${meta.targetLanguage} — never leave source-language text. Keep employer, title, and dates factual (do not translate proper nouns like company names).
 - Include EVERY role from <candidate_resume> — same employer, title, and dates. Never drop, merge, or summarise away a role, even if it seems less relevant to this job.
 - Within each role, reorder bullets so the most relevant to this job come first
 - Rewrite weak bullets to CAR format: Action Verb + What + Technology (bolded, only when the original names one) + Result (only when the original supplies a number)
+- ${BULLET_STORY_RULES}
 - Embed bolded keywords naturally into EXISTING true statements
 ${hasGrounding ? '- Where a bullet already shows a requirement SKILL GROUNDING marks PRESENT, make it visible there; if the résumé only lists it under Skills, leave it there and never add or reword a bullet to carry it\n' : ''}- Condense wording within a role, but keep at least one bullet for every role so no role is left empty
 - Aim for 3–5 strong bullets on the most relevant roles; older or less relevant roles may have fewer, but never zero
@@ -393,6 +419,8 @@ Category: Skill1, **Skill2**, Skill3
 ...
 (blank line)
 (ONLY if CANDIDATE PROJECT / PUBLICATION LINKS were provided AND a link has no natural home in a role above — add a PROJECTS or PUBLICATIONS section here, one item per line as "Item title", using the project's real name as it appears in the résumé — never the machine label and never a URL slug — UNLESS that specific entry's own instruction (e.g. a "SHORT KEYS" list) explicitly says to write it verbatim, in which case follow that instead. If two links belong to the same project (e.g. a repo and its live site), keep them as TWO separate items — do NOT merge them — and name each item for what it actually is, rather than appending a generic disambiguator like "Web". Otherwise omit this section entirely.)
+
+${PROJECT_ITEM_RULES}
 
 If <candidate_resume> lists the technologies used on a project, put them on their OWN line directly under that item's title, separated by · , and begin the description on the line after. Copy the technologies verbatim — never invent, add or drop one, and never merge them into the description sentence. If the résumé lists none for that project, omit the line entirely rather than inventing a stack.
 

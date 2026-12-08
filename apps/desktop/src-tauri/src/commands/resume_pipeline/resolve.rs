@@ -23,6 +23,7 @@
 
 use crate::error::{AppError, AppResult};
 use crate::ipc_contracts::resume_pipeline::ResumePipelineRunRequest;
+use crate::pipeline::resume::types::ResumeFacts;
 
 /// The renderer-supplied free text of one run request, CLAMPED server-side.
 ///
@@ -64,6 +65,8 @@ pub(crate) struct ClampedRequest {
     /// Pre-formatted "today" string for the letter's date line — empty means
     /// no date. See `ResumePipelineRunRequest::today`'s doc.
     pub(crate) today: String,
+    /// Page target + applicant facts, cleaned — see `ResumeFacts::from_wire`.
+    pub(crate) facts: ResumeFacts,
 }
 
 // `include_cover_letter` is a plain `bool` — no free text to clamp, so it rides
@@ -149,6 +152,12 @@ pub(crate) fn clamp_request(req: &ResumePipelineRunRequest) -> ClampedRequest {
         board: clamp_to_bytes(req.board.clone(), BOARD_CAP),
         market: clamp_to_bytes(req.market.clone(), MARKET_CAP),
         today: clamp_to_bytes(req.today.clone(), TODAY_CAP),
+        facts: ResumeFacts::from_wire(
+            req.page_target,
+            req.work_authorization.as_deref(),
+            req.earliest_start.as_deref(),
+            req.soft_skills.as_deref(),
+        ),
     }
 }
 

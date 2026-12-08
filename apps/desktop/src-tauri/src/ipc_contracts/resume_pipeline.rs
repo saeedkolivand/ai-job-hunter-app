@@ -41,6 +41,14 @@ pub struct ResumePipelineRunRequest {
     pub include_resume: bool,
     #[serde(default = "default_resume_pipeline_run_request_research_company")]
     pub research_company: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page_target: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub work_authorization: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub earliest_start: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub soft_skills: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

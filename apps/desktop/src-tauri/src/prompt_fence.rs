@@ -231,6 +231,9 @@ static FENCE_TAG_PATTERNS: std::sync::LazyLock<
         // pipeline's own resolved keyword list, market etiquette, or
         // today's date.
         "top_requirements",
+        // The draft turn's user-supplied applicant facts (work authorization, start
+        // date, soft skills): free text a forged sibling must not pose as.
+        "applicant_facts",
         "market_conventions",
         "letter_date",
         // `commands::hybrid_search`'s optional LLM rerank turn: UP TO

@@ -3,6 +3,7 @@
 //! (`stages::sections`).
 
 use crate::pipeline::resume::project_seed::ProjectOut;
+use crate::validate::content::lexicon::PROJECT_DESCRIPTION_MAX_WORDS;
 
 /// The `·` the locked project signature separates with. A constant because it
 /// is the format, not a preference.
@@ -41,7 +42,39 @@ pub(crate) fn render_project(project: &ProjectOut) -> String {
     let description = project.description.trim();
     if !description.is_empty() {
         entry.push('\n');
-        entry.push_str(description);
+        entry.push_str(&one_line(description, PROJECT_DESCRIPTION_MAX_WORDS));
     }
     entry
 }
+
+fn balanced(text: &str) -> bool {
+    let n = |c| text.matches(c).count();
+    n('[') == n(']') && n('(') == n(')')
+}
+
+/// A project description as ONE short sentence: the first sentence, cut at a
+/// word boundary to `max_words` with a trailing `…` when still longer. Words are
+/// whitespace tokens, so a URL is never split, and a cut never lands inside an
+/// open `[label](url)` link.
+fn one_line(description: &str, max_words: usize) -> String {
+    let mut words: Vec<&str> = Vec::new();
+    for word in description.split_whitespace() {
+        words.push(word);
+        let ends = word.ends_with(['.', '!', '?']);
+        if ends && balanced(&words.join(" ")) {
+            break;
+        }
+    }
+    if words.len() <= max_words {
+        return words.join(" ");
+    }
+    words.truncate(max_words);
+    while words.len() > 1 && !balanced(&words.join(" ")) {
+        words.pop();
+    }
+    let cut = words.join(" ");
+    format!("{}…", cut.trim_end_matches([',', ';', ':', '.']))
+}
+
+#[cfg(test)]
+mod tests;
