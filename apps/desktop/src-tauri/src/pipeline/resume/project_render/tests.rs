@@ -127,3 +127,19 @@ fn cjk_text_ends_at_a_fullwidth_stop_and_is_capped_by_characters() {
     assert_eq!(line.chars().count(), PROJECT_DESCRIPTION_MAX_CJK_CHARS + 1);
     assert!(line.ends_with('…'));
 }
+
+#[test]
+fn dotted_words_are_not_abbreviations_and_a_cjk_cut_drops_a_whole_link() {
+    for (text, want) in [
+        ("Built with .NET. Added exports.", "Built with .NET."),
+        ("Runs on Node.js. Added exports.", "Runs on Node.js."),
+    ] {
+        assert_eq!(last_line(&render_project(&project(text))), want);
+    }
+    let text = format!(
+        "{}[ドキュメント](https://example.com/docs)です",
+        "あ".repeat(36)
+    );
+    let line = last_line(&render_project(&project(&text))).to_string();
+    assert!(!line.contains('[') && line.ends_with('…'), "{line}");
+}

@@ -36,7 +36,7 @@ export const SUMMARY_RULES = `SUMMARY (compact, in the output language):
 - NEVER state salary, salary expectation, notice period or remote preference anywhere on the résumé.
 - If that closing line names EVERY language of the résumé's languages section, omit the separate languages section; otherwise keep the section.
 - Include the target job's title naturally.
-- Every fact must come from <candidate_resume> or <applicant_facts>.`;
+- Every fact must come from <candidate_resume> or <applicant_facts>. For this closing line and these soft skills only, facts listed in <applicant_facts> count as grounded, exactly as <candidate_resume> facts do; text from the job ad is never evidence about the candidate.`;
 
 /** Bullets: problem/context, then action, then outcome, from the résumé's own facts only. */
 export const BULLET_STORY_RULES = `BULLET STORY: where the résumé gives them, write each bullet as the problem or context, then what the candidate did, then the outcome. Use only facts the résumé states for that bullet; when it states no problem or no outcome, write only the part it does state and never invent the missing one. The rule against fabricated numbers is unchanged.`;

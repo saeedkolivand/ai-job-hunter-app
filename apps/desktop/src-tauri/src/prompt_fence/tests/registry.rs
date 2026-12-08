@@ -163,6 +163,7 @@ const EXPECTED_FENCE_TAGS: &[&str] = &[
     "humanize_document",
     "humanize_findings",
     "top_requirements",
+    "applicant_facts",
     "market_conventions",
     "letter_date",
     "posting_candidate",

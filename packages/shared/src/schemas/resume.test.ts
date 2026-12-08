@@ -195,3 +195,40 @@ describe('ResumePipelineRunRequest (type-level)', () => {
     );
   });
 });
+
+describe('ResumePipelineRunSchema applicant fields', () => {
+  const base = { resumeId: 'r', jobId: 'j' };
+  const parse = (extra: object) => ResumePipelineRunSchema.safeParse({ ...base, ...extra });
+
+  it('parses without them', () => {
+    const parsed = ResumePipelineRunSchema.parse(base);
+    expect(parsed.pageTarget).toBeUndefined();
+    expect(parsed.softSkills).toBeUndefined();
+  });
+
+  it('accepts valid values', () => {
+    expect(
+      parse({
+        pageTarget: 2,
+        workAuthorization: 'EU citizen',
+        earliestStart: 'immediately',
+        softSkills: ['Mentoring'],
+      }).success
+    ).toBe(true);
+  });
+
+  it('accepts only page targets 1 and 2', () => {
+    expect(parse({ pageTarget: 1 }).success).toBe(true);
+    for (const bad of [0, 3, 1.5]) expect(parse({ pageTarget: bad }).success).toBe(false);
+  });
+
+  it('enforces the exact limits', () => {
+    expect(parse({ workAuthorization: 'a'.repeat(200) }).success).toBe(true);
+    expect(parse({ workAuthorization: 'a'.repeat(201) }).success).toBe(false);
+    expect(parse({ earliestStart: 'a'.repeat(200) }).success).toBe(true);
+    expect(parse({ earliestStart: 'a'.repeat(201) }).success).toBe(false);
+    expect(parse({ softSkills: Array(8).fill('a'.repeat(60)) }).success).toBe(true);
+    expect(parse({ softSkills: Array(9).fill('a') }).success).toBe(false);
+    expect(parse({ softSkills: ['a'.repeat(61)] }).success).toBe(false);
+  });
+});

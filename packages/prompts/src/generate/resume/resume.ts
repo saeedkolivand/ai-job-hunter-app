@@ -326,9 +326,10 @@ export function buildResumePrompt(
   // instead of blindly cutting the tail.
   const resumeBody = neutralizeResumeFences(truncateResume(stripLinkBlock(resume), truncation));
 
-  const emphasisBlock = buildEmphasisBlock(meta.topRequirements ?? [], resumeBody);
+  const topRequirements = (meta.topRequirements ?? []).map(neutralizeResumeFences);
+  const emphasisBlock = buildEmphasisBlock(topRequirements, resumeBody);
   const directivesBlock = buildEmphasisDirectivesBlock(meta.emphasis);
-  const groundingBlock = buildGroundingBlock(resumeBody, meta.topRequirements ?? []);
+  const groundingBlock = buildGroundingBlock(resumeBody, topRequirements);
   // Both blocks render '' when `meta.topRequirements` is empty (e.g. a
   // synthesized/builder-flow résumé with no scored job ad) — the Skills
   // Section instruction below must only point at whichever block(s) are

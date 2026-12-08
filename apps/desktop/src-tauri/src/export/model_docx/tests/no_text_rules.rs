@@ -5,6 +5,12 @@
 //! tag-stripped `word/document.xml` for DOCX.
 
 use super::support::{build, part, text_of, RESUME};
+
+/// `text_of` per paragraph: a `</w:p>` becomes a line break, so a separator-only
+/// paragraph is its own line and is not glued to the prose around it.
+fn paragraph_text(xml: &str) -> String {
+    text_of(&xml.replace("</w:p>", "</w:p>\n"))
+}
 use crate::export::templates::{Template, CANONICAL_TEMPLATE_IDS};
 use crate::export::typst_engine::{render_pdf, RenderOpts, TypstTemplate};
 use crate::model::adapter::model_from_resume_text;
@@ -81,7 +87,7 @@ fn no_template_emits_a_text_rule_in_pdf_or_docx() {
         assert!(hits.is_empty(), "{id:?} PDF text has rule lines: {hits:?}");
 
         for ats in [false, true] {
-            let docx_text = text_of(&part(&build(id, ats), "word/document.xml"));
+            let docx_text = paragraph_text(&part(&build(id, ats), "word/document.xml"));
             let hits = rule_artefacts(&docx_text);
             assert!(
                 hits.is_empty(),
@@ -89,4 +95,14 @@ fn no_template_emits_a_text_rule_in_pdf_or_docx() {
             );
         }
     }
+}
+
+#[test]
+fn a_rule_paragraph_between_prose_is_caught_in_docx_text() {
+    let xml = "<w:p><w:r><w:t>Jane</w:t></w:r></w:p><w:p><w:r><w:t>- - -</w:t></w:r></w:p><w:p><w:r><w:t>Engineer</w:t></w:r></w:p>";
+    assert!(!rule_artefacts(&paragraph_text(xml)).is_empty());
+    assert!(
+        rule_artefacts(&text_of(xml)).is_empty(),
+        "the old joined text hid it"
+    );
 }

@@ -64,7 +64,12 @@ fn in_link(text: &str) -> bool {
 
 fn is_abbreviation(token: &str) -> bool {
     let stem = token.trim_end_matches('.').to_lowercase();
-    stem.contains('.') || ABBREVIATIONS.contains(&stem.as_str())
+    // `e.g`, `u.s`, `i.e`: single letters between dots. `.NET` and `Node.js` are words.
+    let initials = stem.contains('.')
+        && stem
+            .split('.')
+            .all(|part| part.chars().count() == 1 && part.chars().all(char::is_alphabetic));
+    initials || ABBREVIATIONS.contains(&stem.as_str())
 }
 
 /// Whether `token` ends a sentence: a terminator, not an abbreviation, and
@@ -85,8 +90,12 @@ fn cut_chars(text: &str, max: usize) -> String {
     let end = text.char_indices().nth(max).map_or(text.len(), |(i, _)| i);
     let mut cut = &text[..end];
     let token_start = cut.rfind(char::is_whitespace).map_or(0, |i| i + 1);
-    if cut[token_start..].contains("://") || in_link(cut) {
+    if cut[token_start..].contains("://") {
         cut = cut[..token_start].trim_end();
+    }
+    // A cut inside `[label](url)` drops the whole link, back to its `[`.
+    if in_link(cut) {
+        cut = cut[..cut.rfind('[').unwrap_or(0)].trim_end();
     }
     format!(
         "{}…",
