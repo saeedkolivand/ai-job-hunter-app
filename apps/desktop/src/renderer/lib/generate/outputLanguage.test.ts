@@ -35,6 +35,19 @@ describe('applyOutputLanguage', () => {
     });
   });
 
+  it("'auto' after an override restores the model's target when the ad language is unknown", () => {
+    const unknownAd = { ...META, jobAdLanguage: 'unknown', targetLanguage: 'de' };
+    const overridden = applyOutputLanguage(unknownAd, 'fr');
+    expect(overridden.targetLanguage).toBe('fr');
+    expect(applyOutputLanguage(overridden, 'auto')).toMatchObject({
+      targetLanguage: 'de',
+      mismatch: true,
+    });
+    // A second explicit switch keeps remembering the original automatic target.
+    const again = applyOutputLanguage(overridden, 'en');
+    expect(applyOutputLanguage(again, 'auto').targetLanguage).toBe('de');
+  });
+
   it('treats an unknown stored value as auto', () => {
     expect(explicitOutputLanguage('xx')).toBeUndefined();
     expect(applyOutputLanguage(META, 'xx')).toBe(META);

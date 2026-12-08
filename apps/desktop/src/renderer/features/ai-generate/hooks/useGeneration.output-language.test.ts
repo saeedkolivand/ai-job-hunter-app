@@ -1,6 +1,7 @@
 // useGeneration — the remembered Output language overrides the extracted target (#1647).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { generateCoverLetter, generateResume } from '@/lib/generate';
 import { usePreferencesStore } from '@/store/preferences-store';
 
 import { installGenerationMocks, runGeneration } from './useGeneration.test-support';
@@ -27,6 +28,16 @@ describe('useGeneration — Output language', () => {
     expect(m.saveAiGeneration.mutateAsync).toHaveBeenCalledWith(
       expect.objectContaining({ targetLanguage: 'de', mismatch: true })
     );
+  });
+
+  it('hands the explicit language to the résumé and cover-letter generators', async () => {
+    usePreferencesStore.getState().setOutputLanguage('de');
+    await runGeneration('both');
+
+    // Index 2 is the meta arg — the ORIGINAL (English) meta here would be a regression.
+    const wanted = expect.objectContaining({ targetLanguage: 'de', mismatch: true });
+    expect(vi.mocked(generateResume).mock.calls.at(-1)?.[2]).toEqual(wanted);
+    expect(vi.mocked(generateCoverLetter).mock.calls.at(-1)?.[2]).toEqual(wanted);
   });
 
   it("'auto' keeps the extracted meta untouched", async () => {

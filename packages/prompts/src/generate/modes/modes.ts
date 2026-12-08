@@ -19,6 +19,12 @@ export interface GenerationMeta {
   jobTitle: string;
   companyName: string;
   targetLanguage: string;
+  /**
+   * The model's automatic target, remembered when the user's Output-language choice
+   * overrides `targetLanguage`, so switching back to "Match job ad" can restore it
+   * even when the ad's own language is unknown.
+   */
+  autoTargetLanguage?: string;
   /** Top keywords/technologies extracted from the job ad. Used for bold emphasis. */
   topRequirements: string[];
   /**

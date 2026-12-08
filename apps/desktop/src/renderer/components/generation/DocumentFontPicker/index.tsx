@@ -33,6 +33,9 @@ export function DocumentFontPicker({ className }: { className?: string }) {
   const fontId = useId();
   const sizeId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  // NumberField re-emits its value on every blur; only a user edit may turn the unset
+  // size ("Template default") into an explicit override.
+  const editedRef = useRef(false);
   const fontFamily = usePreferencesStore((s) => s.documentFontFamily);
   const bodyPt = usePreferencesStore((s) => s.documentBodyPt);
   const setFont = usePreferencesStore((s) => s.setDocumentFontFamily);
@@ -114,7 +117,14 @@ export function DocumentFontPicker({ className }: { className?: string }) {
             // Mid-typing values can be out of range ('1' on the way to '10'); the
             // store would clamp and yank the buffer — only commit in-range values
             // (NumberField re-emits the clamped value on blur).
+            onInput={() => {
+              editedRef.current = true;
+            }}
+            onBlur={() => {
+              editedRef.current = false;
+            }}
             onChange={(n) => {
+              if (bodyPt === undefined && !editedRef.current) return; // bare focus + blur
               if (n >= DOCUMENT_BODY_PT_MIN && n <= DOCUMENT_BODY_PT_MAX) setPt(n);
             }}
           />

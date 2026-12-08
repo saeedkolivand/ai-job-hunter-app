@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { DOCUMENT_BODY_PT_MAX } from '@/store/preferences-schema';
 import { usePreferencesStore } from '@/store/preferences-store';
 
 import { DocumentFontPicker } from './index';
@@ -52,5 +53,25 @@ describe('DocumentFontPicker', () => {
     expect(usePreferencesStore.getState().documentBodyPt).toBe(10.5);
     for (const k of ['small', 'default', 'large'])
       expect(checked(`aiGenerate.documentSize_${k}`)).toBe('false');
+  });
+
+  it('an unedited focus + blur leaves the unset size untouched', async () => {
+    const user = userEvent.setup();
+    render(<DocumentFontPicker />);
+    const input = screen.getByRole('spinbutton', { name: 'aiGenerate.documentSize' });
+    await user.click(input);
+    await user.tab();
+    expect(usePreferencesStore.getState().documentBodyPt).toBeUndefined();
+    expect(checked('aiGenerate.documentSize_default')).toBe('true');
+  });
+
+  it('a typed out-of-range value commits its clamped value on blur', async () => {
+    const user = userEvent.setup();
+    render(<DocumentFontPicker />);
+    const input = screen.getByRole('spinbutton', { name: 'aiGenerate.documentSize' });
+    await user.clear(input);
+    await user.type(input, '99');
+    await user.tab();
+    expect(usePreferencesStore.getState().documentBodyPt).toBe(DOCUMENT_BODY_PT_MAX);
   });
 });

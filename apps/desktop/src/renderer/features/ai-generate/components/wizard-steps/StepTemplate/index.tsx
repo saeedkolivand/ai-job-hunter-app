@@ -203,7 +203,7 @@ export function StepTemplate({
       {/* Document accent — per-export colour override, threaded to preview + export. */}
       {onAccentChange && <AccentPicker value={accent} onChange={onAccentChange} />}
       {/* Font + body size — remembered (preferences store), read by preview + export. */}
-      {onAccentChange && <DocumentFontPicker />}
+      <DocumentFontPicker />
 
       {/* Letter layout — arrangement picker for any run that produces a cover
           letter ('cover' or 'both'; palette/fonts still inherit the résumé
