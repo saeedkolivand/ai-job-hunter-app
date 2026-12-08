@@ -2081,9 +2081,10 @@
       "question": "What number shows this result?",
       "save": "Save",
       "saved": "Saved as an achievement fact",
-      "required": "Enter a company and a result.",
+      "required": "Enter a result.",
       "saveFailed": "Could not save. Try again.",
-      "regenerateHint": "Regenerate to use your facts"
+      "regenerateHint": "Regenerate to use your facts",
+      "companyInvalid": "Enter a company name of at least 2 characters."
     }
   },
   "generationDepth": {
@@ -3369,14 +3370,18 @@
       "roleTitle": "Job title",
       "text": "Result, for example \"Cut costs by 30%\"",
       "save": "Save",
-      "edit": "Edit fact",
       "delete": "Delete fact",
       "empty": "No achievement facts yet",
       "emptyDesc": "Facts come from the Missing metrics prompt after you generate a résumé, or you can add them here. They are used for the matching company and job title.",
-      "required": "Enter a company and a result.",
+      "required": "Enter a result.",
       "saveFailed": "Could not save. Try again.",
       "confirmTitle": "Delete this fact?",
-      "confirmBody": "It will no longer be used when you generate a résumé."
+      "confirmBody": "It will no longer be used when you generate a résumé.",
+      "companyInvalid": "Enter a company name of at least 2 characters.",
+      "cancel": "Cancel",
+      "editFact": "Edit fact: {{text}}",
+      "deleteFact": "Delete fact: {{text}}",
+      "deleteFailed": "Could not delete the fact. Try again."
     }
   },
   "ai": {

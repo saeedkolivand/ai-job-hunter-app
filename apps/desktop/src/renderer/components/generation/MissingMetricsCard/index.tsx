@@ -53,11 +53,9 @@ function Card({ items, className }: { items: MissingMetric[]; className?: string
           />
         ))}
       </ul>
-      {savedCount > 0 && (
-        <p role="status" className="text-[11px] font-medium text-brand">
-          {t('aiGenerate.missingMetrics.regenerateHint')}
-        </p>
-      )}
+      <p role="status" className="text-[11px] font-medium text-brand empty:hidden">
+        {savedCount > 0 ? t('aiGenerate.missingMetrics.regenerateHint') : ''}
+      </p>
     </section>
   );
 }

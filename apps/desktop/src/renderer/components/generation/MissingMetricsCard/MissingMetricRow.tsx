@@ -1,11 +1,12 @@
 import { Check } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import type { MissingMetric } from '@ajh/shared/ipc';
 import {
   ACHIEVEMENT_FACT_MAX_COMPANY,
   ACHIEVEMENT_FACT_MAX_TEXT,
   ACHIEVEMENT_FACT_MAX_TITLE,
+  ACHIEVEMENT_FACT_MIN_COMPANY,
 } from '@ajh/shared/schemas';
 import { useTranslation } from '@ajh/translations';
 import { Button, Input } from '@ajh/ui';
@@ -21,11 +22,18 @@ export function MissingMetricRow({ item, onSaved }: { item: MissingMetric; onSav
   const [title, setTitle] = useState(item.title ?? '');
   const [text, setText] = useState('');
   const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'required' | 'companyInvalid' | 'saveFailed' | null>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const companyBad = error === 'companyInvalid';
+  const textBad = error === 'required' || error === 'saveFailed';
 
   const submit = async () => {
-    if (!company.trim() || !text.trim()) {
-      setError(t('aiGenerate.missingMetrics.required'));
+    if (company.trim().length < ACHIEVEMENT_FACT_MIN_COMPANY) {
+      setError('companyInvalid');
+      return;
+    }
+    if (!text.trim()) {
+      setError('required');
       return;
     }
     setError(null);
@@ -33,20 +41,30 @@ export function MissingMetricRow({ item, onSaved }: { item: MissingMetric; onSav
       await save.mutateAsync({ company, title, text });
       setSaved(true);
       onSaved();
+      // The form unmounts; hand focus to the always-present status line.
+      requestAnimationFrame(() => statusRef.current?.focus());
     } catch {
-      setError(t('aiGenerate.missingMetrics.saveFailed'));
+      setError('saveFailed');
     }
   };
 
   return (
     <li className="space-y-2 rounded-lg border border-[var(--border-clear)] bg-muted/30 p-3">
       <p className="text-xs leading-relaxed text-foreground/80">{item.bullet}</p>
-      {saved ? (
-        <p className="flex items-center gap-1.5 text-[11px] text-foreground/60" role="status">
-          <Check size={12} className="text-brand" aria-hidden="true" />
-          {t('aiGenerate.missingMetrics.saved')}
-        </p>
-      ) : (
+      <p
+        ref={statusRef}
+        tabIndex={-1}
+        role="status"
+        className="flex items-center gap-1.5 text-[11px] text-foreground/60 outline-none empty:hidden"
+      >
+        {saved && (
+          <>
+            <Check size={12} className="text-brand" aria-hidden="true" />
+            {t('aiGenerate.missingMetrics.saved')}
+          </>
+        )}
+      </p>
+      {!saved && (
         <div className="space-y-2">
           <div className="grid gap-2 sm:grid-cols-2">
             <Input
@@ -56,8 +74,8 @@ export function MissingMetricRow({ item, onSaved }: { item: MissingMetric; onSav
               maxLength={ACHIEVEMENT_FACT_MAX_COMPANY}
               onChange={(e) => setCompany(e.target.value)}
               aria-required="true"
-              aria-invalid={!!error && !company.trim()}
-              aria-describedby={error ? `${uid}-err` : undefined}
+              aria-invalid={companyBad}
+              aria-describedby={companyBad ? `${uid}-err` : undefined}
             />
             <Input
               aria-label={t('aiGenerate.missingMetrics.roleTitle')}
@@ -75,18 +93,18 @@ export function MissingMetricRow({ item, onSaved }: { item: MissingMetric; onSav
               maxLength={ACHIEVEMENT_FACT_MAX_TEXT}
               onChange={(e) => setText(e.target.value)}
               aria-required="true"
-              aria-invalid={!!error && !text.trim()}
-              aria-describedby={error ? `${uid}-err` : undefined}
+              aria-invalid={textBad}
+              aria-describedby={textBad ? `${uid}-err` : undefined}
             />
             <Button type="button" size="sm" onClick={() => void submit()} disabled={save.isPending}>
               {t('aiGenerate.missingMetrics.save')}
             </Button>
           </div>
-          {error && (
-            <p id={`${uid}-err`} role="alert" className="text-[11px] text-red-400">
-              {error}
-            </p>
-          )}
+          <p id={`${uid}-err`} role="alert" className="text-[11px] text-red-400 empty:hidden">
+            {error
+              ? t(`aiGenerate.missingMetrics.${error === 'saveFailed' ? 'saveFailed' : error}`)
+              : ''}
+          </p>
         </div>
       )}
     </li>

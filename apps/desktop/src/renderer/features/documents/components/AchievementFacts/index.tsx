@@ -1,5 +1,5 @@
 import { Pencil, Plus, Trash2, Trophy } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import type { AchievementFact } from '@ajh/shared/ipc';
 import { useTranslation } from '@ajh/translations';
@@ -24,6 +24,8 @@ export function AchievementFactsSection() {
   // 'new' = add form open; an id = that fact is being edited.
   const [editing, setEditing] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<AchievementFact | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   const groups = useMemo(() => {
     const map = new Map<string, AchievementFact[]>();
@@ -31,20 +33,17 @@ export function AchievementFactsSection() {
     return [...map.entries()];
   }, [facts]);
 
+  // Resolves after focus returns to the heading (the form that held it unmounts); rejects on failure.
   const submit = async (req: Parameters<typeof save.mutateAsync>[0]) => {
-    try {
-      await save.mutateAsync(req);
-      setEditing(null);
-    } catch {
-      /* surfaced through save.isError */
-    }
+    await save.mutateAsync(req);
+    setEditing(null);
+    headingRef.current?.focus();
   };
   const form = (fact?: AchievementFact) => (
     <FactForm
       fact={fact}
       saving={save.isPending}
-      failed={save.isError}
-      onSubmit={(req) => void submit(req)}
+      onSubmit={submit}
       onCancel={() => setEditing(null)}
     />
   );
@@ -52,7 +51,12 @@ export function AchievementFactsSection() {
   return (
     <section aria-labelledby="achievement-facts-title" className="mt-8">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="achievement-facts-title" className="text-sm font-semibold text-foreground/85">
+        <h2
+          id="achievement-facts-title"
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-sm font-semibold text-foreground/85 outline-none"
+        >
           {t('resumes.facts.title')}
         </h2>
         {editing !== 'new' && (
@@ -62,6 +66,9 @@ export function AchievementFactsSection() {
           </Button>
         )}
       </div>
+      <p role="alert" className="mb-3 text-[11px] text-red-400 empty:hidden">
+        {deleteFailed ? t('resumes.facts.deleteFailed') : ''}
+      </p>
       {editing === 'new' && <GlassCard className="mb-3 p-3">{form()}</GlassCard>}
       {facts.length === 0 && editing !== 'new' ? (
         <EmptyState
@@ -87,7 +94,7 @@ export function AchievementFactsSection() {
                             variant="ghost"
                             size="sm"
                             className="h-7 w-7 p-0"
-                            aria-label={t('resumes.facts.edit')}
+                            aria-label={t('resumes.facts.editFact', { text: f.text })}
                             onClick={() => setEditing(f.id)}
                           >
                             <Pencil size={12} />
@@ -96,8 +103,11 @@ export function AchievementFactsSection() {
                             variant="ghost"
                             size="sm"
                             className="h-7 w-7 p-0"
-                            aria-label={t('resumes.facts.delete')}
-                            onClick={() => setToDelete(f)}
+                            aria-label={t('resumes.facts.deleteFact', { text: f.text })}
+                            onClick={() => {
+                              setDeleteFailed(false);
+                              setToDelete(f);
+                            }}
                           >
                             <Trash2 size={12} />
                           </Button>
@@ -115,8 +125,9 @@ export function AchievementFactsSection() {
         open={toDelete !== null}
         onClose={() => setToDelete(null)}
         onConfirm={() => {
-          if (toDelete) remove.mutate(toDelete.id);
+          if (toDelete) remove.mutate(toDelete.id, { onError: () => setDeleteFailed(true) });
           setToDelete(null);
+          headingRef.current?.focus();
         }}
         title={t('resumes.facts.confirmTitle')}
         description={t('resumes.facts.confirmBody')}

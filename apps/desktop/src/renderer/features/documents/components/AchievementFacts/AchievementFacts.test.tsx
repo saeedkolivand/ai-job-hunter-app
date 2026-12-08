@@ -7,7 +7,9 @@ import type { AchievementFact } from '@ajh/shared/ipc';
 import { AchievementFactsSection } from './index';
 
 vi.mock('@ajh/translations', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, o?: { text?: string }) => (o?.text ? `${key}:${o.text}` : key),
+  }),
 }));
 
 const fact = (over: Partial<AchievementFact>): AchievementFact => ({
@@ -20,19 +22,28 @@ const fact = (over: Partial<AchievementFact>): AchievementFact => ({
   ...over,
 });
 
+const filledAlert = () => screen.getAllByRole('alert').find((a) => a.textContent) as HTMLElement;
+
 let facts: AchievementFact[] = [];
 const saveAsync = vi.fn();
 const removeMutate = vi.fn();
+let removeFails = false;
 vi.mock('@/services/use-achievement-facts', () => ({
   useAchievementFacts: () => ({ data: facts }),
   useSaveAchievementFact: () => ({ mutateAsync: saveAsync, isPending: false, isError: false }),
-  useRemoveAchievementFact: () => ({ mutate: removeMutate }),
+  useRemoveAchievementFact: () => ({
+    mutate: (id: string, opts?: { onError?: () => void }) => {
+      removeMutate(id);
+      if (removeFails) opts?.onError?.();
+    },
+  }),
 }));
 
 beforeEach(() => {
   facts = [];
   saveAsync.mockReset().mockResolvedValue({});
   removeMutate.mockReset();
+  removeFails = false;
 });
 
 describe('AchievementFactsSection', () => {
@@ -62,8 +73,14 @@ describe('AchievementFactsSection', () => {
     await user.click(screen.getByRole('button', { name: 'resumes.facts.add' }));
     await user.click(screen.getByRole('button', { name: 'resumes.facts.save' }));
     expect(saveAsync).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('resumes.facts.required');
-    await user.type(screen.getByLabelText('resumes.facts.company'), 'Acme');
+    expect(filledAlert()).toHaveTextContent('resumes.facts.companyInvalid');
+    expect(screen.getByLabelText('resumes.facts.company')).toBeInvalid();
+    await user.type(screen.getByLabelText('resumes.facts.company'), 'A');
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.save' }));
+    expect(saveAsync).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('resumes.facts.company'), 'cme');
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.save' }));
+    expect(filledAlert()).toHaveTextContent('resumes.facts.required');
     await user.type(screen.getByLabelText('resumes.facts.text'), 'Shipped v2');
     await user.click(screen.getByRole('button', { name: 'resumes.facts.save' }));
     await waitFor(() =>
@@ -80,7 +97,7 @@ describe('AchievementFactsSection', () => {
     facts = [fact({})];
     const user = userEvent.setup();
     render(<AchievementFactsSection />);
-    await user.click(screen.getByRole('button', { name: 'resumes.facts.edit' }));
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.editFact:Cut costs 30%' }));
     const text = screen.getByLabelText('resumes.facts.text');
     await user.clear(text);
     await user.type(text, 'Cut costs 40%');
@@ -99,10 +116,49 @@ describe('AchievementFactsSection', () => {
     facts = [fact({})];
     const user = userEvent.setup();
     render(<AchievementFactsSection />);
-    await user.click(screen.getByRole('button', { name: 'resumes.facts.delete' }));
+    await user.click(
+      screen.getByRole('button', { name: 'resumes.facts.deleteFact:Cut costs 30%' })
+    );
     expect(removeMutate).not.toHaveBeenCalled();
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'resumes.facts.delete' }));
     expect(removeMutate).toHaveBeenCalledWith('f1');
+  });
+
+  it('keeps a failed-save error local: flagged invalid, gone after cancel', async () => {
+    saveAsync.mockImplementation(() => Promise.reject(new Error('x')));
+    facts = [fact({})];
+    const user = userEvent.setup();
+    render(<AchievementFactsSection />);
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.editFact:Cut costs 30%' }));
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.save' }));
+    expect(await screen.findByText('resumes.facts.saveFailed')).toBeInTheDocument();
+    expect(screen.getByLabelText('resumes.facts.text')).toBeInvalid();
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.cancel' }));
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.add' }));
+    expect(screen.queryByText('resumes.facts.saveFailed')).toBeNull();
+  });
+
+  it('moves focus to the heading after a save', async () => {
+    const user = userEvent.setup();
+    render(<AchievementFactsSection />);
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.add' }));
+    await user.type(screen.getByLabelText('resumes.facts.company'), 'Acme');
+    await user.type(screen.getByLabelText('resumes.facts.text'), 'Shipped v2');
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.save' }));
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2 })).toHaveFocus());
+  });
+
+  it('shows a translated error when a delete fails', async () => {
+    facts = [fact({})];
+    removeFails = true;
+    const user = userEvent.setup();
+    render(<AchievementFactsSection />);
+    await user.click(
+      screen.getByRole('button', { name: 'resumes.facts.deleteFact:Cut costs 30%' })
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'resumes.facts.delete' }));
+    expect(await screen.findByText('resumes.facts.deleteFailed')).toBeInTheDocument();
   });
 });

@@ -77,7 +77,31 @@ describe('MissingMetricsCard', () => {
     render(<MissingMetricsCard report={reportWith([item])} docKind="resume" />);
     await user.click(screen.getByRole('button', { name: 'aiGenerate.missingMetrics.save' }));
     expect(mutateAsync).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('aiGenerate.missingMetrics.required');
+    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('aiGenerate.missingMetrics.required');
+  });
+
+  it('rejects a one-character company with its own message', async () => {
+    const user = userEvent.setup();
+    render(
+      <MissingMetricsCard report={reportWith([{ ...item, company: 'A' }])} docKind="resume" />
+    );
+    await user.type(screen.getByLabelText('aiGenerate.missingMetrics.question'), '40%');
+    await user.click(screen.getByRole('button', { name: 'aiGenerate.missingMetrics.save' }));
+    expect(mutateAsync).not.toHaveBeenCalled();
+    expect(
+      screen.getAllByRole('alert').find((a) => a.textContent) as HTMLElement
+    ).toHaveTextContent('aiGenerate.missingMetrics.companyInvalid');
+    expect(screen.getByLabelText('aiGenerate.missingMetrics.company')).toBeInvalid();
+  });
+
+  it('moves focus to the saved status', async () => {
+    const user = userEvent.setup();
+    render(<MissingMetricsCard report={reportWith([item])} docKind="resume" />);
+    await user.type(screen.getByLabelText('aiGenerate.missingMetrics.question'), '40%');
+    await user.click(screen.getByRole('button', { name: 'aiGenerate.missingMetrics.save' }));
+    await waitFor(() =>
+      expect(screen.getByText('aiGenerate.missingMetrics.saved').closest('p')).toHaveFocus()
+    );
   });
 
   it('blocks an empty company', async () => {
@@ -88,7 +112,9 @@ describe('MissingMetricsCard', () => {
     await user.type(screen.getByLabelText('aiGenerate.missingMetrics.question'), '40%');
     await user.click(screen.getByRole('button', { name: 'aiGenerate.missingMetrics.save' }));
     expect(mutateAsync).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('alert').find((a) => a.textContent) as HTMLElement
+    ).toBeInTheDocument();
   });
 
   it('shows an error and no hint when the save fails', async () => {

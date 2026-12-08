@@ -5,22 +5,23 @@ import {
   ACHIEVEMENT_FACT_MAX_COMPANY,
   ACHIEVEMENT_FACT_MAX_TEXT,
   ACHIEVEMENT_FACT_MAX_TITLE,
+  ACHIEVEMENT_FACT_MIN_COMPANY,
 } from '@ajh/shared/schemas';
 import { useTranslation } from '@ajh/translations';
 import { Button, Input } from '@ajh/ui';
 
-/** Add (no `fact`) or edit one achievement fact. Company and text are required. */
+type FormError = 'companyInvalid' | 'required' | 'saveFailed';
+
+/** Add (no `fact`) or edit one achievement fact. `onSubmit` rejects when the save fails. */
 export function FactForm({
   fact,
   saving,
-  failed,
   onSubmit,
   onCancel,
 }: {
   fact?: AchievementFact;
   saving: boolean;
-  failed: boolean;
-  onSubmit: (req: AchievementFactSaveRequest) => void;
+  onSubmit: (req: AchievementFactSaveRequest) => Promise<void>;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
@@ -28,15 +29,20 @@ export function FactForm({
   const [company, setCompany] = useState(fact?.company ?? '');
   const [title, setTitle] = useState(fact?.title ?? '');
   const [text, setText] = useState(fact?.text ?? '');
-  const [invalid, setInvalid] = useState(false);
+  // Local, so it dies with the form (cancel / switching to another row).
+  const [error, setError] = useState<FormError | null>(null);
+  const companyBad = error === 'companyInvalid';
+  const textBad = error === 'required' || error === 'saveFailed';
 
-  const submit = () => {
-    if (!company.trim() || !text.trim()) {
-      setInvalid(true);
-      return;
+  const submit = async () => {
+    if (company.trim().length < ACHIEVEMENT_FACT_MIN_COMPANY) return setError('companyInvalid');
+    if (!text.trim()) return setError('required');
+    setError(null);
+    try {
+      await onSubmit({ id: fact?.id, company, title, text });
+    } catch {
+      setError('saveFailed');
     }
-    setInvalid(false);
-    onSubmit({ id: fact?.id, company, title, text });
   };
 
   return (
@@ -44,7 +50,7 @@ export function FactForm({
       className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault();
-        submit();
+        void submit();
       }}
     >
       <div className="grid gap-2 sm:grid-cols-2">
@@ -55,8 +61,8 @@ export function FactForm({
           maxLength={ACHIEVEMENT_FACT_MAX_COMPANY}
           onChange={(e) => setCompany(e.target.value)}
           aria-required="true"
-          aria-invalid={invalid && !company.trim()}
-          aria-describedby={invalid ? `${uid}-err` : undefined}
+          aria-invalid={companyBad}
+          aria-describedby={companyBad ? `${uid}-err` : undefined}
         />
         <Input
           aria-label={t('resumes.facts.roleTitle')}
@@ -73,17 +79,15 @@ export function FactForm({
         maxLength={ACHIEVEMENT_FACT_MAX_TEXT}
         onChange={(e) => setText(e.target.value)}
         aria-required="true"
-        aria-invalid={invalid && !text.trim()}
-        aria-describedby={invalid ? `${uid}-err` : undefined}
+        aria-invalid={textBad}
+        aria-describedby={textBad ? `${uid}-err` : undefined}
       />
-      {(invalid || failed) && (
-        <p id={`${uid}-err`} role="alert" className="text-[11px] text-red-400">
-          {invalid ? t('resumes.facts.required') : t('resumes.facts.saveFailed')}
-        </p>
-      )}
+      <p id={`${uid}-err`} role="alert" className="text-[11px] text-red-400 empty:hidden">
+        {error ? t(`resumes.facts.${error}`) : ''}
+      </p>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          {t('common.cancel')}
+          {t('resumes.facts.cancel')}
         </Button>
         <Button type="submit" size="sm" disabled={saving}>
           {t('resumes.facts.save')}
