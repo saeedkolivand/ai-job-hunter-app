@@ -32,14 +32,20 @@ export const sanitizePersisted = (state: Record<string, unknown>): Record<string
   if (next.pageTarget !== undefined && next.pageTarget !== 1 && next.pageTarget !== 2) {
     delete next.pageTarget;
   }
-  const applicant = next.applicant as Record<string, unknown> | undefined;
-  if (applicant && typeof applicant === 'object' && 'softSkills' in applicant) {
-    const ok = ApplicantPreferencesSchema.shape.softSkills.safeParse(applicant.softSkills).success;
-    if (!ok) {
-      const rest = { ...applicant };
-      delete rest.softSkills;
-      next.applicant = rest;
+  // Each applicant field is validated on its own, so one bad value (a number where
+  // text belongs) is dropped without costing the user the valid siblings.
+  if (next.applicant && typeof next.applicant === 'object') {
+    const shape = ApplicantPreferencesSchema.shape;
+    const applicant: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(next.applicant)) {
+      const field = (shape as Record<string, { safeParse: (v: unknown) => { success: boolean } }>)[
+        key
+      ];
+      if (field?.safeParse(value).success) applicant[key] = value;
     }
+    next.applicant = applicant;
+  } else {
+    delete next.applicant;
   }
   return next;
 };

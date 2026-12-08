@@ -160,4 +160,28 @@ describe('preferences-store migrations', () => {
     expect(state.pageTarget).toBe(1);
     expect(state.applicant?.softSkills).toEqual(['Mentoring']);
   });
+
+  it('drops only a non-string applicant field, keeping valid siblings', async () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        version: 5,
+        state: {
+          applicant: {
+            workAuthorization: 5,
+            salaryExpectation: { amount: 1 },
+            noticePeriod: '3 months',
+            earliestStartDate: 'now',
+            softSkills: ['Mentoring'],
+          },
+        },
+      })
+    );
+    const a = (await hydrate()).applicant;
+    expect(a?.workAuthorization).toBeUndefined();
+    expect(a?.salaryExpectation).toBeUndefined();
+    expect(a?.noticePeriod).toBe('3 months');
+    expect(a?.earliestStartDate).toBe('now');
+    expect(a?.softSkills).toEqual(['Mentoring']);
+  });
 });

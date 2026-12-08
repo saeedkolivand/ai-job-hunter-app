@@ -182,6 +182,7 @@ export function GenerateWizard({
                 onTemplateChange={handleTemplateChange}
                 onAtsModeChange={onAtsModeChange}
                 target={target}
+                showPageTarget
                 accent={accent}
                 onAccentChange={onAccentChange}
                 letterLayoutId={letterLayoutId}
