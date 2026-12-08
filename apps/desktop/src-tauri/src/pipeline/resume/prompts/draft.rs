@@ -11,7 +11,7 @@ use crate::pipeline::resume::types::ResumeFacts;
 use crate::pipeline::resume::types::ResumeStrategy;
 use crate::prompt_fence::{fenced, JOB_CAP, RESUME_CAP};
 
-use super::shared::{fenced_artifact, system_language_name, ARTIFACT_CAP};
+use super::shared::{achievement_facts_block, fenced_artifact, system_language_name, ARTIFACT_CAP};
 
 /// Render `locale::resume::section_order_for(market)` as a comma-separated
 /// list of `lang`'s LOCALIZED section headers (via `resume_conventions` and
@@ -218,12 +218,13 @@ pub fn draft_user_with_facts(
     facts: &ResumeFacts,
 ) -> String {
     format!(
-        "{}\n\n{}\n\n{}\n\n{}{}",
+        "{}\n\n{}\n\n{}\n\n{}{}{}",
         fenced("candidate_resume", resume, RESUME_CAP),
         fenced("job_posting", job_ad, JOB_CAP),
         fenced_artifact("resume_strategy", strategy),
         top_requirements_block(top_requirements),
         applicant_facts_block(facts),
+        achievement_facts_block(&facts.achievements),
     )
 }
 

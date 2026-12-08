@@ -18,8 +18,8 @@ import {
   type OutputTone,
   toneDirective,
 } from '../natural-voice/index.js';
+import { buildFactsBlocks, type RoleAchievementFact } from './achievement-facts.js';
 import {
-  buildResumeFactsBlock,
   BULLET_STORY_RULES,
   neutralizeResumeFences,
   pageBudgetFor,
@@ -296,6 +296,8 @@ export interface ResumePromptOptions {
   marketMaxPages?: number;
   /** Only work authorization, earliest start and soft skills reach the résumé. */
   applicant?: ApplicantPreferences;
+  /** The user's achievement facts already filtered to this résumé (`filterAchievementFacts`). */
+  achievementFacts?: readonly RoleAchievementFact[];
 }
 
 export function buildResumePrompt(
@@ -344,7 +346,7 @@ export function buildResumePrompt(
         ? 'Bold the skills that appear in the KEYWORD EMPHASIS list'
         : 'Bold the skills most relevant to this job ad';
 
-  const factsBlock = buildResumeFactsBlock(options.applicant);
+  const factsBlock = buildFactsBlocks(options.applicant, options.achievementFacts);
 
   return `${linksBlock ? `${linksBlock}\n\n` : ''}${bodyLinksBlock ? `${bodyLinksBlock}\n\n` : ''}<candidate_resume>
 ${resumeBody}

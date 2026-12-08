@@ -16,7 +16,8 @@ use crate::ipc_contracts::resume_pipeline::{
     ResumePipelineRegenerateSectionRequest, ResumePipelineResolveFabricationRequest,
 };
 use crate::pipeline::resume::projects;
-use crate::pipeline::resume::stages::{self, regenerate_one_section, SectionOutcome};
+use crate::pipeline::resume::stages::{self, regenerate_one_section, RegenOpts, SectionOutcome};
+use crate::pipeline::resume::types::ResumeFacts;
 use crate::pipeline::resume::types::SectionKey;
 use crate::pipeline::runs::{PipelineRunStore, RunRow};
 use crate::pipeline::Completer;
@@ -148,6 +149,8 @@ pub async fn resume_pipeline_regenerate_section(
     // Bound ONCE: the call and the secret strip below must see the same
     // provider/base URL even if settings change mid-call.
     let completer = Completer::from_active_for_stage(&app, stages::REPAIR_STAGE)?;
+    let facts = ResumeFacts::default()
+        .with_achievements(super::resolve::role_facts_for(&app, &source).await);
     let outcome = regenerate_one_section(
         &completer,
         &source,
@@ -157,9 +160,12 @@ pub async fn resume_pipeline_regenerate_section(
         // No validator issues on this path: the user, not a report,
         // asked for the change. The note carries the "why", fenced.
         &[],
-        req.note.as_deref(),
-        // The button keeps the provider's own default effort.
-        None,
+        RegenOpts {
+            note: req.note.as_deref(),
+            // The button keeps the provider's own default effort.
+            effort: None,
+            achievements: &facts.achievements,
+        },
     )
     .await;
     // The provider's error text reaches the review panel verbatim: strip the
@@ -199,7 +205,7 @@ pub async fn resume_pipeline_regenerate_section(
     // was showing.
     let (report, letter) = crate::pipeline::resume::stages::validate_documents(
         spliced.clone(),
-        source,
+        facts.grounded_source(&source),
         record.job_ad.clone(),
         record.top_requirements.clone(),
         record.target_language.clone(),

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { groundedSource } from '@ajh/prompts/generate';
+
 import { errorDetail } from '@/lib/error-class';
 import {
   type GenerationMeta,
@@ -7,6 +9,7 @@ import {
   type QualityReport,
   serializeQualityReport,
 } from '@/lib/generate';
+import { loadFactsForResume } from '@/lib/generate/achievement-facts';
 import { useSaveAiGeneration } from '@/services/use-ai-generations';
 import { useValidateContent } from '@/services/use-resume-validation';
 
@@ -186,9 +189,11 @@ export function useQualityRecheck({
     const epoch = epochRef.current;
     const validatedText = activeText;
     try {
+      // A user fact's number is evidence, exactly as in the first validation.
+      const source = groundedSource(sourceResume, await loadFactsForResume(sourceResume));
       const payload = await validateContent.mutateAsync({
         generated: validatedText,
-        source: sourceResume,
+        source,
         jobAd,
         topRequirements: meta.topRequirements,
         targetLanguage: meta.targetLanguage,

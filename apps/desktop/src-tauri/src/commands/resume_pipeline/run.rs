@@ -164,6 +164,12 @@ async fn execute(
             .map(|record| record.text)
     })?;
 
+    // Facts for the roles this résumé holds, from app state (no wire field).
+    let facts = clamped
+        .facts
+        .clone()
+        .with_achievements(resolve::role_facts_for(app, &resume_text).await);
+
     let job_choice = job_source(&clamped.job_id, &clamped.job_ad_text).ok_or_else(|| {
         AppError::Validation("either a job id or job ad text is required".to_string())
     })?;
@@ -253,7 +259,7 @@ async fn execute(
             company_name: &meta.company,
             research_company: req.research_company,
             effort: req.effort.as_deref(),
-            facts: &clamped.facts,
+            facts: &facts,
             job_id,
         },
         &completer,

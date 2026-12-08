@@ -46,6 +46,7 @@ import {
   TEMPLATE_OPENERS_EN,
   TEMPLATE_OPENERS_IT,
 } from '../src/generate/natural-voice/natural-voice.js';
+import { ACHIEVEMENT_FACTS_NOTE } from '../src/generate/resume/achievement-facts.js';
 import {
   ATS_PRECEDENCE,
   BULLET_CHAR_CEILING,
@@ -211,6 +212,11 @@ function generateBlocks(): string {
       '/// Trails the fenced `<applicant_facts>` block of the draft prompt.',
       'APPLICANT_FACTS_NOTE',
       APPLICANT_FACTS_NOTE
+    ),
+    rustStrConst(
+      '/// Trails the fenced `<achievement_facts>` block of the draft and repair prompts.',
+      'ACHIEVEMENT_FACTS_NOTE',
+      ACHIEVEMENT_FACTS_NOTE
     ),
     ...PAGE_BUDGET_PAGES.map((pages) =>
       rustStrConst(

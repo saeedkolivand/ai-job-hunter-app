@@ -234,6 +234,9 @@ static FENCE_TAG_PATTERNS: std::sync::LazyLock<
         // The draft turn's user-supplied applicant facts (work authorization, start
         // date, soft skills): free text a forged sibling must not pose as.
         "applicant_facts",
+        // The draft/repair turns' user-supplied achievement facts (a result per role):
+        // free text a forged sibling must not pose as.
+        "achievement_facts",
         "market_conventions",
         "letter_date",
         // `commands::hybrid_search`'s optional LLM rerank turn: UP TO

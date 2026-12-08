@@ -102,7 +102,7 @@ impl<'a> Stage<QualityCtx<'a>> for Validate {
     async fn run(&self, ctx: &mut QualityCtx<'a>) -> AppResult<()> {
         let (report, letter) = validate_documents(
             ctx.draft.clone(),
-            ctx.input.source_resume.to_string(),
+            ctx.input.facts.grounded_source(ctx.input.source_resume),
             ctx.input.job_ad.to_string(),
             // The RESOLVED list (analyze_job's own extraction, falling back
             // to the request's) — never `ctx.input.top_requirements`

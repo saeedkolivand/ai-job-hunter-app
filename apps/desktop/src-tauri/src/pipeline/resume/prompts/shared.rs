@@ -4,6 +4,8 @@
 
 use serde::Serialize;
 
+use crate::pipeline::resume::prompt_blocks::ACHIEVEMENT_FACTS_NOTE;
+use crate::pipeline::resume::types::RoleFact;
 use crate::prompt_fence::fenced;
 use crate::validate::content::normalize_language;
 
@@ -170,4 +172,39 @@ pub(super) fn system_language_name(lang: &str) -> String {
 pub(super) fn fenced_artifact<T: Serialize>(tag: &str, artifact: &T) -> String {
     let json = serde_json::to_string(artifact).unwrap_or_default();
     fenced(tag, &json, ARTIFACT_CAP)
+}
+
+/// The fenced `<achievement_facts>` block plus its note, led by a blank line, or
+/// "" when there are none (an old request is byte-identical). One line per fact,
+/// the same shape as `buildAchievementFactsBlock`; `fenced` neutralizes every
+/// fence tag inside it, so a forged boundary in a fact stays inert.
+pub(super) fn achievement_facts_block(facts: &[RoleFact]) -> String {
+    if facts.is_empty() {
+        return String::new();
+    }
+    let lines: Vec<String> = facts
+        .iter()
+        .map(|f| {
+            let title = if f.title.is_empty() {
+                String::new()
+            } else {
+                format!(" | Title: {}", f.title)
+            };
+            format!("- Company: {}{title} | Result: {}", f.company, f.text)
+        })
+        .collect();
+    format!(
+        "
+
+{}
+{ACHIEVEMENT_FACTS_NOTE}",
+        fenced(
+            "achievement_facts",
+            &lines.join(
+                "
+"
+            ),
+            ARTIFACT_CAP
+        )
+    )
 }

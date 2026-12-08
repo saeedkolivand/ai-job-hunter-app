@@ -18,6 +18,11 @@ vi.mock('@/services/use-resume-validation', () => ({
   useValidateContent: () => validateContentMock,
 }));
 
+// `handleRecheck` loads the user's achievement facts before it validates, so the
+// validation call lands a tick after the click.
+const loadFactsMock = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/generate/achievement-facts', () => ({ loadFactsForResume: loadFactsMock }));
+
 const saveGenerationMock = vi.hoisted(() => ({ mutate: vi.fn() }));
 vi.mock('@/services/use-ai-generations', () => ({
   useSaveAiGeneration: () => saveGenerationMock,
@@ -104,14 +109,20 @@ function baseParams(overrides: Partial<Params> = {}): Params {
 
 /** Hold `mutateAsync` pending, returning its resolver. */
 function deferValidation() {
-  let resolve!: (payload: ContentReportPayload) => void;
+  let resolve: ((payload: ContentReportPayload) => void) | undefined;
+  let early: ContentReportPayload | undefined;
   validateContentMock.mutateAsync = vi.fn(
     () =>
       new Promise<ContentReportPayload>((r) => {
         resolve = r;
+        if (early) r(early);
       })
   );
-  return (value: ContentReportPayload) => resolve(value);
+  // Resolving before the call has started (it waits on the facts load) is remembered.
+  return (value: ContentReportPayload) => {
+    if (resolve) resolve(value);
+    else early = value;
+  };
 }
 
 /** Let the post-await half of `handleRecheck` run to completion. */
@@ -125,6 +136,7 @@ describe('useQualityRecheck', () => {
   beforeEach(() => {
     validateContentMock.mutateAsync = vi.fn();
     validateContentMock.isPending = false;
+    loadFactsMock.mockReset().mockResolvedValue([]);
     saveGenerationMock.mutate.mockClear();
   });
 
@@ -327,5 +339,21 @@ describe('useQualityRecheck', () => {
     });
 
     expect(result.current.recheck).toBeUndefined();
+  });
+
+  it('validates against the source plus the user facts, so a fact number is not a fabrication', async () => {
+    loadFactsMock.mockResolvedValue([
+      { company: 'Acme', title: 'Lead', text: 'Cut load time 40%' },
+    ]);
+    validateContentMock.mutateAsync = vi.fn().mockResolvedValue(payload(50));
+    const { result } = renderHook((props: Params) => useQualityRecheck(props), {
+      initialProps: baseParams(),
+    });
+
+    act(() => result.current.recheck?.());
+    await flushMicrotasks();
+
+    const sent = validateContentMock.mutateAsync.mock.calls[0]?.[0] as { source: string };
+    expect(sent.source).toContain('Achievement facts:\n- Cut load time 40%');
   });
 });

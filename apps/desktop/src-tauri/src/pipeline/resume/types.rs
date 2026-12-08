@@ -351,6 +351,34 @@ pub struct ResumeFacts {
     pub work_authorization: String,
     pub earliest_start: String,
     pub soft_skills: Vec<String>,
+    /// The user's achievement facts for the roles this résumé holds, cleaned
+    /// (`RoleFact::new`); empty = no block in any prompt.
+    pub achievements: Vec<RoleFact>,
+}
+
+/// One achievement fact as the prompts see it: a result the user supplied for
+/// ONE role. Mirrors `buildAchievementFactsBlock`'s caps (`achievement-facts.ts`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RoleFact {
+    pub company: String,
+    pub title: String,
+    pub text: String,
+}
+
+const ACHIEVEMENT_COMPANY_MAX_CHARS: usize = 120;
+const ACHIEVEMENT_TITLE_MAX_CHARS: usize = 120;
+const ACHIEVEMENT_TEXT_MAX_CHARS: usize = 300;
+
+impl RoleFact {
+    /// `None` when the company or the result is empty after cleaning.
+    pub fn new(company: &str, title: &str, text: &str) -> Option<Self> {
+        let fact = Self {
+            company: clean(company, ACHIEVEMENT_COMPANY_MAX_CHARS),
+            title: clean(title, ACHIEVEMENT_TITLE_MAX_CHARS),
+            text: clean(text, ACHIEVEMENT_TEXT_MAX_CHARS),
+        };
+        (!fact.company.is_empty() && !fact.text.is_empty()).then_some(fact)
+    }
 }
 
 /// One line, no angle brackets (a fence tag cannot be forged from it), capped.
@@ -358,7 +386,12 @@ fn clean(text: &str, max: usize) -> String {
     let flat: String = text
         .chars()
         .take(max * 4)
-        .filter(|c| !matches!(c, '<' | '>'))
+        .filter(|c| {
+            !matches!(
+                c,
+                '<' | '>' | '\u{FF1C}' | '\u{FF1E}' | '\u{FE64}' | '\u{FE65}'
+            )
+        })
         .collect();
     flat.split_whitespace()
         .collect::<Vec<_>>()
@@ -390,6 +423,37 @@ impl ResumeFacts {
                 .filter(|s| !s.is_empty())
                 .take(MAX_SOFT_SKILLS)
                 .collect(),
+            achievements: Vec::new(),
         }
+    }
+
+    /// The same facts with the user's achievement facts for this résumé attached.
+    pub fn with_achievements(mut self, achievements: Vec<RoleFact>) -> Self {
+        self.achievements = achievements;
+        self
+    }
+
+    /// The source résumé plus the user's facts, for the factual validators ONLY
+    /// (a number a bullet takes from a fact is grounded, not fabricated); never
+    /// fed to a prompt. Mirror of `groundedSource` in `achievement-facts.ts`.
+    pub fn grounded_source(&self, source: &str) -> String {
+        if self.achievements.is_empty() {
+            return source.to_string();
+        }
+        let lines: Vec<String> = self
+            .achievements
+            .iter()
+            .map(|f| format!("- {}", f.text))
+            .collect();
+        format!(
+            "{source}
+
+Achievement facts:
+{}",
+            lines.join(
+                "
+"
+            )
+        )
     }
 }

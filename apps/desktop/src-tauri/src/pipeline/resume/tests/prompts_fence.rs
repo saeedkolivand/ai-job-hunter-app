@@ -77,7 +77,7 @@ fn every_untrusted_block_is_fenced_and_forgery_resistant() {
     // …and for the repair turn's user note AND its sibling-context anchor —
     // the anchor is PRIOR-STAGE MODEL OUTPUT (the generated document itself),
     // exactly as untrusted as the note typed by a human.
-    let repair = repair_user("source", "SKILLS\nGo", &[], Some(hostile), hostile);
+    let repair = repair_user("source", "SKILLS\nGo", &[], Some(hostile), hostile, &[]);
     assert_eq!(repair.matches("</section_note>").count(), 1);
     assert_eq!(repair.matches("</document_context>").count(), 1);
     assert!(repair.contains("< /job_posting>"));

@@ -23,6 +23,7 @@
 //! seeding ([`source_seed`]), and whole-run integration shapes
 //! ([`pipeline_integration`]).
 
+mod achievement_facts;
 mod cache;
 mod cover_letter;
 mod ctx;
