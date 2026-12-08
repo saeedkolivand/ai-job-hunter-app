@@ -6,14 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { usePreferencesStore } from '@/store/preferences-store';
 
-import {
-  detail,
-  expectStartRequest,
-  record,
-  render,
-  resetHarness,
-  sessionBus,
-} from './harness';
+import { detail, expectStartRequest, record, render, resetHarness, sessionBus } from './harness';
 
 beforeEach(resetHarness);
 afterEach(() => usePreferencesStore.getState().setOutputLanguage('auto'));
@@ -41,4 +34,3 @@ describe('useTailorPipeline — Output language vs. existing output', () => {
     expect(result.current.meta?.targetLanguage).toBe('de');
   });
 });
-

@@ -104,6 +104,9 @@ pub const SHORT_TECH_TERMS: &[&str] = &[
     // cpp is 3 chars - produced by the c plus plus synonym - must be allowlisted
     // or the len > 3 filter silently drops it.
     "cpp",
+    // Supplement skills of 3 chars or fewer (`data/tech_supplement.txt`): without them here the
+    // tokenizer drops them on BOTH sides before the lexicon ever sees them.
+    "php", "lua", "jwt", "dbt", "llm", "nlp", "sre", "oop", "ddd", "sox", "seo", "sem",
 ];
 
 /// Alias to canonical form, applied before stemming so equivalent spellings of a
@@ -133,4 +136,13 @@ pub const SYNONYMS: &[(&str, &str)] = &[
     ("llms", "llm"),
     ("genai", "generativeai"),
     ("gen-ai", "generativeai"),
+];
+
+/// Hyphenated spellings the tokenizer would split at the hyphen, rewritten before tokenizing to
+/// the single-word alias that [`SYNONYMS`] already maps to the canonical form — so `scikit-learn`
+/// in an ad and `sklearn` in a résumé normalize to the SAME one token (`scikit-learn`).
+pub(super) const HYPHEN_COMPOUNDS: &[(&str, &str)] = &[
+    ("scikit-learn", "sklearn"),
+    ("gen-ai", "genai"),
+    ("objective-c", "objectivec"),
 ];

@@ -1,0 +1,59 @@
+# Soft skills forced to the soft tier in BOTH languages (ESCO flags few common ones as transversal: 'communication' is a knowledge concept there, 'teamfaehigkeit' has no label). One per line.
+communication
+teamwork
+collaboration
+leadership
+problem solving
+adaptability
+creativity
+time management
+stakeholder management
+attention to detail
+interpersonal
+organizational
+organisational
+self-motivated
+proactive
+ownership
+initiative
+analytical
+critical thinking
+decision making
+negotiation
+presentation
+mentoring
+flexibility
+reliability
+accountability
+empathy
+curiosity
+resilience
+multitasking
+customer orientation
+customer focus
+team player
+kommunikation
+kommunikationsfähigkeit
+kommunikationsstärke
+teamfähigkeit
+teamgeist
+teamarbeit
+zusammenarbeit
+führungskompetenz
+führung
+problemlösung
+problemlösungskompetenz
+kundenorientierung
+kundenorientiert
+verhandlungsgeschick
+eigeninitiative
+selbstständigkeit
+zuverlässigkeit
+flexibilität
+kreativität
+belastbarkeit
+organisationstalent
+lösungsorientiert
+eigenverantwortung
+durchsetzungsvermögen
+sozialkompetenz

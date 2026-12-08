@@ -224,7 +224,9 @@ pub fn posting_text_blob(
         } else {
             d
         };
-        let plain = markdown_to_plain(&super::benefits::strip_benefit_sections(d));
+        let plain = markdown_to_plain(&super::boilerplate::strip_boilerplate(
+            &super::benefits::strip_benefit_sections(d),
+        ));
         if !plain.trim().is_empty() {
             parts.push(plain);
         }

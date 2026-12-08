@@ -15,6 +15,12 @@ Domain glossary. Terms and one-line meanings only; behaviour lives in the code a
 - **Output language**: The language a generated résumé and cover letter are written in. The user's choice; "Match job ad" (the default) uses the job ad's language; re-tailoring a document keeps the language of its earlier run. Distinct from the app's UI language.
 - **Document font**: The font family and body size of an exported résumé and its cover letter. The template's own by default; the user's last choice is remembered.
 
+## Match score
+
+- **Job keyword**: A term from the job ad's own content that the match score looks for in the résumé. Recognised boilerplate (benefits, equal-opportunity and legal notices, company blurbs) is stripped first and is not a job keyword.
+- **Hard skill**: A job keyword found in the bundled skills list (a tool, technology, method or qualification). Weighs most in the match score.
+- **Soft skill**: A transversal job keyword such as communication or teamwork. Weighs less than a hard skill.
+
 ## Outcome insights
 
 - **Positive reply**: An applied application that ever reached screening, interviewing, offer or accepted, whatever its status is now.

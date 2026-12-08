@@ -15,19 +15,24 @@ use std::collections::{HashMap, HashSet};
 use rust_stemmers::Stemmer;
 
 mod benefits;
+mod boilerplate;
 mod language;
 mod lexicon;
 mod posting;
+mod skills;
 mod stopwords_germanic;
 mod stopwords_romance;
 #[cfg(test)]
 mod tests;
+mod tiered;
 
 pub use language::{
     detect_locale_tag, detected_language, languages_align, make_stemmer, MIN_DETECTION_CONFIDENCE,
 };
 pub use lexicon::{SHORT_TECH_TERMS, STOPWORDS, SYNONYMS};
 pub use posting::{description_is_blank, markdown_to_plain, posting_text_blob};
+pub use skills::SkillTier;
+pub use tiered::{tiered_coverage, TieredCoverage};
 
 use language::{language_profile, stopwords_for_lang};
 
@@ -128,6 +133,14 @@ fn is_chart_date_label(s: &str) -> bool {
 }
 
 fn normalize_list_with_stopwords(text: &str, stopwords: &[&str]) -> Vec<String> {
+    let mut text = std::borrow::Cow::Borrowed(text);
+    if text.contains('-') {
+        let mut lowered = text.to_lowercase();
+        for (hyphenated, alias) in lexicon::HYPHEN_COMPOUNDS {
+            lowered = lowered.replace(hyphenated, alias);
+        }
+        text = std::borrow::Cow::Owned(lowered);
+    }
     text.split(|c: char| !c.is_alphanumeric() && c != '+' && c != '#' && c != '/')
         .map(|w| w.to_lowercase())
         .filter(|w| !w.is_empty())
@@ -284,18 +297,17 @@ pub fn keyword_coverage(
 }
 
 /// Embedding-free keyword-coverage match score (0–100) of a résumé against a
-/// job's text. This is the SAME kernel as the Jobs-page ATS sub-score: detect
-/// the stemmer language from the JD, extract+stem both sides, and report the
-/// share of job keywords covered by the résumé. No embedding / API calls — safe
+/// job's text. This is the SAME kernel as the Jobs-page ATS sub-score
+/// ([`tiered_coverage`]): detect the stemmer language from the JD, extract+stem
+/// both sides, and report the tier- and repeat-weighted share of job keywords
+/// covered by the résumé. No embedding / API calls — safe
 /// for the headless Autopilot scheduler.
 ///
 /// Returns only the coverage percentage; callers that also need the missing
 /// keywords should build the keyword sets and call [`keyword_coverage`].
 pub fn coverage_score(resume_text: &str, job_text: &str) -> f64 {
-    let stemmer = make_stemmer(job_text);
-    let job_kw = keywords(job_text, &stemmer);
-    let resume_kw = keywords(resume_text, &stemmer);
     // None → no extractable JD keywords; return 0.0 for the headless ranker
     // (Autopilot filters by minMatchScore, so 0.0 safely excludes sparse postings).
-    keyword_coverage(&job_kw, &resume_kw).map_or(0.0, |(cov, _)| cov)
+    // Both sides are stemmed with the JD stemmer, so `aligned` is true.
+    tiered_coverage(job_text, resume_text, None, true).map_or(0.0, |c| c.ats)
 }

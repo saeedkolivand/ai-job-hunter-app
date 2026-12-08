@@ -199,3 +199,15 @@ pub fn detected_language(text: &str) -> Option<&'static str> {
     }
     locale_tag_of(info.lang())
 }
+
+/// The language a job ad's skill lexicon is picked by: `"en"` / `"de"`, or `None` when the ad is
+/// confidently in a language this crate has no lexicon for (the flat-scoring fallback). An ad
+/// `whatlang` cannot read, or only guesses a foreign language for ("kafka terraform docker" reads as
+/// Latin), counts as English — the same default [`language_profile`] stems it with.
+pub(super) fn lexicon_language(text: &str) -> Option<&'static str> {
+    match detect(text) {
+        Some(info) if info.lang() == Lang::Deu => Some("de"),
+        Some(info) if info.lang() != Lang::Eng && info.is_reliable() => None,
+        _ => Some("en"),
+    }
+}

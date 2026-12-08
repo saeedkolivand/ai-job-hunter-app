@@ -1,0 +1,7 @@
+Alex Schmidt, Softwareentwickler
+
+Berufserfahrung
+Entwicklung von Microservices mit Java und Spring Boot, Betrieb mit Docker und
+Kubernetes, Anbindung von PostgreSQL und Kafka. Arbeit im agilen Team nach
+Scrum, Aufbau von CI/CD-Pipelines. Abgeschlossenes Informatikstudium, gute
+Kommunikationsfähigkeit und Teamfähigkeit.

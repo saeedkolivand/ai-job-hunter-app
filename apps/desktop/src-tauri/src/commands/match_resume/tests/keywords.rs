@@ -193,3 +193,64 @@ async fn a_cross_language_pair_keeps_both_sides_unstemmed_so_shared_tokens_match
         );
     }
 }
+
+// #1650 end to end: the Score-tab shape (pasted EEO-heavy ad, a résumé that fits the real skills)
+// through the production kernel. The old flat scoring read "16% across 270 job keywords" with
+// "accommodations, accordance, achieve, actors…" as the gaps; the blob now loses the boilerplate
+// and the gaps are the ad's real skills, hard skills first.
+#[tokio::test]
+async fn an_eeo_heavy_ad_scores_on_its_real_skills_and_names_no_boilerplate_gaps() {
+    let ad = include_str!("../../../documents/keywords/tests/fixtures/ad_en_eeo.txt");
+    let blob =
+        crate::documents::keywords::posting_text_blob("Senior Platform Engineer", Some(ad), None)
+            .expect("fixture has text");
+    let (_dir, store) = scoring_store();
+    let io = FakeScoreIo::new(&store, &[]);
+    // Covers the platform skills but NOT Prometheus (hard) or mentoring (other), so the order
+    // assertion below always has both gaps to compare.
+    let resume = resume_doc(
+        "r1",
+        "Operated Kubernetes on AWS with Terraform and CI/CD, wrote Python and Go services on          PostgreSQL and Kafka, Linux and Docker. Clear communication across teams.",
+    );
+
+    let result = score(
+        &io,
+        &store,
+        &resume,
+        "eeo-ad",
+        &blob,
+        0,
+        MatchSurface::JobAdText,
+    )
+    .await;
+
+    assert!(
+        result["ats"].as_f64().is_some_and(|a| a >= 50.0),
+        "a résumé that covers the real skills must not read as a poor match; got {} {}",
+        result["ats"],
+        result["gaps"]
+    );
+    let gaps: Vec<String> =
+        serde_json::from_value(result["gaps"].clone()).expect("gaps must be a string array");
+    for boilerplate in [
+        "accommodations",
+        "accordance",
+        "affirmative",
+        "adverse",
+        "administered",
+    ] {
+        assert!(
+            !gaps.iter().any(|g| g == boilerplate),
+            "`{boilerplate}` is a gap: {gaps:?}"
+        );
+    }
+    let hard = gaps
+        .iter()
+        .position(|g| g == "prometheus")
+        .expect("prometheus must be a gap");
+    let other = gaps
+        .iter()
+        .position(|g| g == "mentor")
+        .expect("mentor must be a gap");
+    assert!(hard < other, "hard-skill gaps must rank first: {gaps:?}");
+}

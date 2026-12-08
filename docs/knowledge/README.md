@@ -31,7 +31,7 @@ Read the minimum; **stop at ~90% confidence**.
 | [extension-domain.md](extension-domain.md)                       | Browser extension (MV3) + desktop bridge: auth model, transport, protocol lockstep, store policy                                            |
 | [github-projects-import.md](github-projects-import.md)           | GitHub repository import for resume builder Projects step: Rust fetch + SSRF guard, AI bullet generation, modal UI                          |
 | [document-record-wire-format.md](document-record-wire-format.md) | DocumentRecord serde renames = backup-bundle on-disk format; intentional divergence from TS app model                                       |
-| [matching-algorithm.md](matching-algorithm.md)                   | Keyword-coverage scoring kernel (Autopilot + ATS), caching, gap analysis, intentional flat-coverage simplification                          |
+| [matching-algorithm.md](matching-algorithm.md)                   | Keyword-coverage scoring kernel (Autopilot + ATS), caching, gap analysis, tiered keyword weighting                                          |
 | [persistence.md](persistence.md)                                 | State ownership + transient boundary, SQLite/`db::open`, DataStore, backup/restore, Resettable, JSON exceptions                             |
 | [sync-protocol.md](sync-protocol.md)                             | Self-hosted sync wire contract (v1): endpoints, envelope, cursor, conflict/tombstone and schema-version rules, run-your-own-server guide    |
 | [anti-abuse-limits.md](anti-abuse-limits.md)                     | Rate + concurrency limits, per-provider daily ceilings, runtime configuration                                                               |
@@ -99,6 +99,7 @@ Read the minimum; **stop at ~90% confidence**.
 | [ADR-050](decision-records/adr-050-extension-read-tier-and-settings-verbs.md)                | Extension read tier (a narrower caller class on the ADR-038 policy table) and dedicated settings verbs so the extension can toggle its own opt-ins                                                                                                                            |
 | [ADR-051](decision-records/adr-051-optional-self-hosted-multi-device-sync.md)                | Optional self-hosted multi-device sync: client-only HTTP protocol, diff of the export bundle at sync time, whole-record last-sync-wins, TLS expected (warned `http://`), no E2EE in v1                                                                                        |
 | [ADR-052](decision-records/adr-052-ghost-job-signals-posting-history.md)                     | Ghost-job signals: own company+title key, per-source repost rule, persisted and synced history with device-local markers                                                                                                                                                      |
+| [ADR-053](decision-records/adr-053-tiered-keyword-kernel-over-skills-taxonomy.md)            | Tiered keyword kernel: boilerplate stripped, ESCO-based skill tiers, weighted coverage, tier-ordered gaps                                                                                                                                                                     |
 
 ### The `NNNN-` series (closed)
 

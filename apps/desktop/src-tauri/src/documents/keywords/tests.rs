@@ -12,8 +12,11 @@ use whatlang::{detect, Lang};
 use super::language::{language_profile, locale_tag_of};
 use super::*;
 
+mod boilerplate;
 mod coverage;
 mod language;
 mod posting;
+mod shift;
 mod stopwords;
+mod tiers;
 mod tokenizer;

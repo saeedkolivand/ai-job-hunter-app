@@ -74,7 +74,7 @@ fn a_bump_of_either_cache_key_version_invalidates_cached_score() {
 #[test]
 fn formula_version_constant_is_pinned() {
     assert_eq!(
-        MATCH_FORMULA_VERSION, 3,
+        MATCH_FORMULA_VERSION, 4,
         "MATCH_FORMULA_VERSION changed — update this assert AND invalidate \
          cached match scores (clear match_scores table or bump the stored version)"
     );
@@ -162,5 +162,33 @@ fn match_score_round_trip_preserves_all_seven_fields() {
     assert_ne!(
         got["semantic"], got["combined"],
         "semantic and combined must be distinct"
+    );
+}
+
+// #1650 changed what `ats`/`gaps` mean (tiered weights, boilerplate stripped), so a score cached
+// by the previous release (formula 3) must never be served as the current answer.
+#[test]
+fn a_score_cached_under_the_pre_tiering_formula_is_a_miss() {
+    use crate::documents::{sha256_hex, DocumentStore, MatchScoreKey};
+    use tempfile::TempDir;
+
+    let temp_dir = TempDir::new().unwrap();
+    let store = DocumentStore::open(&temp_dir.path().to_path_buf()).unwrap();
+    let hash = sha256_hex("job text");
+    let key = |fv: i64| MatchScoreKey {
+        resume_id: "r",
+        job_id: "j",
+        provider: "ollama",
+        model: "nomic-embed-text",
+        semantic_enabled: 0,
+        formula_version: fv,
+        vector_version: EMBEDDING_VECTOR_VERSION,
+        job_text_hash: &hash,
+    };
+    store.upsert_match_score(&key(3), "{\"ats\":16}").unwrap();
+    assert!(store.get_match_score(&key(3)).is_some());
+    assert!(
+        store.get_match_score(&key(MATCH_FORMULA_VERSION)).is_none(),
+        "the pre-#1650 row must be orphaned, not served"
     );
 }

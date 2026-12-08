@@ -45,7 +45,7 @@ const BENEFIT_HEADINGS: &[&str] = &[
 ];
 
 /// Headings that close a benefits section (the ad moves on to another topic).
-const OTHER_HEADINGS: &[&str] = &[
+pub(super) const OTHER_HEADINGS: &[&str] = &[
     "requirements",
     "qualifications",
     "responsibilities",
@@ -91,19 +91,19 @@ const OTHER_HEADINGS: &[&str] = &[
     "profil",
 ];
 
-fn heading_text(line: &str) -> String {
+pub(super) fn heading_text(line: &str) -> String {
     line.trim()
         .trim_matches(|c: char| c == '#' || c == '*' || c == ':' || c.is_whitespace())
         .to_lowercase()
 }
 
-fn is_markdown_heading(line: &str) -> bool {
+pub(super) fn is_markdown_heading(line: &str) -> bool {
     let t = line.trim();
     t.starts_with('#') || (t.len() > 4 && t.starts_with("**") && t.ends_with("**"))
 }
 
 /// Markdown nesting level of a heading line: the `#` count; a bold line counts as top level (1).
-fn md_level(line: &str) -> usize {
+pub(super) fn md_level(line: &str) -> usize {
     match line.trim().chars().take_while(|&c| c == '#').count() {
         0 => 1,
         n => n,
@@ -111,7 +111,7 @@ fn md_level(line: &str) -> usize {
 }
 
 /// A short `Label:` line that is not a benefits heading opens a new topic (e.g. `Tech stack:`).
-fn is_short_label(line: &str) -> bool {
+pub(super) fn is_short_label(line: &str) -> bool {
     let t = line.trim();
     t.ends_with(':') && t.split_whitespace().count() <= 6
 }

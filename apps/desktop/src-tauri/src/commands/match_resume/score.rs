@@ -5,16 +5,11 @@
 //! `match_resume.rs` re-exports the crate-visible items, so each keeps its
 //! `commands::match_resume::<name>` path.
 
-use std::collections::HashSet;
-
 use serde_json::{json, Value};
 use tauri::AppHandle;
 
 use crate::commands::ai_provider::{EmbeddingVector, EMBEDDING_VECTOR_VERSION};
-use crate::documents::keywords::{
-    apply_stemmer, display_forms, keyword_coverage, keywords, keywords_normalized, languages_align,
-    make_stemmer, readable_gaps,
-};
+use crate::documents::keywords::{languages_align, tiered_coverage};
 use crate::documents::{
     embed_charged, posting_vector_or_embed, sha256_hex, AppEmbedder, DocumentRecord, DocumentStore,
     EmbedBudget, Embedder, EmbeddingConfig, MatchScoreKey,
@@ -47,7 +42,13 @@ use crate::documents::{
 /// lookup is a structural miss, not a stale hit) — old rows are simply
 /// orphaned until the existing TTL/max-rows prune sweep (`prune_caches`) or a
 /// resume-scoped delete reclaims them. No migration needed.
-pub(super) const MATCH_FORMULA_VERSION: i64 = 3;
+///
+/// Bumped 3 -> 4 (#1650): the ATS component became a tier- and repeat-weighted
+/// coverage over a bundled skills lexicon (`documents::keywords::tiered_coverage`),
+/// and the posting blob now drops legal / company / how-to-apply boilerplate
+/// (`keywords/boilerplate.rs`) before extraction. Both change every cached
+/// `ats`/`combined`/`gaps`, and Autopilot's `coverage_score` moves with them.
+pub(super) const MATCH_FORMULA_VERSION: i64 = 4;
 
 /// Which user-facing surface is asking for a score.
 ///
@@ -318,59 +319,28 @@ pub(super) async fn score_one(
     };
     let semantic = comparison.map_or(0.0, |s| (s.clamp(0.0, 1.0) * 100.0).round());
 
-    // ATS: how many job keywords appear in the resume text. The JD language
-    // defines the stemmer; both sides are stemmed with the SAME stemmer when the
-    // languages match (or translation ran). When they diverge, BOTH sides stay
-    // unstemmed (normalized only) so intersection is symmetric — stemming only
-    // one side would mangle tech tokens that survive in their raw form (e.g.
-    // `docker`, `kubernetes`) and produce WORSE matches than no stemming at all.
-    let stemmer = make_stemmer(&job_text);
-
+    // ATS: the tier- and repeat-weighted share of the job's keywords the résumé
+    // covers (`documents::keywords::tiered_coverage`, the one kernel Autopilot's
+    // `coverage_score` shares). The JD language defines the stemmer; both sides
+    // are stemmed with the SAME stemmer when the languages match (or translation
+    // ran). When they diverge, BOTH sides stay unstemmed (normalized only) so the
+    // intersection is symmetric — stemming only one side would mangle tech tokens
+    // that survive in their raw form (e.g. `docker`, `kubernetes`) and produce
+    // WORSE matches than no stemming at all.
+    //
     // Re-detect the JD language after translate_if_needed (translation may have
     // changed the text language). The decision itself lives in the keyword
-    // kernel — `rank_trim_candidates` below routes through the same function, so
-    // the trim panel and this score can't disagree on a cross-language pair.
-    let jd_matches_resume_locale = languages_align(&job_text, resume_target_lang(resume));
-
-    // Symmetric treatment: stem BOTH sides with the JD stemmer when languages
-    // match; leave BOTH sides normalized-only (unstemmed) when they diverge.
-    // Mixing stemmed-JD vs unstemmed-résumé would cause language-neutral tokens
-    // like `docker` / `kubernetes` to be mutated on one side only and match
-    // neither set — strictly worse than the unstemmed symmetric baseline.
-    let job_keywords: HashSet<String> = if jd_matches_resume_locale {
-        keywords(&job_text, &stemmer)
-    } else {
-        keywords_normalized(&job_text)
-    };
-    let resume_words: HashSet<String> = match resume_raw_keywords {
-        Some(tokens) => {
-            let token_set: HashSet<String> = tokens.iter().cloned().collect();
-            if jd_matches_resume_locale {
-                apply_stemmer(token_set, &stemmer)
-            } else {
-                token_set // normalized-only: symmetric with the JD side above
-            }
-        }
-        None => {
-            if jd_matches_resume_locale {
-                keywords(&resume.text, &stemmer)
-            } else {
-                // Live extraction without stemming — symmetric with JD side.
-                keywords_normalized(&resume.text)
-            }
-        }
-    };
-
-    // keyword_coverage returns None when the JD has no extractable keywords
-    // (sparse posting) — distinguish from a genuine 0% match.
-    let (ats, gap_stems, no_jd_keywords) = match keyword_coverage(&job_keywords, &resume_words) {
-        Some((a, g)) => (a, g, false),
-        None => (0.0, Vec::new(), true),
-    };
-    // The coverage kernel works on stemmed tokens; map them back to readable,
-    // unstemmed forms before surfacing them so the UI shows "kubernetes" /
-    // "developer", not the Snowball stems "kubernet" / "develop".
-    let gaps = readable_gaps(&gap_stems, &display_forms(&job_text, &stemmer));
+    // kernel — `rank_trim_candidates` routes through the same function, so the
+    // trim panel and this score can't disagree on a cross-language pair.
+    let aligned = languages_align(&job_text, resume_target_lang(resume));
+    // None when the JD has no extractable keywords (sparse posting) —
+    // distinguished from a genuine 0% match. Gaps come back readable (unstemmed:
+    // "kubernetes" / "developer", not the Snowball stems) and ranked hard skill >
+    // soft skill > other keyword, most-repeated first.
+    let coverage = tiered_coverage(&job_text, &resume.text, resume_raw_keywords, aligned);
+    let no_jd_keywords = coverage.is_none();
+    let (ats, gaps, job_keyword_count) =
+        coverage.map_or((0.0, Vec::new(), 0), |c| (c.ats, c.gaps, c.keyword_count));
 
     // ONE decision, three consumers: the combined formula below, the
     // `scoreSource` label, and the explanation. All hang off this single
@@ -409,12 +379,12 @@ pub(super) async fn score_one(
     } else if skip_semantic {
         format!(
             "Keyword coverage {ats:.0}% across {} job keywords (semantic scoring disabled). {GUIDANCE}",
-            job_keywords.len()
+            job_keyword_count
         )
     } else if semantic_available {
         format!(
             "Semantic similarity {semantic:.0}%, keyword coverage {ats:.0}% across {} job keywords. {GUIDANCE}",
-            job_keywords.len()
+            job_keyword_count
         )
     } else {
         // Semantic scoring is ON but no embedding pair exists (provider offline,
@@ -425,7 +395,7 @@ pub(super) async fn score_one(
         // the disabled branch above: the user did not opt out here.
         format!(
             "Keyword coverage {ats:.0}% across {} job keywords (semantic similarity could not be computed — no embedding was available for this pair). {GUIDANCE}",
-            job_keywords.len()
+            job_keyword_count
         )
     };
 

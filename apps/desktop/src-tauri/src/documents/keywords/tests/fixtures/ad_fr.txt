@@ -1,0 +1,11 @@
+Ingénieur logiciel backend
+
+Nous recherchons un ingénieur logiciel pour développer notre plateforme de
+paiement. Vous concevrez des services en Python, déploierez avec Docker sur
+Kubernetes et travaillerez avec une équipe produit dynamique.
+
+Profil recherché
+
+- Maîtrise de Python et de PostgreSQL
+- Expérience avec Docker et Kubernetes
+- Bon esprit d'équipe et sens de la communication

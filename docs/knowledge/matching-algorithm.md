@@ -80,13 +80,9 @@ Language-specific stemming for keyword matching uses `languages_align` (`documen
 
 Keyword-coverage tests live in `documents/keywords/tests/` (unit tests for stemming, matching, language detection), `commands/autopilot/tests.rs` (ranking uses the shared kernel; the phase-2 gate, cost bounds and degrade rules), and `commands/match_resume/tests/` (the combined formula's weights, the degrade boundary, and the per-round-trip embed charge — all driven through the real `score_one` against a real `DocumentStore`). See ARCHITECTURE_STATUS.md for the full coverage.
 
-## Intentional simplification: flat keyword coverage
+## Tiered keyword coverage
 
-`keyword_coverage()` in `documents/keywords.rs` weights every JD keyword equally. ATS knockout gating (hard-vs-nice-to-have distinction) and tiered keyword importance are **deliberately deferred**.
-
-Rationale: the match score is a **guidance estimate** surfaced to the user, not a real ATS verdict. The UI frames it accordingly — the score helps the user decide whether to apply; it does not simulate the employer's ATS system. Implementing knockout gating would require reliable JD parsing for requirement tiers, which is outside the current scope.
-
-If knockout gating is added in future, the entry point is `documents/keywords.rs::keyword_coverage` and the hybrid formula in `commands/match_resume/score.rs::score_one`.
+Job keywords are classified (hard skill, soft skill, other) and weighted by tier, with boilerplate stripped first; gaps list hard skills first. Other languages keep flat scoring. Entry point: `documents/keywords/tiered.rs` (`tiered_coverage`); rationale and alternatives in [ADR-053](decision-records/adr-053-tiered-keyword-kernel-over-skills-taxonomy.md). Knockout gating is still not modelled: the score is a guidance estimate, not an ATS verdict.
 
 ## UI Rendering
 

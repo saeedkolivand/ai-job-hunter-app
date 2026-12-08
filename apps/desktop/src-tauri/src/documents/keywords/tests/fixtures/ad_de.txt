@@ -1,0 +1,35 @@
+Softwareentwickler (m/w/d) Backend
+
+Über uns
+
+Die Muster Systems GmbH ist ein führender Anbieter von Softwarelösungen für
+die Energiewirtschaft. Gegründet im Jahr 2005, beschäftigen wir heute mehr
+als 300 Mitarbeitende an drei Standorten.
+
+Deine Aufgaben
+
+- Entwicklung und Betrieb von Microservices mit Java und Spring Boot
+- Containerisierung mit Docker und Betrieb auf Kubernetes
+- Anbindung von PostgreSQL und Kafka
+- Zusammenarbeit im agilen Team nach Scrum
+
+Das bringst du mit
+
+- Abgeschlossenes Studium der Informatik oder vergleichbare Qualifikation
+- Mehrjährige Erfahrung in der Backend-Entwicklung mit Java
+- Kenntnisse in Docker, Kubernetes und CI/CD
+- Gute Kommunikationsfähigkeit und Teamfähigkeit
+
+Das bieten wir
+
+Flexible Arbeitszeiten, 30 Tage Urlaub, Jobrad und ein Weiterbildungsbudget.
+
+Chancengleichheit
+
+Wir freuen uns auf Bewerbungen unabhängig von Geschlecht, Alter, Herkunft
+oder Religion. Schwerbehinderte Menschen werden bei gleicher Eignung
+bevorzugt berücksichtigt. Es gilt unsere Datenschutzerklärung.
+
+Bewerbungsprozess
+
+Senden Sie Ihre Bewerbung mit Lebenslauf über unser Karriereportal.
