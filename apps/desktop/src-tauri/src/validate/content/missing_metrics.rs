@@ -23,6 +23,25 @@ pub const MAX_MISSING_TOTAL: usize = 6;
 static NUMBER_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\p{Nd}|[%\u{FF05}\u{066A}]").expect("static regex"));
 
+/// Dates, not results: a standalone year or a quarter token. Stripped before the
+/// digit test; version/tech digits (Python 3, S3, OAuth2) still count, biasing
+/// towards false negatives.
+static DATE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\b(?:(?:19|20)\d{2}|Q[1-4])\b").expect("static regex"));
+
+/// At most this many words before a leading colon make a bullet a label line.
+const MAX_LABEL_WORDS: usize = 3;
+
+/// `Tech: Rust, Docker` / `Languages: Python`: a short leading label, not a result.
+fn is_label_line(text: &str) -> bool {
+    text.split_once(':')
+        .is_some_and(|(label, _)| (1..=MAX_LABEL_WORDS).contains(&label.split_whitespace().count()))
+}
+
+fn states_no_number(text: &str) -> bool {
+    !is_label_line(text) && !NUMBER_RE.is_match(&DATE_RE.replace_all(text, " "))
+}
+
 /// One experience bullet that states no number, with the role it sits under.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -52,7 +71,7 @@ pub(super) fn missing_metrics(ctx: &Analysis) -> Vec<MissingMetric> {
             .iter()
             .filter(|l| matches!(l.kind, LineKind::Bullet))
             .map(|l| l.text.trim())
-            .filter(|t| !t.is_empty() && !NUMBER_RE.is_match(t))
+            .filter(|t| !t.is_empty() && states_no_number(t))
             .take(MAX_MISSING_PER_ROLE);
         for bullet in flagged {
             if out.len() == MAX_MISSING_TOTAL {

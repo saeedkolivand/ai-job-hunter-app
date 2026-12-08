@@ -31,6 +31,32 @@ fn only_bullets_without_a_digit_or_percent_are_flagged() {
 }
 
 #[test]
+fn a_year_or_quarter_is_a_date_not_a_result_but_version_digits_count() {
+    let m = flagged(
+        "Jane\n\nEXPERIENCE\n\nEngineer | Acme | 2020 - 2022\n\
+         - Led the migration in 2021\n- Shipped the Q3 roadmap\n\
+         - Ported the service to Python 3\n- Moved storage to S3\n",
+    );
+    assert_eq!(
+        bullets(&m),
+        ["Led the migration in 2021", "Shipped the Q3 roadmap"]
+    );
+}
+
+#[test]
+fn a_stack_or_label_line_is_not_flagged() {
+    let m = flagged(
+        "Jane\n\nEXPERIENCE\n\nEngineer | Acme | 2020 - 2022\n\
+         - Tech: Rust, Docker, Kubernetes\n- Languages: Python and Go\n\
+         - Led the whole engineering team: coaching and hiring across the whole organisation\n",
+    );
+    assert_eq!(
+        bullets(&m),
+        ["Led the whole engineering team: coaching and hiring across the whole organisation"]
+    );
+}
+
+#[test]
 fn a_percent_sign_or_non_ascii_digit_counts_as_a_number() {
     let m = flagged(
         "Jane\n\nEXPERIENCE\n\nEngineer | Acme | 2020 - 2022\n\

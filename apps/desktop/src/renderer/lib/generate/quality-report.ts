@@ -288,7 +288,8 @@ function parseSubReport(value: unknown): ContentReportPayload | undefined {
   if (!Array.isArray(value.missingMetrics)) return { ok, issues, metrics };
   const missingMetrics = value.missingMetrics
     .map(parseMissingMetric)
-    .filter((m): m is MissingMetric => m !== null);
+    .filter((m): m is MissingMetric => m !== null)
+    .slice(0, 6);
   return { ok, issues, metrics, missingMetrics };
 }
 
