@@ -10,8 +10,8 @@ function makeForm(overrides: Partial<WizardState> = {}): WizardState {
   return {
     name: 'Backend roles',
     boards: ['linkedin'],
-    query: 'rust backend',
-    location: 'Berlin',
+    queries: ['rust backend'],
+    locations: [{ location: 'Berlin' }],
     workTypes: ['remote'],
     pages: 3,
     dateFilter: '24h',
@@ -34,8 +34,8 @@ describe('wizardStateToPayload()', () => {
       name: 'Backend roles',
       target: {
         boards: ['linkedin'],
-        query: 'rust backend',
-        location: 'Berlin',
+        queries: ['rust backend'],
+        locations: [{ location: 'Berlin' }],
         workTypes: ['remote'],
         pages: 3,
         dateFilter: '24h',
@@ -122,9 +122,9 @@ describe('wizardStateToPayload()', () => {
   describe('empty optionals collapse to undefined', () => {
     it('drops empty location, dateFilter, and resumeText', () => {
       const payload = wizardStateToPayload(
-        makeForm({ location: '', dateFilter: '', resumeText: '' })
+        makeForm({ locations: [], dateFilter: '', resumeText: '' })
       );
-      expect(payload.target.location).toBeUndefined();
+      expect(payload.target.locations).toEqual([]);
       expect(payload.target.dateFilter).toBeUndefined();
       expect(payload.resumeText).toBeUndefined();
     });
@@ -158,19 +158,25 @@ describe('wizardStateToPayload()', () => {
 
   describe('countryCode forwarding (Fix A)', () => {
     it('forwards a non-empty countryCode from the form to target', () => {
-      const payload = wizardStateToPayload(makeForm({ countryCode: 'gb' }));
-      expect(payload.target.countryCode).toBe('gb');
+      const payload = wizardStateToPayload(
+        makeForm({ locations: [{ location: 'Berlin', countryCode: 'gb' }] })
+      );
+      expect(payload.target.locations).toEqual([{ location: 'Berlin', countryCode: 'gb' }]);
     });
 
     it('drops countryCode when it is undefined in the form', () => {
-      const payload = wizardStateToPayload(makeForm({ countryCode: undefined }));
-      expect(payload.target.countryCode).toBeUndefined();
+      const payload = wizardStateToPayload(
+        makeForm({ locations: [{ location: 'Berlin', countryCode: undefined }] })
+      );
+      expect(payload.target.locations?.[0]?.countryCode).toBeUndefined();
     });
 
     it('drops countryCode when it is an empty string in the form', () => {
       // The || undefined guard collapses '' to undefined so it is not forwarded.
-      const payload = wizardStateToPayload(makeForm({ countryCode: '' }));
-      expect(payload.target.countryCode).toBeUndefined();
+      const payload = wizardStateToPayload(
+        makeForm({ locations: [{ location: 'Berlin', countryCode: '' }] })
+      );
+      expect(payload.target.locations?.[0]?.countryCode).toBeUndefined();
     });
   });
 
@@ -204,5 +210,21 @@ describe('wizardStateToPayload()', () => {
       expect(payload.assistantModel).toBeUndefined();
       expect(payload.assistantBaseUrl).toBeUndefined();
     });
+  });
+});
+
+describe('wizardStateToPayload — several titles and locations', () => {
+  it('sends every title and every place with its own countryCode', () => {
+    const payload = wizardStateToPayload(
+      makeForm({
+        queries: ['Frontend Engineer', 'React Developer', 'UI Engineer'],
+        locations: [{ location: 'Berlin', countryCode: 'de' }, { location: 'Remote' }],
+      })
+    );
+    expect(payload.target.queries).toEqual(['Frontend Engineer', 'React Developer', 'UI Engineer']);
+    expect(payload.target.locations).toEqual([
+      { location: 'Berlin', countryCode: 'de' },
+      { location: 'Remote', countryCode: undefined },
+    ]);
   });
 });

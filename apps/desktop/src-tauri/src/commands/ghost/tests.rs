@@ -54,19 +54,28 @@ fn only_boards_that_ran_to_completion_advance_their_marker() {
 fn search_keys_separate_different_searches() {
     let mut target = crate::autopilot::AutopilotTarget {
         boards: vec!["greenhouse".into()],
-        query: "rust".into(),
-        location: Some("Berlin".into()),
-        country_code: None,
+        queries: vec!["rust".into()],
+        locations: vec![crate::scraping::search_pairs::SearchLocation {
+            location: "Berlin".into(),
+            country_code: None,
+        }],
         work_types: None,
         pages: 2,
         date_filter: None,
         top_n: 10,
         watched_companies_only: None,
     };
-    let base = target_key(&target);
-    assert_eq!(base, target_key(&target.clone()));
-    target.query = "rust remote".into();
-    assert_ne!(base, target_key(&target));
+    let pair = |q: &str, l: &str| BoardSearchInput {
+        query: q.into(),
+        location: Some(l.into()),
+        ..pair_input()
+    };
+    let base = target_key(&target, &pair("rust", "Berlin"));
+    assert_eq!(base, target_key(&target.clone(), &pair("rust", "Berlin")));
+    assert_ne!(base, target_key(&target, &pair("rust remote", "Berlin")));
+    assert_ne!(base, target_key(&target, &pair("rust", "Munich")));
+    target.pages = 3;
+    assert_ne!(base, target_key(&target, &pair("rust", "Berlin")));
 }
 
 /// The recording call must sit AFTER the run's cancel check: a Stopped run saw
@@ -109,6 +118,68 @@ fn a_board_stopped_at_the_item_cap_does_not_advance_its_marker() {
 #[test]
 fn manual_search_keys_separate_structured_geography_and_sort() {
     let mut input = BoardSearchInput {
+        latitude: Some(52.5),
+        longitude: Some(13.4),
+        radius_km: Some(25),
+        ..pair_input()
+    };
+    let base = input_key(&input);
+    input.radius_km = Some(100);
+    assert_ne!(base, input_key(&input));
+    input.radius_km = Some(25);
+    input.latitude = Some(48.1);
+    assert_ne!(base, input_key(&input));
+    input.latitude = Some(52.5);
+    input.sort_by = Some("DD".into());
+    assert_ne!(base, input_key(&input));
+}
+
+/// A posting found under one pair's search is not a repost because ANOTHER pair
+/// ran without it: absence is judged per (board, search), so each pair records
+/// under its own key. Control: the same run recorded under one shared key does
+/// read as a repost.
+#[test]
+fn a_job_absent_from_another_pairs_search_is_not_read_as_a_repost() {
+    use crate::posting_history::{source_id, PostingHistoryStore, REPOST_GAP_DAYS};
+    const DAY: u64 = 86_400_000;
+    const T0: u64 = 1_700_000_000_000;
+    let job = [("Acme GmbH", "Rust Engineer", "https://acme.test/1")];
+    let in_city = |city: &str| {
+        input_key(&BoardSearchInput {
+            location: Some(city.into()),
+            ..pair_input()
+        })
+    };
+    let (berlin, munich) = (
+        source_id("greenhouse", &in_city("Berlin")),
+        source_id("greenhouse", &in_city("Munich")),
+    );
+    assert_ne!(berlin, munich, "each pair is its own source");
+
+    let signals = |berlin: &str, munich: &str| {
+        let dir = tempfile::TempDir::new().unwrap();
+        let store = PostingHistoryStore::open(dir.path()).unwrap();
+        let record = |src: &str, rows: &[(&str, &str, &str)], at: u64| {
+            let rows = rows.iter().map(|&(c, t, u)| (c, t, u, src));
+            store.record_scrape(rows, &[src.to_string()], at).unwrap()
+        };
+        record(berlin, &job, T0); // found under Berlin
+        record(munich, &[], T0 + DAY); // Munich ran fine and lists nothing
+        let seen = record(munich, &job, T0 + REPOST_GAP_DAYS * DAY); // now also under Munich
+        seen.into_values().next().unwrap()
+    };
+
+    assert_eq!(signals(&berlin, &munich).repost_count, 0);
+    assert_eq!(
+        signals(&berlin, &berlin).repost_count,
+        1,
+        "control: one shared key mistakes the other pair's absence for a vanish"
+    );
+}
+
+/// A plain "rust in Berlin" search; tests override what they vary.
+fn pair_input() -> BoardSearchInput {
+    BoardSearchInput {
         query: "rust".into(),
         location: Some("Berlin".into()),
         amount: 25,
@@ -123,18 +194,9 @@ fn manual_search_keys_separate_structured_geography_and_sort() {
         verified: None,
         sort_by: None,
         country_code: None,
-        latitude: Some(52.5),
-        longitude: Some(13.4),
-        radius_km: Some(25),
+        latitude: None,
+        longitude: None,
+        radius_km: None,
         companies: Vec::new(),
-    };
-    let base = input_key(&input);
-    input.radius_km = Some(100);
-    assert_ne!(base, input_key(&input));
-    input.radius_km = Some(25);
-    input.latitude = Some(48.1);
-    assert_ne!(base, input_key(&input));
-    input.latitude = Some(52.5);
-    input.sort_by = Some("DD".into());
-    assert_ne!(base, input_key(&input));
+    }
 }

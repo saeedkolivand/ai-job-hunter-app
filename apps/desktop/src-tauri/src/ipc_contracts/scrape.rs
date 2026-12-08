@@ -8,7 +8,18 @@ use serde::{Deserialize, Serialize};
 #[allow(dead_code)]
 pub struct ScrapeBoardsRequest {
     pub boards: Vec<String>,
-    pub query: String,
+    #[serde(
+        default = "default_scrape_boards_request_queries",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub queries: Vec<String>,
+    #[serde(
+        default = "default_scrape_boards_request_locations",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub locations: Vec<ScrapeBoardsRequestLocation>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub query: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub location: Option<String>,
     #[serde(default = "default_scrape_boards_request_amount")]
@@ -46,6 +57,15 @@ pub struct ScrapeBoardsRequest {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[allow(dead_code)]
+pub struct ScrapeBoardsRequestLocation {
+    pub location: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country_code: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 pub struct ScrapeUrlRequest {
     pub url: String,
 }
@@ -60,6 +80,14 @@ pub struct PostingsHybridSearchRequest {
     pub eligible_ids: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<u32>,
+}
+
+fn default_scrape_boards_request_queries() -> Vec<String> {
+    Vec::new()
+}
+
+fn default_scrape_boards_request_locations() -> Vec<ScrapeBoardsRequestLocation> {
+    Vec::new()
 }
 
 fn default_scrape_boards_request_amount() -> u32 {

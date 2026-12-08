@@ -1,6 +1,10 @@
 {
   "common": {
     "clearLocation": "Clear location",
+    "removeItem": "Remove {{name}}",
+    "searchCount_one": "{{count}} search",
+    "searchCount_other": "{{count}} searches",
+    "searchCapExceeded": "{{titles}} titles × {{locations}} locations is {{count}} searches. The limit is {{max}} — remove a title or a location.",
     "collapse": "Collapse",
     "expand": "Expand",
     "close": "Close",

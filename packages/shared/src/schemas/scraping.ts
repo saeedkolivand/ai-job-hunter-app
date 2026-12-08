@@ -83,67 +83,127 @@ export const MATCH_TIER_CUTS = {
   combined: { high: 75, medium: 50 },
 } as const;
 
-export const ScrapeBoardsRequestSchema = z.object({
-  // Bounded by the catalog size (not a fixed number) so selecting every listed
-  // board always validates and adding a board needs no schema edit.
-  //
-  // The `z.enum` constrains the TypeScript type and this schema's own `parse`.
-  // It does NOT reach the wire: `pnpm gen:ipc` emits `boards` as `Vec<String>`,
-  // because the codegen lowers enums to strings — so the id an IPC call
-  // actually sends is checked by the Rust registry lookup (`boards::get`), not
-  // here. The real dedup+truncate defense against a request-amplification
-  // payload likewise lives server-side in the Rust engine (registry-size cap
-  // over the deduped set).
-  boards: z.array(z.enum(BOARD_IDS)).min(1).max(BOARD_IDS.length),
-  query: z.string().min(1),
-  location: z.string().optional(),
-  // Target number of postings to collect per board. The backend paginates each
-  // board at its real page size until it has ~amount results (or hits the
-  // per-board page budget), then stops.
-  amount: z.number().int().min(1).max(100).default(25),
-  // When true (a NEW search, not "show more"), the backend replaces the live
-  // postings cache the instant the first new result streams in — so a failed or
-  // empty search keeps the previous results. Omitted/false = append.
-  replace: z.boolean().optional(),
-  dateFilter: z.enum(DATE_FILTER_OPTIONS).optional(),
-  // Structured location (from a picked geocode suggestion) — lets boards filter
-  // by precise place/country/radius instead of fuzzy free text (#49/#40).
-  // ISO 3166-1 alpha-2 (the geocode suggestion's countryCode is always 2 letters);
-  // validated here so a malformed value can't propagate through IPC/scraping.
-  countryCode: z
-    .string()
-    .trim()
-    .regex(/^[A-Za-z]{2}$/)
-    .optional(),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
-  radiusKm: z.number().int().min(0).max(200).optional(),
-  // Structured search filters consumed by LinkedIn's `search_paginated` (and
-  // ignored by boards without such filters). Free-text codes so new LinkedIn
-  // filter values work without a schema change; validated server-side.
-  // `jobType`: 'F' (Full-time), 'P' (Part-time), 'C' (Contract), … ;
-  // `sortBy`: 'DD' (Date Descending), 'R' (Relevance).
-  jobType: z.string().optional(),
-  // Requested work arrangement(s) — the normalised `WORK_TYPE_OPTIONS`
-  // vocabulary, not a per-board code (LinkedIn's own `f_WT` encoding now lives
-  // inside the LinkedIn board module, not this shared contract). Multi-select;
-  // empty/absent = no filter. `z.enum` bounds VALUES only, never length/
-  // multiplicity (CWE-770) — `.max` caps a duplicated/hostile payload at the
-  // vocabulary size; the Rust side dedupes too (`BoardSearchInput::work_type_spec`).
-  workTypes: z.array(z.enum(WORK_TYPE_OPTIONS)).max(WORK_TYPE_OPTIONS.length).optional(),
-  experienceLevel: z.string().optional(),
-  easyApply: z.boolean().optional(),
-  activelyHiring: z.boolean().optional(),
-  verified: z.boolean().optional(),
-  sortBy: z.string().optional(),
-  // Company / board identifiers for ATS boards (greenhouse, lever, ashby,
-  // recruitee, personio, smartrecruiters, pinpoint, rippling, breezy,
-  // bamboohr) whose public APIs have no global keyword search — they require
-  // a company slug (e.g. Greenhouse
-  // `boards-api.greenhouse.io/v1/boards/{company}/jobs`). Absent/empty = no
-  // company filter; only ATS boards read it, every other board ignores it.
-  companies: z.array(z.string().trim().min(1)).optional(),
-});
+/** Most job titles one search (manual or autopilot) may carry. Mirrored to Rust by `pnpm gen:ipc`. */
+export const MAX_SEARCH_QUERIES = 5;
+/** Most locations one search may carry (0 = no location). Mirrored to Rust by `pnpm gen:ipc`. */
+export const MAX_SEARCH_LOCATIONS = 5;
+/** Most title x location pairs one search may expand to; an empty location list counts as 1. */
+export const MAX_SEARCH_PAIRS = 12;
+
+/** ISO 3166-1 alpha-2, as the geocode suggestion's `countryCode` always is. */
+export const CountryCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z]{2}$/);
+
+/** One searched place: free text plus the market code of a picked geocode suggestion. */
+export const SearchLocationSchema = z
+  .object({
+    location: z.string(),
+    countryCode: CountryCodeSchema.optional(),
+  })
+  // A legacy country-only target loads as `{ location: '', countryCode }`; a place with
+  // neither text nor a market is meaningless.
+  .refine((l) => l.location.length > 0 || l.countryCode !== undefined, {
+    message: 'a location needs text or a country code',
+    path: ['location'],
+  });
+
+/** Title x location pairs a search expands to (an empty location list counts as one). */
+export const searchPairCount = (queries: readonly unknown[], locations: readonly unknown[]) =>
+  queries.length * Math.max(1, locations.length);
+
+/**
+ * The titles and locations a request effectively searches: the lists, or the legacy single
+ * `query`/`location` when a list is empty. One place so the schemas and their pair-cap checks agree.
+ */
+export const effectiveSearch = (r: {
+  queries: readonly string[];
+  locations: readonly unknown[];
+  query?: string | undefined;
+  location?: string | undefined;
+}): [readonly unknown[], readonly unknown[]] => [
+  r.queries.length ? r.queries : r.query === undefined ? [] : [r.query],
+  r.locations.length ? r.locations : r.location ? [r.location] : [],
+];
+
+export const ScrapeBoardsRequestSchema = z
+  .object({
+    // Bounded by the catalog size (not a fixed number) so selecting every listed
+    // board always validates and adding a board needs no schema edit.
+    //
+    // The `z.enum` constrains the TypeScript type and this schema's own `parse`.
+    // It does NOT reach the wire: `pnpm gen:ipc` emits `boards` as `Vec<String>`,
+    // because the codegen lowers enums to strings — so the id an IPC call
+    // actually sends is checked by the Rust registry lookup (`boards::get`), not
+    // here. The real dedup+truncate defense against a request-amplification
+    // payload likewise lives server-side in the Rust engine (registry-size cap
+    // over the deduped set).
+    boards: z.array(z.enum(BOARD_IDS)).min(1).max(BOARD_IDS.length),
+    // 1-5 job titles; with `locations`, every title x location pair is its own search
+    // (a title x location grid of at most `MAX_SEARCH_PAIRS`). Defaults to [] only so a
+    // legacy single-`query` caller still parses; the refinement below requires one.
+    queries: z.array(z.string().min(1)).max(MAX_SEARCH_QUERIES).default([]),
+    // 0-5 locations; empty = no location. Their lat/long: see `latitude` below.
+    locations: z.array(SearchLocationSchema).max(MAX_SEARCH_LOCATIONS).default([]),
+    /** @deprecated Legacy single title; used only when `queries` is empty. */
+    query: z.string().min(1).optional(),
+    /** @deprecated Legacy single location; used only when `locations` is empty. */
+    location: z.string().optional(),
+    // Target number of postings to collect per board. The backend paginates each
+    // board at its real page size until it has ~amount results (or hits the
+    // per-board page budget), then stops.
+    amount: z.number().int().min(1).max(100).default(25),
+    // When true (a NEW search, not "show more"), the backend replaces the live
+    // postings cache the instant the first new result streams in — so a failed or
+    // empty search keeps the previous results. Omitted/false = append.
+    replace: z.boolean().optional(),
+    dateFilter: z.enum(DATE_FILTER_OPTIONS).optional(),
+    // Structured location (from a picked geocode suggestion) — lets boards filter
+    // by precise place/country/radius instead of fuzzy free text (#49/#40).
+    // ISO 3166-1 alpha-2 (the geocode suggestion's countryCode is always 2 letters);
+    // validated here so a malformed value can't propagate through IPC/scraping.
+    /** @deprecated Legacy single market; used only with the legacy `location`. */
+    countryCode: CountryCodeSchema.optional(),
+    // `latitude`/`longitude` belong to ONE picked place, so the backend honors them only when
+    // the search has at most one location (dropped for several). `radiusKm` applies to each.
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
+    radiusKm: z.number().int().min(0).max(200).optional(),
+    // Structured search filters consumed by LinkedIn's `search_paginated` (and
+    // ignored by boards without such filters). Free-text codes so new LinkedIn
+    // filter values work without a schema change; validated server-side.
+    // `jobType`: 'F' (Full-time), 'P' (Part-time), 'C' (Contract), … ;
+    // `sortBy`: 'DD' (Date Descending), 'R' (Relevance).
+    jobType: z.string().optional(),
+    // Requested work arrangement(s) — the normalised `WORK_TYPE_OPTIONS`
+    // vocabulary, not a per-board code (LinkedIn's own `f_WT` encoding now lives
+    // inside the LinkedIn board module, not this shared contract). Multi-select;
+    // empty/absent = no filter. `z.enum` bounds VALUES only, never length/
+    // multiplicity (CWE-770) — `.max` caps a duplicated/hostile payload at the
+    // vocabulary size; the Rust side dedupes too (`BoardSearchInput::work_type_spec`).
+    workTypes: z.array(z.enum(WORK_TYPE_OPTIONS)).max(WORK_TYPE_OPTIONS.length).optional(),
+    experienceLevel: z.string().optional(),
+    easyApply: z.boolean().optional(),
+    activelyHiring: z.boolean().optional(),
+    verified: z.boolean().optional(),
+    sortBy: z.string().optional(),
+    // Company / board identifiers for ATS boards (greenhouse, lever, ashby,
+    // recruitee, personio, smartrecruiters, pinpoint, rippling, breezy,
+    // bamboohr) whose public APIs have no global keyword search — they require
+    // a company slug (e.g. Greenhouse
+    // `boards-api.greenhouse.io/v1/boards/{company}/jobs`). Absent/empty = no
+    // company filter; only ATS boards read it, every other board ignores it.
+    companies: z.array(z.string().trim().min(1)).optional(),
+  })
+  .refine((r) => r.queries.length > 0 || r.query !== undefined, {
+    message: 'at least one query is required',
+    path: ['queries'],
+  })
+  .refine((r) => searchPairCount(...effectiveSearch(r)) <= MAX_SEARCH_PAIRS, {
+    message: `at most ${MAX_SEARCH_PAIRS} title x location pairs`,
+    path: ['queries'],
+  });
 
 export const ScrapeUrlRequestSchema = z.object({
   url: z.string().url(),

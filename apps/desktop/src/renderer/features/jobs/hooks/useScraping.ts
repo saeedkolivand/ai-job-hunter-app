@@ -63,28 +63,33 @@ export function useScraping(
   // otherwise fall back to the last polled backend value.
   const scrapeProgress = liveScrapeProgress ?? backendProgress;
 
-  const doScrape = async (amount: number, replace: boolean) => {
+  const doScrape = async (form: ScrapeFormState, amount: number, replace: boolean) => {
     const res = (await scrapeBoards.mutateAsync({
-      boards: scrapeForm.boards,
-      query: scrapeForm.query,
-      ...(scrapeForm.location ? { location: scrapeForm.location } : {}),
-      ...(scrapeForm.countryCode ? { countryCode: scrapeForm.countryCode } : {}),
-      ...(scrapeForm.latitude != null ? { latitude: scrapeForm.latitude } : {}),
-      ...(scrapeForm.longitude != null ? { longitude: scrapeForm.longitude } : {}),
-      ...(scrapeForm.radiusKm > 0 ? { radiusKm: scrapeForm.radiusKm } : {}),
+      boards: form.boards,
+      queries: form.queries,
+      locations: form.locations.map((l) => ({
+        location: l.location,
+        ...(l.countryCode ? { countryCode: l.countryCode } : {}),
+      })),
+      ...(form.latitude != null ? { latitude: form.latitude } : {}),
+      ...(form.longitude != null ? { longitude: form.longitude } : {}),
+      ...(form.radiusKm > 0 ? { radiusKm: form.radiusKm } : {}),
       amount,
       ...(replace ? { replace: true } : {}),
-      ...(scrapeForm.dateFilter ? { dateFilter: scrapeForm.dateFilter } : {}),
-      ...(scrapeForm.companies.length > 0 ? { companies: scrapeForm.companies } : {}),
-      ...(scrapeForm.workTypes.length > 0 ? { workTypes: scrapeForm.workTypes } : {}),
+      ...(form.dateFilter ? { dateFilter: form.dateFilter } : {}),
+      ...(form.companies.length > 0 ? { companies: form.companies } : {}),
+      ...(form.workTypes.length > 0 ? { workTypes: form.workTypes } : {}),
     } as Parameters<typeof scrapeBoards.mutateAsync>[0])) as { jobId: string; error?: string };
     return res;
   };
 
-  const startScrape = async (amountOverride?: number) => {
+  const startScrape = async (amountOverride?: number, formOverride?: Partial<ScrapeFormState>) => {
+    // `formOverride` carries a value committed in the same tick as the click (a
+    // typed-but-unentered title), which this render's `scrapeForm` cannot hold yet.
+    const form: ScrapeFormState = formOverride ? { ...scrapeForm, ...formOverride } : scrapeForm;
     // "Show more" (#36) re-runs with a larger amount; the search signature is
     // unchanged so scraped postings are NOT cleared and the extra pages append.
-    const amount = amountOverride ?? scrapeForm.amount;
+    const amount = amountOverride ?? form.amount;
     setScraping(true);
     pendingFinishRef.current.clear();
 
@@ -93,19 +98,22 @@ export function useScraping(
     // For "Show more" (same signature) keep existing results so the list
     // doesn't jump to the top.
     const signature = [
-      [...scrapeForm.boards].sort().join(','),
-      scrapeForm.query.trim().toLowerCase(),
-      scrapeForm.location.trim().toLowerCase(),
+      [...form.boards].sort().join(','),
+      // Each title/place (with its market) is part of the target, so adding or
+      // removing one is a NEW search that replaces rather than appends.
+      JSON.stringify(form.queries.map((q) => q.trim().toLowerCase())),
+      JSON.stringify(
+        form.locations.map((l) => [l.location.trim().toLowerCase(), l.countryCode ?? ''])
+      ),
       // Geo fields: a geo-different search (same keywords, different country /
       // coordinates / radius) targets a different market, so it must REPLACE the
       // stale results rather than append to them.
-      scrapeForm.countryCode ?? '',
-      scrapeForm.latitude ?? '',
-      scrapeForm.longitude ?? '',
-      scrapeForm.radiusKm ?? '',
-      scrapeForm.dateFilter ?? '',
-      scrapeForm.companies.slice().sort().join(','),
-      scrapeForm.workTypes.slice().sort().join(','),
+      form.latitude ?? '',
+      form.longitude ?? '',
+      form.radiusKm ?? '',
+      form.dateFilter ?? '',
+      form.companies.slice().sort().join(','),
+      form.workTypes.slice().sort().join(','),
     ].join('|');
     // Read through getState(): the signature of the search the DISPLAYED
     // postings came from, which survives a route change. Compared against a
@@ -125,7 +133,7 @@ export function useScraping(
       // signature), so re-seeding there would also stomp a view-only
       // selection the user made mid-session (e.g. widening to Hybrid too)
       // for zero benefit — the value would be unchanged anyway.
-      ...(replace ? { workTypes: scrapeForm.workTypes } : {}),
+      ...(replace ? { workTypes: form.workTypes } : {}),
     });
 
     const prevJobId = useSessionStore.getState().jobs.scrapeJobId;
@@ -139,7 +147,7 @@ export function useScraping(
     }
 
     try {
-      const res = await doScrape(amount, replace);
+      const res = await doScrape(form, amount, replace);
 
       if (res.error) {
         setScraping(false);

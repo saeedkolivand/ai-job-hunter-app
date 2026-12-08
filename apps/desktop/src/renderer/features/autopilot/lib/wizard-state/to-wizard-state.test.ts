@@ -12,8 +12,8 @@ const BASE_AUTOPILOT: Autopilot = {
   status: 'active',
   target: {
     boards: ['linkedin'],
-    query: 'react developer',
-    location: 'Berlin',
+    queries: ['react developer'],
+    locations: [{ location: 'Berlin' }],
     workTypes: ['remote'],
     pages: 2,
     dateFilter: '24h',
@@ -59,26 +59,26 @@ describe('buildDefaults()', () => {
     expect(state.schedule).toBe('daily');
   });
 
-  it('pre-fills location from job preferences', () => {
+  it('pre-fills the first location from job preferences', () => {
     const state = buildDefaults({ location: 'Munich' });
-    expect(state.location).toBe('Munich');
+    expect(state.locations).toEqual([{ location: 'Munich' }]);
   });
 
   it('falls back to empty location when prefs are absent', () => {
     const state = buildDefaults();
-    expect(state.location).toBe('');
+    expect(state.locations).toEqual([]);
   });
 
   it('pre-fills countryCode alongside location (autopilot aggregator zero-jobs fix)', () => {
     const state = buildDefaults({ location: 'Munich', countryCode: 'de' });
-    expect(state.countryCode).toBe('de');
+    expect(state.locations).toEqual([{ location: 'Munich', countryCode: 'de' }]);
   });
 
   it('leaves countryCode undefined when prefs carry a location but no countryCode', () => {
     // A legacy JobPreferences record (saved before this fix) or a manually
     // typed preference has no countryCode — must not fabricate one.
     const state = buildDefaults({ location: 'Munich' });
-    expect(state.countryCode).toBeUndefined();
+    expect(state.locations[0]).not.toHaveProperty('countryCode');
   });
 
   it('defaults to boards: ["aggregator"]', () => {
@@ -160,7 +160,7 @@ describe('autopilotToWizardState()', () => {
     const state = autopilotToWizardState(BASE_AUTOPILOT);
     expect(state.name).toBe('My autopilot');
     expect(state.boards).toEqual(['linkedin']);
-    expect(state.query).toBe('react developer');
+    expect(state.queries).toEqual(['react developer']);
     expect(state.schedule).toBe('daily');
     expect(state.minMatchScore).toBe(60);
     expect(state.resumeText).toBe('My resume text');
@@ -187,16 +187,40 @@ describe('autopilotToWizardState()', () => {
   it('round-trips countryCode when target carries one (Fix A)', () => {
     const ap: Autopilot = {
       ...BASE_AUTOPILOT,
-      target: { ...BASE_AUTOPILOT.target, countryCode: 'us' },
+      target: { ...BASE_AUTOPILOT.target, locations: [{ location: 'Berlin', countryCode: 'us' }] },
     };
     const state = autopilotToWizardState(ap);
-    expect(state.countryCode).toBe('us');
+    expect(state.locations).toEqual([{ location: 'Berlin', countryCode: 'us' }]);
   });
 
   it('yields undefined countryCode when target does not carry one', () => {
     // BASE_AUTOPILOT.target has no countryCode → wizard state must be undefined.
     const state = autopilotToWizardState(BASE_AUTOPILOT);
-    expect(state.countryCode).toBeUndefined();
+    expect(state.locations[0]).not.toHaveProperty('countryCode');
+  });
+
+  it('round-trips ALL titles and locations of a multi-search autopilot (3 x 2)', () => {
+    const target = {
+      ...BASE_AUTOPILOT.target,
+      queries: ['Frontend Engineer', 'React Developer', 'UI Engineer'],
+      locations: [{ location: 'Berlin', countryCode: 'de' }, { location: 'Remote' }],
+    };
+    const ap: Autopilot = { ...BASE_AUTOPILOT, target };
+
+    const state = autopilotToWizardState(ap);
+    expect(state.queries).toEqual(target.queries);
+    expect(state.locations).toEqual(target.locations);
+
+    // Saving the edited form must send the same 3 x 2 search back, not the first of each.
+    const payload = wizardStateToPayload(state);
+    expect(payload.target.queries).toEqual(target.queries);
+    expect(payload.target.locations?.map((l) => l.location)).toEqual(['Berlin', 'Remote']);
+    expect(payload.target.locations?.[0]?.countryCode).toBe('de');
+  });
+
+  it('does not alias the persisted arrays into the form', () => {
+    const state = autopilotToWizardState(BASE_AUTOPILOT);
+    expect(state.queries).not.toBe(BASE_AUTOPILOT.target.queries);
   });
 
   it('joins keywords array to a comma-separated string', () => {
@@ -272,5 +296,22 @@ describe('autopilotToWizardState()', () => {
     const state = autopilotToWizardState(ap);
     expect(state.pages).toBe(pages);
     expect(wizardStateToPayload(state).target.pages).toBe(pages);
+  });
+});
+
+describe('legacy country-only target (query + countryCode, no location)', () => {
+  it('load -> edit -> save keeps the country, passes the form schema and the request schema', async () => {
+    const { autopilotWizardSchema } = await import('../schema');
+    const { SearchLocationSchema } = await import('@ajh/shared');
+    const ap: Autopilot = {
+      ...BASE_AUTOPILOT,
+      target: { ...BASE_AUTOPILOT.target, locations: [{ location: '', countryCode: 'de' }] },
+    };
+    const state = { ...autopilotToWizardState(ap), name: 'Renamed' };
+    expect(state.locations).toEqual([{ location: '', countryCode: 'de' }]);
+    expect(autopilotWizardSchema.safeParse(state).success).toBe(true);
+    const payload = wizardStateToPayload(state);
+    expect(payload.target.locations).toEqual([{ location: '', countryCode: 'de' }]);
+    expect(SearchLocationSchema.safeParse(payload.target.locations?.[0]).success).toBe(true);
   });
 });

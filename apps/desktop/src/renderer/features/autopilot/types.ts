@@ -1,13 +1,14 @@
 import type { AutopilotSchedule, WorkTypeOption } from '@ajh/shared';
+import type { LocationTag } from '@ajh/ui';
 
 export interface WizardState {
   name: string;
   // Step 1 — Target
   boards: string[];
-  query: string;
-  location: string;
-  /** Country code captured when the user picks a geocode suggestion (e.g. "gb", "us"). */
-  countryCode?: string;
+  /** Job titles (1–`MAX_SEARCH_QUERIES`); every title is searched in every location. */
+  queries: string[];
+  /** Places (0–`MAX_SEARCH_LOCATIONS`), each with the country code of its picked geocode suggestion. */
+  locations: LocationTag[];
   /** Requested work arrangement(s); empty = any (mirrors the manual search form). */
   workTypes: WorkTypeOption[];
   /**

@@ -7,18 +7,16 @@ use parking_lot::Mutex;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 
+use self::request::{backfill_pairs, request_search, template_input};
 use self::slot::{acquire_scrape_slot, wait_for_scrape_slot};
 use super::clusters::recluster_postings_cache;
 use super::{ScrapeBoardsRequest, ScrapeUrlRequest};
 use crate::db::{new_job_id, now_ms};
 use crate::events::{emit_event, JobEvent, JOBS_EVENT, SCRAPE_PROGRESS};
 use crate::postings::PostingsCache;
-use crate::scraping::{BoardSearchInput, ScraperEngine, WorkType};
-
-/// Per-board page request budget. Each board clamps this down to its own page
-/// cap; combined with the central `amount` cap, whichever limit is hit first
-/// stops the scrape.
-const MAX_PAGE_BUDGET: u32 = 10;
+use crate::scraping::engine::PairsOutcome;
+use crate::scraping::search_pairs::expand;
+use crate::scraping::{BoardSearchInput, ScraperEngine};
 
 /// Passively harvest ATS company slugs from posting URLs (parse-only, zero
 /// network) — ADR-030 §c. Resolves the store at this shell boundary; a missing
@@ -51,21 +49,7 @@ fn harvest_ats_slugs(app: &AppHandle, refs: impl IntoIterator<Item = (String, St
 /// `true` is still honored by the engine rather than lost to a freshly minted
 /// token. Takes a bare token + `&mut BoardSearchInput` so it is unit-testable
 /// without an `AppHandle`.
-async fn backfill_country_code(
-    token: &tokio_util::sync::CancellationToken,
-    input: &mut BoardSearchInput,
-) -> bool {
-    // Owned so the lookup future doesn't borrow `input` while we write to it.
-    let location = input.location.clone();
-    backfill_country_code_with(
-        token,
-        input,
-        crate::commands::geocoding::derive_country_code(location.as_deref()),
-    )
-    .await
-}
-
-/// [`backfill_country_code`] with the geocode lookup injected, so the
+/// Fill `input.country_code` with the geocode lookup injected, so the
 /// cancellation behavior is testable against a hung / instant / never-polled
 /// future instead of the real geocode lookup (no network, and no bundled-index
 /// build, in tests).
@@ -89,6 +73,18 @@ async fn backfill_country_code_with(
 
 #[tauri::command]
 pub async fn scrape_boards(app: AppHandle, req: ScrapeBoardsRequest) -> Value {
+    // The count the USER actually typed, bounded once. Both budgets below are
+    // THIS number on the manual path, so it is bound once rather than clamped
+    // twice — two independent `.clamp` calls could silently drift apart.
+    let requested_amount = req.amount.clamp(1, 100);
+    let template = template_input(&req, requested_amount);
+    // Title x location pairs: each is its own search. Validated BEFORE a job is
+    // started, so a rejected request leaves no orphan job behind.
+    let (queries, locations) = request_search(&req);
+    let mut pairs = match expand(&template, &queries, &locations) {
+        Ok(pairs) => pairs,
+        Err(e) => return json!({ "error": e.to_string() }),
+    };
     let job_id = new_job_id();
 
     // Anti-abuse: rate + concurrency cap, enforced inside the spawned task via a
@@ -99,63 +95,6 @@ pub async fn scrape_boards(app: AppHandle, req: ScrapeBoardsRequest) -> Value {
     crate::commands::jobs::job_start(&app, &job_id, "scrape.board");
 
     let engine = app.state::<std::sync::Arc<ScraperEngine>>().inner().clone();
-    // The count the USER actually typed, bounded once. Both budgets below are
-    // THIS number on the manual path, so it is bound once rather than clamped
-    // twice — two independent `.clamp` calls could silently drift apart.
-    let requested_amount = req.amount.clamp(1, 100);
-    let mut input = BoardSearchInput {
-        query: req.query.clone(),
-        location: req.location.clone(),
-        // `amount` is the per-board cap: each board returns up to this many results.
-        amount: requested_amount,
-        pages: MAX_PAGE_BUDGET,
-        // The ONLY path that sets a real provider spend target: here `amount` is
-        // the count the USER actually typed, so a metered board (the aggregator)
-        // may buy upstream calls up to it. Scheduled runs leave this `None` — see
-        // `BoardSearchInput::provider_amount`.
-        provider_amount: Some(requested_amount),
-        date_filter: req.date_filter.clone(),
-        // Structured search filters from the IPC request (ScrapeBoardsRequestSchema
-        // in packages/shared). Optional, so absent fields stay None; LinkedIn's
-        // search_paginated honors them and other boards ignore them. UI controls
-        // for jobType/experienceLevel/etc. are a follow-up — only the contract +
-        // propagation exist today. `work_types` is no longer in that bucket: it
-        // normalises through the shared `WORK_TYPE_OPTIONS`/`WorkType` vocabulary.
-        job_type: req.job_type.clone(),
-        // Zod already restricts every entry to WORK_TYPE_OPTIONS; `WorkType::from_str`
-        // is still the parser (never a raw cast) so an unrecognised entry is
-        // dropped instead of silently miscoded — the same defensive posture the
-        // rest of this module takes at an IPC boundary. A drop here is logged
-        // (count only, never the raw string): silent on the manual-search path
-        // today because Zod already blocks it, but this is the same
-        // deserializer shape `AutopilotTarget` reuses on ITS persisted path,
-        // where a future vocabulary rename landing here with nothing failing
-        // is exactly the silent-widening failure mode this guards against.
-        work_types: req.work_types.clone().map(|types| {
-            let parsed: Vec<WorkType> = types.iter().filter_map(|s| s.parse().ok()).collect();
-            let dropped = types.len() - parsed.len();
-            if dropped > 0 {
-                log::warn!(
-                    "[scrape] dropped {dropped} unrecognised work-type entr{} from the request",
-                    if dropped == 1 { "y" } else { "ies" }
-                );
-            }
-            parsed
-        }),
-        experience_level: req.experience_level.clone(),
-        easy_apply: req.easy_apply,
-        actively_hiring: req.actively_hiring,
-        verified: req.verified,
-        sort_by: req.sort_by.clone(),
-        country_code: req.country_code.clone(),
-        latitude: req.latitude,
-        longitude: req.longitude,
-        radius_km: req.radius_km,
-        // Company slugs for ATS boards with no global keyword search. Absent on
-        // the wire → empty here, which is a no-op for every current board (none
-        // read it yet); the 6 ATS boards will consume it in a follow-up.
-        companies: req.companies.clone().unwrap_or_default(),
-    };
     let boards = req.boards.clone();
 
     // First-item-clear: on a NEW search (replace=true) the live postings cache is
@@ -240,8 +179,8 @@ pub async fn scrape_boards(app: AppHandle, req: ScrapeBoardsRequest) -> Value {
         };
 
         // Fill in the market for a typed (not picked) location, unless the user
-        // already cancelled — see [`backfill_country_code`].
-        if !backfill_country_code(&cancel_token, &mut input).await {
+        // already cancelled — see [`backfill_country_code_with`].
+        if !backfill_pairs(&cancel_token, &mut pairs).await {
             // `jobs_cancel` already emitted `job.cancelled`, so there is no
             // terminal event to report here — just release the slot and the
             // concurrency guard held by `_guard`.
@@ -249,15 +188,15 @@ pub async fn scrape_boards(app: AppHandle, req: ScrapeBoardsRequest) -> Value {
             return;
         }
 
-        let search_key = crate::commands::ghost::input_key(&input);
-        let item_cap = input.amount as usize;
+        let item_cap = requested_amount as usize;
         let result = engine
-            .scrape_boards(
+            .scrape_pairs_queued(
                 &boards,
-                input,
+                pairs,
                 job_id_clone.clone(),
                 Some(on_progress),
                 Some(on_item),
+                None,
                 Some(crate::commands::jobs::scrape_queue_hook(
                     &app_clone,
                     &job_id_clone,
@@ -270,7 +209,11 @@ pub async fn scrape_boards(app: AppHandle, req: ScrapeBoardsRequest) -> Value {
         engine.unregister_token(&job_id_clone).await;
 
         match &result {
-            Ok((postings, summaries)) => {
+            Ok(PairsOutcome {
+                postings,
+                summaries,
+                runs,
+            }) => {
                 // Cluster cross-board duplicates in the freshly-populated cache
                 // BEFORE completion, so the jobs list renders grouped rows (and
                 // the annotations are present when the renderer refetches).
@@ -279,13 +222,18 @@ pub async fn scrape_boards(app: AppHandle, req: ScrapeBoardsRequest) -> Value {
                 // the manual-scrape cache, only the observation is kept. A
                 // Stopped scrape is a partial view, so it is not recorded.
                 if !cancel_token.is_cancelled() {
-                    crate::commands::ghost::record_scrape(
-                        &app_clone,
-                        &crate::commands::ghost::seen_of(postings),
-                        &search_key,
-                        summaries,
-                        item_cap,
-                    );
+                    // One search key PER PAIR: a posting found under "Berlin" and
+                    // absent under "Munich" must not read as a repost (see
+                    // `posting_history::source_id`).
+                    for run in runs {
+                        crate::commands::ghost::record_scrape(
+                            &app_clone,
+                            &crate::commands::ghost::seen_of(&run.postings),
+                            &crate::commands::ghost::input_key(&run.input),
+                            &run.summaries,
+                            item_cap,
+                        );
+                    }
                 }
                 // Passively harvest ATS company slugs from every posting's URL.
                 harvest_ats_slugs(
@@ -434,6 +382,7 @@ pub async fn scrape_resolve_url(app: AppHandle, url: String) -> Value {
     }
 }
 
+mod request;
 mod slot;
 #[cfg(test)]
 mod tests;

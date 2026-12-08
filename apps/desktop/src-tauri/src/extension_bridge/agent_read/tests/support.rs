@@ -95,9 +95,11 @@ pub(in crate::extension_bridge::agent_read) fn blank_autopilot(id: &str) -> Auto
         status: AutopilotStatus::Active,
         target: AutopilotTarget {
             boards: vec!["adzuna".into()],
-            query: "backend engineer".into(),
-            location: Some("Berlin".into()),
-            country_code: Some("de".into()),
+            queries: vec!["backend engineer".into()],
+            locations: vec![crate::scraping::search_pairs::SearchLocation {
+                location: "Berlin".into(),
+                country_code: Some("de".into()),
+            }],
             work_types: None,
             pages: 1,
             date_filter: None,

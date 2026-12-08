@@ -190,12 +190,32 @@ function buildStruct(
       // Match rustfmt: a zero-arg signature wider than max_width (100) wraps the
       // empty param list onto its own line, so the generated file stays
       // `cargo fmt --check`-clean as well as `gen:ipc:check`-stable.
+      // If only the trailing ` {` overflows, rustfmt moves the brace to its own line.
+      const head = `fn ${fn}() -> ${base}`;
       const sig =
-        `fn ${fn}() -> ${base} {`.length > 100
-          ? `fn ${fn}(\n) -> ${base} {`
-          : `fn ${fn}() -> ${base} {`;
+        head.length + 2 <= 100
+          ? `${head} {`
+          : head.length <= 100
+            ? `${head}
+{`
+            : `fn ${fn}(
+) -> ${base} {`;
       struct.helpers.push(`${sig}\n    ${rustDefault(prop, base)}\n}`);
-      struct.fields.push(`    #[serde(default = "${fn}")]`);
+      // The multi-search lists stay off the wire when empty: a legacy single-value
+      // sibling (`query` beside `queries`) must not collide with an always-present `[]`.
+      if (field === 'queries' || field === 'locations') {
+        const one = `    #[serde(default = "${fn}", skip_serializing_if = "Vec::is_empty")]`;
+        struct.fields.push(
+          one.length > 100
+            ? `    #[serde(
+        default = "${fn}",
+        skip_serializing_if = "Vec::is_empty"
+    )]`
+            : one
+        );
+      } else {
+        struct.fields.push(`    #[serde(default = "${fn}")]`);
+      }
       if (renameAttr) struct.fields.push(renameAttr);
       struct.fields.push(`    pub ${ident}: ${base},`);
     } else if (override || required.has(key)) {

@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-import { WORK_TYPE_OPTIONS } from '@ajh/shared';
+import {
+  MAX_SEARCH_LOCATIONS,
+  MAX_SEARCH_PAIRS,
+  MAX_SEARCH_QUERIES,
+  searchPairCount,
+  WORK_TYPE_OPTIONS,
+} from '@ajh/shared';
 
 import type { WizardState } from '@/features/autopilot/types';
 
@@ -29,12 +35,21 @@ import type { WizardState } from '@/features/autopilot/types';
  * i18n KEYS the steps resolve through `WizardField`'s `error` prop via `t(...)`
  * — never zod's own English defaults, which would render unlocalized.
  */
-export const autopilotWizardSchema = z.object({
+const wizardFields = z.object({
   name: z.string().trim().min(1, 'autopilot.wizard.validation.nameRequired'),
   boards: z.array(z.string().min(1)).min(1, 'autopilot.wizard.validation.missingFields'),
-  query: z.string().trim().min(1, 'autopilot.wizard.validation.queryRequired'),
-  location: z.string(),
-  countryCode: z.string().optional(),
+  queries: z
+    .array(z.string().trim().min(1, 'autopilot.wizard.validation.queryRequired'))
+    .min(1, 'autopilot.wizard.validation.queryRequired')
+    .max(MAX_SEARCH_QUERIES),
+  locations: z
+    .array(
+      z
+        .object({ location: z.string(), countryCode: z.string().optional() })
+        // Legacy country-only targets load as `{ location: '', countryCode }`.
+        .refine((l) => l.location.length > 0 || !!l.countryCode)
+    )
+    .max(MAX_SEARCH_LOCATIONS),
   workTypes: z.array(z.enum(WORK_TYPE_OPTIONS)),
   // Mirrors the backend's AutopilotTargetSchema.pages (int 1–10) and the
   // NumberField's own min/max, which blur-clamps into the same range. All three
@@ -58,6 +73,13 @@ export const autopilotWizardSchema = z.object({
   scheduleHour: z.number().int().min(0).max(23),
   scheduleMinute: z.number().int().min(0).max(59),
 });
+
+// Blocks "Next" above the pair cap. The step shows the reason live (SearchPairsNote),
+// so this message is never rendered and only needs to be a real key.
+export const autopilotWizardSchema = wizardFields.refine(
+  (v) => searchPairCount(v.queries, v.locations) <= MAX_SEARCH_PAIRS,
+  { path: ['locations'], message: 'common.searchCapExceeded' }
+);
 
 // Compile-time guard: the inferred schema type must stay in lockstep with the
 // hand-written WizardState the store + helpers use. If either drifts, this errors.

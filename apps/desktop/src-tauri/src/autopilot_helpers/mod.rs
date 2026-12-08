@@ -12,8 +12,10 @@ use crate::events::{emit_event, SCRAPE_ITEM, SCRAPE_PROGRESS};
 use crate::limits::{Limiter, PROVIDER_DAILY_MAX};
 use crate::pipeline::Completer;
 use crate::prompt_fence::{fenced, JOB_CAP, RESUME_CAP};
+use crate::scraping::engine::PairsOutcome;
 use crate::scraping::{BoardScrapeSummary, BoardSearchInput, JobPosting, ScraperEngine};
 
+mod board_log;
 mod grounding;
 pub(crate) mod linkedin_enrich;
 mod settled;
@@ -23,8 +25,9 @@ pub(crate) use settled::{fill_blank_descriptions, settled_note_keys};
 /// below); a board returning this many was cut off, not exhausted.
 pub(crate) const AUTOPILOT_ITEM_CAP: u32 = 100;
 
-/// Scrape job postings from one or more boards for an autopilot run. Returns the
-/// postings **and** the per-board diagnostics, so the run can explain a zero
+/// Scrape job postings from one or more boards for an autopilot run, once per
+/// title x location pair. Returns the merged postings **and** the per-board diagnostics
+/// (plus each pair's own result, for per-pair posting history), so the run can explain a zero
 /// result (e.g. an aggregator error or a skipped board) instead of silently
 /// showing "found 0".
 pub async fn autopilot_scrape(
@@ -33,10 +36,11 @@ pub async fn autopilot_scrape(
     job_id: &str,
     app: &AppHandle,
     queue_hook: crate::scraping::engine::QueueHook,
-) -> AppResult<(Vec<JobPosting>, Vec<BoardScrapeSummary>)> {
-    let input = BoardSearchInput {
-        query: target.query.clone(),
-        location: target.location.clone(),
+) -> AppResult<PairsOutcome> {
+    let template = BoardSearchInput {
+        // Overwritten per pair by `expand`.
+        query: String::new(),
+        location: None,
         // Autopilot expresses its target in pages, so let the page budget bind and
         // set the central item cap to the maximum (never caps autopilot to 0).
         //
@@ -57,15 +61,13 @@ pub async fn autopilot_scrape(
         actively_hiring: None,
         verified: None,
         sort_by: None,
-        // Location forwarding (trust PR F): the persisted `AutopilotTarget` carries
-        // only `location` (free text) + `country_code` — verified: it has no
-        // lat/lon/radius fields to forward (the wizard never captures them). Both
-        // are forwarded here, so `input.location_spec()` yields a spec with a city
-        // + country, which drives the engine's central location post-filter for
-        // non-supporting boards AND the aggregator's market routing on autopilot
-        // runs. Wiring lat/lon/radius needs the wizard + `AutopilotTargetSchema` to
-        // capture + persist them first (stage-2 / follow-up).
-        country_code: target.country_code.clone(),
+        // Location forwarding (trust PR F): each pair carries its location's free
+        // text + `country_code` (set per pair by `expand`; the persisted target has
+        // no lat/lon/radius fields — the wizard never captures them), so
+        // `input.location_spec()` yields a spec with a city + country, which drives
+        // the engine's central location post-filter for non-supporting boards AND
+        // the aggregator's market routing on autopilot runs.
+        country_code: None,
         latitude: None,
         longitude: None,
         radius_km: None,
@@ -128,10 +130,12 @@ pub async fn autopilot_scrape(
             );
         });
 
+    let pairs =
+        crate::scraping::search_pairs::expand(&template, &target.queries, &target.locations)?;
     let result = engine
-        .scrape_boards_with_overrides_queued(
+        .scrape_pairs_queued(
             &target.boards,
-            input,
+            pairs,
             job_id.to_string(),
             Some(on_progress),
             Some(on_item),
@@ -145,25 +149,7 @@ pub async fn autopilot_scrape(
     // watched mode a board with no matching star is surfaced by the engine as a
     // `needs-company` skip summary — no separate append needed.
     result
-        .map(|(postings, summaries)| {
-            for s in &summaries {
-                if let Some(ref reason) = s.skipped {
-                    log::warn!(
-                        "[autopilot] board '{}' skipped (reason='{}')",
-                        s.board,
-                        reason
-                    );
-                }
-                if let Some(ref err) = s.error {
-                    log::warn!(
-                        "[autopilot] board '{}' failed (error='{}')",
-                        s.board,
-                        sanitize_reason(err)
-                    );
-                }
-            }
-            (postings, summaries)
-        })
+        .inspect(|out| board_log::log_unhealthy(&out.summaries))
         .map_err(AppError::from)
 }
 

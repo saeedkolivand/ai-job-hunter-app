@@ -31,8 +31,8 @@ function makeForm(overrides: Partial<WizardState> = {}): WizardState {
   return {
     name: 'Test run',
     boards: ['linkedin'],
-    query: 'react developer',
-    location: 'Berlin',
+    queries: ['react developer'],
+    locations: [{ location: 'Berlin' }],
     workTypes: ['remote'],
     pages: 2,
     dateFilter: '24h',

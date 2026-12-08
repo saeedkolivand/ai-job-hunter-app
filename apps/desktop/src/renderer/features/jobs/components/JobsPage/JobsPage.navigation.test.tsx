@@ -195,7 +195,7 @@ function sentPayload(callIndex: number): Record<string, unknown> {
 
 async function search(query: string) {
   await act(async () => {
-    scrapeForm.onFormChange?.({ query });
+    scrapeForm.onFormChange?.({ queries: [query] });
   });
   await act(async () => {
     scrapeForm.onStart?.();
@@ -255,7 +255,7 @@ describe('JobsPage — "Show more" after a route change (defect 1: data loss)', 
     // A brand-new search legitimately replaces — an absolute baseline, so a
     // regression that made `replace` disappear everywhere cannot pass this file.
     expect(sentPayload(0).replace).toBe(true);
-    expect(sentPayload(0)).toMatchObject({ query: 'engineer', amount: 25 });
+    expect(sentPayload(0)).toMatchObject({ queries: ['engineer'], amount: 25 });
 
     // The user goes to Settings and comes back.
     first.unmount();
@@ -271,22 +271,22 @@ describe('JobsPage — "Show more" after a route change (defect 1: data loss)', 
     expect(sentPayload(1).replace).toBeUndefined();
     // The criteria survived too — otherwise "Show more" would silently run a
     // DIFFERENT (empty-query) search and append foreign results.
-    expect(sentPayload(1)).toMatchObject({ query: 'engineer', amount: 50 });
+    expect(sentPayload(1)).toMatchObject({ queries: ['engineer'], amount: 50 });
   });
 
   it('two form changes in one tick both survive (#884 — the store patch re-reads state)', async () => {
     renderPage();
 
-    // A location pick fires onChange then onSelectSuggestion in the SAME tick.
-    // Both must compose; spreading a render-captured form would drop the first.
+    // A location pick fires onChange (the list) then onPick (coordinates) in the
+    // SAME tick. Both must compose; spreading a render-captured form would drop the first.
     await act(async () => {
-      scrapeForm.onFormChange?.({ location: 'Berlin' });
-      scrapeForm.onFormChange?.({ countryCode: 'DE' });
+      scrapeForm.onFormChange?.({ locations: [{ location: 'Berlin', countryCode: 'DE' }] });
+      scrapeForm.onFormChange?.({ latitude: 52.5 });
     });
 
     const stored = useSessionStore.getState().jobs.scrapeForm;
-    expect(stored.location).toBe('Berlin');
-    expect(stored.countryCode).toBe('DE');
+    expect(stored.locations).toEqual([{ location: 'Berlin', countryCode: 'DE' }]);
+    expect(stored.latitude).toBe(52.5);
   });
 
   it('a genuinely new search after a route change still replaces', async () => {
@@ -297,7 +297,7 @@ describe('JobsPage — "Show more" after a route change (defect 1: data loss)', 
     renderPage();
     await search('designer');
 
-    expect(sentPayload(1)).toMatchObject({ query: 'designer', replace: true });
+    expect(sentPayload(1)).toMatchObject({ queries: ['designer'], replace: true });
   });
 });
 

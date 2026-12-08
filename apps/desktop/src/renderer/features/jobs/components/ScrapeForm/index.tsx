@@ -1,11 +1,18 @@
 import { Info, Loader2, Search, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
-import { AGGREGATOR_BOARD_ID, type BoardCatalogEntry, PROVIDER_SLOTS } from '@ajh/shared';
+import {
+  AGGREGATOR_BOARD_ID,
+  type BoardCatalogEntry,
+  MAX_SEARCH_PAIRS,
+  MAX_SEARCH_QUERIES,
+  PROVIDER_SLOTS,
+  searchPairCount,
+} from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
-import { Button, type CompanyTypeaheadHandle, Input } from '@ajh/ui';
+import { Button, type CompanyTypeaheadHandle, TagInput } from '@ajh/ui';
 
 import { LocationFilterNote, WorkTypeFilterNote } from '@/components/scrape/LocationFilterNote';
 import { SeededCompaniesNote } from '@/components/scrape/SeededCompaniesNote';
@@ -17,6 +24,7 @@ import { BoardConnectChip } from './BoardConnectChip';
 import { BoardPicker } from './BoardPicker';
 import { CompanySlugField } from './CompanySlugField';
 import type { ScrapeFormState } from './constants';
+import { withPendingTitle } from './pending-title';
 import { ScrapeFilters } from './ScrapeFilters';
 import { ScrapeFooter } from './ScrapeFooter';
 
@@ -29,7 +37,8 @@ interface ScrapeFormProps {
   scrapeOutcome: { ok: boolean; note?: string } | null;
   onToggle: () => void;
   onFormChange: (updates: Partial<ScrapeFormState>) => void;
-  onStart: () => void;
+  /** `committed` carries values finalised by the click itself (a typed-but-unentered title). */
+  onStart: (committed?: Partial<ScrapeFormState>) => void;
   onCancel: () => void;
   onGeocode: (query: string) => Promise<{ display: string }[]>;
 }
@@ -49,6 +58,9 @@ export function ScrapeForm({
   // Lets the submit path flush a typed-but-unentered company slug deterministically
   // (blur-independent — WebKit doesn't reliably blur on a sibling-button click).
   const companyFieldRef = useRef<CompanyTypeaheadHandle>(null);
+  // Title text typed but not yet entered as a chip; submit commits it.
+  const [titleDraft, setTitleDraft] = useState('');
+  const queries = withPendingTitle(form.queries, titleDraft);
 
   const { data: catalogRaw, isLoading: catalogLoading } = useBoardsCatalog();
   const listedBoards: BoardCatalogEntry[] = (catalogRaw ?? []).filter((e) => e.listed);
@@ -77,7 +89,7 @@ export function ScrapeForm({
   // Selected boards + whether a location is set — drives the honest "location
   // filtered locally" picker hint for boards without server-side location support.
   const selectedListedBoards = listedBoards.filter((e) => selectedSet.has(e.id));
-  const hasLocation = form.location.trim().length > 0;
+  const hasLocation = form.locations.length > 0;
 
   // True when any currently-selected board requires a company slug (ATS boards).
   // Derived entirely from catalog metadata — no hardcoded board list.
@@ -127,8 +139,10 @@ export function ScrapeForm({
   // forces the parent re-render before the scrape captures state (the guard the
   // old comma-input carried); blur-commit alone is not reliable on WebKit.
   const handleStart = () => {
+    // Same gate as the disabled Start button: Enter in the title field reaches here too.
+    if (searchPairCount(queries, form.locations) > MAX_SEARCH_PAIRS) return;
     if (showCompanyInput) flushSync(() => companyFieldRef.current?.commitPending());
-    onStart();
+    onStart(queries.length === form.queries.length ? undefined : { queries });
   };
 
   // Count label: "3 selected" — i18next picks the plural form automatically.
@@ -173,24 +187,25 @@ export function ScrapeForm({
         data-testid={TEST_IDS.jobs.scrapeFormScroll}
         className="min-h-0 flex-1 overflow-y-auto px-5 py-4"
       >
-        {/* Query — hero input */}
+        {/* Titles — hero input; each Enter/comma adds a chip, up to the shared cap */}
         <div className="mb-4">
-          <Input
+          <TagInput
             id="jobs-scrape-query"
-            name="jobs-scrape-query"
-            type="text"
-            value={form.query}
-            onChange={(e) => onFormChange({ query: e.target.value })}
+            value={form.queries}
+            onChange={(next) => onFormChange({ queries: next })}
+            max={MAX_SEARCH_QUERIES}
+            onDraftChange={setTitleDraft}
+            // Enter on an empty field starts the search, as the single field did.
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !scraping && !blockedByRequiredLogin && form.query.trim()) {
+              if (e.key === 'Enter' && !scraping && !blockedByRequiredLogin && queries.length > 0) {
                 e.preventDefault();
                 handleStart();
               }
             }}
             placeholder={t('jobs.queryPlaceholder')}
+            aria-label={t('jobs.queryPlaceholder')}
+            removeLabel={(name) => t('common.removeItem', { name })}
             disabled={scraping}
-            allowClear
-            className="w-full bg-field shadow-none text-sm text-foreground placeholder:text-foreground/25 disabled:opacity-50"
           />
         </div>
 
@@ -282,7 +297,8 @@ export function ScrapeForm({
       <ScrapeFooter
         scraping={scraping}
         scrapeOutcome={scrapeOutcome}
-        queryEmpty={!form.query.trim()}
+        titleCount={queries.length}
+        locationCount={form.locations.length}
         unconnectedRequired={unconnectedRequired}
         onStart={handleStart}
         onCancel={onCancel}

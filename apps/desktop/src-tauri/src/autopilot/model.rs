@@ -18,7 +18,7 @@ use crate::scraping::cluster::ClusterMemberRef;
 /// key; new records store an array under `"boards"`. The
 /// `#[serde(alias = "board")]` on the field lets the old key name be accepted by
 /// serde before this function is called — no data migration or rewrite required.
-fn string_or_vec<'de, D>(de: D) -> Result<Vec<String>, D::Error>
+pub(super) fn string_or_vec<'de, D>(de: D) -> Result<Vec<String>, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
@@ -81,7 +81,7 @@ where
 /// `None` via `#[serde(default)]` on the field before this function is ever
 /// called; an array left empty after dropping is `Some(vec![])`, which reads
 /// as "no filter" the same as `None` does everywhere this is consumed.
-fn parse_work_types_lenient<'de, D>(
+pub(super) fn parse_work_types_lenient<'de, D>(
     de: D,
 ) -> Result<Option<Vec<crate::scraping::types::WorkType>>, D::Error>
 where
@@ -112,7 +112,7 @@ where
 
 /// `Option<String>` that DROPS a value outside the shared `dateFilter` vocabulary (#1492) rather
 /// than failing the record: a failed load would delete the autopilot on the next save.
-fn parse_date_filter_lenient<'de, D>(de: D) -> Result<Option<String>, D::Error>
+pub(super) fn parse_date_filter_lenient<'de, D>(de: D) -> Result<Option<String>, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
@@ -132,19 +132,26 @@ where
 
 // ── Data model ────────────────────────────────────────────────────────────────
 
+/// Deserialized through [`super::target_wire::AutopilotTargetWire`], which also
+/// accepts the pre-multi-search `query`/`location`/`countryCode` shape and folds
+/// it into `queries`/`locations`. Only the new shape is ever serialized.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(
+    rename_all = "camelCase",
+    from = "super::target_wire::AutopilotTargetWire"
+)]
 pub struct AutopilotTarget {
     /// The boards to scrape. Accepts either a `"boards": [...]` array (new
     /// format) or a `"board": "..."` string (legacy on-disk format). The alias
     /// + custom deserializer normalise both to `Vec<String>` transparently.
     #[serde(alias = "board", deserialize_with = "string_or_vec")]
     pub boards: Vec<String>,
-    pub query: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub location: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub country_code: Option<String>,
+    /// Job titles (1-5). With [`Self::locations`] every title x location pair is
+    /// its own search (see `scraping::search_pairs`).
+    pub queries: Vec<String>,
+    /// Locations (0-5; empty = no location), each with its own market code. Always
+    /// serialized, even empty: an update replaces the target wholesale.
+    pub locations: Vec<crate::scraping::search_pairs::SearchLocation>,
     /// Requested work arrangement(s) — empty/absent means "no filter" ("any").
     /// Unrecognised entries are DROPPED, not a hard parse failure (see
     /// [`parse_work_types_lenient`]). This matters on THREE paths, in

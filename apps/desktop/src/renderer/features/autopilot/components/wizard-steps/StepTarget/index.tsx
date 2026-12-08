@@ -2,10 +2,17 @@ import { Globe } from 'lucide-react';
 import { useEffect } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
-import { AGGREGATOR_BOARD_ID, type BoardCatalogEntry, PROVIDER_SLOTS } from '@ajh/shared';
+import {
+  AGGREGATOR_BOARD_ID,
+  type BoardCatalogEntry,
+  MAX_SEARCH_LOCATIONS,
+  MAX_SEARCH_QUERIES,
+  PROVIDER_SLOTS,
+} from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
-import { cn, Dropdown, Input, LocationInput, NumberField } from '@ajh/ui';
+import { cn, Dropdown, Input, LocationTagInput, NumberField, TagInput } from '@ajh/ui';
 
+import { SearchPairsNote } from '@/components/scrape/SearchPairsNote';
 import type { Prefilled, WizardState } from '@/features/autopilot/types';
 import { regionName } from '@/lib/region-name';
 import { useAppClient } from '@/providers/AppClientProvider';
@@ -37,12 +44,11 @@ export function StepTarget({ prefilled }: StepTargetProps) {
   const api = useAppClient();
   const { control, getValues, setValue } = useFormContext<WizardState>();
   const boards = useWatch({ control, name: 'boards' });
-  // Country derived from the picked location suggestion — surfaced inline so the
-  // user SEES which market the autopilot will search (vs. the silent save-time
-  // backfill, now only a legacy fallback). Cleared by editing the location.
-  const countryCode = useWatch({ control, name: 'countryCode' });
-  // Location text — drives the honest "location filtered locally" board hint.
-  const location = useWatch({ control, name: 'location' });
+  const queries = useWatch({ control, name: 'queries' });
+  // Picked places — drive the honest "location filtered locally" board hint and, with
+  // exactly one place, the inline country line (so the user SEES which market it searches).
+  const locations = useWatch({ control, name: 'locations' });
+  const countryCode = locations.length === 1 ? locations[0]?.countryCode : undefined;
   // Work-type selection — drives the honest "work type filtered locally" board hint.
   const workTypes = useWatch({ control, name: 'workTypes' });
 
@@ -51,7 +57,7 @@ export function StepTarget({ prefilled }: StepTargetProps) {
 
   // Selected boards + whether a location is set — feeds the location hint below.
   const selectedListedBoards = listedBoards.filter((e) => boards.includes(e.id));
-  const hasLocation = (location ?? '').trim().length > 0;
+  const hasLocation = locations.length > 0;
 
   // Normalize: ensure every persisted board id still exists in the catalog.
   // Mirror ScrapeForm normalization guard — prevents an infinite re-render loop
@@ -152,24 +158,25 @@ export function StepTarget({ prefilled }: StepTargetProps) {
 
       <WorkTypePicker />
 
-      <div className="grid grid-cols-1 gap-3 @xs:grid-cols-2">
+      <div className="space-y-3">
         <Controller
           control={control}
-          name="query"
+          name="queries"
           render={({ field, fieldState }) => (
             <WizardField
               label={t('autopilot.wizard.target.query')}
               htmlFor="autopilot-query"
               error={fieldState.error?.message ? t(fieldState.error.message) : undefined}
             >
-              <Input
+              <TagInput
                 id="autopilot-query"
-                variant="default"
-                className={fieldCls}
-                placeholder={t('autopilot.wizard.target.queryPlaceholder')}
                 value={field.value}
                 onChange={field.onChange}
-                onBlur={field.onBlur}
+                max={MAX_SEARCH_QUERIES}
+                // A title typed but not entered still counts when the user clicks Next.
+                commitOnBlur
+                placeholder={t('autopilot.wizard.target.queryPlaceholder')}
+                removeLabel={(name) => t('common.removeItem', { name })}
                 aria-invalid={!!fieldState.error}
               />
             </WizardField>
@@ -177,25 +184,21 @@ export function StepTarget({ prefilled }: StepTargetProps) {
         />
         <Controller
           control={control}
-          name="location"
+          name="locations"
           render={({ field }) => (
             <WizardField
               label={t('autopilot.wizard.target.location')}
               hint={t('autopilot.wizard.target.locationOptional')}
             >
               <div className="space-y-1.5">
-                <LocationInput
+                <LocationTagInput
                   value={field.value}
-                  onChange={(v) => {
-                    field.onChange(v);
-                    setValue('countryCode', undefined, { shouldDirty: true });
-                  }}
-                  onSelectSuggestion={(s) => {
-                    field.onChange(s.display);
-                    setValue('countryCode', s.countryCode ?? undefined, { shouldDirty: true });
-                  }}
+                  onChange={field.onChange}
+                  max={MAX_SEARCH_LOCATIONS}
                   placeholder={t('autopilot.wizard.target.locationPlaceholder')}
                   clearLabel={t('common.clearLocation')}
+                  removeLabel={(name) => t('common.removeItem', { name })}
+                  labelFor={(l) => l.location || regionName(l.countryCode ?? '', i18n.language)}
                   onFetchSuggestions={(q) => api.geocode.suggest(q)}
                 />
                 {countryCode && (
@@ -207,6 +210,7 @@ export function StepTarget({ prefilled }: StepTargetProps) {
                   </p>
                 )}
                 {prefilled.location && <PrefilledBadge />}
+                <SearchPairsNote titles={queries.length} locations={locations.length} />
               </div>
             </WizardField>
           )}

@@ -19,6 +19,9 @@ import {
   DATE_FILTER_OPTIONS,
   GENERATION_DEPTHS,
   MATCH_TIER_CUTS,
+  MAX_SEARCH_LOCATIONS,
+  MAX_SEARCH_PAIRS,
+  MAX_SEARCH_QUERIES,
 } from '../../src/schemas/index.js';
 import { constSliceDecl, generatedHeader, snakeCase, strSliceDecl } from './rust-literals.js';
 
@@ -220,6 +223,23 @@ export function genMatchTiers(): string {
     '',
     '/// `combined` Medium cut.',
     `pub const MATCH_TIER_COMBINED_MEDIUM: f64 = ${f64(MATCH_TIER_CUTS.combined.medium)};`,
+    '',
+  ].join('\n');
+}
+
+/** Generate the multi-search caps from the shared `MAX_SEARCH_*` so the Rust boundary
+ *  enforces exactly the limits the Zod schemas do. */
+export function genSearchCaps(): string {
+  return [
+    ...generatedHeader('packages/shared/src/schemas/scraping.ts'),
+    '/// Most job titles one search may carry.',
+    `pub const MAX_SEARCH_QUERIES: usize = ${MAX_SEARCH_QUERIES};`,
+    '',
+    '/// Most locations one search may carry (0 = no location).',
+    `pub const MAX_SEARCH_LOCATIONS: usize = ${MAX_SEARCH_LOCATIONS};`,
+    '',
+    '/// Most title x location pairs one search may expand to (no location counts as one).',
+    `pub const MAX_SEARCH_PAIRS: usize = ${MAX_SEARCH_PAIRS};`,
     '',
   ].join('\n');
 }

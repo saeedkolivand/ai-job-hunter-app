@@ -6,6 +6,7 @@
 
 mod build_found_job;
 mod filters;
+mod legacy_target;
 mod plumbing;
 mod rerank_candidates;
 mod rerank_cost;

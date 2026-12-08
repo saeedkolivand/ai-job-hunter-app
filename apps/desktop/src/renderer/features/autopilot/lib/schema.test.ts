@@ -11,8 +11,8 @@ function makeForm(overrides: Partial<WizardState> = {}): WizardState {
   return {
     name: 'Backend roles',
     boards: ['linkedin'],
-    query: 'rust backend',
-    location: '',
+    queries: ['rust backend'],
+    locations: [],
     workTypes: [],
     pages: 2,
     dateFilter: '',
@@ -54,13 +54,13 @@ describe('autopilotWizardSchema — step-0 gate', () => {
   });
 
   it('requires query — empty fails with the queryRequired key', () => {
-    expect(messageFor(makeForm({ query: '' }), 'query')).toBe(
+    expect(messageFor(makeForm({ queries: [] }), 'queries')).toBe(
       'autopilot.wizard.validation.queryRequired'
     );
   });
 
   it('treats a whitespace-only query as empty (trimmed)', () => {
-    expect(messageFor(makeForm({ query: '  ' }), 'query')).toBe(
+    expect(messageFor(makeForm({ queries: ['  '] }), 'queries')).toBe(
       'autopilot.wizard.validation.queryRequired'
     );
   });
@@ -126,5 +126,46 @@ describe('autopilotWizardSchema — step-0 gate', () => {
         makeForm({ workTypes: ['bogus'] as unknown as WizardState['workTypes'] })
       ).success
     ).toBe(false);
+  });
+});
+
+describe('autopilotWizardSchema — multi-search caps', () => {
+  const titles = (n: number) => Array.from({ length: n }, (_, i) => `Title ${i}`);
+  const places = (n: number) => Array.from({ length: n }, (_, i) => ({ location: `City ${i}` }));
+
+  it('accepts exactly the pair cap (4 titles x 3 places = 12)', () => {
+    expect(
+      autopilotWizardSchema.safeParse(makeForm({ queries: titles(4), locations: places(3) }))
+        .success
+    ).toBe(true);
+  });
+
+  it('rejects above the pair cap (5 x 3 = 15), reported on locations', () => {
+    expect(messageFor(makeForm({ queries: titles(5), locations: places(3) }), 'locations')).toBe(
+      'common.searchCapExceeded'
+    );
+  });
+
+  it('counts no location as one search, so 5 titles alone pass', () => {
+    expect(
+      autopilotWizardSchema.safeParse(makeForm({ queries: titles(5), locations: [] })).success
+    ).toBe(true);
+  });
+
+  it('rejects more than 5 titles and more than 5 places', () => {
+    expect(autopilotWizardSchema.safeParse(makeForm({ queries: titles(6) })).success).toBe(false);
+    expect(
+      autopilotWizardSchema.safeParse(makeForm({ queries: titles(1), locations: places(6) }))
+        .success
+    ).toBe(false);
+  });
+});
+
+describe('autopilotWizardSchema — legacy country-only target', () => {
+  it('accepts { location: "", countryCode } but not an entirely empty place', () => {
+    const ok = makeForm({ locations: [{ location: '', countryCode: 'de' }] });
+    expect(autopilotWizardSchema.safeParse(ok).success).toBe(true);
+    const bad = makeForm({ locations: [{ location: '' }] });
+    expect(autopilotWizardSchema.safeParse(bad).success).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ import { ActionMenu, type ActionMenuItem, Button, cn, HoverPopover } from '@ajh/
 
 import { BoardSummaryChips } from '@/components/scrape/BoardSummaryChips';
 import { type AutopilotRunState, RUN_STATE_LABEL } from '@/lib/machines/autopilot-run.machine';
+import { regionName } from '@/lib/region-name';
 import { timeAgo } from '@/lib/time';
 import { useBoardsHealth } from '@/services';
 
@@ -47,6 +48,9 @@ export function AutopilotCardHeader({
   onToggleFound,
 }: Props) {
   const { t, i18n } = useTranslation();
+  // A legacy country-only target has an empty `location`; show its country instead.
+  const placeLabel = (l: { location: string; countryCode?: string | undefined }) =>
+    l.location || regionName(l.countryCode ?? '', i18n.language);
   // Persisted per-board outcome of the most recent run (PR B). Unlike the live
   // step log (below), this survives the run ending, so a zero/partial/failed
   // result stays explainable. Empty for the happy path + pre-summaries records.
@@ -184,8 +188,17 @@ export function AutopilotCardHeader({
             ))}
         </div>
         <div className="flex items-center gap-4 text-[10px] text-foreground/35">
-          <span>"{ap.target.query}"</span>
-          {ap.target.location && <span>· {ap.target.location}</span>}
+          {/* First entry + "+N"; the full list rides in the tooltip. */}
+          <span title={ap.target.queries.join(', ')}>
+            "{ap.target.queries[0]}"
+            {ap.target.queries.length > 1 && ` +${ap.target.queries.length - 1}`}
+          </span>
+          {ap.target.locations.length > 0 && (
+            <span title={ap.target.locations.map(placeLabel).join(', ')}>
+              · {ap.target.locations[0] && placeLabel(ap.target.locations[0])}
+              {ap.target.locations.length > 1 && ` +${ap.target.locations.length - 1}`}
+            </span>
+          )}
           <span>
             · {t('autopilot.wizard.lastRun')} {lastRun}
           </span>

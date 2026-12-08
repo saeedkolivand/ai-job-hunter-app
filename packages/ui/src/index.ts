@@ -62,6 +62,11 @@ export { Image, type ImageProps } from './components/Image/index';
 export { Input, type InputProps } from './components/Input/index';
 export { JobDescription } from './components/JobDescription/index';
 export { LocationInput, type LocationInputProps } from './components/LocationInput/index';
+export {
+  type LocationTag,
+  LocationTagInput,
+  type LocationTagInputProps,
+} from './components/LocationTagInput/index';
 export { NumberField, type NumberFieldProps } from './components/NumberField/index';
 export { OptionalHint, type OptionalHintProps } from './components/OptionalHint/index';
 export { ProgressBar, type ProgressBarProps } from './components/ProgressBar/index';
@@ -84,6 +89,7 @@ export {
   type TagProps,
   type TagStatusColor,
 } from './components/Tag/index';
+export { TagInput, type TagInputProps } from './components/TagInput/index';
 export { TextArea, type TextAreaProps } from './components/TextArea/index';
 export {
   Timeline,

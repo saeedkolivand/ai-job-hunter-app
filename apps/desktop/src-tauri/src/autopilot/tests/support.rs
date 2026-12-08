@@ -63,9 +63,8 @@ pub(crate) fn record(
 pub(crate) fn target_fixture() -> AutopilotTarget {
     AutopilotTarget {
         boards: vec!["linkedin".into()],
-        query: "rust".into(),
-        location: None,
-        country_code: None,
+        queries: vec!["rust".into()],
+        locations: Vec::new(),
         work_types: None,
         pages: 1,
         date_filter: None,

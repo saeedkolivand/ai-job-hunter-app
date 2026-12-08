@@ -99,8 +99,18 @@ pub(in crate::extension_bridge::agent_read) fn project_automation(
         status: ap.status.clone(),
         target: AgentAutomationTarget {
             boards: ap.target.boards.clone(),
-            query: ap.target.query.clone(),
-            location: ap.target.location.clone(),
+            // The agent surface keeps its single-string keys; a multi-search target
+            // reads as its titles / locations joined.
+            query: ap.target.queries.join("; "),
+            location: Some(
+                ap.target
+                    .locations
+                    .iter()
+                    .map(|l| l.location.as_str())
+                    .collect::<Vec<_>>()
+                    .join("; "),
+            )
+            .filter(|l| !l.is_empty()),
         },
         total_found: ap.total_found,
         found_jobs_total: ap.found_jobs.len() as u32,

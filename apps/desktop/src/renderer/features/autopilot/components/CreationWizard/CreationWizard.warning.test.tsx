@@ -41,7 +41,12 @@ const seed = (editingId: string | null) =>
       ...s.autopilot,
       wizardStep: 3,
       editingId,
-      wizardForm: { ...buildDefaults(undefined), name: 'Jane search', boards: ['a'], query: 'dev' },
+      wizardForm: {
+        ...buildDefaults(undefined),
+        name: 'Jane search',
+        boards: ['a'],
+        queries: ['dev'],
+      },
     },
   }));
 

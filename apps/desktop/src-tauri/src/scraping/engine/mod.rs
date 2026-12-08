@@ -242,6 +242,8 @@ impl ScraperEngine {
 
 mod dedup;
 mod health_record;
+mod pairs;
+pub use pairs::{PairRun, PairsOutcome};
 mod permit;
 pub use permit::{QueueEvent, QueueHook};
 mod run;

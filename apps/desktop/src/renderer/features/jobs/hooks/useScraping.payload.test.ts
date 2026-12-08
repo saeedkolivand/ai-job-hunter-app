@@ -86,7 +86,7 @@ describe('useScraping — seeding the command-bar view filter (jobs.workTypes)',
     // A stale selection from a PREVIOUS search (or a manual view-filter
     // toggle) must not survive an unrelated new search.
     useSessionStore.setState((s) => ({ jobs: { ...s.jobs, workTypes: ['hybrid'] } }));
-    await mountAndStart(makeForm({ query: 'engineer', workTypes: [] }));
+    await mountAndStart(makeForm({ queries: ['engineer'], workTypes: [] }));
 
     expect(viewWorkTypes()).toEqual([]);
   });
@@ -106,16 +106,50 @@ describe('useScraping — seeding the command-bar view filter (jobs.workTypes)',
   });
 });
 
+describe('useScraping — several titles and locations', () => {
+  it('sends every title and every location with its own countryCode', async () => {
+    await mountAndStart(
+      makeForm({
+        queries: ['Frontend Engineer', 'React Developer', 'UI Engineer'],
+        locations: [{ location: 'Berlin', countryCode: 'DE' }, { location: 'Remote' }],
+      })
+    );
+
+    expect(sentPayload(0)).toMatchObject({
+      queries: ['Frontend Engineer', 'React Developer', 'UI Engineer'],
+      locations: [{ location: 'Berlin', countryCode: 'DE' }, { location: 'Remote' }],
+    });
+    // No countryCode key at all (not `undefined`) for a place without one.
+    expect((sentPayload(0)?.locations as object[])[1]).not.toHaveProperty('countryCode');
+  });
+
+  it('sends the committed title when submit carries a pending override', async () => {
+    const view = mountForm(makeForm({ queries: ['a'] }));
+    await start(view, undefined, { queries: ['a', 'typed'] });
+
+    expect(sentPayload(0)).toMatchObject({ queries: ['a', 'typed'] });
+  });
+
+  it('replaces (not appends) when a title is added', async () => {
+    const view = mountForm(makeForm({ queries: ['a'] }));
+    await start(view);
+    view.rerender({ form: makeForm({ queries: ['a', 'b'] }) });
+    await start(view);
+
+    expect(sentReplace(1)).toBe(true);
+  });
+});
+
 describe('useScraping — geo fields in the replace-vs-append signature', () => {
   it('replaces (not appends) when only the countryCode differs', async () => {
-    const view = mountForm(makeForm({ countryCode: 'US' }));
+    const view = mountForm(makeForm({ locations: [{ location: 'X', countryCode: 'US' }] }));
 
     // First run seeds the last-search signature.
     await start(view);
 
     // Same keywords, different country → a different market must REPLACE the
     // stale results. This fails if countryCode is missing from the signature.
-    view.rerender({ form: makeForm({ countryCode: 'DE' }) });
+    view.rerender({ form: makeForm({ locations: [{ location: 'X', countryCode: 'DE' }] }) });
     await start(view);
 
     expect(sentReplace(1)).toBe(true);
@@ -134,11 +168,11 @@ describe('useScraping — geo fields in the replace-vs-append signature', () => 
   });
 
   it('appends (does not replace) when the search is byte-for-byte identical', async () => {
-    const view = mountForm(makeForm({ countryCode: 'US' }));
+    const view = mountForm(makeForm({ locations: [{ location: 'X', countryCode: 'US' }] }));
     await start(view);
 
     // Identical form (including geo) → "show more" semantics: keep + append.
-    view.rerender({ form: makeForm({ countryCode: 'US' }) });
+    view.rerender({ form: makeForm({ locations: [{ location: 'X', countryCode: 'US' }] }) });
     await start(view);
 
     // The first run REPLACES (nothing on screen belongs to it yet), the second

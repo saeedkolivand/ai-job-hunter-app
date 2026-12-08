@@ -17,7 +17,7 @@ fn base_autopilot() -> Autopilot {
         id: "test-id".into(),
         name: "Test AP".into(),
         target: AutopilotTarget {
-            query: "engineer".into(),
+            queries: vec!["engineer".into()],
             date_filter: Some("24h".into()),
             ..target_fixture()
         },
@@ -167,9 +167,11 @@ fn relax_preserves_all_unrelated_fields() {
     ap.target.date_filter = Some("24h".into());
     // Set non-relax fields to non-default values so we can assert they survive.
     ap.filter.exclude_keywords = Some(vec!["senior".into()]);
-    ap.target.query = "backend engineer".into();
-    ap.target.location = Some("Berlin".into());
-    ap.target.country_code = Some("de".into());
+    ap.target.queries = vec!["backend engineer".into()];
+    ap.target.locations = vec![crate::scraping::search_pairs::SearchLocation {
+        location: "Berlin".into(),
+        country_code: Some("de".into()),
+    }];
     ap.target.boards = vec!["linkedin".into(), "indeed".into()];
     ap.target.pages = 3;
     ap.target.work_types = Some(vec![WorkType::Remote]);
@@ -187,9 +189,9 @@ fn relax_preserves_all_unrelated_fields() {
         Some(["senior".to_string()].as_ref()),
         "exclude_keywords must be preserved"
     );
-    assert_eq!(ap.target.query, "backend engineer");
-    assert_eq!(ap.target.location.as_deref(), Some("Berlin"));
-    assert_eq!(ap.target.country_code.as_deref(), Some("de"));
+    assert_eq!(ap.target.queries, vec!["backend engineer"]);
+    assert_eq!(ap.target.locations[0].location, "Berlin");
+    assert_eq!(ap.target.locations[0].country_code.as_deref(), Some("de"));
     assert_eq!(ap.target.boards, vec!["linkedin", "indeed"]);
     assert_eq!(ap.target.pages, 3);
     assert_eq!(ap.target.work_types, Some(vec![WorkType::Remote]));

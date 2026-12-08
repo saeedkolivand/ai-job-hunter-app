@@ -36,7 +36,7 @@ afterEach(() => {
 // replace:true (which clears the persisted postings cache on the first item).
 describe('useScraping — the scrape survives a route change', () => {
   it('"Show more" after an unmount/remount APPENDS (no replace flag on the wire)', async () => {
-    const form = makeForm({ query: 'engineer', amount: 25 });
+    const form = makeForm({ queries: ['engineer'], amount: 25 });
 
     // 1. The user runs a search on the jobs page.
     const first = await mountAndStart(form);
@@ -53,14 +53,14 @@ describe('useScraping — the scrape survives a route change', () => {
 
     expect(mutateAsync).toHaveBeenCalledTimes(2);
     expect(sentReplace(1)).toBeUndefined();
-    expect(sentPayload(1)).toMatchObject({ query: 'engineer', amount: 50 });
+    expect(sentPayload(1)).toMatchObject({ queries: ['engineer'], amount: 50 });
   });
 
   it('a genuinely different search after a remount still REPLACES', async () => {
-    const first = await mountAndStart(makeForm({ query: 'rust' }));
+    const first = await mountAndStart(makeForm({ queries: ['rust'] }));
     first.unmount();
 
-    await mountAndStart(makeForm({ query: 'python' }));
+    await mountAndStart(makeForm({ queries: ['python'] }));
 
     expect(sentReplace(1)).toBe(true);
   });
@@ -96,7 +96,7 @@ describe('useScraping — the in-flight job survives a route change', () => {
 
     // A second scrape from a fresh mount: without the stored job id this used
     // to start a rival run writing into the same postings cache.
-    await mountAndStart(makeForm({ query: 'another' }));
+    await mountAndStart(makeForm({ queries: ['another'] }));
 
     expect(cancelMutateAsync).toHaveBeenCalledWith('j1');
     expect(cancelMutateAsync).toHaveBeenCalledTimes(1);

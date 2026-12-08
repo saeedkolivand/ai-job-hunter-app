@@ -28,9 +28,11 @@ export function wizardStateToPayload(form: WizardState): AutopilotCreate {
     name: form.name,
     target: {
       boards: form.boards,
-      query: form.query,
-      location: form.location || undefined,
-      countryCode: form.countryCode || undefined,
+      queries: form.queries,
+      locations: form.locations.map((l) => ({
+        location: l.location,
+        countryCode: l.countryCode || undefined,
+      })),
       // Empty array = the form's "any" sentinel; collapse to undefined so an
       // old autopilot round-trips clean, matching the `dateFilter` precedent below.
       workTypes: form.workTypes.length > 0 ? form.workTypes : undefined,
@@ -63,14 +65,20 @@ export function buildDefaults(jobPrefs?: JobPreferences): WizardState {
   return {
     name: '',
     boards: [AGGREGATOR_BOARD_ID],
-    query: '',
-    location: jobPrefs?.location ?? '',
-    // Seeded alongside `location` (autopilot aggregator zero-jobs fix) so a
-    // saved preferred location keeps its real country instead of the
-    // aggregator having to guess one at scrape time.
-    // `?? undefined`: the preference is nullish on the wire (an explicit `null`
-    // is how the settings UI clears it), the form field is optional-only.
-    countryCode: jobPrefs?.countryCode ?? undefined,
+    queries: [],
+    // Seeds the FIRST location only. Its country code rides along (autopilot
+    // aggregator zero-jobs fix) so a saved preferred location keeps its real
+    // country instead of the aggregator having to guess one at scrape time.
+    // The preference is nullish on the wire (an explicit `null` is how the
+    // settings UI clears it), the form field is optional-only.
+    locations: jobPrefs?.location
+      ? [
+          {
+            location: jobPrefs.location,
+            ...(jobPrefs.countryCode ? { countryCode: jobPrefs.countryCode } : {}),
+          },
+        ]
+      : [],
     // No job-preference field seeds work type; default to the empty "any" set.
     workTypes: [],
     // Matches the backend's AutopilotTargetSchema.pages default.
@@ -95,9 +103,13 @@ export function autopilotToWizardState(ap: Autopilot): WizardState {
   return {
     name: ap.name,
     boards,
-    query: target.query,
-    location: target.location ?? '',
-    countryCode: target.countryCode,
+    // Every title and place round-trips: saving an edited multi-search autopilot
+    // must not collapse it to its first entry.
+    queries: [...target.queries],
+    locations: target.locations.map((l) => ({
+      location: l.location,
+      ...(l.countryCode ? { countryCode: l.countryCode } : {}),
+    })),
     workTypes: target.workTypes ?? [],
     pages: target.pages,
     dateFilter: target.dateFilter ?? '',

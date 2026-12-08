@@ -1,6 +1,10 @@
 {
   "common": {
     "clearLocation": "Ort löschen",
+    "removeItem": "{{name}} entfernen",
+    "searchCount_one": "{{count}} Suche",
+    "searchCount_other": "{{count}} Suchen",
+    "searchCapExceeded": "{{titles}} Titel × {{locations}} Orte ergeben {{count}} Suchen. Das Limit liegt bei {{max}} — entferne einen Titel oder einen Ort.",
     "collapse": "Einklappen",
     "expand": "Ausklappen",
     "close": "Schließen",

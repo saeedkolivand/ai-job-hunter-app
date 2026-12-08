@@ -36,6 +36,43 @@ fn automations_projection_has_exact_keys() {
     assert_eq!(target_keys, vec!["boards", "location", "query"]);
 }
 
+fn projected_target(queries: &[&str], locations: &[&str]) -> serde_json::Value {
+    let mut ap = blank_autopilot("ap-1");
+    ap.target.queries = queries.iter().map(|q| q.to_string()).collect();
+    ap.target.locations = locations
+        .iter()
+        .map(|l| crate::scraping::search_pairs::SearchLocation {
+            location: l.to_string(),
+            country_code: None,
+        })
+        .collect();
+    serde_json::to_value(project_automation(&ap)).unwrap()["target"].clone()
+}
+
+#[test]
+fn automations_target_joins_multiple_titles_and_locations() {
+    let t = projected_target(&["rust", "go"], &["Berlin", "Munich"]);
+    assert_eq!(t["query"], "rust; go");
+    assert_eq!(t["location"], "Berlin; Munich");
+}
+
+#[test]
+fn automations_target_singleton_reads_as_the_plain_value() {
+    let t = projected_target(&["rust"], &["Berlin"]);
+    assert_eq!(t["query"], "rust");
+    assert_eq!(t["location"], "Berlin");
+}
+
+#[test]
+fn automations_target_without_locations_omits_location() {
+    let t = projected_target(&["rust"], &[]);
+    assert_eq!(t["query"], "rust");
+    assert!(
+        t.get("location").is_none(),
+        "no locations: key omitted, not an empty string"
+    );
+}
+
 /// Issue #1132 — `totalFound` is the LAST run's kept count (an
 /// `AutopilotStore::record_run` overwrite), so a caller reading it as "how
 /// many jobs does this automation have" is off by however many earlier runs

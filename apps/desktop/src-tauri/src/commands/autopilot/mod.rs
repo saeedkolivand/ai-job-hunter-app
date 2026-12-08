@@ -94,14 +94,11 @@ pub fn autopilot_get(app: AppHandle, autopilot_id: String) -> Value {
 }
 
 #[tauri::command]
-pub async fn autopilot_create(app: AppHandle, mut req: AutopilotCreateRequest) -> AppResult<Value> {
+pub async fn autopilot_create(app: AppHandle, req: AutopilotCreateRequest) -> AppResult<Value> {
     guards::check_date_filter(req.target.date_filter.as_deref())?;
-    if req.target.country_code.is_none() {
-        req.target.country_code = derive_country_code(req.target.location.as_deref()).await;
-    }
-    let ap = store(&app)
-        .lock()
-        .create(serde_json::to_value(&req).unwrap_or_default());
+    let mut input = serde_json::to_value(&req).unwrap_or_default();
+    input["target"] = normalized_target(input["target"].take()).await?;
+    let ap = store(&app).lock().create(input);
     let warning = guards::resume_warning(&app, ap.resume_text.as_deref());
     Ok(reply_with_warning(ap, warning))
 }
@@ -110,15 +107,13 @@ pub async fn autopilot_create(app: AppHandle, mut req: AutopilotCreateRequest) -
 pub async fn autopilot_update(
     app: AppHandle,
     autopilot_id: String,
-    mut req: AutopilotUpdateRequest,
+    req: AutopilotUpdateRequest,
 ) -> AppResult<Value> {
     guards::check_date_filter(req.target.as_ref().and_then(|t| t.date_filter.as_deref()))?;
-    if let Some(target) = req.target.as_mut() {
-        if target.country_code.is_none() {
-            target.country_code = derive_country_code(target.location.as_deref()).await;
-        }
+    let mut patch = serde_json::to_value(&req).unwrap_or_default();
+    if req.target.is_some() {
+        patch["target"] = normalized_target(patch["target"].take()).await?;
     }
-    let patch = serde_json::to_value(&req).unwrap_or_default();
     let ap = mutate_record(&app, &autopilot_id, |records| {
         records.lock().update(&autopilot_id, patch)
     });
@@ -126,6 +121,22 @@ pub async fn autopilot_update(
         let warning = guards::resume_warning(&app, ap.resume_text.as_deref());
         reply_with_warning(ap, warning)
     }))
+}
+
+/// A request's `target` in its stored shape: legacy `query`/`location` folded into
+/// `queries`/`locations`, the search caps enforced (the same limits as the Zod schema),
+/// and each location's missing market code looked up (best-effort geocode, as a
+/// location saved without a picked suggestion has none).
+async fn normalized_target(raw: Value) -> AppResult<Value> {
+    let mut target: crate::autopilot::AutopilotTarget = serde_json::from_value(raw)
+        .map_err(|e| crate::error::AppError::Validation(e.to_string()))?;
+    crate::scraping::search_pairs::check_caps(&target.queries, &target.locations)?;
+    for l in &mut target.locations {
+        if l.country_code.is_none() {
+            l.country_code = derive_country_code(Some(&l.location)).await;
+        }
+    }
+    Ok(json!(target))
 }
 
 /// The saved record as JSON, plus a `warning` when one is given.
