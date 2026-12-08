@@ -3,10 +3,10 @@
 Offline skill labels behind the tiered keyword coverage (`../skills.rs`, issue #1650). Compiled into the
 binary with `include_str!`; **nothing here is fetched at build time or at runtime.**
 
-| File                | Content                                                                          |
-| ------------------- | -------------------------------------------------------------------------------- |
-| `esco_skills_en.tsv` | English ESCO skill labels (preferred + alternative), `label<TAB>tier`            |
-| `esco_skills_de.tsv` | German ESCO skill labels, same shape                                             |
+| File                 | Content                                                               |
+| -------------------- | --------------------------------------------------------------------- |
+| `esco_skills_en.tsv` | English ESCO skill labels (preferred + alternative), `label<TAB>tier` |
+| `esco_skills_de.tsv` | German ESCO skill labels, same shape                                  |
 
 `tier` is `s` (soft skill) when ESCO's reuse level for the concept is _transversal_, `h` (hard skill) for
 everything else. Labels are lowercase, deduplicated, at most four words, with the `(…)` disambiguation

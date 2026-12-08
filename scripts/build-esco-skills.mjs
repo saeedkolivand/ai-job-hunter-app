@@ -73,8 +73,8 @@ async function pool(items, fn, width = 8) {
   const queue = [...items];
   await Promise.all(
     Array.from({ length: width }, async () => {
-      for (let item; (item = queue.shift()) !== undefined; ) await fn(item);
-    }),
+      for (let item; (item = queue.shift()) !== undefined;) await fn(item);
+    })
   );
 }
 
@@ -82,13 +82,15 @@ async function pool(items, fn, width = 8) {
 const top = await get('taxonomy?uri=http://data.europa.eu/esco/concept-scheme/skills-hierarchy');
 const seen = new Set();
 const skillUris = new Set();
-for (let level = (top._links.hasTopConcept ?? []).map((l) => l.uri); level.length; ) {
+for (let level = (top._links.hasTopConcept ?? []).map((l) => l.uri); level.length;) {
   const next = [];
   await pool(level, async (uri) => {
     if (seen.has(uri)) return;
     seen.add(uri);
     // A few group concepts answer a persistent HTTP 500 upstream: skip them and say so.
-    const c = await get(`concept?uri=${uri}`).catch((e) => void console.warn(`skipped: ${e.message}`));
+    const c = await get(`concept?uri=${uri}`).catch(
+      (e) => void console.warn(`skipped: ${e.message}`)
+    );
     for (const n of c?._links?.narrowerConcept ?? []) next.push(n.uri);
     for (const n of c?._links?.narrowerSkill ?? []) if (SKILL_URI.test(n.uri)) skillUris.add(n.uri);
   });
@@ -106,13 +108,18 @@ if (existsSync(cacheFile)) {
 }
 // A skill that keeps answering HTTP 500 is skipped (re-running retries it; the cache keeps the rest).
 let failed = 0;
-await pool([...skillUris].filter((u) => !done.has(u)), async (uri) => {
-  const res = await get(`skill?uri=${uri}`).catch((e) => void (failed++, console.warn(`skipped: ${e.message}`)));
-  if (!res) return;
-  const row = reduce(res);
-  done.set(uri, row);
-  appendFileSync(cacheFile, JSON.stringify({ uri, row }) + '\n');
-});
+await pool(
+  [...skillUris].filter((u) => !done.has(u)),
+  async (uri) => {
+    const res = await get(`skill?uri=${uri}`).catch(
+      (e) => void (failed++, console.warn(`skipped: ${e.message}`))
+    );
+    if (!res) return;
+    const row = reduce(res);
+    done.set(uri, row);
+    appendFileSync(cacheFile, JSON.stringify({ uri, row }) + '\n');
+  }
+);
 const rows = [...done.values()];
 
 // 3. Reduce to one tier per label and write the two files.
@@ -121,7 +128,11 @@ for (const lang of ['en', 'de']) {
   for (const r of rows) {
     for (const raw of r.labels[lang]) {
       // "python (computer programming)" -> "python": the qualifier is ESCO disambiguation, not ad text.
-      const label = raw.toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+      const label = raw
+        .toLowerCase()
+        .replace(/\s*\([^)]*\)/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
       const n = words(label);
       if (!label || n > MAX_WORDS || (n > 2 && r.occSpecific)) continue;
       const t = r.transversal ? 's' : 'h';
@@ -132,4 +143,6 @@ for (const lang of ['en', 'de']) {
   writeFileSync(join(outDir, `esco_skills_${lang}.tsv`), body.join('\n') + '\n');
   console.log(`${lang}: ${body.length} labels`);
 }
-console.log(`fetched ${rows.length} of ${skillUris.size} skill concepts (${failed} failed) on ${new Date().toISOString().slice(0, 10)}`);
+console.log(
+  `fetched ${rows.length} of ${skillUris.size} skill concepts (${failed} failed) on ${new Date().toISOString().slice(0, 10)}`
+);
