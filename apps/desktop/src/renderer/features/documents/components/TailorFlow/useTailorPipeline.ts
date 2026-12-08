@@ -31,6 +31,7 @@ import type { TailorWizardState } from './lib/tailor-state';
 import type { TailorTarget } from './lib/tailor-target';
 import { restoredSourceProjects, usedKeywordFallback } from './lib/weak-analysis';
 import { resolveTargetLanguage } from './useTailorPipeline/resolveTargetLanguage';
+import { resumeApplicantFacts } from './useTailorPipeline/resumeFacts';
 import { useEditPersistence } from './useTailorPipeline/useEditPersistence';
 import { usePipelineReview } from './useTailorPipeline/usePipelineReview';
 import { useTailorOutputActions } from './useTailorPipeline/useTailorOutputActions';
@@ -468,6 +469,7 @@ export function useTailorPipeline({
       includeCoverLetter: values.outputType !== 'resume',
       researchCompany: values.researchCompany,
       effort,
+      ...resumeApplicantFacts(),
     });
     // `session.start` already logged the cause and set `error`/`state` — this
     // is the one thing it can't do itself: a transient, dismissable toast.

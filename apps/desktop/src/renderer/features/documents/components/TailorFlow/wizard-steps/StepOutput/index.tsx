@@ -1,8 +1,9 @@
-import { Controller, useFormContext } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
 import { useTranslation } from '@ajh/translations';
 import { SegmentedControl } from '@ajh/ui';
 
+import { ResumeLengthPicker } from '@/components/generation/ResumeLengthPicker';
 import { OutputLanguageSelect } from '@/components/ui/OutputLanguageSelect';
 
 import type { TailorWizardState } from '../../lib/tailor-state';
@@ -12,6 +13,8 @@ import type { TailorTarget } from '../../lib/tailor-target';
 export function StepOutput() {
   const { t } = useTranslation();
   const { control } = useFormContext<TailorWizardState>();
+
+  const outputType = useWatch({ control, name: 'outputType' });
 
   const options: { value: TailorTarget; label: string }[] = [
     { value: 'resume', label: t('autopilot.apply.target.resume') },
@@ -45,6 +48,8 @@ export function StepOutput() {
       />
 
       <OutputLanguageSelect />
+      {/* Same remembered page target as AI Generate; a cover-only run has no résumé. */}
+      {outputType !== 'cover' && <ResumeLengthPicker />}
     </div>
   );
 }

@@ -1,14 +1,18 @@
 import { Briefcase } from 'lucide-react';
 
 import { useTranslation } from '@ajh/translations';
-import { Input, SettingsSection } from '@ajh/ui';
+import { Input, SettingsSection, TagInput } from '@ajh/ui';
 
 import { useSetSalaryExpectation } from '@/services';
-import type { ApplicantPreferences } from '@/store/preferences-schema';
+import {
+  type ApplicantPreferences,
+  SOFT_SKILL_MAX_CHARS,
+  SOFT_SKILLS_MAX,
+} from '@/store/preferences-schema';
 import { useApplicant, usePreferencesStore } from '@/store/preferences-store';
 
 const FIELDS: {
-  key: keyof ApplicantPreferences;
+  key: Exclude<keyof ApplicantPreferences, 'softSkills'>;
   labelKey: string;
   placeholderKey: string;
 }[] = [
@@ -32,6 +36,11 @@ const FIELDS: {
     labelKey: 'settings.applicant.remote',
     placeholderKey: 'settings.applicant.remotePlaceholder',
   },
+  {
+    key: 'workAuthorization',
+    labelKey: 'settings.applicant.workAuth',
+    placeholderKey: 'settings.applicant.workAuthPlaceholder',
+  },
 ];
 
 /**
@@ -54,12 +63,21 @@ export function ApplicantDetailsSection() {
   // location/tech stack/country code.
   const setSalaryExpectation = useSetSalaryExpectation();
 
-  const update = (key: keyof ApplicantPreferences, value: string) => {
+  const update = (key: Exclude<keyof ApplicantPreferences, 'softSkills'>, value: string) => {
     const next: ApplicantPreferences = { ...applicant, [key]: value };
     setApplicant(next);
     if (key === 'salaryExpectation') {
       setSalaryExpectation.mutate(value.trim() || undefined);
     }
+  };
+
+  const updateSoftSkills = (tags: string[]) => {
+    const seen = new Set<string>();
+    const softSkills = tags
+      .map((s) => s.trim().slice(0, SOFT_SKILL_MAX_CHARS))
+      .filter((s) => s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase()))
+      .slice(0, SOFT_SKILLS_MAX);
+    setApplicant({ ...applicant, softSkills });
   };
 
   return (
@@ -77,6 +95,26 @@ export function ApplicantDetailsSection() {
             />
           </label>
         ))}
+        <div>
+          <span
+            id="applicant-soft-skills"
+            className="mb-1 block text-xs font-medium text-foreground/70"
+          >
+            {t('settings.applicant.softSkills')}
+          </span>
+          <TagInput
+            aria-labelledby="applicant-soft-skills"
+            value={applicant?.softSkills ?? []}
+            onChange={updateSoftSkills}
+            max={SOFT_SKILLS_MAX}
+            commitOnBlur
+            placeholder={t('settings.applicant.softSkillsPlaceholder')}
+            removeLabel={(tag) => t('settings.applicant.softSkillRemove', { tag })}
+          />
+          <p className="mt-1 text-[10px] text-foreground/35">
+            {t('settings.applicant.resumeHint')}
+          </p>
+        </div>
       </div>
     </SettingsSection>
   );

@@ -237,7 +237,8 @@ export function useGeneration(
           }),
           undefined,
           controller.signal,
-          onThink
+          onThink,
+          usePreferencesStore.getState().pageTarget
         );
         setResumeOut(finalResume);
         // #23 progressive reveal: in a "both" run, surface the finished résumé

@@ -9,6 +9,25 @@ import {
   PromptQualitySchema,
 } from './preferences-schema';
 
+describe('PreferencesSchema — page target + soft skills', () => {
+  it.each([[1], [2], [undefined]])('accepts pageTarget %s', (v) => {
+    expect(PreferencesSchema.parse({ pageTarget: v }).pageTarget).toBe(v);
+  });
+
+  it.each([[0], [3], [1.5], ['2']])('rejects pageTarget %s', (v) => {
+    expect(() => PreferencesSchema.parse({ pageTarget: v })).toThrow();
+  });
+
+  it('caps softSkills at 8 entries of 60 chars', () => {
+    const ok = (softSkills: string[]) =>
+      PreferencesSchema.safeParse({ applicant: { softSkills } }).success;
+    expect(ok(Array.from({ length: 8 }, (_, i) => `s${i}`))).toBe(true);
+    expect(ok(Array.from({ length: 9 }, (_, i) => `s${i}`))).toBe(false);
+    expect(ok(['x'.repeat(60)])).toBe(true);
+    expect(ok(['x'.repeat(61)])).toBe(false);
+  });
+});
+
 describe('PreferencesSchema', () => {
   it('fills sensible defaults from an empty object', () => {
     const prefs = PreferencesSchema.parse({});

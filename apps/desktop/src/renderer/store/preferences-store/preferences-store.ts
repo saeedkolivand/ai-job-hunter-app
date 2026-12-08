@@ -136,6 +136,8 @@ interface PreferencesActions {
   setDocumentFontFamily: (family: Preferences['documentFontFamily']) => void;
   /** Remembered export body size in pt (clamped to the allowed range); `undefined` = template default. */
   setDocumentBodyPt: (pt: number | undefined) => void;
+  /** Remembered résumé page target; `undefined` = market default. */
+  setPageTarget: (target: Preferences['pageTarget']) => void;
   resetPreferences: () => void;
 }
 
@@ -265,12 +267,15 @@ export const usePreferencesStore = create<PreferencesStore>()(
                 : Math.min(DOCUMENT_BODY_PT_MAX, Math.max(DOCUMENT_BODY_PT_MIN, pt)),
           }),
 
+        setPageTarget: (pageTarget) => patch({ pageTarget }),
+
         resetPreferences: () =>
           patch({
             ...defaultPreferences,
             customPerformance: undefined,
             documentFontFamily: undefined,
             documentBodyPt: undefined,
+            pageTarget: undefined,
           }),
       };
     },

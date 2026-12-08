@@ -14,7 +14,10 @@ vi.mock('@/lib/onboarding-mirror', () => ({
 
 installGenerationMocks();
 
-beforeEach(() => usePreferencesStore.getState().setOutputLanguage('auto'));
+beforeEach(() => {
+  usePreferencesStore.getState().setOutputLanguage('auto');
+  usePreferencesStore.getState().setPageTarget(undefined);
+});
 
 describe('useGeneration — Output language', () => {
   it('applies the chosen language, recomputes mismatch, and persists it', async () => {
@@ -47,5 +50,15 @@ describe('useGeneration — Output language', () => {
     expect(m.saveAiGeneration.mutateAsync).toHaveBeenCalledWith(
       expect.objectContaining({ targetLanguage: 'en', mismatch: false })
     );
+  });
+
+  it('hands the remembered page target to the résumé generator (last arg)', async () => {
+    usePreferencesStore.getState().setPageTarget(1);
+    await runGeneration('resume');
+    expect(vi.mocked(generateResume).mock.calls.at(-1)?.[9]).toBe(1);
+
+    usePreferencesStore.getState().setPageTarget(undefined);
+    await runGeneration('resume');
+    expect(vi.mocked(generateResume).mock.calls.at(-1)?.[9]).toBeUndefined();
   });
 });

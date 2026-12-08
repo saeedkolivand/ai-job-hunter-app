@@ -1,5 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { usePreferencesStore } from '@/store/preferences-store';
 
 import { TrimPanel } from './index';
 
@@ -15,6 +18,17 @@ const useTrimSuggestions = vi.fn();
 vi.mock('@/services/use-match', () => ({
   useTrimSuggestions: (...args: unknown[]) => useTrimSuggestions(...args),
 }));
+
+vi.mock('@ajh/translations', () => ({
+  useTranslation: () => ({
+    t: (key: string, o?: { maxPages?: number }) => `${key}:${o?.maxPages ?? ''}`,
+  }),
+}));
+
+beforeEach(() => {
+  localStorage.clear();
+  usePreferencesStore.getState().resetPreferences();
+});
 
 describe('TrimPanel', () => {
   it('stays hidden while the document is within the market length', () => {
@@ -51,5 +65,45 @@ describe('TrimPanel', () => {
 
     render(<TrimPanel resumeText="body" jobText="docker role" pages={3} locale="us" />);
     expect(useTrimSuggestions).toHaveBeenLastCalledWith('body', 'docker role', 'us', true);
+  });
+
+  it('measures against the page target instead of the market default', () => {
+    useTrimSuggestions.mockReturnValue({ data: suggestions }); // market: 2
+    usePreferencesStore.getState().setPageTarget(1);
+    render(<TrimPanel resumeText="body" jobText="docker role" pages={2} locale="us" />);
+    // 2 pages is fine for the market but over the user's 1-page target.
+    expect(screen.getByText('aiGenerate.trim.summary:1')).toBeInTheDocument();
+    expect(useTrimSuggestions).toHaveBeenLastCalledWith('body', 'docker role', 'us', true);
+  });
+
+  it('a 2-page target stays hidden at 2 pages even if the market allows less', () => {
+    useTrimSuggestions.mockReturnValue({ data: { ...suggestions, maxPages: 1 } });
+    usePreferencesStore.getState().setPageTarget(2);
+    const { container } = render(
+      <TrimPanel resumeText="body" jobText="docker role" pages={2} locale="us" />
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('shrinks the remembered body size one 0.5pt step, then disables at the floor', async () => {
+    const user = userEvent.setup();
+    useTrimSuggestions.mockReturnValue({ data: suggestions });
+    usePreferencesStore.getState().setDocumentBodyPt(10);
+    render(<TrimPanel resumeText="body" jobText="docker role" pages={3} locale="us" />);
+    const btn = screen.getByRole('button', { name: /aiGenerate\.trim\.shrink/ });
+
+    await user.click(btn);
+    expect(usePreferencesStore.getState().documentBodyPt).toBe(9.5);
+    expect(btn).toBeDisabled();
+    await user.click(btn);
+    expect(usePreferencesStore.getState().documentBodyPt).toBe(9.5);
+  });
+
+  it('starts a shrink from the 10pt template default when no size is remembered', async () => {
+    const user = userEvent.setup();
+    useTrimSuggestions.mockReturnValue({ data: suggestions });
+    render(<TrimPanel resumeText="body" jobText="docker role" pages={3} locale="us" />);
+    await user.click(screen.getByRole('button', { name: /aiGenerate\.trim\.shrink/ }));
+    expect(usePreferencesStore.getState().documentBodyPt).toBe(9.5);
   });
 });

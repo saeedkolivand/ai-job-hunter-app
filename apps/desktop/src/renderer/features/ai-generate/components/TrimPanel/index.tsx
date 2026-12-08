@@ -1,8 +1,11 @@
 import { Scissors } from 'lucide-react';
 
 import { useTranslation } from '@ajh/translations';
+import { Button } from '@ajh/ui';
 
 import { useTrimSuggestions } from '@/services/use-match';
+import { DOCUMENT_BODY_PT_SHRINK_FLOOR } from '@/store/preferences-schema';
+import { usePreferencesStore } from '@/store/preferences-store';
 
 interface TrimPanelProps {
   /** Committed résumé text — the same string the preview rendered. */
@@ -27,6 +30,10 @@ const VISIBLE = 6;
  */
 const SHORTEST_OVERFLOW = 2;
 
+/** Body size the template uses while none is remembered — the starting point of a shrink. */
+const DEFAULT_BODY_PT = 10;
+const SHRINK_STEP_PT = 0.5;
+
 /**
  * Advisory "this is running long" panel: when the rendered résumé exceeds the
  * export market's customary page count, rank its bullets by how little of THIS
@@ -42,11 +49,24 @@ export function TrimPanel({ resumeText, jobText, pages, locale }: TrimPanelProps
   const { t } = useTranslation();
   // A document short enough that no market could call it long never runs the
   // query at all — the common case costs nothing.
-  const { data } = useTrimSuggestions(resumeText, jobText, locale, pages > SHORTEST_OVERFLOW);
+  const pageTarget = usePreferencesStore((s) => s.pageTarget);
+  const bodyPt = usePreferencesStore((s) => s.documentBodyPt);
+  const setBodyPt = usePreferencesStore((s) => s.setDocumentBodyPt);
+  // The user's own target beats the market's; a 1-page target can be overrun by
+  // a 2-page résumé, so it lowers the cheap pre-check too.
+  const { data } = useTrimSuggestions(
+    resumeText,
+    jobText,
+    locale,
+    pages > (pageTarget ?? SHORTEST_OVERFLOW)
+  );
 
-  if (!data || pages <= data.maxPages) return null;
+  if (!data) return null;
+  const maxPages = pageTarget ?? data.maxPages;
+  if (pages <= maxPages) return null;
 
-  const { maxPages } = data;
+  const currentPt = bodyPt ?? DEFAULT_BODY_PT;
+  const atFloor = currentPt <= DOCUMENT_BODY_PT_SHRINK_FLOOR;
 
   const lines = data.lines.slice(0, VISIBLE);
 
@@ -58,6 +78,20 @@ export function TrimPanel({ resumeText, jobText, pages, locale }: TrimPanelProps
           ? t('aiGenerate.trim.summary', { count: lines.length, pages, maxPages })
           : t('aiGenerate.trim.noKeywords')}
       </summary>
+
+      {/* Lowers the remembered body size one step; the preview re-renders from
+          the same preference. Nothing is cut automatically. */}
+      <Button
+        size="sm"
+        variant="default"
+        className="mt-2"
+        disabled={atFloor}
+        onClick={() =>
+          setBodyPt(Math.max(DOCUMENT_BODY_PT_SHRINK_FLOOR, currentPt - SHRINK_STEP_PT))
+        }
+      >
+        {t('aiGenerate.trim.shrink')}
+      </Button>
 
       {lines.length > 0 && (
         <>

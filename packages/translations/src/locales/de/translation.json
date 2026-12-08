@@ -845,7 +845,13 @@
       "notice": "Kündigungsfrist",
       "noticePlaceholder": "z. B. 3 Monate",
       "remote": "Remote- / Hybrid-Präferenz",
-      "remotePlaceholder": "z. B. Remote-First, Hybrid 2 Tage, vor Ort"
+      "remotePlaceholder": "z. B. Remote-First, Hybrid 2 Tage, vor Ort",
+      "workAuth": "Arbeitserlaubnis",
+      "workAuthPlaceholder": "z. B. EU Blue Card, keine Sponsoring nötig",
+      "softSkills": "Soft Skills",
+      "softSkillsPlaceholder": "Fähigkeit eingeben, Enter drücken (max. 8)",
+      "softSkillRemove": "{{tag}} entfernen",
+      "resumeHint": "Arbeitserlaubnis und Soft Skills können in der Zusammenfassung Ihres Lebenslaufs stehen. Ihre Gehaltsvorstellung nie."
     },
     "contactProfile": {
       "title": "Kontaktprofil",
@@ -1876,10 +1882,11 @@
       "empty": "Generieren Sie ein Dokument, um es hier in der Vorschau zu sehen."
     },
     "trim": {
-      "summary_one": "{{pages}} Seiten — hier sind {{maxPages}} üblich. 1 Zeile zum Kürzen.",
-      "summary_other": "{{pages}} Seiten — hier sind {{maxPages}} üblich. {{count}} Zeilen zum Kürzen.",
+      "summary_one": "{{pages}} Seiten — Ziel sind {{maxPages}}. 1 Zeile zum Kürzen.",
+      "summary_other": "{{pages}} Seiten — Ziel sind {{maxPages}}. {{count}} Zeilen zum Kürzen.",
       "hint": "Sortiert danach, wie wenig jede Zeile von dieser Stellenanzeige abdeckt. Zum Kürzen oben bearbeiten.",
-      "noKeywords": "Keine Zeile wiegt weniger als eine andere — diese Stellenanzeige enthält zu wenig Text für eine Bewertung."
+      "noKeywords": "Keine Zeile wiegt weniger als eine andere — diese Stellenanzeige enthält zu wenig Text für eine Bewertung.",
+      "shrink": "Text zum Anpassen verkleinern"
     },
     "rewrite": {
       "trigger": "Mit KI umschreiben",
@@ -1983,6 +1990,11 @@
     "documentSize_small": "Klein",
     "documentSize_default": "Standard",
     "documentSize_large": "Groß",
+    "resumeLength": "Lebenslauf-Länge",
+    "resumeLengthDefault": "Marktstandard",
+    "resumeLength_1": "1 Seite",
+    "resumeLength_2": "2 Seiten",
+    "resumeLengthHint": "Marktstandard folgt der üblichen Länge des Exportmarkts.",
     "letterLayout": "Anschreiben-Layout",
     "letterLayoutClassic": "Klassisch",
     "letterLayoutClassicDesc": "Die ursprüngliche einspaltige Anordnung.",
