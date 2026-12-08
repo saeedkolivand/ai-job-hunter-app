@@ -34,6 +34,7 @@ export function CinematicBackground() {
   const posRef = useRef({ x: 0, y: 0 }); // where the blob IS (lerped)
   const rafRef = useRef(0);
   const HALF = 450; // half of 900px blob
+  const CONVERGED_PX = 0.5; // stop the loop below this distance on both axes
   const LERP = 0.005; // 0.5% per frame → extremely slow, dreamy floating effect
 
   useEffect(() => {
@@ -62,8 +63,15 @@ export function CinematicBackground() {
       posRef.current = { x: cx, y: cy };
     }
 
+    // The loop idles once the blob has converged on the cursor (rafRef = 0) and
+    // is restarted by the next pointermove, so a still pointer costs no frames.
+    const start = () => {
+      if (!rafRef.current && !document.hidden) rafRef.current = requestAnimationFrame(tick);
+    };
+
     const onMove = (e: PointerEvent) => {
       targetRef.current = { x: e.clientX, y: e.clientY };
+      start();
     };
 
     const tick = () => {
@@ -74,24 +82,29 @@ export function CinematicBackground() {
         blobRef.current.style.transform = `translate(${posRef.current.x - HALF}px, ${posRef.current.y - HALF}px)`;
       }
 
-      rafRef.current = requestAnimationFrame(tick);
+      const settled =
+        Math.abs(targetRef.current.x - posRef.current.x) < CONVERGED_PX &&
+        Math.abs(targetRef.current.y - posRef.current.y) < CONVERGED_PX;
+      rafRef.current = settled ? 0 : requestAnimationFrame(tick);
     };
 
     // Pause the loop while hidden (background tab / minimized window) so we don't
     // burn frames animating something nobody can see; resume on return.
     const onVisibility = () => {
       cancelAnimationFrame(rafRef.current);
-      if (!document.hidden) rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = 0;
+      start();
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
-    if (!document.hidden) rafRef.current = requestAnimationFrame(tick);
+    start();
 
     return () => {
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('visibilitychange', onVisibility);
       cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
     };
   }, [cursorGlow]); // re-run if the cursor glow toggles so RAF is cleaned up correctly
 

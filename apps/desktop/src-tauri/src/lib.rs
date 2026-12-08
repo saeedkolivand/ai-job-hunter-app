@@ -260,6 +260,9 @@ pub fn run() {
                 if hide_to_tray {
                     api.prevent_close();
                     let _ = window.hide();
+                    if let Some(w) = app.get_webview_window("main") {
+                        shell::set_webview_visible(&w, false);
+                    }
                     // Drop the Dock icon while hidden (restored by `tray::show_focus`).
                     #[cfg(target_os = "macos")]
                     let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);

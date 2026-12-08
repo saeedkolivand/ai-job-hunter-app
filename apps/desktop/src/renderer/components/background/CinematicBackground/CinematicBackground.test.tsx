@@ -187,5 +187,33 @@ describe('CinematicBackground — layer presence/absence', () => {
       const { container } = render(<CinematicBackground />);
       expect(cursorGlowNodes(container)).toHaveLength(1);
     });
+
+    it('stops scheduling frames once converged and restarts on pointermove', () => {
+      mockProfile.mockReturnValue(makeProfile({ aurora: true, cursorGlow: true }));
+      const queue: FrameRequestCallback[] = [];
+      const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+        queue.push(cb);
+        return queue.length;
+      });
+      vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+
+      render(<CinematicBackground />);
+      expect(rafSpy).toHaveBeenCalledTimes(1);
+
+      // Blob starts on the target (viewport centre): first tick settles, no re-schedule.
+      queue.shift()?.(0);
+      expect(rafSpy).toHaveBeenCalledTimes(1);
+      expect(queue).toHaveLength(0);
+
+      // Pointer far away: loop restarts and keeps running while |delta| >= 0.5px.
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 5000, clientY: 5000 }));
+      expect(rafSpy).toHaveBeenCalledTimes(2);
+      queue.shift()?.(0);
+      expect(rafSpy).toHaveBeenCalledTimes(3);
+
+      // A second move while running must not double-schedule.
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 5001, clientY: 5000 }));
+      expect(rafSpy).toHaveBeenCalledTimes(3);
+    });
   });
 });

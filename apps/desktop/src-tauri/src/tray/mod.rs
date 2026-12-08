@@ -163,6 +163,8 @@ pub fn show_focus(app: &AppHandle) {
     #[cfg(target_os = "macos")]
     let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
     if let Some(win) = app.get_webview_window("main") {
+        // Visible BEFORE show/focus so the renderer's visibilitychange drains fire.
+        crate::shell::set_webview_visible(&win, true);
         let _ = win.show();
         let _ = win.unminimize();
         let _ = win.set_focus();
