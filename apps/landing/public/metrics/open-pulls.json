@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "number": 1660,
+    "title": "feat(resume): reviewer feedback — summary scope, page target, outcome bullets, short projects",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1660",
+    "draft": false,
+    "created_at": "2026-12-08T13:33:41Z",
+    "updated_at": "2026-12-08T14:17:36Z",
+    "merged_at": null,
+    "closed_at": null,
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  }
+]

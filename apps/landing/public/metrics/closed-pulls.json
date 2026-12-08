@@ -1,5 +1,47 @@
 [
   {
+    "number": 1655,
+    "title": "feat(jobs): search several job titles and locations in one run",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1655",
+    "draft": false,
+    "created_at": "2026-12-07T23:19:47Z",
+    "updated_at": "2026-12-08T10:22:53Z",
+    "merged_at": "2026-12-08T10:22:50Z",
+    "closed_at": "2026-12-08T10:22:51Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1654,
+    "title": "fix(matching): score hard skills over boilerplate with a tiered keyword kernel",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1654",
+    "draft": false,
+    "created_at": "2026-12-07T23:07:26Z",
+    "updated_at": "2026-12-08T08:56:32Z",
+    "merged_at": "2026-12-08T08:46:25Z",
+    "closed_at": "2026-12-08T08:46:25Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1653,
+    "title": "fix: user feedback round — output language, document font, skill-line spacing, macos theme, frontend logs",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1653",
+    "draft": false,
+    "created_at": "2026-12-07T18:32:17Z",
+    "updated_at": "2026-12-08T08:36:27Z",
+    "merged_at": "2026-12-08T08:13:52Z",
+    "closed_at": "2026-12-08T08:13:52Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
     "number": 1640,
     "title": "ci: keep the company-research html fixtures out of prettier",
     "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1640",
@@ -652,48 +694,6 @@
     "updated_at": "2026-11-24T22:45:24Z",
     "merged_at": "2026-11-18T16:16:09Z",
     "closed_at": "2026-11-18T16:16:09Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1545,
-    "title": "chore: bump the desktop-rust group in /apps/desktop/src-tauri with 9 updates",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1545",
-    "draft": false,
-    "created_at": "2026-11-18T16:11:21Z",
-    "updated_at": "2026-11-24T22:45:23Z",
-    "merged_at": "2026-11-18T16:16:32Z",
-    "closed_at": "2026-11-18T16:16:32Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1546,
-    "title": "chore: bump rusqlite from 0.41.1 to 0.43.0 in /apps/desktop/src-tauri",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1546",
-    "draft": false,
-    "created_at": "2026-11-18T16:11:33Z",
-    "updated_at": "2026-11-24T22:45:22Z",
-    "merged_at": "2026-11-18T16:16:52Z",
-    "closed_at": "2026-11-18T16:16:52Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1547,
-    "title": "chore: bump the javascript group with 34 updates",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1547",
-    "draft": false,
-    "created_at": "2026-11-18T16:35:01Z",
-    "updated_at": "2026-11-24T22:45:21Z",
-    "merged_at": "2026-11-19T00:22:09Z",
-    "closed_at": "2026-11-19T00:22:09Z",
     "requested_reviewers": [],
     "user": {
       "login": "dependabot[bot]"

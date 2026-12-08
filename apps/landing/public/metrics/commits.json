@@ -1,5 +1,77 @@
 [
   {
+    "sha": "8a390e64ef22ee8b9afb302d0fc193b00ec12432",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-08T10:47:17Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "1d0e5ad5ad921208c6307a66c1ba6d203dad36ec",
+    "commit": {
+      "message": "feat(jobs): search several job titles and locations in one run (#1655)",
+      "author": {
+        "date": "2026-12-08T10:22:50Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "e144cae3afaeccf9d4a4eaf7bd7d221de679921e",
+    "commit": {
+      "message": "fix(matching): score hard skills over boilerplate with a tiered keyword kernel (#1654)",
+      "author": {
+        "date": "2026-12-08T08:46:24Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "aa5bfa8da50ed5b278dfbf3da0b1b54c7bbf0f64",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-08T08:41:01Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "17c18fd3c24226b7015382d625f36b34b7469024",
+    "commit": {
+      "message": "fix: user feedback round — output language, document font, skill-line spacing, macos theme, frontend logs (#1653)",
+      "author": {
+        "date": "2026-12-08T08:13:51Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "97728e2b639c6b290a3ce81225c5416a66d4bf75",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-07T13:17:06Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "1555ccacf04bd5d40ba32165cfbf5810eb793bde",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1125,78 +1197,6 @@
     },
     "author": {
       "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "b496887c8c5f4e09a82827a71fe17499b3c2ac6c",
-    "commit": {
-      "message": "fix: split an entry date glued to the company in pdf imports (#1565)",
-      "author": {
-        "date": "2026-11-24T22:39:27Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "6074a2caa38e8d64808f860cf6b662b119cdc7c1",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-24T19:45:30Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "c594b86badf1cc69cfe8db4d5a596769e92cb7cc",
-    "commit": {
-      "message": "fix: résumé import header parsing (hyphenated spaced headings, city on contact line) (#1562)",
-      "author": {
-        "date": "2026-11-24T19:22:58Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "cab75edd3cab577da3a4631fe6881af46cbea651",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-24T17:44:01Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "c2e62bf7e9c0a245d2709203522d47aaf3cf9a0b",
-    "commit": {
-      "message": "fix: structured fit notes, factory-reset failure reporting and queued scrape status (#1560)",
-      "author": {
-        "date": "2026-11-24T17:19:08Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "68877483f08dde84a0fdbcf14974a9f8c0f1eeda",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-24T13:52:43Z"
-      }
-    },
-    "author": {
-      "login": "github"
     }
   }
 ]
