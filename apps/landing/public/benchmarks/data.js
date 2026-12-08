@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796719261904,
+  "lastUpdate": 1796726837540,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "c5940511bbdef8704b64c30739f53311cfdc09fe",
-          "message": "feat(extension): documents into ATS — résumé attach, cover-letter paste, deep links, copy fallback (#1204)\n\n* feat(extension): documents into ats — résumé attach, cover-letter paste, deep links, copy fallback\n\nThe paired extension gets a dedicated document.export/document.result verb (Autofill opt-in, its own\nper-pairing throttle, frame-cap refusal) that resolves this job's generation or a base résumé on the\ndesktop and calls the existing export chain with the generation language, letter market and stored\ncontact; a curated documents resource feeds the picker with ids and flags only. ajh://generate and\najh://open join the deep-link allowlist and the menu navigation path. FrameDecision moves out of\nmod.rs for R8 headroom, and a frame-budget test exports a dense résumé through every template.\n\nTEMPLATE_LABELS and LETTER_LAYOUT_LABELS live next to the id unions with a registry parity test; the\nmenu navigation hook lands the two deep links; the shared ./ipc export pointed at a file that never\nexisted and now resolves at runtime.\n\nThe side panel gains a Documents tab (picker, template/layout/format, attach, paste, copy, generate or\nopen in the app). A new attach-file injected entry assigns the file through DataTransfer, re-reads the\ninput and fails closed; the first-time per-site confirmation carries attach copy; a copy-field fallback\nshows profile fields when a fill filled nothing; a real-Chromium test pins the DataTransfer claim.\nADR-0009 is amended to correct the file-upload disclosure, with README, privacy copy, knowledge\npointers and the glossary updated.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011ocEc45NGuZTYhxdJheNTL\n\n* fix(extension): review round 1 — attach bytes survive injection, exports stop at revocation\n\nThe résumé bytes were handed to the injected runner as a typed array through executeScript args,\nwhich the browser serializes as JSON, so the page received a plain object, built a zero-byte file\nand refused its own verification every time. The base64 string now crosses that boundary untouched\nand is decoded inside the runner, with a round-trip regression test and a real-browser decode check.\nAttach and cover-letter paste both capture their target before the export and abort if the tab,\norigin or followed generation changed while it was in flight, and a late profile reply can no longer\nrepaint the copy-field fallback after a tab switch.\n\nOn the desktop side an export whose pairing is revoked mid-flight is now discarded instead of being\nhanded to the revoked client, keyed off the rotation epoch that moves inside the same lock hold as\nthe revoke broadcast. The locale path and read helpers moved to the configuration layer that owns\nfilesystem paths, a bare scheme no longer parses as a job deep link, and a failed applications fetch\nfalls back to the existing no-match destinations instead of leaving the deep link nowhere.\n\nDocs lose the copied protocol details in favour of pointers, and the contract doc comment that\nduplicated the renderer resolver was trimmed at its source and the page regenerated. Tests gained\nthe assertions they were missing: canonical URLs, the DOCX reply format, and the confirmation result.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011ocEc45NGuZTYhxdJheNTL\n\n---------\n\nCo-authored-by: Claude Fable 5.1 <noreply@anthropic.com>",
-          "timestamp": "2026-09-15T18:18:14+02:00",
-          "tree_id": "dcd1d8599673411e73182a5d466dc2b8e886a4f7",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/c5940511bbdef8704b64c30739f53311cfdc09fe"
-        },
-        "date": 1789490549049,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2210488,
-            "range": "± 48574",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2622995,
-            "range": "± 38463",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 308342,
-            "range": "± 23495",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 544458,
             "range": "± 7071",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1d0e5ad5ad921208c6307a66c1ba6d203dad36ec",
+          "message": "feat(jobs): search several job titles and locations in one run (#1655)\n\n* feat(jobs): search several job titles and locations in one run\n\nJobs search and autopilots accept up to 5 titles and 5 locations (at most 12\ntitle x location pairs), enforced in Zod and Rust; legacy single query/location\nshapes still deserialize. One engine wrapper runs each pair under a single job\ntoken, re-dedups the merged results, records board health once per run, keeps a\nmetered provider amount on the first pair only, and records posting history\nper pair so one pair's absence never reads as a repost.\n\nRefs #1649\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* feat(jobs): tag inputs for several titles and locations in jobs search and autopilots\n\nTitles and locations become chip inputs (new TagInput and LocationTagInput in\n@ajh/ui) in the Jobs search form and the autopilot wizard, with an inline\nsearch count and a blocking alert above the pair cap. A typed but unentered\ntitle still counts and is committed on submit. Editing an autopilot now keeps\nevery title and location; the card header shows the first of each plus a count.\n\nCloses #1649\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(autopilot): accept a legacy single query on create and update\n\nThe request structs always emitted an empty queries list beside a legacy\nquery, which the target wire read as a duplicate field. The legacy query is now\nits own field used only when queries is empty, empty lists are not serialized,\nand a legacy country code without a location keeps its market and history key.\n\nRefs #1649\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* docs(context): glossary terms for this change\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* style: sort imports and prettier on the search schemas\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* test(ui): exercise a duplicate pick in the location tag input\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* chore(agent-cli): describe queries and locations at the source and regenerate the catalogue\n\nThe catalogue text had been edited in the generated Rust shard; the @agent\nTSDoc it is generated from now carries it, and the input schemas pick up the\nnew search fields.\n\nRefs #1649\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* ci(gitleaks): allowlist the board-id enum that trips linkedin-client-id\n\nThe regenerated agent-CLI input schema lists \"linkedin\",\"arbeitsagentur\";\narbeitsagentur is a 14-char board id, not a LinkedIn client id. Value-scoped,\nno rule or path disabled.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(jobs): address review of the multi-search forms\n\n- the wizard names the pair cap when Next fails on it\n- a legacy country-only autopilot target stays editable and shows its country\n- Enter on an empty title field cannot submit above the pair cap\n- the tag input ignores Enter and comma while an IME composition is open\n\nRefs #1649\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(scraping): address review of the search-pair engine\n\n- an explicit country code never overwrites a derived geocode for the same\n  place text, so each pair searches its own market\n- a board that answered for any pair records as a success\n- filtered-count notes are summed across pairs\n- a legacy explicit empty location keeps its old history key\n- projection tests cover several, one and no locations\n\nRefs #1649\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* chore(agent-cli): regenerate input schemas for country-only locations\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T11:22:50+01:00",
+          "tree_id": "78727372759467161f48eb6579165e5dc04c0e12",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/1d0e5ad5ad921208c6307a66c1ba6d203dad36ec"
+        },
+        "date": 1796726835431,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1749311,
+            "range": "± 32423",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2147144,
+            "range": "± 38157",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 387492,
+            "range": "± 12822",
             "unit": "ns/iter"
           }
         ]
