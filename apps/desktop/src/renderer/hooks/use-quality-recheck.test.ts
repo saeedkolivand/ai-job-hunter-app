@@ -347,13 +347,13 @@ describe('useQualityRecheck', () => {
     ]);
     validateContentMock.mutateAsync = vi.fn().mockResolvedValue(payload(50));
     const { result } = renderHook((props: Params) => useQualityRecheck(props), {
-      initialProps: baseParams(),
+      initialProps: baseParams({ sourceResume: 'Acme | 2021 - Present\n- Built the checkout' }),
     });
 
     act(() => result.current.recheck?.());
     await flushMicrotasks();
 
     const sent = validateContentMock.mutateAsync.mock.calls[0]?.[0] as { source: string };
-    expect(sent.source).toContain('Achievement facts:\n- Cut load time 40%');
+    expect(sent.source).toBe('Acme | 2021 - Present\n- Built the checkout\n- Cut load time 40%');
   });
 });

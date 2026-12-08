@@ -369,13 +369,24 @@ const ACHIEVEMENT_COMPANY_MAX_CHARS: usize = 120;
 const ACHIEVEMENT_TITLE_MAX_CHARS: usize = 120;
 const ACHIEVEMENT_TEXT_MAX_CHARS: usize = 300;
 
+/// One line (whitespace collapsed, U+2028/2029 included), capped in chars. Angle
+/// brackets stay ("p95 <50ms"): the prompt's `fenced` neutralizes fence tags.
+fn clean_line(text: &str, max: usize) -> String {
+    text.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+        .take(max)
+        .collect()
+}
+
 impl RoleFact {
     /// `None` when the company or the result is empty after cleaning.
     pub fn new(company: &str, title: &str, text: &str) -> Option<Self> {
         let fact = Self {
-            company: clean(company, ACHIEVEMENT_COMPANY_MAX_CHARS),
-            title: clean(title, ACHIEVEMENT_TITLE_MAX_CHARS),
-            text: clean(text, ACHIEVEMENT_TEXT_MAX_CHARS),
+            company: clean_line(company, ACHIEVEMENT_COMPANY_MAX_CHARS),
+            title: clean_line(title, ACHIEVEMENT_TITLE_MAX_CHARS),
+            text: clean_line(text, ACHIEVEMENT_TEXT_MAX_CHARS),
         };
         (!fact.company.is_empty() && !fact.text.is_empty()).then_some(fact)
     }
@@ -433,27 +444,16 @@ impl ResumeFacts {
         self
     }
 
-    /// The source résumé plus the user's facts, for the factual validators ONLY
-    /// (a number a bullet takes from a fact is grounded, not fabricated); never
-    /// fed to a prompt. Mirror of `groundedSource` in `achievement-facts.ts`.
+    /// The source résumé with each fact added as a bullet of ITS role block, for
+    /// the factual validators ONLY (a number a bullet takes from a fact is
+    /// grounded, not fabricated); never fed to a prompt. See
+    /// `achievement_facts::ground_source`; mirrored by `groundedSource` in TS.
     pub fn grounded_source(&self, source: &str) -> String {
-        if self.achievements.is_empty() {
-            return source.to_string();
-        }
-        let lines: Vec<String> = self
+        let pairs: Vec<(&str, &str)> = self
             .achievements
             .iter()
-            .map(|f| format!("- {}", f.text))
+            .map(|f| (f.company.as_str(), f.text.as_str()))
             .collect();
-        format!(
-            "{source}
-
-Achievement facts:
-{}",
-            lines.join(
-                "
-"
-            )
-        )
+        crate::achievement_facts::ground_source(source, &pairs)
     }
 }

@@ -3,9 +3,9 @@
 
 use crate::locale::LocaleProfile;
 use crate::pipeline::resume::prompt_blocks::{
-    resume_conventions, APPLICANT_FACTS_NOTE, ATS_PRECEDENCE, BULLET_EVIDENCE_RULES,
-    BULLET_STORY_RULES, FACTUAL_GROUNDING_RULES, HUMANIZE_LEXICAL, PAGE_BUDGET_1, PAGE_BUDGET_2,
-    PAGE_BUDGET_3, PROJECT_ITEM_RULES, SUMMARY_RULES,
+    resume_conventions, ACHIEVEMENT_FACTS_CARVE_OUT, APPLICANT_FACTS_NOTE, ATS_PRECEDENCE,
+    BULLET_EVIDENCE_RULES, BULLET_STORY_RULES, FACTUAL_GROUNDING_RULES, HUMANIZE_LEXICAL,
+    PAGE_BUDGET_1, PAGE_BUDGET_2, PAGE_BUDGET_3, PROJECT_ITEM_RULES, SUMMARY_RULES,
 };
 use crate::pipeline::resume::types::ResumeFacts;
 use crate::pipeline::resume::types::ResumeStrategy;
@@ -82,6 +82,7 @@ pub fn draft_system_for(lang: &str, market: &str, page_target: Option<u8>) -> St
         "You are writing one candidate's résumé for one specific job, in {lang}.
 
 {FACTUAL_GROUNDING_RULES}
+{ACHIEVEMENT_FACTS_CARVE_OUT}
 
 {ATS_PRECEDENCE}
 

@@ -18,7 +18,7 @@ import {
   type OutputTone,
   toneDirective,
 } from '../natural-voice/index.js';
-import { buildFactsBlocks, type RoleAchievementFact } from './achievement-facts.js';
+import { buildFactsBlocks } from './achievement-facts.js';
 import {
   BULLET_STORY_RULES,
   neutralizeResumeFences,
@@ -297,7 +297,7 @@ export interface ResumePromptOptions {
   /** Only work authorization, earliest start and soft skills reach the résumé. */
   applicant?: ApplicantPreferences;
   /** The user's achievement facts already filtered to this résumé (`filterAchievementFacts`). */
-  achievementFacts?: readonly RoleAchievementFact[];
+  achievementFacts?: Parameters<typeof buildFactsBlocks>[0]['achievementFacts'];
 }
 
 export function buildResumePrompt(
@@ -346,7 +346,7 @@ export function buildResumePrompt(
         ? 'Bold the skills that appear in the KEYWORD EMPHASIS list'
         : 'Bold the skills most relevant to this job ad';
 
-  const factsBlock = buildFactsBlocks(options.applicant, options.achievementFacts);
+  const { block: factsBlock, evidence } = buildFactsBlocks(options);
 
   return `${linksBlock ? `${linksBlock}\n\n` : ''}${bodyLinksBlock ? `${bodyLinksBlock}\n\n` : ''}<candidate_resume>
 ${resumeBody}
@@ -360,7 +360,7 @@ ${factsBlock}
 `
     : ''
 }
-Every skill, job title, company, date, achievement, and responsibility in your output must come from <candidate_resume>, because the output goes to employers under the candidate's name.
+Every skill, job title, company, date, achievement, and responsibility in your output must come from ${evidence.source}, because the output goes to employers under the candidate's name.
 
 ### CONTEXT ###
 Candidate: ${neutralizeResumeFences(meta.candidateName) || 'Unknown'}
@@ -389,7 +389,7 @@ Work Experience (most recent first):
 - Write every bullet in ${meta.targetLanguage}. If a source bullet is in another language, TRANSLATE it into ${meta.targetLanguage} — never leave source-language text. Keep employer, title, and dates factual (do not translate proper nouns like company names).
 - Include EVERY role from <candidate_resume> — same employer, title, and dates. Never drop, merge, or summarise away a role, even if it seems less relevant to this job.
 - Within each role, reorder bullets so the most relevant to this job come first
-- Rewrite weak bullets to CAR format: Action Verb + What + Technology (bolded, only when the original names one) + Result (only when the original supplies a number)
+- Rewrite weak bullets to CAR format: Action Verb + What + Technology (bolded, only when the original names one) + Result (only when ${evidence.number} supplies a number)
 - ${BULLET_STORY_RULES}
 - Embed bolded keywords naturally into EXISTING true statements
 ${hasGrounding ? '- Where a bullet already shows a requirement SKILL GROUNDING marks PRESENT, make it visible there; if the résumé only lists it under Skills, leave it there and never add or reword a bullet to carry it\n' : ''}- Condense wording within a role, but keep at least one bullet for every role so no role is left empty

@@ -87,6 +87,23 @@ pub enum SectionOutcome {
     Missing,
 }
 
+/// The facts a section's repair turn may see: facts belong to roles, so only an
+/// Experience section gets any, and only those whose company it names.
+pub(crate) fn section_facts(
+    key: SectionKey,
+    section_text: &str,
+    facts: &[RoleFact],
+) -> Vec<RoleFact> {
+    match key {
+        SectionKey::Experience(_) => facts
+            .iter()
+            .filter(|f| crate::achievement_facts::names_company(section_text, &f.company))
+            .cloned()
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
 /// The optional inputs of [`regenerate_one_section`]: the user's steer, the
 /// reasoning effort, and the achievement facts for the roles the source holds.
 #[derive(Clone, Copy, Default)]
@@ -133,6 +150,7 @@ pub async fn regenerate_one_section(
     };
     let lines: Vec<&str> = document.lines().collect();
     let current = section.text(&lines);
+    let section_facts = section_facts(key, &current, achievements);
     // Trimmed HERE, once, so the gate below and `repair_user`'s own
     // `!context.trim().is_empty()` cannot disagree: a whitespace-only anchor
     // would otherwise have `repair_system` announce a `<document_context>`
@@ -147,7 +165,14 @@ pub async fn regenerate_one_section(
     let replacement = completer
         .complete_with_effort(
             &repair_system(target_language, !context.is_empty()),
-            &repair_user(source_resume, &current, issues, note, context, achievements),
+            &repair_user(
+                source_resume,
+                &current,
+                issues,
+                note,
+                context,
+                &section_facts,
+            ),
             None,
             effort,
         )

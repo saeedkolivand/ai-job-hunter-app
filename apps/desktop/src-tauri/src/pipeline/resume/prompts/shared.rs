@@ -174,37 +174,35 @@ pub(super) fn fenced_artifact<T: Serialize>(tag: &str, artifact: &T) -> String {
     fenced(tag, &json, ARTIFACT_CAP)
 }
 
+/// Chars of fact lines one block may carry: under [`ARTIFACT_CAP`] with room for
+/// the neutralizer's inserted spaces, so `fenced` never cuts a fact mid-line.
+const ACHIEVEMENT_LINES_BUDGET: usize = ARTIFACT_CAP - 1_000;
+
 /// The fenced `<achievement_facts>` block plus its note, led by a blank line, or
 /// "" when there are none (an old request is byte-identical). One line per fact,
-/// the same shape as `buildAchievementFactsBlock`; `fenced` neutralizes every
-/// fence tag inside it, so a forged boundary in a fact stays inert.
+/// the same shape as `buildAchievementFactsBlock`; whole facts only, in order,
+/// until the line budget is spent. `fenced` neutralizes every fence tag inside.
 pub(super) fn achievement_facts_block(facts: &[RoleFact]) -> String {
-    if facts.is_empty() {
+    let mut lines: Vec<String> = Vec::new();
+    let mut used = 0;
+    for f in facts {
+        let title = if f.title.is_empty() {
+            String::new()
+        } else {
+            format!(" | Title: {}", f.title)
+        };
+        let line = format!("- Company: {}{title} | Result: {}", f.company, f.text);
+        used += line.chars().count() + 1;
+        if used > ACHIEVEMENT_LINES_BUDGET {
+            break;
+        }
+        lines.push(line);
+    }
+    if lines.is_empty() {
         return String::new();
     }
-    let lines: Vec<String> = facts
-        .iter()
-        .map(|f| {
-            let title = if f.title.is_empty() {
-                String::new()
-            } else {
-                format!(" | Title: {}", f.title)
-            };
-            format!("- Company: {}{title} | Result: {}", f.company, f.text)
-        })
-        .collect();
     format!(
-        "
-
-{}
-{ACHIEVEMENT_FACTS_NOTE}",
-        fenced(
-            "achievement_facts",
-            &lines.join(
-                "
-"
-            ),
-            ARTIFACT_CAP
-        )
+        "\n\n{}\n{ACHIEVEMENT_FACTS_NOTE}",
+        fenced("achievement_facts", &lines.join("\n"), ARTIFACT_CAP)
     )
 }
