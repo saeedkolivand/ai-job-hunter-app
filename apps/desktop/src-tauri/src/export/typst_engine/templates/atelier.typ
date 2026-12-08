@@ -49,6 +49,18 @@
   rgb("#4A4580")
 }
 
+// ── Per-export font / size overrides ──────────────────────────────────────────
+// The registry gives Atelier name/heading = serif, body = Inter, so the three
+// font fields only coincide when the user picked a family (with_font_override
+// sets all three). No override -> the design's own serif/sans pairing, unchanged.
+#let st = if "style" in data { data.style } else { (:) }
+#let font-ov = if "font_name" in st and "font_heading" in st and "font_body" in st and st.font_name == st.font_heading and st.font_heading == st.font_body { st.font_body } else { none }
+#let f-main = if font-ov != none { (font-ov, "Carlito", "Inter", "Noto Sans") } else { ("Source Serif 4", "Carlito", "Inter", "Noto Sans") }
+#let f-head = if font-ov != none { (font-ov, "Carlito", "Inter") } else { ("Source Serif 4", "Carlito", "Inter") }
+#let f-side = if font-ov != none { (font-ov, "Carlito", "Noto Sans") } else { ("Inter", "Carlito", "Noto Sans") }
+// Body size ratio vs the design's 10.5pt (1.0 = no override); every size scales with it.
+#let sc = if "body_pt" in st { st.body_pt / 10.5 } else { 1.0 }
+
 // ── Layout constants ──────────────────────────────────────────────────────────
 
 #let page_w       = data.opts.page_width_mm * 1mm
@@ -116,7 +128,7 @@
       columns: (1fr, auto),
       gutter: 4pt,
       text(weight: title-weight, fill: c-body, title-content),
-      text(weight: title-weight, fill: c-date, size: 9.5pt, date-str),
+      text(weight: title-weight, fill: c-date, size: 9.5pt * sc, date-str),
     )
 
     if "subtitle" in blk and blk.subtitle != none and blk.subtitle.len() > 0 {
@@ -148,7 +160,7 @@
 #let render-block(b, bold-title) = {
   if b.kind == "paragraph" {
     if "runs" in b {
-      block(below: 4pt, render-runs(b.runs))
+      block(below: sp-line, render-runs(b.runs))
     }
   } else if b.kind == "bullet" {
     if "runs" in b {
@@ -164,10 +176,10 @@
 #let render-main-section(section) = {
   block(above: sp-section-above, below: sp-rule-below, {
     text(
-      size: 11pt,
+      size: 11pt * sc,
       weight: "bold",
       fill: c-section,
-      font: ("Source Serif 4", "Carlito", "Inter"),
+      font: f-head,
       upper(section.heading),
     )
   })
@@ -186,10 +198,10 @@
 #let render-sidebar-section(section) = {
   block(above: sp-sb-section-above, below: sp-sb-rule-below, {
     text(
-      size: 9.5pt,
+      size: 9.5pt * sc,
       weight: "bold",
       fill: resolved-accent,
-      font: ("Inter", "Carlito", "Noto Sans"),
+      font: f-side,
       upper(section.heading),
     )
   })
@@ -197,8 +209,8 @@
   let bold-title = entry-bold-for-section(section)
   block(above: sp-sb-after-rule, {
     set text(
-      font: ("Inter", "Carlito", "Noto Sans"),
-      size: 9pt,
+      font: f-side,
+      size: 9pt * sc,
       fill: c-body,
     )
     set par(leading: sb-lead)
@@ -236,7 +248,7 @@
 #let sidebar-content-inner = box(
   width: sidebar_w - 2 * gutter,
   {
-    set text(font: ("Inter", "Carlito", "Noto Sans"), size: 9.5pt)
+    set text(font: f-side, size: 9.5pt * sc)
     set par(leading: sb-lead)
     for section in sidebar-sections {
       render-sidebar-section(section)
@@ -257,8 +269,8 @@
   )
 
   set text(
-    font: ("Source Serif 4", "Carlito", "Inter", "Noto Sans"),
-    size: 10.5pt,
+    font: f-main,
+    size: 10.5pt * sc,
     fill: c-body,
     lang: data.opts.lang,
   )
@@ -266,15 +278,15 @@
 
   // Header
   block(below: sp-name-below, {
-    text(size: 22pt, weight: "bold", fill: c-name,
-      font: ("Source Serif 4", "Carlito", "Inter"),
+    text(size: 22pt * sc, weight: "bold", fill: c-name,
+      font: f-head,
       data.header.name,
     )
   })
   if "title" in data.header and data.header.title != none {
-    block(below: sp-header-title-below, text(size: 11pt, style: "italic", fill: c-contact, data.header.title))
+    block(below: sp-header-title-below, text(size: 11pt * sc, style: "italic", fill: c-contact, data.header.title))
   }
-  block(below: sp-header-contact, text(size: 9.5pt, fill: c-contact, render-runs(data.header.contact)))
+  block(below: sp-header-contact, text(size: 9.5pt * sc, fill: c-contact, render-runs(data.header.contact)))
   line(length: 100%, stroke: 0.5pt + c-rule)
   v(3mm)
 
@@ -328,8 +340,8 @@
       )
 
       set text(
-        font: ("Source Serif 4", "Carlito", "Inter", "Noto Sans"),
-        size: 10.5pt,
+        font: f-main,
+        size: 10.5pt * sc,
         fill: c-body,
         lang: data.opts.lang,
       )
@@ -344,15 +356,15 @@
         block(below: sp-name-below, {
           line(length: 100%, stroke: 1.5pt + resolved-accent)
           v(2mm)
-          text(size: 22pt, weight: "bold", fill: c-name,
-            font: ("Source Serif 4", "Carlito", "Inter"),
+          text(size: 22pt * sc, weight: "bold", fill: c-name,
+            font: f-head,
             data.header.name,
           )
         })
         if "title" in data.header and data.header.title != none {
-          block(below: sp-header-title-below, text(size: 11pt, style: "italic", fill: c-contact, data.header.title))
+          block(below: sp-header-title-below, text(size: 11pt * sc, style: "italic", fill: c-contact, data.header.title))
         }
-        block(below: sp-header-contact, text(size: 9.5pt, fill: c-contact, render-runs(data.header.contact)))
+        block(below: sp-header-contact, text(size: 9.5pt * sc, fill: c-contact, render-runs(data.header.contact)))
         line(length: 100%, stroke: 0.5pt + c-rule)
         v(3mm)
       })
@@ -377,23 +389,23 @@
       )
 
       set text(
-        font: ("Source Serif 4", "Carlito", "Inter", "Noto Sans"),
-        size: 10.5pt,
+        font: f-main,
+        size: 10.5pt * sc,
         fill: c-body,
         lang: data.opts.lang,
       )
       set par(leading: lead, spacing: sp-para)
 
       block(below: sp-name-below, {
-        text(size: 22pt, weight: "bold", fill: c-name,
-          font: ("Source Serif 4", "Carlito", "Inter"),
+        text(size: 22pt * sc, weight: "bold", fill: c-name,
+          font: f-head,
           data.header.name,
         )
       })
       if "title" in data.header and data.header.title != none {
-        block(below: sp-header-title-below, text(size: 11pt, style: "italic", fill: c-contact, data.header.title))
+        block(below: sp-header-title-below, text(size: 11pt * sc, style: "italic", fill: c-contact, data.header.title))
       }
-      block(below: sp-header-contact, text(size: 9.5pt, fill: c-contact, render-runs(data.header.contact)))
+      block(below: sp-header-contact, text(size: 9.5pt * sc, fill: c-contact, render-runs(data.header.contact)))
       line(length: 100%, stroke: 0.5pt + c-rule)
       v(3mm)
 

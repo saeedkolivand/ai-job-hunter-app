@@ -24,6 +24,7 @@ import { RESUME_PIPELINE_BUSY_STATES } from '@/lib/machines/resume-pipeline.mach
 import { keys } from '@/services/query-client';
 import { useGenerateConfig } from '@/services/use-ai-provider';
 import { usePipelineRunsForJob } from '@/services/use-resume-pipeline';
+import { useOutputLanguage } from '@/store/preferences-store';
 
 import { pipelineStepForStage } from './lib/pipeline-steps';
 import type { TailorWizardState } from './lib/tailor-state';
@@ -223,16 +224,24 @@ export function useTailorPipeline({
   // is a confident one (see {@link resolveTargetLanguage}'s doc comment for
   // the owner decision this chain implements: persist/prefer only a confident
   // value, never a guess).
+  const outputLanguage = useOutputLanguage();
+  // Metadata of EXISTING output (export / preview / recheck) stays tied to the run
+  // that produced it: the Output-language preference must not relabel saved text.
+  const savedLanguages = useMemo(
+    () => ({
+      targetLanguage: latestGeneration?.targetLanguage,
+      jobAdLanguage: latestGeneration?.jobAdLanguage,
+    }),
+    [latestGeneration?.targetLanguage, latestGeneration?.jobAdLanguage]
+  );
   const { language: targetLanguage, confident: targetLanguageConfident } = useMemo(
-    () =>
-      resolveTargetLanguage(
-        {
-          targetLanguage: latestGeneration?.targetLanguage,
-          jobAdLanguage: latestGeneration?.jobAdLanguage,
-        },
-        jobDesc
-      ),
-    [jobDesc, latestGeneration?.targetLanguage, latestGeneration?.jobAdLanguage]
+    () => resolveTargetLanguage(savedLanguages, jobDesc),
+    [jobDesc, savedLanguages]
+  );
+  // The NEXT run's language: the preference wins over the saved/detected one.
+  const { language: runLanguage, confident: runLanguageConfident } = useMemo(
+    () => resolveTargetLanguage(savedLanguages, jobDesc, outputLanguage),
+    [jobDesc, savedLanguages, outputLanguage]
   );
 
   // Export/preview market — derived from the found job's free-text `location`
@@ -395,7 +404,7 @@ export function useTailorPipeline({
     // failing the whole run over a date string.
     let today: string;
     try {
-      today = new Date().toLocaleDateString(targetLanguage, {
+      today = new Date().toLocaleDateString(runLanguage, {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -429,7 +438,7 @@ export function useTailorPipeline({
     // target_language and is unread by every provider adapter today — an
     // empty value there is a no-op, not a behavior change (verified by
     // reading, not editing, `commands/ai_provider/**`).
-    const wireTargetLanguage = targetLanguageConfident ? targetLanguage : '';
+    const wireTargetLanguage = runLanguageConfident ? runLanguage : '';
     const runId = await session.start({
       resumeId,
       resumeText: resumeId ? '' : values.resume,
@@ -443,7 +452,11 @@ export function useTailorPipeline({
       // Same value the export/preview path already resolved via this hook's
       // `market` memo — sent through unchanged so the letter prompt and the
       // export layout agree on one market.
-      market,
+      // The next run's own market, so its prompt and its export layout agree.
+      market: resolveMarket({
+        jobCountry: countryFromLocation(jobLocation, runLanguage),
+        targetLanguage: runLanguage,
+      }),
       today,
       topRequirements: [],
       coverLetterText: '',

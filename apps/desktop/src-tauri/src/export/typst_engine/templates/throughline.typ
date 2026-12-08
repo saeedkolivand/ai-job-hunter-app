@@ -242,7 +242,7 @@
 #let render-block-standard(b, bold-title) = {
   if b.kind == "paragraph" {
     if "runs" in b {
-      block(below: 4pt, render-runs(b.runs))
+      block(below: sp-line, render-runs(b.runs))
     }
   } else if b.kind == "bullet" {
     if "runs" in b {
@@ -256,7 +256,7 @@
 #let render-block-timeline(b, bold-title) = {
   if b.kind == "paragraph" {
     if "runs" in b {
-      block(below: 4pt, render-runs(b.runs))
+      block(below: sp-line, render-runs(b.runs))
     }
   } else if b.kind == "bullet" {
     if "runs" in b {

@@ -286,8 +286,9 @@ export function buildResumePrompt(
   target: PromptTarget = 'large'
 ): string {
   const { jobAdChars, truncation } = resolveProfile(target);
-  // Section headers + date format follow the JOB-AD locale, not a fixed market.
-  const conv = resumeConventions(meta.jobAdLanguage ?? meta.targetLanguage);
+  // Section headers + date format follow the OUTPUT language (the user may override
+  // the ad's language); `jobAdLanguage` is provenance and only the fallback.
+  const conv = resumeConventions(meta.targetLanguage || meta.jobAdLanguage);
 
   const langNote = meta.mismatch
     ? `The resume is in ${meta.resumeLanguage} but the job ad is in ${meta.jobAdLanguage}. Rewrite entirely in ${meta.targetLanguage} using job market terminology native to that market.`

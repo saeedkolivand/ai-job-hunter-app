@@ -10,6 +10,7 @@ import {
   renderDocumentPreview,
   type TemplateId,
 } from '@/lib/generate';
+import { useDocumentBodyPt, useDocumentFontFamily } from '@/store/preferences-store';
 
 interface PdfPreviewProps {
   /** Canonical document text (the same raw string copy/export read). */
@@ -69,6 +70,8 @@ export function PdfPreview({
   className,
 }: PdfPreviewProps) {
   const { t } = useTranslation();
+  const fontFamily = useDocumentFontFamily();
+  const bodyPt = useDocumentBodyPt();
   const [pageUrls, setPageUrls] = useState<string[]>([]);
   const [status, setStatus] = useState<Status>('idle');
   // Monotonic token so a slow render that resolves after a newer edit is ignored.
@@ -150,7 +153,21 @@ export function PdfPreview({
       })();
     }, delay);
     return () => clearTimeout(timer);
-  }, [text, docType, meta, templateId, atsMode, accent, letterLayoutId, locale, paused]);
+    // fontFamily/bodyPt are read from the store inside renderDocumentPreview; they
+    // are deps only so a change re-renders the preview.
+  }, [
+    text,
+    docType,
+    meta,
+    templateId,
+    atsMode,
+    accent,
+    letterLayoutId,
+    locale,
+    paused,
+    fontFamily,
+    bodyPt,
+  ]);
 
   const hasPages = pageUrls.length > 0;
   const title = t('aiGenerate.pdfPreview.title');

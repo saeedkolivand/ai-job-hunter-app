@@ -256,6 +256,8 @@ async fn cover_letter_export_with_resolved_locale_gets_the_letters_own_salutatio
         locale: Some(locale),
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
 

@@ -215,10 +215,13 @@ pub enum DocumentType {
 
 /// Font family selector — shared between template config and the Typst rendering engine.
 /// Defined here (types) to keep `templates` dependency-light (no direct dep on the engine).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Also the wire vocabulary of [`ExportRequest::font_family`] (kebab-case ids).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum FontFamily {
     Calibri,
     Inter,
+    #[serde(rename = "source-serif-4")]
     SourceSerif4,
     Manrope,
 }
@@ -268,6 +271,18 @@ pub struct ExportRequest {
     /// on the letter / DOCX paths.
     #[serde(default)]
     pub accent: Option<String>,
+    /// Per-export **font family** override: one of the bundled [`FontFamily`]
+    /// ids, applied to name, headings and body of the résumé and inherited by
+    /// the cover letter. `None` keeps the template's own fonts. DOCX keeps its
+    /// existing font-mapping fallback. See `Template::with_font_override`.
+    #[serde(default)]
+    pub font_family: Option<FontFamily>,
+    /// Per-export **body size** override in pt, clamped to
+    /// `Template::BODY_PT_MIN..=BODY_PT_MAX`; name and section sizes scale by
+    /// the same ratio. `None` (or non-finite) keeps the template size.
+    /// See `Template::with_size_override`.
+    #[serde(default)]
+    pub body_pt: Option<f32>,
     /// Cover-letter **layout** — the arrangement/composition of the letter,
     /// independent of the résumé [`TemplateId`] (which still supplies the
     /// palette + fonts via `style_from_template`). `Classic` (the default) is

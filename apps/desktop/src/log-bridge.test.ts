@@ -18,7 +18,14 @@ vi.mock('@tauri-apps/api/core', () => ({
   invoke: (...args: unknown[]) => invoke(...args),
 }));
 
-import { installConsoleLogBridge, resetLogBridgeState, shouldForward } from './log-bridge';
+import {
+  installConsoleLogBridge,
+  installWindowErrorLogging,
+  logNavigation,
+  logStartup,
+  resetLogBridgeState,
+  shouldForward,
+} from './log-bridge';
 
 describe('installConsoleLogBridge', () => {
   const original = { warn: console.warn, error: console.error };
@@ -157,5 +164,54 @@ describe('stale-callback suppression', () => {
 
     expect(spy).toHaveBeenCalledTimes(2);
     expect(invoke).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('diagnostic breadcrumbs', () => {
+  beforeEach(() => {
+    invoke.mockReset().mockResolvedValue(undefined);
+  });
+
+  it('startup line carries version, platform and user agent at info level', () => {
+    logStartup('1.2.3');
+    const payload = invoke.mock.calls[0]?.[1] as { level: number; message: string };
+    expect(payload.level).toBe(3);
+    expect(payload.message).toContain('version=1.2.3');
+    expect(payload.message).toContain(`ua=${navigator.userAgent}`);
+    expect(payload).not.toHaveProperty('location');
+  });
+
+  it('navigation logs the pathname only — search and hash are stripped', () => {
+    logNavigation('/jobs/42?q=secret#frag');
+    expect(invoke).toHaveBeenCalledWith('plugin:log|log', { level: 3, message: '[nav] /jobs/42' });
+  });
+
+  it('forwards uncaught errors and rejections to the log, not console.error', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    installWindowErrorLogging();
+    const evt = new ErrorEvent('error', {
+      error: new TypeError('x is undefined'),
+      message: 'ignored',
+      filename: 'app.js',
+      lineno: 7,
+      cancelable: true,
+    });
+    window.dispatchEvent(evt);
+    const rej = new Event('unhandledrejection', { cancelable: true });
+    Object.assign(rej, { reason: new Error('nope') });
+    window.dispatchEvent(rej);
+
+    expect(invoke).toHaveBeenCalledWith('plugin:log|log', {
+      level: 5,
+      message: '[uncaught] TypeError: x is undefined at app.js:7',
+    });
+    expect(invoke).toHaveBeenCalledWith('plugin:log|log', {
+      level: 5,
+      message: '[unhandledrejection] Error: nope',
+    });
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(evt.defaultPrevented).toBe(false);
+    expect(rej.defaultPrevented).toBe(false);
+    consoleError.mockRestore();
   });
 });

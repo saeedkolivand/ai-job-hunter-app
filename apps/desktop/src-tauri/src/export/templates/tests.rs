@@ -3,4 +3,5 @@
 //! [`spec_pins`] (per-template registry field pins).
 
 mod basics;
+mod overrides;
 mod spec_pins;

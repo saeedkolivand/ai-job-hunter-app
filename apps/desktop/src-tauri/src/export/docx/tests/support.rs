@@ -28,6 +28,8 @@ pub(super) fn resume_request(template_id: TemplateId) -> ExportRequest {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     }
 }
@@ -44,6 +46,8 @@ pub(super) fn letter_request(text: &str, layout: LetterLayout) -> ExportRequest 
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: layout,
     }
 }

@@ -5,6 +5,8 @@ import { clearOnboardingMirror, markOnboardingComplete } from '@/lib/onboarding-
 
 import {
   type AiProvider,
+  DOCUMENT_BODY_PT_MAX,
+  DOCUMENT_BODY_PT_MIN,
   type LocalModelLimits,
   type PerformanceProfile,
   type PerProviderSettings,
@@ -78,6 +80,7 @@ export const defaultPreferences: Preferences = {
   version: 1,
   language: 'en',
   outputTone: 'professional',
+  outputLanguage: 'auto',
   performanceMode: 'balanced',
   promptQuality: 'auto',
   debugMode: false,
@@ -106,6 +109,7 @@ interface PreferencesActions {
   setProviderSettings: (provider: AiProvider, settings: Partial<PerProviderSettings>) => void;
   setLocalModelLimits: (model: string, limits: Partial<LocalModelLimits>) => void;
   setOutputTone: (outputTone: Preferences['outputTone']) => void;
+  setOutputLanguage: (outputLanguage: string) => void;
   setResume: (resume: Preferences['resume']) => void;
   setApplicant: (applicant: Preferences['applicant']) => void;
   setPerformanceMode: (performanceMode: Preferences['performanceMode']) => void;
@@ -128,6 +132,10 @@ interface PreferencesActions {
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setFetchCompanyLogos: (enabled: boolean) => void;
+  /** Remembered export font family; `undefined` = template default. */
+  setDocumentFontFamily: (family: Preferences['documentFontFamily']) => void;
+  /** Remembered export body size in pt (clamped to the allowed range); `undefined` = template default. */
+  setDocumentBodyPt: (pt: number | undefined) => void;
   resetPreferences: () => void;
 }
 
@@ -189,6 +197,8 @@ export const usePreferencesStore = create<PreferencesStore>()(
 
         setOutputTone: (outputTone: Preferences['outputTone']) => patch({ outputTone }),
 
+        setOutputLanguage: (outputLanguage: string) => patch({ outputLanguage }),
+
         setResume: (resume: Preferences['resume']) => patch({ resume }),
 
         setApplicant: (applicant: Preferences['applicant']) => patch({ applicant }),
@@ -245,7 +255,23 @@ export const usePreferencesStore = create<PreferencesStore>()(
 
         setFetchCompanyLogos: (fetchCompanyLogos: boolean) => patch({ fetchCompanyLogos }),
 
-        resetPreferences: () => patch({ ...defaultPreferences, customPerformance: undefined }),
+        setDocumentFontFamily: (documentFontFamily) => patch({ documentFontFamily }),
+
+        setDocumentBodyPt: (pt) =>
+          patch({
+            documentBodyPt:
+              pt === undefined || !Number.isFinite(pt)
+                ? undefined
+                : Math.min(DOCUMENT_BODY_PT_MAX, Math.max(DOCUMENT_BODY_PT_MIN, pt)),
+          }),
+
+        resetPreferences: () =>
+          patch({
+            ...defaultPreferences,
+            customPerformance: undefined,
+            documentFontFamily: undefined,
+            documentBodyPt: undefined,
+          }),
       };
     },
     {
@@ -260,9 +286,13 @@ export const usePreferencesStore = create<PreferencesStore>()(
 );
 
 // Selectors for common use cases
+export const useDocumentFontFamily = () => usePreferencesStore((s) => s.documentFontFamily);
+export const useDocumentBodyPt = () => usePreferencesStore((s) => s.documentBodyPt);
 export const useUserName = () => usePreferencesStore((state) => state.userName);
 export const useAiProviderConfig = () => usePreferencesStore((state) => state.aiProviderConfig);
 export const useOutputTone = () => usePreferencesStore((state) => state.outputTone);
+export const useOutputLanguage = () =>
+  usePreferencesStore((state) => state.outputLanguage ?? 'auto');
 export const useOnboardingCompleted = () =>
   usePreferencesStore((state) => state.onboardingCompleted);
 export const useContactPromptSeen = () =>

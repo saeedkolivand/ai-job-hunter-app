@@ -143,6 +143,13 @@ const ApplicantPreferencesSchema = z.object({
   remotePreference: z.string().optional(),
 });
 
+// Remembered per-export document font + body size (GitHub #1648). Unlike the
+// accent (ADR-0007, per-export only) these ARE remembered; undefined = the
+// template's own value. The family list MUST match `ExportFontFamily` in shared.
+export const DOCUMENT_FONT_FAMILIES = ['calibri', 'inter', 'source-serif-4', 'manrope'] as const;
+export const DOCUMENT_BODY_PT_MIN = 9;
+export const DOCUMENT_BODY_PT_MAX = 12;
+
 // Main preferences schema
 export const PreferencesSchema = z.object({
   version: z.number().default(1),
@@ -158,6 +165,9 @@ export const PreferencesSchema = z.object({
   // the home of the renderer-side tuning knobs (effort, modelLimits).
   aiProviderConfig: AiProviderConfigSchema.optional(),
   outputTone: OutputToneSchema.default('professional'),
+  // Language generated résumés/cover letters are written in: 'auto' (match the
+  // job ad) or an output-language code. Unknown values are treated as 'auto'.
+  outputLanguage: z.string().default('auto'),
 
   // Resume Preferences
   resume: ResumePreferenceSchema.optional(),
@@ -208,6 +218,10 @@ export const PreferencesSchema = z.object({
 
   // Privacy — third-party logo enrichment (DEFAULT OFF: sends company name to Clearbit)
   fetchCompanyLogos: z.boolean().default(false),
+
+  // Per-export document font family / body size (pt) — see DOCUMENT_FONT_FAMILIES.
+  documentFontFamily: z.enum(DOCUMENT_FONT_FAMILIES).optional(),
+  documentBodyPt: z.number().min(DOCUMENT_BODY_PT_MIN).max(DOCUMENT_BODY_PT_MAX).optional(),
 
   // Metadata
   lastUpdated: z.string().optional(),

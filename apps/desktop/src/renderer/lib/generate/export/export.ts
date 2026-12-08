@@ -6,6 +6,7 @@ import type { GenerationMeta } from '@ajh/prompts/generate';
 import { getClient } from '../../app-client';
 import { errorClass } from '../../error-class';
 import { type LetterLayoutId, type TemplateId, TEMPLATES } from '../templates';
+import { getDocumentOverrides } from './document-overrides';
 
 // ─── Filename ─────────────────────────────────────────────────────────────────
 
@@ -146,6 +147,8 @@ export async function exportDOCX(
         // Per-export document accent (6-hex) — undefined leaves the template palette
         // untouched; the backend re-validates and ignores a malformed value.
         accent,
+        // Remembered font family / body size — absent when 'Template default'.
+        ...getDocumentOverrides(),
         // Cover-letter layout — omitted (undefined) → the backend renders classic;
         // ignored for résumé exports.
         letterLayoutId,
@@ -219,6 +222,7 @@ export async function exportPDF(
         locale,
         // Per-export document accent (6-hex) — see exportDOCX.
         accent,
+        ...getDocumentOverrides(),
         // Cover-letter layout — see exportDOCX.
         letterLayoutId,
         contact,
@@ -287,6 +291,8 @@ export async function renderDocumentPreview(
     // Per-export document accent (6-hex) — must match the export so the preview
     // is faithful (undefined leaves the template palette untouched).
     accent,
+    // Font family / body size — must match the export (see exportDOCX).
+    ...getDocumentOverrides(),
     // Cover-letter layout — must match the export so the preview is faithful
     // (undefined → the backend renders classic).
     letterLayoutId,

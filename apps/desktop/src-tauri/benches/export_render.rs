@@ -56,6 +56,8 @@ fn request(format: ExportFormat, template_id: TemplateId) -> ExportRequest {
         locale: Some("en".to_string()),
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     }
 }

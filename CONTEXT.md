@@ -12,6 +12,8 @@ Domain glossary. Terms and one-line meanings only; behaviour lives in the code a
 ## Export
 
 - **ATS view**: What an applicant-tracking system extracts from an exported résumé, judged per field as found, missing or suspicious. Advisory only.
+- **Output language**: The language a generated résumé and cover letter are written in. The user's choice; "Match job ad" (the default) uses the job ad's language; re-tailoring a document keeps the language of its earlier run. Distinct from the app's UI language.
+- **Document font**: The font family and body size of an exported résumé and its cover letter. The template's own by default; the user's last choice is remembered.
 
 ## Outcome insights
 

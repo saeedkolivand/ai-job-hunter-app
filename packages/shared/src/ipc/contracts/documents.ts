@@ -3,6 +3,12 @@ import type { DocumentRecord } from '../../types/index.js';
 import type { ContactProfile } from './contactProfile.js';
 import type { AtsView } from './export.js';
 
+/**
+ * Bundled résumé font families — MUST match the Rust `FontFamily` enum
+ * (export/types.rs, kebab-case serde). A closed set: every face ships with the app.
+ */
+export type ExportFontFamily = 'calibri' | 'inter' | 'source-serif-4' | 'manrope';
+
 export type TemplateId =
   | 'classic'
   | 'swiss-minimal'
@@ -120,6 +126,18 @@ export interface BaseExportRequest {
    * value is ignored by the backend.
    */
   accent?: string;
+  /**
+   * Per-export **font family** override ({@link ExportFontFamily}) applied to the
+   * résumé's name, headings and body; the cover letter inherits it. Omitted keeps
+   * the template's own fonts. DOCX falls back to its existing font mapping.
+   */
+  fontFamily?: ExportFontFamily;
+  /**
+   * Per-export **body size** override in pt. The backend clamps it to 9–12 and
+   * scales the name and section sizes by the same ratio; the cover letter
+   * inherits it. Omitted (or non-finite) keeps the template size.
+   */
+  bodyPt?: number;
   /**
    * Cover-letter **layout** — the arrangement of the letter, independent of the
    * résumé {@link TemplateId} (which still supplies the palette + fonts). Wire

@@ -76,6 +76,8 @@ LANGUAGES
             locale: None,
             contact: None,
             accent: None,
+            font_family: None,
+            body_pt: None,
             letter_layout: LetterLayout::Classic,
         };
         let slug = format!("{id:?}").to_lowercase();

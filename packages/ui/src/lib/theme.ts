@@ -173,20 +173,23 @@ export function applyTheme(prefs: ThemePrefs): void {
  * Apply prefs with a smooth full-page crossfade (View Transition API) when it's
  * supported, so switching scheme — especially dark→light — eases instead of
  * snapping (no "flashbang"). Falls back to an instant apply where the API is
- * unavailable, the user prefers reduced motion, or the platform is Linux
- * (WebKitGTK crashes the web process inside startViewTransition). Use for
- * user-initiated changes; boot and OS-driven re-applies stay instant.
+ * unavailable, the user prefers reduced motion, or the webview is WebKit
+ * (Linux/macOS). Use for user-initiated changes; boot and OS-driven re-applies
+ * stay instant.
  */
 export function applyThemeAnimated(prefs: ThemePrefs): void {
   const doc = document as Document & {
     startViewTransition?: (callback: () => void) => unknown;
   };
   const reduceMotion = mq('(prefers-reduced-motion: reduce)')?.matches ?? false;
-  // WebKitGTK (Linux) crashes the compositor inside startViewTransition — detect
-  // via navigator.userAgent (pure, no IPC) and skip the transition there.
-  const isLinux = typeof navigator !== 'undefined' && /\bLinux\b/i.test(navigator.userAgent);
+  // The Tauri shell is WebKit on Linux and macOS, and WebKit mishandles this
+  // crossfade: WebKitGTK crashes the compositor inside startViewTransition, and
+  // macOS WKWebView left the body canvas painted in the old scheme (#1651).
+  // Only Windows (WebView2, Chromium) gets the transition. Pure UA check, no IPC.
+  const isWebKitShell =
+    typeof navigator !== 'undefined' && /\bLinux\b|\bMacintosh\b/i.test(navigator.userAgent);
   const canViewTransition =
-    typeof doc.startViewTransition === 'function' && !reduceMotion && !isLinux;
+    typeof doc.startViewTransition === 'function' && !reduceMotion && !isWebKitShell;
   if (canViewTransition) {
     doc.startViewTransition(() => applyTheme(prefs));
   } else {

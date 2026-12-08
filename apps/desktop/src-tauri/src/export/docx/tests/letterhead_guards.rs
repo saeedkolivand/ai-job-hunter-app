@@ -44,6 +44,8 @@ fn letterhead_less_letter_keeps_its_salutation_and_body() {
             locale: None,
             contact: None,
             accent: None,
+            font_family: None,
+            body_pt: None,
             letter_layout: layout,
         };
         let bytes = generate_docx(&request).expect("docx");
@@ -91,6 +93,8 @@ fn letterhead_less_letter_with_subject_line_keeps_subject_and_body() {
             locale: None,
             contact: None,
             accent: None,
+            font_family: None,
+            body_pt: None,
             letter_layout: layout,
         };
         let bytes = generate_docx(&request).expect("docx");

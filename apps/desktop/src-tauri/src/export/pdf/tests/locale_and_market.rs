@@ -46,6 +46,8 @@ Python, Rust";
         locale: Some("de-DE".to_string()),
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let bytes = generate_pdf(&request).expect("ats-mode german resume pdf");
@@ -79,6 +81,8 @@ fn test_generate_pdf_cover_letter_german_market_with_betreff() {
         locale: Some("de".to_string()),
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let bytes = generate_pdf(&request).expect("German cover letter renders");
@@ -100,6 +104,8 @@ fn test_generate_pdf_cover_letter_french_salutation() {
         locale: Some("fr".to_string()),
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let bytes = generate_pdf(&request).expect("French cover letter renders");
@@ -135,6 +141,8 @@ Did things"
                 locale: Some((*market).to_string()),
                 contact: None,
                 accent: None,
+                font_family: None,
+                body_pt: None,
                 letter_layout: LetterLayout::Classic,
             };
             assert!(
@@ -159,6 +167,8 @@ fn target_lang_maps_market_ids_to_their_language() {
             locale: Some(locale.to_string()),
             contact: None,
             accent: None,
+            font_family: None,
+            body_pt: None,
             letter_layout: LetterLayout::Classic,
         }
         .target_lang()

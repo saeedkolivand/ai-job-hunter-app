@@ -36,6 +36,8 @@ BSc Computer Science
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
 
@@ -78,6 +80,8 @@ fn resume_document_accent_threads_into_render() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let default_svg = generate_preview_svg(&base)

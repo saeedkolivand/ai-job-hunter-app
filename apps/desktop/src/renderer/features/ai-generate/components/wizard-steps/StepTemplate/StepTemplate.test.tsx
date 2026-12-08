@@ -220,6 +220,8 @@ describe('StepTemplate', () => {
       atsMode: false,
     });
     expect(screen.queryByTestId(TEST_IDS.generation.accentDefault)).not.toBeInTheDocument();
+    // The font picker is independent of the accent callback (résumé builder omits it).
+    expect(screen.getByRole('radiogroup', { name: 'aiGenerate.documentSize' })).toBeInTheDocument();
   });
 
   it('renders the accent picker and forwards a swatch pick to onAccentChange', async () => {

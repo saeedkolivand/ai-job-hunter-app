@@ -229,3 +229,17 @@ describe('résumé context wiring', () => {
     expect(prompt).toContain(tail);
   });
 });
+
+describe('buildResumePrompt — section conventions follow the output language', () => {
+  const FR = { ...META, jobAdLanguage: 'en', targetLanguage: 'fr', mismatch: true };
+
+  it('uses French headings for an English ad written out in French', () => {
+    const prompt = buildResumePrompt('resume', 'ad', FR, 'ats');
+    expect(prompt).toContain('use these section headers — Profil / Expérience professionnelle');
+  });
+
+  it('falls back to the ad language when no target language is set', () => {
+    const prompt = buildResumePrompt('resume', 'ad', { ...FR, targetLanguage: '' }, 'ats');
+    expect(prompt).toContain('use these section headers — Professional Summary / Work Experience');
+  });
+});

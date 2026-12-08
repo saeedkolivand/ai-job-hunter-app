@@ -15,6 +15,8 @@ fn test_generate_pdf_resume_basic() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let result = generate_pdf(&request);
@@ -33,6 +35,8 @@ fn test_generate_pdf_cover_letter_basic() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let result = generate_pdf(&request);
@@ -56,6 +60,8 @@ fn test_generate_pdf_resume_with_meta() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let result = generate_pdf(&request);
@@ -75,6 +81,8 @@ fn test_generate_pdf_resume_with_section_markers() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let result = generate_pdf(&request);
@@ -95,6 +103,8 @@ fn test_generate_pdf_cover_letter_with_section_markers() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let result = generate_pdf(&request);

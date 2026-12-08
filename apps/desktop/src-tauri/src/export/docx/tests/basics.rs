@@ -39,6 +39,8 @@ Python, Rust"
         locale: Some("de-DE".to_string()),
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let xml = document_xml(&generate_docx(&request).expect("ats-mode german resume docx"));
@@ -65,6 +67,8 @@ fn test_generate_simple_resume() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
 
@@ -120,6 +124,8 @@ fn test_generate_cover_letter() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
 
@@ -170,6 +176,8 @@ fn test_generate_resume_with_meta() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
 

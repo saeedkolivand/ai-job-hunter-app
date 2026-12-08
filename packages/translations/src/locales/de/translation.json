@@ -1761,6 +1761,11 @@
     "continue": "Speichern & fortfahren",
     "cancel": "Abbrechen"
   },
+  "outputLanguage": {
+    "label": "Ausgabesprache",
+    "auto": "Wie in der Stellenanzeige",
+    "hint": "Die Sprache, in der Lebenslauf und Anschreiben verfasst werden."
+  },
   "aiGenerate": {
     "title": "KI-Generierung",
     "subtitle": "Laden Sie Ihren Lebenslauf und die Stellenanzeige hoch, um maßgeschneiderte, ATS-optimierte Dokumente zu erstellen.",
@@ -1788,7 +1793,7 @@
     "role": "Rolle",
     "company": "Unternehmen",
     "languages": "Sprachen",
-    "languageMismatch": "Sprachkonflikt — Ausgabe wird lokalisiert nach {{lang}}",
+    "languageMismatch": "Sprachkonflikt — Ausgabe wird lokalisiert nach {{lang}}. Die Ausgabesprache lässt sich unter Feinabstimmung wählen.",
     "cjkUnsupported": "Chinesisch, Japanisch und Koreanisch werden im PDF-Export noch nicht unterstützt — diese Zeichen werden nicht dargestellt. DOCX- und Textexport funktionieren weiterhin.",
     "generate": "Generieren",
     "style": "Stil",
@@ -1968,6 +1973,12 @@
     "documentAccentTeal": "Petrol",
     "documentAccentCopper": "Kupfer",
     "documentAccentSteel": "Stahlblau",
+    "documentFont": "Dokumentschrift",
+    "documentFontDefault": "Vorlagenstandard",
+    "documentSize": "Textgröße",
+    "documentSize_small": "Klein",
+    "documentSize_default": "Standard",
+    "documentSize_large": "Groß",
     "letterLayout": "Anschreiben-Layout",
     "letterLayoutClassic": "Klassisch",
     "letterLayoutClassicDesc": "Die ursprüngliche einspaltige Anordnung.",

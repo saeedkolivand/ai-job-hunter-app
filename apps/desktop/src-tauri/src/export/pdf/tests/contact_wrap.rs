@@ -37,6 +37,8 @@ fn cover_letter_does_not_leak_generated_contact_line() {
             ..Default::default()
         }),
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let bytes = generate_pdf(&request).expect("cover letter pdf");
@@ -69,6 +71,8 @@ fn resume_long_contact_line_wraps_within_page() {
         locale: None,
         contact: Some(long_contact_profile()),
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let bytes = generate_pdf(&request).expect("resume pdf");
@@ -115,6 +119,8 @@ fn cover_letter_long_contact_line_wraps_within_page() {
         locale: None,
         contact: Some(long_contact_profile()),
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let bytes = generate_pdf(&request).expect("cover letter pdf");

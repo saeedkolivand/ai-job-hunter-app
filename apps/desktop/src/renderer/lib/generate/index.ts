@@ -1,5 +1,11 @@
 export { buildFilename, exportDOCX, exportPDF, exportTXT, renderDocumentPreview } from './export';
 export {
+  BODY_PT_PRESETS,
+  bodyPresetOf,
+  type BodyPtPreset,
+  clampBodyPt,
+} from './export/document-overrides';
+export {
   type Fabrication,
   type FabricationPresentation,
   isFabricationResolved,
@@ -50,6 +56,11 @@ export {
   type SupportedLocale,
   VALID_LOCALES,
 } from './locales';
+export {
+  applyOutputLanguage,
+  explicitOutputLanguage,
+  OUTPUT_LANGUAGE_AUTO,
+} from './outputLanguage';
 export {
   computeQualityReport,
   hashText,

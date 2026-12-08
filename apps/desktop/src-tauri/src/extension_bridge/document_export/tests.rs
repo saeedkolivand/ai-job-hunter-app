@@ -171,6 +171,8 @@ async fn document_export_reply_stays_well_under_the_frame_cap_for_every_template
                 locale: None,
                 contact: None,
                 accent: None,
+                font_family: None,
+                body_pt: None,
                 letter_layout: LetterLayout::Classic,
             };
             let result = crate::export::commands::documents_export_document(request)

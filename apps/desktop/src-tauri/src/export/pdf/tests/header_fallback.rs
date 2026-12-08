@@ -23,6 +23,8 @@ fn prepare_resume_render_keeps_text_derived_name_over_metadata() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let inputs = prepare_resume_render(&request);
@@ -49,6 +51,8 @@ fn prepare_resume_render_fills_name_from_metadata_when_text_has_none() {
         locale: None,
         contact: None,
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let inputs = prepare_resume_render(&request);
@@ -85,6 +89,8 @@ fn prepare_resume_render_keeps_edited_header_over_both_overrides() {
             ..Default::default()
         }),
         accent: None,
+        font_family: None,
+        body_pt: None,
         letter_layout: LetterLayout::Classic,
     };
     let inputs = prepare_resume_render(&request);
