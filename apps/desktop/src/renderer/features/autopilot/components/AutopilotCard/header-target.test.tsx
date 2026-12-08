@@ -34,3 +34,10 @@ describe('AutopilotCard header — multi-search target line', () => {
     expect(places).toHaveAttribute('title', 'Berlin, Paris');
   });
 });
+
+describe('AutopilotCard header — legacy country-only target', () => {
+  it('shows the country name instead of an empty place', () => {
+    renderCard(withTarget(['Dev'], [{ location: '', countryCode: 'de' } as { location: string }]));
+    expect(screen.getByText(/Germany/)).toHaveAttribute('title', 'Germany');
+  });
+});

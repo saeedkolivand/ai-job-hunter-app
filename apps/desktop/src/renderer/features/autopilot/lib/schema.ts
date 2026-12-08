@@ -43,7 +43,12 @@ const wizardFields = z.object({
     .min(1, 'autopilot.wizard.validation.queryRequired')
     .max(MAX_SEARCH_QUERIES),
   locations: z
-    .array(z.object({ location: z.string().min(1), countryCode: z.string().optional() }))
+    .array(
+      z
+        .object({ location: z.string(), countryCode: z.string().optional() })
+        // Legacy country-only targets load as `{ location: '', countryCode }`.
+        .refine((l) => l.location.length > 0 || !!l.countryCode)
+    )
     .max(MAX_SEARCH_LOCATIONS),
   workTypes: z.array(z.enum(WORK_TYPE_OPTIONS)),
   // Mirrors the backend's AutopilotTargetSchema.pages (int 1–10) and the

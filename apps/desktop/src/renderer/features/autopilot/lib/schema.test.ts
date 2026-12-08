@@ -160,3 +160,12 @@ describe('autopilotWizardSchema — multi-search caps', () => {
     ).toBe(false);
   });
 });
+
+describe('autopilotWizardSchema — legacy country-only target', () => {
+  it('accepts { location: "", countryCode } but not an entirely empty place', () => {
+    const ok = makeForm({ locations: [{ location: '', countryCode: 'de' }] });
+    expect(autopilotWizardSchema.safeParse(ok).success).toBe(true);
+    const bad = makeForm({ locations: [{ location: '' }] });
+    expect(autopilotWizardSchema.safeParse(bad).success).toBe(false);
+  });
+});

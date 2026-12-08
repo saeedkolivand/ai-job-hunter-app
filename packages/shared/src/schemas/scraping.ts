@@ -97,10 +97,17 @@ export const CountryCodeSchema = z
   .regex(/^[A-Za-z]{2}$/);
 
 /** One searched place: free text plus the market code of a picked geocode suggestion. */
-export const SearchLocationSchema = z.object({
-  location: z.string().min(1),
-  countryCode: CountryCodeSchema.optional(),
-});
+export const SearchLocationSchema = z
+  .object({
+    location: z.string(),
+    countryCode: CountryCodeSchema.optional(),
+  })
+  // A legacy country-only target loads as `{ location: '', countryCode }`; a place with
+  // neither text nor a market is meaningless.
+  .refine((l) => l.location.length > 0 || l.countryCode !== undefined, {
+    message: 'a location needs text or a country code',
+    path: ['location'],
+  });
 
 /** Title x location pairs a search expands to (an empty location list counts as one). */
 export const searchPairCount = (queries: readonly unknown[], locations: readonly unknown[]) =>

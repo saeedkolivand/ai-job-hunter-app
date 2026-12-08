@@ -298,3 +298,20 @@ describe('autopilotToWizardState()', () => {
     expect(wizardStateToPayload(state).target.pages).toBe(pages);
   });
 });
+
+describe('legacy country-only target (query + countryCode, no location)', () => {
+  it('load -> edit -> save keeps the country, passes the form schema and the request schema', async () => {
+    const { autopilotWizardSchema } = await import('../schema');
+    const { SearchLocationSchema } = await import('@ajh/shared');
+    const ap: Autopilot = {
+      ...BASE_AUTOPILOT,
+      target: { ...BASE_AUTOPILOT.target, locations: [{ location: '', countryCode: 'de' }] },
+    };
+    const state = { ...autopilotToWizardState(ap), name: 'Renamed' };
+    expect(state.locations).toEqual([{ location: '', countryCode: 'de' }]);
+    expect(autopilotWizardSchema.safeParse(state).success).toBe(true);
+    const payload = wizardStateToPayload(state);
+    expect(payload.target.locations).toEqual([{ location: '', countryCode: 'de' }]);
+    expect(SearchLocationSchema.safeParse(payload.target.locations?.[0]).success).toBe(true);
+  });
+});

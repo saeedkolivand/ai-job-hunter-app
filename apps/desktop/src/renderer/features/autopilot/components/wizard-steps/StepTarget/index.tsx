@@ -198,6 +198,7 @@ export function StepTarget({ prefilled }: StepTargetProps) {
                   placeholder={t('autopilot.wizard.target.locationPlaceholder')}
                   clearLabel={t('common.clearLocation')}
                   removeLabel={(name) => t('common.removeItem', { name })}
+                  labelFor={(l) => l.location || regionName(l.countryCode ?? '', i18n.language)}
                   onFetchSuggestions={(q) => api.geocode.suggest(q)}
                 />
                 {countryCode && (

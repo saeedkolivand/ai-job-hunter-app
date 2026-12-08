@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import type { Autopilot } from '@ajh/shared';
+import { type Autopilot, MAX_SEARCH_PAIRS, searchPairCount } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 import { Button, cn, ModalShell, transition, useNotification } from '@ajh/ui';
 
@@ -84,7 +84,19 @@ export function CreationWizard({ onDone, onCancel }: CreationWizardProps) {
   const handleNext = async () => {
     const fields = STEP_FIELDS[step];
     if (fields && !(await methods.trigger(fields))) {
-      setError(t('autopilot.wizard.validation.missingFields'));
+      // The pair cap fails on `locations`; name it rather than the generic message,
+      // which talks about required fields and would send the user hunting.
+      const { queries, locations } = methods.getValues();
+      setError(
+        methods.getFieldState('locations').error
+          ? t('common.searchCapExceeded', {
+              titles: queries.length,
+              locations: locations.length,
+              count: searchPairCount(queries, locations),
+              max: MAX_SEARCH_PAIRS,
+            })
+          : t('autopilot.wizard.validation.missingFields')
+      );
       return;
     }
     setError(null);

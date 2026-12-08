@@ -5,8 +5,10 @@ import { flushSync } from 'react-dom';
 import {
   AGGREGATOR_BOARD_ID,
   type BoardCatalogEntry,
+  MAX_SEARCH_PAIRS,
   MAX_SEARCH_QUERIES,
   PROVIDER_SLOTS,
+  searchPairCount,
 } from '@ajh/shared';
 import { TEST_IDS } from '@ajh/test-ids';
 import { useTranslation } from '@ajh/translations';
@@ -137,6 +139,8 @@ export function ScrapeForm({
   // forces the parent re-render before the scrape captures state (the guard the
   // old comma-input carried); blur-commit alone is not reliable on WebKit.
   const handleStart = () => {
+    // Same gate as the disabled Start button: Enter in the title field reaches here too.
+    if (searchPairCount(queries, form.locations) > MAX_SEARCH_PAIRS) return;
     if (showCompanyInput) flushSync(() => companyFieldRef.current?.commitPending());
     onStart(queries.length === form.queries.length ? undefined : { queries });
   };

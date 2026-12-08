@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TagInput, type TagInputProps } from './TagInput';
@@ -96,5 +96,19 @@ describe('TagInput', () => {
     render(<Harness initial={['a']} disabled />);
     await user.click(screen.getByRole('button', { name: 'Remove a' }));
     expect(out()).toBe('["a"]');
+  });
+
+  it('ignores Enter/comma/Backspace while an IME is composing: no chip, nothing forwarded', () => {
+    const onKeyDown = vi.fn();
+    render(<Harness initial={['a']} onKeyDown={onKeyDown} />);
+    const box = screen.getByRole('textbox');
+    fireEvent.change(box, { target: { value: 'ni' } });
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(box, { key: ',', isComposing: true });
+    expect(out()).toBe('["a"]');
+    expect(onKeyDown).not.toHaveBeenCalled();
+    // The same key outside composition commits as usual.
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(out()).toBe('["a","ni"]');
   });
 });

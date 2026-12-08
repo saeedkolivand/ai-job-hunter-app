@@ -58,3 +58,39 @@ describe('LocationTagInput', () => {
     expect(screen.getByRole('button', { name: /Add place/ })).toBeDisabled();
   });
 });
+
+function Harness2({
+  initial,
+  labelFor,
+}: {
+  initial: LocationTag[];
+  labelFor: (l: LocationTag) => string;
+}) {
+  const [value, setValue] = useState<LocationTag[]>(initial);
+  return (
+    <>
+      <LocationTagInput
+        value={value}
+        onChange={setValue}
+        labelFor={labelFor}
+        onFetchSuggestions={fetchSuggestions}
+      />
+      <output data-testid="out">{JSON.stringify(value)}</output>
+    </>
+  );
+}
+
+describe('LocationTagInput — country-only place', () => {
+  it('labels an empty-location chip via labelFor and removes only that chip', async () => {
+    const user = userEvent.setup();
+    render(
+      <Harness2
+        initial={[{ location: '', countryCode: 'de' }, { location: 'Paris' }]}
+        labelFor={(l) => l.location || 'Germany'}
+      />
+    );
+    expect(screen.getByText('Germany')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Remove Germany' }));
+    expect(screen.getByTestId('out').textContent).toBe('[{"location":"Paris"}]');
+  });
+});

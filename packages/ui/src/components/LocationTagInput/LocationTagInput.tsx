@@ -20,8 +20,10 @@ export interface LocationTagInputProps extends Pick<
   max?: number;
   disabled?: boolean;
   className?: string;
-  /** Accessible name for a chip's remove button. Pass a localized string. Default `Remove <place>`. */
-  removeLabel?: (location: string) => string;
+  /** Accessible name for a chip's remove button, given the chip's label. Default `Remove <label>`. */
+  removeLabel?: (label: string) => string;
+  /** Chip text. Defaults to `location`; override for a country-only place (empty `location`). */
+  labelFor?: (tag: LocationTag) => string;
   /** Fires with the full suggestion (coordinates, country) each time a new place is added. */
   onPick?: (suggestion: Suggestion) => void;
 }
@@ -37,7 +39,8 @@ export function LocationTagInput({
   max,
   disabled,
   className,
-  removeLabel = (location) => `Remove ${location}`,
+  removeLabel = (label) => `Remove ${label}`,
+  labelFor = (tag) => tag.location,
   onPick,
   ...input
 }: LocationTagInputProps) {
@@ -55,17 +58,17 @@ export function LocationTagInput({
     <div className={cn('space-y-1.5', className)}>
       {value.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {value.map((v) => (
+          {value.map((v, i) => (
             <Tag
-              key={v.location}
+              key={`${i}:${v.location}:${v.countryCode ?? ''}`}
               closable
-              closeLabel={removeLabel(v.location)}
+              closeLabel={removeLabel(labelFor(v))}
               onClose={(e) => {
                 e.preventDefault();
-                if (!disabled) onChange(value.filter((x) => x.location !== v.location));
+                if (!disabled) onChange(value.filter((_, j) => j !== i));
               }}
             >
-              {v.location}
+              {labelFor(v)}
             </Tag>
           ))}
         </div>

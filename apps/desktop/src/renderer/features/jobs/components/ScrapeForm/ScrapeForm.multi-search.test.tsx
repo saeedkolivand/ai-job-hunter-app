@@ -134,4 +134,21 @@ describe('ScrapeForm — multi-search', () => {
     await user.type(box, '{Enter}');
     expect(onStart).toHaveBeenCalledTimes(1);
   });
+
+  it('Enter on the empty title field does NOT start above the pair cap (4 x 4 = 16)', async () => {
+    const user = userEvent.setup();
+    const onStart = vi.fn();
+    render(<Harness initial={{ queries: titles(4), locations: places(4) }} onStart={onStart} />);
+    expect(start()).toBeDisabled();
+    await user.type(screen.getByRole('textbox', { name: 'jobs.queryPlaceholder' }), '{Enter}');
+    expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it('Enter at exactly the cap (4 x 3 = 12) still starts', async () => {
+    const user = userEvent.setup();
+    const onStart = vi.fn();
+    render(<Harness initial={{ queries: titles(4), locations: places(3) }} onStart={onStart} />);
+    await user.type(screen.getByRole('textbox', { name: 'jobs.queryPlaceholder' }), '{Enter}');
+    expect(onStart).toHaveBeenCalledTimes(1);
+  });
 });

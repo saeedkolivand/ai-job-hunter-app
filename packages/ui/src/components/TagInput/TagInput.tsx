@@ -66,7 +66,10 @@ export function TagInput({
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if ((e.key === 'Enter' || e.key === ',') && !e.nativeEvent.isComposing) {
+    // An IME confirmation keystroke (Enter/comma) belongs to the IME: neither commit
+    // a chip nor let a consumer (e.g. "Enter starts the search") act on it.
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === 'Enter' || e.key === ',') {
       if (e.key === ',' || draft.trim()) {
         e.preventDefault();
         commit();
