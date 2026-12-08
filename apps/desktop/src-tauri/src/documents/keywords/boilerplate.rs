@@ -70,6 +70,10 @@ const SECTION_HEADINGS: &[&str] = &[
     "so geht's weiter",
     "so bewirbst du dich",
     "so bewerben sie sich",
+    "how to apply",
+    "bewerbung",
+    "ihre bewerbung",
+    "deine bewerbung",
     "kontakt",
     "ansprechpartner",
 ];
@@ -95,13 +99,9 @@ const SENTENCE_PHRASES: &[&str] = &[
     "discriminate on the basis",
     "committed to diversity",
     "celebrate diversity",
-    "in accordance with applicable",
-    "pursuant to",
+    "in accordance with applicable law",
     "e-verify",
     "pay transparency",
-    "privacy notice",
-    "privacy policy",
-    "privacy statement",
     "your personal data",
     "by applying, you",
     "by applying you",
@@ -270,7 +270,12 @@ fn strip_sentences(text: &str) -> String {
             out.push(line.to_string());
             continue;
         }
-        if is_block_start(line) {
+        // Never join across a list-item boundary: a bullet is its own paragraph, and unindented
+        // prose after it starts a new one (an indented line is the bullet's own wrap).
+        let continues_bullet =
+            para.first().is_some_and(|l| is_bullet(l)) && line.starts_with(char::is_whitespace);
+        if is_block_start(line) || (!continues_bullet && para.first().is_some_and(|l| is_bullet(l)))
+        {
             flush_paragraph(&mut para, &mut out);
         }
         para.push(line);

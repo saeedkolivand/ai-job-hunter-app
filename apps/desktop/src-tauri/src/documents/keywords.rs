@@ -133,6 +133,14 @@ fn is_chart_date_label(s: &str) -> bool {
 }
 
 fn normalize_list_with_stopwords(text: &str, stopwords: &[&str]) -> Vec<String> {
+    let mut text = std::borrow::Cow::Borrowed(text);
+    if text.contains('-') {
+        let mut lowered = text.to_lowercase();
+        for (hyphenated, alias) in lexicon::HYPHEN_COMPOUNDS {
+            lowered = lowered.replace(hyphenated, alias);
+        }
+        text = std::borrow::Cow::Owned(lowered);
+    }
     text.split(|c: char| !c.is_alphanumeric() && c != '+' && c != '#' && c != '/')
         .map(|w| w.to_lowercase())
         .filter(|w| !w.is_empty())

@@ -202,3 +202,52 @@ fn cached_resume_tokens_and_live_extraction_agree() {
     let cached = tiered_coverage(&job, RESUME_EN, Some(&tokens), true).unwrap();
     assert_eq!(cached.ats, cover(&job, RESUME_EN).ats);
 }
+
+#[test]
+fn short_supplement_skills_survive_tokenizing_on_both_sides() {
+    let job = "Backend role using PHP, Lua and LLM tooling with JWT auth, plus Kubernetes.";
+    // A present short skill is covered (never a gap); a missing one shows as a gap.
+    let present = cover(
+        job,
+        "Backend role using php lua llm tooling with jwt auth plus kubernetes",
+    );
+    assert_eq!(present.ats, 100.0, "{:?}", present.gaps);
+    let gaps = cover(job, "I know kubernetes only").gaps;
+    for short in ["php", "lua", "llm", "jwt"] {
+        assert!(
+            gaps.iter().any(|g| g == short),
+            "`{short}` missing from {gaps:?}"
+        );
+    }
+}
+
+#[test]
+fn scikit_learn_matches_in_both_spellings_and_is_a_hard_skill() {
+    let hyphen = "We train models with scikit-learn and pandas in our data team.";
+    let alias = "We train models with sklearn and pandas in our data team.";
+    assert_eq!(cover(hyphen, alias).ats, 100.0);
+    assert_eq!(cover(alias, hyphen).ats, 100.0);
+    let gaps = cover(hyphen, "painter").gaps;
+    assert!(!gaps.iter().any(|g| g == "learn"), "{gaps:?}");
+    let pos = |w: &str| {
+        gaps.iter()
+            .position(|g| g == w)
+            .unwrap_or_else(|| panic!("{w} in {gaps:?}"))
+    };
+    assert!(
+        pos("scikit-learn") < pos("team"),
+        "hard before other: {gaps:?}"
+    );
+}
+
+#[test]
+fn identical_job_and_resume_text_scores_100_whatever_the_language() {
+    for text in [
+        "Senior engineer building Rust services on Kubernetes with Terraform, Kafka and Docker.",
+        "Softwareentwickler für Backend-Systeme mit Java, Kubernetes, Docker und Kafka im agilen Team.",
+        "kafka terraform terraform terraform docker",
+        "Ingénieur logiciel avec Python, Docker et Kubernetes pour notre plateforme de paiement.",
+    ] {
+        assert_eq!(cover(text, text).ats, 100.0, "{text}");
+    }
+}

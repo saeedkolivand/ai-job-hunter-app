@@ -101,7 +101,14 @@ for (let level = (top._links.hasTopConcept ?? []).map((l) => l.uri); level.lengt
 const cacheFile = join(cacheDir, 'skills.ndjson');
 const done = new Map();
 if (existsSync(cacheFile)) {
-  for (const line of readFileSync(cacheFile, 'utf8').split('\n').filter(Boolean)) {
+  // Every append ends in a newline, so text after the last one is a record an interrupted run
+  // half-wrote: drop it (it is re-fetched). Complete-but-malformed records still throw.
+  let text = readFileSync(cacheFile, 'utf8');
+  if (!text.endsWith('\n')) {
+    text = text.slice(0, text.lastIndexOf('\n') + 1);
+    writeFileSync(cacheFile, text);
+  }
+  for (const line of text.split('\n').filter(Boolean)) {
     const { uri, row } = JSON.parse(line);
     done.set(uri, row);
   }

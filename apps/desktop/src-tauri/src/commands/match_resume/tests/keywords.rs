@@ -206,9 +206,11 @@ async fn an_eeo_heavy_ad_scores_on_its_real_skills_and_names_no_boilerplate_gaps
             .expect("fixture has text");
     let (_dir, store) = scoring_store();
     let io = FakeScoreIo::new(&store, &[]);
+    // Covers the platform skills but NOT Prometheus (hard) or mentoring (other), so the order
+    // assertion below always has both gaps to compare.
     let resume = resume_doc(
         "r1",
-        include_str!("../../../documents/keywords/tests/fixtures/resume_en.txt"),
+        "Operated Kubernetes on AWS with Terraform and CI/CD, wrote Python and Go services on          PostgreSQL and Kafka, Linux and Docker. Clear communication across teams.",
     );
 
     let result = score(
@@ -223,12 +225,13 @@ async fn an_eeo_heavy_ad_scores_on_its_real_skills_and_names_no_boilerplate_gaps
     .await;
 
     assert!(
-        result["ats"].as_f64().is_some_and(|a| a >= 60.0),
+        result["ats"].as_f64().is_some_and(|a| a >= 50.0),
         "a résumé that covers the real skills must not read as a poor match; got {} {}",
         result["ats"],
         result["gaps"]
     );
-    let gaps: Vec<String> = serde_json::from_value(result["gaps"].clone()).unwrap_or_default();
+    let gaps: Vec<String> =
+        serde_json::from_value(result["gaps"].clone()).expect("gaps must be a string array");
     for boilerplate in [
         "accommodations",
         "accordance",
@@ -241,9 +244,13 @@ async fn an_eeo_heavy_ad_scores_on_its_real_skills_and_names_no_boilerplate_gaps
             "`{boilerplate}` is a gap: {gaps:?}"
         );
     }
-    let hard_missing = gaps.iter().position(|g| g == "prometheus");
-    let soft_or_other = gaps.iter().position(|g| g == "mentor");
-    if let (Some(h), Some(o)) = (hard_missing, soft_or_other) {
-        assert!(h < o, "hard-skill gaps must rank first: {gaps:?}");
-    }
+    let hard = gaps
+        .iter()
+        .position(|g| g == "prometheus")
+        .expect("prometheus must be a gap");
+    let other = gaps
+        .iter()
+        .position(|g| g == "mentor")
+        .expect("mentor must be a gap");
+    assert!(hard < other, "hard-skill gaps must rank first: {gaps:?}");
 }

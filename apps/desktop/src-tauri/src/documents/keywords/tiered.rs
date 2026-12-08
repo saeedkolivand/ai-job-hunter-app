@@ -93,7 +93,17 @@ fn resume_tokens(
     cached: Option<&[String]>,
     stemmer: &Stemmer,
     aligned: bool,
+    job_stopwords: Option<&[&str]>,
 ) -> HashSet<String> {
+    // ONE stopword policy for both sides: when the job side chose its list (the lexicon path), a
+    // live-extracted résumé is filtered with that same list, not with its own, ungated detection
+    // (identical text must not score below 100).
+    if let (None, true, Some(sw)) = (cached, aligned, job_stopwords) {
+        let tokens = normalize_list_with_stopwords(resume_text, sw)
+            .into_iter()
+            .collect();
+        return apply_stemmer(tokens, stemmer);
+    }
     match (cached, aligned) {
         (Some(tokens), true) => apply_stemmer(tokens.iter().cloned().collect(), stemmer),
         (Some(tokens), false) => tokens.iter().cloned().collect(),
@@ -124,9 +134,16 @@ pub fn tiered_coverage(
         None => language_profile(job_text),
     };
     let stemmer = Stemmer::create(algorithm);
-    let resume = resume_tokens(resume_text, cached_resume_tokens, &stemmer, aligned);
+    let lex = lang.and_then(lexicon_for);
+    let resume = resume_tokens(
+        resume_text,
+        cached_resume_tokens,
+        &stemmer,
+        aligned,
+        lex.map(|_| stopwords),
+    );
 
-    let Some(lex) = lang.and_then(lexicon_for) else {
+    let Some(lex) = lex else {
         // No lexicon for this language: the flat kernel, unchanged.
         let job = if aligned {
             keywords(job_text, &stemmer)

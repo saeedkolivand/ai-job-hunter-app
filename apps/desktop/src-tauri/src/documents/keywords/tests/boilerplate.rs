@@ -179,3 +179,50 @@ fn sentences_that_carry_skills_survive_even_with_a_legal_looking_opening() {
         assert!(blob(ad).contains(kept), "dropped: {ad}");
     }
 }
+
+#[test]
+fn how_to_apply_section_ends_at_the_requirements_heading() {
+    let out = blob("How to apply\nSend your CV by email to jobs.\nRequirements\n- Rust and Kafka");
+    assert!(
+        !out.contains("send your cv") && out.contains("rust and kafka"),
+        "{out}"
+    );
+    let de =
+        blob("Bewerbung\nSchicken Sie uns Ihren Lebenslauf.\nAnforderungen\n- Java und Docker");
+    assert!(
+        !de.contains("lebenslauf") && de.contains("java und docker"),
+        "{de}"
+    );
+}
+
+#[test]
+fn requirement_bullets_with_legal_sounding_words_survive() {
+    for (ad, kept) in [
+        (
+            "- Maintain Kubernetes clusters pursuant to internal security policies.",
+            "kubernetes clusters",
+        ),
+        (
+            "- Draft privacy policy updates in Terraform-managed docs.",
+            "terraform",
+        ),
+        (
+            "- Run systems in accordance with applicable regulations using Rust.",
+            "rust",
+        ),
+    ] {
+        assert!(blob(ad).contains(kept), "dropped: {ad}");
+    }
+}
+
+#[test]
+fn a_bullet_is_never_joined_with_the_prose_after_it() {
+    let out = blob("Requirements\n- Rust\nWe are an equal opportunity employer.");
+    assert!(out.contains("- rust") || out.contains("rust"), "{out}");
+    assert!(!out.contains("equal opportunity"), "{out}");
+    let wrapped = blob("Requirements\n- Rust and\n  Kubernetes services\nWe do not discriminate on the basis of race.");
+    assert!(
+        wrapped.contains("kubernetes services") && !wrapped.contains("discriminate"),
+        "{wrapped}"
+    );
+}
