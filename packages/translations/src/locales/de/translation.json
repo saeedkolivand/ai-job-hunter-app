@@ -847,11 +847,11 @@
       "remote": "Remote- / Hybrid-Präferenz",
       "remotePlaceholder": "z. B. Remote-First, Hybrid 2 Tage, vor Ort",
       "workAuth": "Arbeitserlaubnis",
-      "workAuthPlaceholder": "z. B. EU Blue Card, keine Sponsoring nötig",
+      "workAuthPlaceholder": "z. B. EU Blue Card, kein Sponsoring nötig",
       "softSkills": "Soft Skills",
       "softSkillsPlaceholder": "Fähigkeit eingeben, Enter drücken (max. 8)",
       "softSkillRemove": "{{tag}} entfernen",
-      "resumeHint": "Arbeitserlaubnis und Soft Skills können in der Zusammenfassung Ihres Lebenslaufs stehen. Ihre Gehaltsvorstellung nie."
+      "resumeHint": "Arbeitserlaubnis, frühester Eintrittstermin und Soft Skills können in der Zusammenfassung Ihres Lebenslaufs stehen. Ihre Gehaltsvorstellung nie."
     },
     "contactProfile": {
       "title": "Kontaktprofil",

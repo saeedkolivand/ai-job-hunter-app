@@ -16,6 +16,8 @@ interface TrimPanelProps {
   pages: number;
   /** Export market — resolves the market's customary length. */
   locale?: string;
+  /** Active template's own body size (pt) — where a first shrink starts when none is remembered. */
+  templateBodyPt?: number;
 }
 
 /** How many suggestions to show before the list stops being advice and starts being a chore. */
@@ -30,7 +32,7 @@ const VISIBLE = 6;
  */
 const SHORTEST_OVERFLOW = 2;
 
-/** Body size the template uses while none is remembered — the starting point of a shrink. */
+/** Fallback starting point of a shrink when the caller can't say the template's size. */
 const DEFAULT_BODY_PT = 10;
 const SHRINK_STEP_PT = 0.5;
 
@@ -45,7 +47,7 @@ const SHRINK_STEP_PT = 0.5;
  * `ponytail:` native `<details>` rather than a state-driven disclosure — the
  * platform already ships open/close, keyboard support, and the a11y semantics.
  */
-export function TrimPanel({ resumeText, jobText, pages, locale }: TrimPanelProps) {
+export function TrimPanel({ resumeText, jobText, pages, locale, templateBodyPt }: TrimPanelProps) {
   const { t } = useTranslation();
   // A document short enough that no market could call it long never runs the
   // query at all — the common case costs nothing.
@@ -65,7 +67,7 @@ export function TrimPanel({ resumeText, jobText, pages, locale }: TrimPanelProps
   const maxPages = pageTarget ?? data.maxPages;
   if (pages <= maxPages) return null;
 
-  const currentPt = bodyPt ?? DEFAULT_BODY_PT;
+  const currentPt = bodyPt ?? templateBodyPt ?? DEFAULT_BODY_PT;
   const atFloor = currentPt <= DOCUMENT_BODY_PT_SHRINK_FLOOR;
 
   const lines = data.lines.slice(0, VISIBLE);

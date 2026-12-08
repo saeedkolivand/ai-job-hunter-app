@@ -5,6 +5,7 @@ import { clearOnboardingMirror, markOnboardingComplete } from '@/lib/onboarding-
 
 import {
   type AiProvider,
+  ApplicantPreferencesSchema,
   DOCUMENT_BODY_PT_MAX,
   DOCUMENT_BODY_PT_MIN,
   type LocalModelLimits,
@@ -20,6 +21,28 @@ const STORE_VERSION = 5;
 
 // Cap on the persisted "Recent locations" list (most-recent first).
 const MAX_RECENT_LOCATIONS = 5;
+
+/**
+ * Drops a persisted value the schema would refuse (a hand-edited or stale
+ * `pageTarget`, an over-cap `softSkills`) so it never reaches the backend —
+ * only that field goes; every other preference survives.
+ */
+export const sanitizePersisted = (state: Record<string, unknown>): Record<string, unknown> => {
+  const next = { ...state };
+  if (next.pageTarget !== undefined && next.pageTarget !== 1 && next.pageTarget !== 2) {
+    delete next.pageTarget;
+  }
+  const applicant = next.applicant as Record<string, unknown> | undefined;
+  if (applicant && typeof applicant === 'object' && 'softSkills' in applicant) {
+    const ok = ApplicantPreferencesSchema.shape.softSkills.safeParse(applicant.softSkills).success;
+    if (!ok) {
+      const rest = { ...applicant };
+      delete rest.softSkills;
+      next.applicant = rest;
+    }
+  }
+  return next;
+};
 
 const migratePreferences = (state: Record<string, unknown>, version: number): Preferences => {
   // v0 → v1: baseline
@@ -283,6 +306,10 @@ export const usePreferencesStore = create<PreferencesStore>()(
       name: 'ai-job-hunter-preferences',
       storage: createJSONStorage(() => localStorage),
       version: STORE_VERSION,
+      merge: (persisted, current) => ({
+        ...current,
+        ...sanitizePersisted((persisted ?? {}) as Record<string, unknown>),
+      }),
       migrate: (persistedState: unknown, version: number) => {
         return migratePreferences(persistedState as Record<string, unknown>, version);
       },

@@ -140,7 +140,7 @@ const ResumePreferenceSchema = z.object({
 export const SOFT_SKILLS_MAX = 8;
 export const SOFT_SKILL_MAX_CHARS = 60;
 
-const ApplicantPreferencesSchema = z.object({
+export const ApplicantPreferencesSchema = z.object({
   salaryExpectation: z.string().optional(),
   earliestStartDate: z.string().optional(),
   noticePeriod: z.string().optional(),

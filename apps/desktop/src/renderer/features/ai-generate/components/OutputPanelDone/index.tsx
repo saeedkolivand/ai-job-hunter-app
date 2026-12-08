@@ -344,6 +344,7 @@ export function OutputPanelDone({
           jobText={jobAd}
           pages={pageCount}
           locale={previewLocale}
+          templateBodyPt={TEMPLATES[templateId].bodyPt}
         />
       )}
 

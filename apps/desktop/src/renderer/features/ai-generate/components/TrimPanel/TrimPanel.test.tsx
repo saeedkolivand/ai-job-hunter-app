@@ -106,4 +106,20 @@ describe('TrimPanel', () => {
     await user.click(screen.getByRole('button', { name: /aiGenerate\.trim\.shrink/ }));
     expect(usePreferencesStore.getState().documentBodyPt).toBe(9.5);
   });
+
+  it('starts a first shrink from the template body size, not a fixed 10pt', async () => {
+    const user = userEvent.setup();
+    useTrimSuggestions.mockReturnValue({ data: suggestions });
+    render(
+      <TrimPanel
+        resumeText="body"
+        jobText="docker role"
+        pages={3}
+        locale="us"
+        templateBodyPt={10.5}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: /aiGenerate\.trim\.shrink/ }));
+    expect(usePreferencesStore.getState().documentBodyPt).toBe(10);
+  });
 });

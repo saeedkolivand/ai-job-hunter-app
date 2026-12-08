@@ -851,7 +851,7 @@
       "softSkills": "Soft skills",
       "softSkillsPlaceholder": "Type a skill, press Enter (up to 8)",
       "softSkillRemove": "Remove {{tag}}",
-      "resumeHint": "Work authorization and soft skills can appear in your résumé summary. Your salary expectation never does."
+      "resumeHint": "Work authorization, earliest start date and soft skills can appear in your résumé summary. Your salary expectation never does."
     },
     "contactProfile": {
       "title": "Contact Profile",

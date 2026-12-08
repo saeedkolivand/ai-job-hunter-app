@@ -127,4 +127,37 @@ describe('preferences-store migrations', () => {
     // the field, which is the whole point of the deletion.
     expect((state as unknown as Record<string, unknown>).generationDepth).toBe('quality');
   });
+
+  it('drops an invalid pageTarget / over-cap softSkills on rehydrate, keeping the rest', async () => {
+    const tooMany = Array.from({ length: 9 }, (_, i) => `s${i}`);
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        version: 5,
+        state: {
+          language: 'de',
+          pageTarget: 3,
+          applicant: { noticePeriod: '3 months', softSkills: tooMany },
+        },
+      })
+    );
+    const state = await hydrate();
+    expect(state.pageTarget).toBeUndefined();
+    expect(state.applicant?.softSkills).toBeUndefined();
+    expect(state.applicant?.noticePeriod).toBe('3 months');
+    expect(state.language).toBe('de');
+  });
+
+  it('keeps a valid pageTarget and softSkills on rehydrate', async () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        version: 5,
+        state: { pageTarget: 1, applicant: { softSkills: ['Mentoring'] } },
+      })
+    );
+    const state = await hydrate();
+    expect(state.pageTarget).toBe(1);
+    expect(state.applicant?.softSkills).toEqual(['Mentoring']);
+  });
 });
