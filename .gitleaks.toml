@@ -17,6 +17,9 @@ regexTarget = "match"
 # byte (packages/shared/src/ipc/extension-protocol-constants.ts, and the Rust KAT in
 # extension_bridge/handshake.rs). The fake token trips gitleaks' generic high-entropy
 # `token:` rule. Allowlist that one literal only.
+# The job-board id enum in the generated agent-CLI input schemas (`"linkedin","arbeitsagentur"`)
+# trips the `linkedin-client-id` rule: `arbeitsagentur` is a 14-char board id, not a client id.
 regexes = [
   '''0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef''',
+  '''linkedin","arbeitsagentur''',
 ]
