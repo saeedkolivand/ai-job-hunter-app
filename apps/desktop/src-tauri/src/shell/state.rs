@@ -21,8 +21,8 @@ use crate::postings::{InteractionStore, PostingsCache};
 use crate::scraping::ScraperEngine;
 use crate::updater::UpdaterState;
 use crate::{
-    ai_config, ai_generations, applications, contact_profile, dedup, discovered, documents,
-    email_watch, job_preferences, limits, portable_prefs, referrals, spend,
+    achievement_facts, ai_config, ai_generations, applications, contact_profile, dedup, discovered,
+    documents, email_watch, job_preferences, limits, portable_prefs, referrals, spend,
 };
 
 /// Register `opened` for factory reset under `label`, or collect the failure to
@@ -121,6 +121,13 @@ pub(super) fn manage_user_stores(app: &App, registry: &mut ResetRegistry, data_d
         "referrals",
         "referrals store",
         referrals::ReferralStore::open(data_dir),
+    );
+    manage_opened(
+        app,
+        registry,
+        "achievement_facts",
+        "achievement facts store",
+        achievement_facts::AchievementFactStore::open(data_dir),
     );
     manage_resettable(
         app,

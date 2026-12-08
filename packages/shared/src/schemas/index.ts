@@ -1,3 +1,4 @@
+export * from './achievementFacts.js';
 export * from './ai.js';
 export * from './applications.js';
 export * from './autopilot.js';

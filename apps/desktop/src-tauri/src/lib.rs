@@ -27,6 +27,7 @@
 //   current sites are in the lib, so this bites nobody today.
 #![allow(clippy::collapsible_if)]
 
+pub mod achievement_facts;
 pub mod ai_config;
 pub mod ai_generations;
 pub mod ai_provider;

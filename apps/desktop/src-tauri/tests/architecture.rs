@@ -81,6 +81,9 @@ const L1: &[&str] = &[
     "ai_generations",
     "applications",
     "referrals",
+    // Per-role résumé facts the user supplied; a per-domain SQLite store like
+    // `referrals` (Tauri-free; imports only db/error/data_store).
+    "achievement_facts",
     "profile_import",
     "model",
     "layout",
@@ -574,6 +577,7 @@ const R3_ALLOW: &[&str] = &[
     // this store so backup, restore, sync and factory reset cover it. Split out of
     // `ai_config/mod.rs`, which sits at the R8 cap.
     "ai_config/search_settings.rs",
+    "achievement_facts/mod.rs",
     "referrals/mod.rs",
     "dedup/mod.rs",
     "posting_history/mod.rs",

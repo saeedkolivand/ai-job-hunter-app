@@ -14,6 +14,7 @@
  */
 import type { AppClient } from '@/lib/app-client';
 
+import { achievementFacts } from './namespaces/achievementFacts/index.js';
 import { ai } from './namespaces/ai/index.js';
 import { aiGenerations } from './namespaces/aiGenerations/index.js';
 import { applications } from './namespaces/applications/index.js';
@@ -82,6 +83,7 @@ export function createTauriInvokeClient(): AppClient {
     boards: boards as AppClient['boards'],
     cliAgents: cliAgents as AppClient['cliAgents'],
     privacy: privacy as AppClient['privacy'],
+    achievementFacts: achievementFacts as AppClient['achievementFacts'],
     referrals: referrals as AppClient['referrals'],
     updater: updater as AppClient['updater'],
     resume: resume as AppClient['resume'],

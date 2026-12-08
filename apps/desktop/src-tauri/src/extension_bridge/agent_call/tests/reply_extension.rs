@@ -38,7 +38,7 @@ fn extension_may_dispatch_matches_every_policy_rows_declared_effect() {
             entry.effect
         );
     }
-    assert_eq!(checked, 194);
+    assert_eq!(checked, 197);
 }
 
 #[test]

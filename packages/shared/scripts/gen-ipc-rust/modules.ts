@@ -1,4 +1,5 @@
 import {
+  AchievementFactSaveSchema,
   AiGenerateRequestSchema,
   AiGenerationSaveSchema,
   AiGenerationUpdateSchema,
@@ -119,6 +120,10 @@ export const MODULES: ModuleSpec[] = [
       { rustName: 'DiscoverySearchRequest', schema: DiscoverySearchRequestSchema },
       { rustName: 'DiscoveryStarRequest', schema: DiscoveryStarRequestSchema },
     ],
+  },
+  {
+    outFile: 'apps/desktop/src-tauri/src/ipc_contracts/achievement_facts.rs',
+    structs: [{ rustName: 'AchievementFactSaveRequest', schema: AchievementFactSaveSchema }],
   },
   {
     outFile: 'apps/desktop/src-tauri/src/ipc_contracts/referrals.rs',

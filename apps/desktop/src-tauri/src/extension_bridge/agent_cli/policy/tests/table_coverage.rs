@@ -92,7 +92,8 @@ fn policy_table_row_count_is_pinned() {
     // 190 + 3 (company unification): `company_overview`, `company_website_suggest` and
     // `company_contacts_create_company`, all `NotExposed`.
     // +1 (#1631): `company_research_translate_brief`, `NotExposed`.
-    assert_eq!(POLICY.len(), 194);
+    // 194 + 3 (achievement facts): `achievement_facts_list`/`_save`/`_remove`.
+    assert_eq!(POLICY.len(), 197);
 }
 
 /// ADR-038 §1's core invariant: the policy table and `generate_handler!`
@@ -227,5 +228,5 @@ fn extraction_finds_known_paths_at_each_end_of_the_list() {
         "extraction must find the LAST registered command"
     );
     assert!(found.contains(&"commands::privacy::privacy_reset_app"));
-    assert_eq!(found.len(), 194);
+    assert_eq!(found.len(), 197);
 }

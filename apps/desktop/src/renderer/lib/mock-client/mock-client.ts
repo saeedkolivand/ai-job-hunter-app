@@ -20,6 +20,7 @@
 import type { HybridSearchResult, ScrapeProgressEvent } from '@ajh/shared';
 
 import type { AppClient } from '../app-client';
+import { createMockAchievementFacts } from './namespaces/achievementFacts';
 import { appNamespaces } from './namespaces/app';
 import { bridgeNamespaces } from './namespaces/bridges';
 import { coreNamespaces } from './namespaces/core';
@@ -86,6 +87,7 @@ export function createMockClient(overrides: DeepPartial<AppClient> = {}): AppCli
     },
 
     ...serviceNamespaces(),
+    achievementFacts: createMockAchievementFacts(),
     referrals: createMockReferrals(),
     ...appNamespaces(),
   };

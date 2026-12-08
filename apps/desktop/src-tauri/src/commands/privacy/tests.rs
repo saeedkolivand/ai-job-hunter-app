@@ -297,6 +297,7 @@ fn reset_registry_expected_labels_match_lib_rs_setup() {
     reg.register::<crate::portable_prefs::PortablePrefsStore>("portable_prefs");
     reg.register::<AiConfigStore>("ai_provider_config");
     reg.register::<ReferralStore>("referrals");
+    reg.register::<crate::achievement_facts::AchievementFactStore>("achievement_facts");
     reg.register::<Mutex<JobTracker>>("job_tracker");
     reg.register::<Mutex<PostingsCache>>("postings");
     reg.register::<Mutex<InteractionStore>>("interactions");

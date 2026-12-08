@@ -1,5 +1,5 @@
 //! Autopilot, generated artefacts, applications, notifications,
-//! referrals, profile import and GitHub.
+//! achievement facts, referrals, profile import and GitHub.
 //!
 //! One contiguous shard of `POLICY`, split out under R8's LOC cap and
 //! concatenated back in `shell/handler.rs`'s `generate_handler!` order by the parent.
@@ -226,6 +226,26 @@ pub(super) const AUTOPILOT_AND_NOTIFICATIONS: &[PolicyEntry] = &[
             "focuses the desktop window and emits an event to open the inbox; meaningless for a \
              non-interactive caller with no window to focus",
         ),
+    },
+    // commands/achievement_facts.rs
+    PolicyEntry {
+        path: "commands::achievement_facts::achievement_facts_list",
+        effect: Effect::Read,
+    },
+    PolicyEntry {
+        path: "commands::achievement_facts::achievement_facts_save",
+        effect: Effect::Reversible,
+    },
+    // Proof is the target fact's own `company`, read via `achievement_facts_list`,
+    // matched by id.
+    PolicyEntry {
+        path: "commands::achievement_facts::achievement_facts_remove",
+        effect: Effect::Irreversible(ProofSource::ListMatch {
+            read_command: "achievement_facts_list",
+            id_field: &["id"],
+            match_field: "id",
+            value_field: "company",
+        }),
     },
     // commands/referrals.rs
     PolicyEntry {

@@ -67,6 +67,7 @@ fn unresolved_wrapper_args_match_the_hand_written_list() {
 /// resolving) fails here; add a NEW resolved wrapper here deliberately, never let one through
 /// silently.
 const EXPECTED_RESOLVED_WRAPPER_ARGS: &[(&str, &str)] = &[
+    ("achievement_facts_save", "req"),
     ("ai_embed", "req"),
     ("ai_generate", "req"),
     ("ai_generations_save", "req"),

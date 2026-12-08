@@ -34,48 +34,129 @@ service hook, query key — see `AGENTS.md` rule 14.
 
 ## Namespaces
 
-| Namespace                             | Methods | Summary                                                                                                                                |
-| ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`ai`](#ai)                           | 31      |                                                                                                                                        |
-| [`aiGenerations`](#aigenerations)     | 5       |                                                                                                                                        |
-| [`applications`](#applications)       | 10      | Application-tracking capability (ADR 0001).                                                                                            |
-| [`autopilot`](#autopilot)             | 14      | Job-discovery agent:                                                                                                                   |
-| [`boards`](#boards)                   | 6       |                                                                                                                                        |
-| [`cliAgents`](#cliagents)             | 3       |                                                                                                                                        |
-| [`companyContacts`](#companycontacts) | 7       | Company-contacts namespace:                                                                                                            |
-| [`companyOverview`](#companyoverview) | 2       | Company-overview namespace:                                                                                                            |
-| [`companyResearch`](#companyresearch) | 3       | Company-research namespace:                                                                                                            |
-| [`contactProfile`](#contactprofile)   | 3       | The candidate's stored contact fields (name, email, phone, location, LinkedIn, GitHub, website, custom links), localized per language. |
-| [`credentials`](#credentials)         | 1       |                                                                                                                                        |
-| [`data`](#data)                       | 2       | Full app-data backup & restore (all persistent stores).                                                                                |
-| [`dedup`](#dedup)                     | 1       | Cross-board dedup (ADR-029):                                                                                                           |
-| [`dialog`](#dialog)                   | 1       |                                                                                                                                        |
-| [`discovery`](#discovery)             | 3       | Discovery namespace (ADR-030 §f):                                                                                                      |
-| [`documents`](#documents)             | 9       |                                                                                                                                        |
-| [`emailWatch`](#emailwatch)           | 6       |                                                                                                                                        |
-| [`export`](#export)                   | 1       |                                                                                                                                        |
-| [`extensionBridge`](#extensionbridge) | 9       |                                                                                                                                        |
-| [`geocode`](#geocode)                 | 1       |                                                                                                                                        |
-| [`github`](#github)                   | 1       |                                                                                                                                        |
-| [`help`](#help)                       | 1       |                                                                                                                                        |
-| [`insights`](#insights)               | 1       |                                                                                                                                        |
-| [`jobPreferences`](#jobpreferences)   | 5       |                                                                                                                                        |
-| [`jobs`](#jobs)                       | 5       |                                                                                                                                        |
-| [`linkedin`](#linkedin)               | 5       |                                                                                                                                        |
-| [`match`](#match)                     | 3       |                                                                                                                                        |
-| [`menu`](#menu)                       | 3       |                                                                                                                                        |
-| [`nearbyCompanies`](#nearbycompanies) | 1       | Nearby-companies namespace:                                                                                                            |
-| [`notifications`](#notifications)     | 9       | Notification Center capability (Phase 2).                                                                                              |
-| [`portablePrefs`](#portableprefs)     | 3       |                                                                                                                                        |
-| [`privacy`](#privacy)                 | 5       |                                                                                                                                        |
-| [`referrals`](#referrals)             | 3       |                                                                                                                                        |
-| [`resume`](#resume)                   | 2       |                                                                                                                                        |
-| [`resumePipeline`](#resumepipeline)   | 6       | The staged résumé pipeline — one fixed stage sequence; there is no depth choice.                                                       |
-| [`scrape`](#scrape)                   | 11      |                                                                                                                                        |
-| [`support`](#support)                 | 1       |                                                                                                                                        |
-| [`sync`](#sync)                       | 4       |                                                                                                                                        |
-| [`system`](#system)                   | 17      |                                                                                                                                        |
-| [`updater`](#updater)                 | 5       |                                                                                                                                        |
+| Namespace                               | Methods | Summary                                                                                                                                |
+| --------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [`achievementFacts`](#achievementfacts) | 3       |                                                                                                                                        |
+| [`ai`](#ai)                             | 31      |                                                                                                                                        |
+| [`aiGenerations`](#aigenerations)       | 5       |                                                                                                                                        |
+| [`applications`](#applications)         | 10      | Application-tracking capability (ADR 0001).                                                                                            |
+| [`autopilot`](#autopilot)               | 14      | Job-discovery agent:                                                                                                                   |
+| [`boards`](#boards)                     | 6       |                                                                                                                                        |
+| [`cliAgents`](#cliagents)               | 3       |                                                                                                                                        |
+| [`companyContacts`](#companycontacts)   | 7       | Company-contacts namespace:                                                                                                            |
+| [`companyOverview`](#companyoverview)   | 2       | Company-overview namespace:                                                                                                            |
+| [`companyResearch`](#companyresearch)   | 3       | Company-research namespace:                                                                                                            |
+| [`contactProfile`](#contactprofile)     | 3       | The candidate's stored contact fields (name, email, phone, location, LinkedIn, GitHub, website, custom links), localized per language. |
+| [`credentials`](#credentials)           | 1       |                                                                                                                                        |
+| [`data`](#data)                         | 2       | Full app-data backup & restore (all persistent stores).                                                                                |
+| [`dedup`](#dedup)                       | 1       | Cross-board dedup (ADR-029):                                                                                                           |
+| [`dialog`](#dialog)                     | 1       |                                                                                                                                        |
+| [`discovery`](#discovery)               | 3       | Discovery namespace (ADR-030 §f):                                                                                                      |
+| [`documents`](#documents)               | 9       |                                                                                                                                        |
+| [`emailWatch`](#emailwatch)             | 6       |                                                                                                                                        |
+| [`export`](#export)                     | 1       |                                                                                                                                        |
+| [`extensionBridge`](#extensionbridge)   | 9       |                                                                                                                                        |
+| [`geocode`](#geocode)                   | 1       |                                                                                                                                        |
+| [`github`](#github)                     | 1       |                                                                                                                                        |
+| [`help`](#help)                         | 1       |                                                                                                                                        |
+| [`insights`](#insights)                 | 1       |                                                                                                                                        |
+| [`jobPreferences`](#jobpreferences)     | 5       |                                                                                                                                        |
+| [`jobs`](#jobs)                         | 5       |                                                                                                                                        |
+| [`linkedin`](#linkedin)                 | 5       |                                                                                                                                        |
+| [`match`](#match)                       | 3       |                                                                                                                                        |
+| [`menu`](#menu)                         | 3       |                                                                                                                                        |
+| [`nearbyCompanies`](#nearbycompanies)   | 1       | Nearby-companies namespace:                                                                                                            |
+| [`notifications`](#notifications)       | 9       | Notification Center capability (Phase 2).                                                                                              |
+| [`portablePrefs`](#portableprefs)       | 3       |                                                                                                                                        |
+| [`privacy`](#privacy)                   | 5       |                                                                                                                                        |
+| [`referrals`](#referrals)               | 3       |                                                                                                                                        |
+| [`resume`](#resume)                     | 2       |                                                                                                                                        |
+| [`resumePipeline`](#resumepipeline)     | 6       | The staged résumé pipeline — one fixed stage sequence; there is no depth choice.                                                       |
+| [`scrape`](#scrape)                     | 11      |                                                                                                                                        |
+| [`support`](#support)                   | 1       |                                                                                                                                        |
+| [`sync`](#sync)                         | 4       |                                                                                                                                        |
+| [`system`](#system)                     | 17      |                                                                                                                                        |
+| [`updater`](#updater)                   | 5       |                                                                                                                                        |
+
+## `achievementFacts`
+
+Contract: `AchievementFactsContract` in `packages/shared/src/ipc/contracts/achievementFacts.ts`
+
+### Methods — `achievementFacts`
+
+- [`achievementFacts.list`](#achievementfactslist)
+- [`achievementFacts.save`](#achievementfactssave)
+- [`achievementFacts.remove`](#achievementfactsremove)
+
+#### `achievementFacts.list`
+
+```ts
+list(): Promise<AchievementFact[]>;
+```
+
+All achievement facts, sorted by company, then title, then creation time.
+
+#### `achievementFacts.save`
+
+```ts
+save(req: AchievementFactSaveRequest): Promise<AchievementFact>;
+```
+
+Create or update a fact, resolving to the stored record. Rejects a field over its cap, an empty company or text, an unknown `id`, or a new fact past the 200-fact limit.
+
+#### `achievementFacts.remove`
+
+```ts
+remove(id: string): Promise<void>;
+```
+
+Permanently delete one achievement fact by id.
+
+### Channels — `achievementFacts`
+
+`ACHIEVEMENT_FACTS_CHANNELS` in `packages/shared/src/ipc/contracts/achievementFacts.ts`:
+
+| Key      | Channel                   |
+| -------- | ------------------------- |
+| `list`   | `achievementFacts:list`   |
+| `save`   | `achievementFacts:save`   |
+| `remove` | `achievementFacts:remove` |
+
+### Types — `achievementFacts`
+
+Declared in `packages/shared/src/ipc/contracts/achievementFacts.ts`.
+
+```ts
+/**
+ * A result the user supplied for one role (a company and job title), usually a
+ * metric. Keyed by role, never by résumé: any résumé holding that role gets it.
+ * Never written into a résumé's text.
+ */
+export interface AchievementFact {
+  id: string;
+  company: string;
+  /** May be empty. */
+  title: string;
+  text: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/**
+ * Create or update one fact. The Rust store trims every field, strips control
+ * characters, and enforces the caps (company and title at most 120 characters,
+ * text at most 300; company and text required; at most 200 facts in total).
+ */
+export interface AchievementFactSaveRequest {
+  /** Absent → insert a new fact; present → overwrite that fact (an unknown id is an error). */
+  id?: string;
+  company: string;
+  title: string;
+  text: string;
+}
+```
+
+---
 
 ## `ai`
 
@@ -5010,6 +5091,24 @@ export interface ContentReportPayload {
     rolesSource: number;
     rolesOutput: number;
   };
+  /**
+   * Experience bullets of a generated résumé that state no number, in document
+   * order and capped by Rust (per role and in total). Always empty for a cover
+   * letter. `company`/`title` are best-effort from the role header (`null` when
+   * unknown). Optional in this mirror ONLY so older payload literals and reports
+   * persisted before the field existed keep type-checking; Rust always
+   * serializes it. Read it as `missingMetrics ?? []`.
+   */
+  missingMetrics?: MissingMetric[];
+}
+
+/** One bullet with no number, plus the role it sits under (`validate::content::MissingMetric`). */
+export interface MissingMetric {
+  company: string | null;
+  title: string | null;
+  /** The role entry's header line, as written. */
+  roleLine: string;
+  bullet: string;
 }
 ```
 

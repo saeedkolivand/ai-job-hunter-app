@@ -4,6 +4,7 @@
 //! `packages/shared/src/schemas`. Do not edit them by hand — change the schema
 //! and regenerate. CI runs `pnpm gen:ipc --check` to catch drift.
 
+pub mod achievement_facts;
 pub mod ai;
 pub mod ai_intents;
 pub mod ai_timeouts;
