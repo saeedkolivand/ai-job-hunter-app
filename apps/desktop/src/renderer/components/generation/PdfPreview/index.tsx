@@ -1,9 +1,10 @@
-import { FileWarning, Loader2 } from 'lucide-react';
+import { FileWarning, Loader2, Maximize2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from '@ajh/translations';
-import { cn, Image } from '@ajh/ui';
+import { Button, cn, Image } from '@ajh/ui';
 
+import { DocumentViewer, type ViewerItem } from '@/components/generation/DocumentViewer';
 import {
   type GenerationMeta,
   type LetterLayoutId,
@@ -11,6 +12,8 @@ import {
   type TemplateId,
 } from '@/lib/generate';
 import { useDocumentBodyPt, useDocumentFontFamily } from '@/store/preferences-store';
+
+import { useSiblingPages } from './useSiblingPages';
 
 interface PdfPreviewProps {
   /** Canonical document text (the same raw string copy/export read). */
@@ -25,6 +28,11 @@ interface PdfPreviewProps {
   letterLayoutId?: LetterLayoutId;
   /** Export market/locale (resolved by the caller, mirroring the real export). */
   locale?: string;
+  /**
+   * Text of the OTHER document (résumé ↔ cover letter) of the same run. When set
+   * and non-empty, the full-size viewer can page between the two.
+   */
+  siblingText?: string;
   /** Skip rendering — e.g. while the document is still generating. */
   paused?: boolean;
   /** Rendered page count, emitted after each successful render. */
@@ -65,6 +73,7 @@ export function PdfPreview({
   accent,
   letterLayoutId,
   locale,
+  siblingText,
   paused = false,
   onPageCount,
   className,
@@ -74,6 +83,14 @@ export function PdfPreview({
   const bodyPt = useDocumentBodyPt();
   const [pageUrls, setPageUrls] = useState<string[]>([]);
   const [status, setStatus] = useState<Status>('idle');
+  const [viewerOpen, setViewerOpen] = useState(false);
+  // null = follow this document's own slot; set once the user pages.
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const openViewer = () => {
+    setViewerIndex(null);
+    setViewerOpen(true);
+  };
+  const closeViewer = () => setViewerOpen(false);
   // Monotonic token so a slow render that resolves after a newer edit is ignored.
   const renderToken = useRef(0);
   // Track current object URLs so we can revoke them when replaced or on unmount.
@@ -170,6 +187,31 @@ export function PdfPreview({
   ]);
 
   const hasPages = pageUrls.length > 0;
+  // The viewer must not outlive the pages it shows (it would reappear later).
+  if (!hasPages && viewerOpen) setViewerOpen(false);
+  const siblingPages = useSiblingPages({
+    text: siblingText,
+    docType: docType === 'resume' ? 'cover-letter' : 'resume',
+    meta,
+    templateId,
+    atsMode,
+    accent,
+    letterLayoutId,
+    locale,
+    enabled: viewerOpen,
+  });
+  const nameOf = (d: 'resume' | 'cover-letter') =>
+    t(d === 'resume' ? 'autopilot.apply.target.resume' : 'autopilot.apply.target.cover');
+  const mine: ViewerItem = { id: docType, title: nameOf(docType), pages: pageUrls };
+  const other: ViewerItem | null = siblingText?.trim()
+    ? {
+        id: 'sibling',
+        title: nameOf(docType === 'resume' ? 'cover-letter' : 'resume'),
+        pages: siblingPages,
+      }
+    : null;
+  const viewerItems = other ? (docType === 'resume' ? [mine, other] : [other, mine]) : [mine];
+  const mineIndex = viewerItems.indexOf(mine);
   const title = t('aiGenerate.pdfPreview.title');
 
   return (
@@ -181,19 +223,24 @@ export function PdfPreview({
     >
       {hasPages ? (
         <div className="h-full w-full overflow-y-auto">
-          <Image.PreviewGroup>
-            <div className="flex flex-col items-center gap-4 p-4">
-              {pageUrls.map((url, i) => (
+          <div className="flex flex-col items-center gap-4 p-4">
+            {pageUrls.map((url, i) => (
+              <div
+                role="presentation"
+                key={`${i}-${url}`}
+                onClick={openViewer}
+                className="w-full cursor-zoom-in rounded bg-white shadow-sm"
+              >
                 <Image
-                  key={i}
                   src={url}
-                  alt={`${title} — page ${i + 1}`}
-                  rootClassName="w-full rounded bg-white shadow-sm"
+                  alt={t('documentViewer.pageAlt', { title, page: i + 1, pages: pageUrls.length })}
+                  preview={false}
+                  rootClassName="w-full"
                   className="w-full"
                 />
-              ))}
-            </div>
-          </Image.PreviewGroup>
+              </div>
+            ))}
+          </div>
         </div>
       ) : status === 'error' ? (
         <div className="flex h-full flex-col items-center justify-center gap-2 text-foreground/40">
@@ -209,6 +256,26 @@ export function PdfPreview({
         <div className="flex h-full items-center justify-center text-[12px] text-foreground/25">
           {t('aiGenerate.pdfPreview.empty')}
         </div>
+      )}
+
+      {hasPages && (
+        <>
+          <Button
+            variant="unstyled"
+            aria-label={t('documentViewer.open')}
+            onClick={openViewer}
+            className="absolute bottom-2 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-clear)] bg-card/90 text-foreground/70 shadow-sm hover:text-foreground"
+          >
+            <Maximize2 size={14} />
+          </Button>
+          <DocumentViewer
+            open={viewerOpen}
+            onClose={closeViewer}
+            items={viewerItems}
+            index={viewerIndex ?? mineIndex}
+            onIndexChange={setViewerIndex}
+          />
+        </>
       )}
 
       {/* Keep last good pages visible during re-render / after transient failure,

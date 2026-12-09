@@ -69,6 +69,7 @@ export function OutputBody(props: OutputBodyProps) {
       accent={accent}
       letterLayoutId={letterLayoutId}
       locale={market}
+      siblingText={committed[activeOut === 'resume' ? 'cover' : 'resume']}
       paused={!editable}
       className="h-full w-full"
     />

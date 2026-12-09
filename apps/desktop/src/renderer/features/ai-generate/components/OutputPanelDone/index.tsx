@@ -328,6 +328,7 @@ export function OutputPanelDone({
               accent={accent}
               letterLayoutId={letterLayoutId}
               locale={previewLocale}
+              siblingText={activeOut === 'resume' ? coverOut : resumeOut}
               paused={generatingDoc === activeOut}
               onPageCount={setPageCount}
               className="h-full w-full"

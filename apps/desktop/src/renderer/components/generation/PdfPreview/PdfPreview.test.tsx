@@ -65,8 +65,8 @@ describe('PdfPreview (#24)', () => {
     expect(imgs[0]).toHaveAttribute('src', 'blob:mock/1');
     expect(imgs[1]).toHaveAttribute('src', 'blob:mock/2');
     // Descriptive alt text
-    expect(imgs[0]).toHaveAttribute('alt', 'aiGenerate.pdfPreview.title — page 1');
-    expect(imgs[1]).toHaveAttribute('alt', 'aiGenerate.pdfPreview.title — page 2');
+    expect(imgs[0]).toHaveAttribute('alt', 'documentViewer.pageAlt');
+    expect(imgs[1]).toHaveAttribute('alt', 'documentViewer.pageAlt');
     // No iframe
     expect(screen.queryByRole('iframe')).toBeNull();
   });
@@ -189,7 +189,7 @@ describe('PdfPreview (#24)', () => {
     // New cover-letter page renders without waiting the full debounce period.
     const imgs = screen.getAllByRole('img');
     expect(imgs).toHaveLength(1);
-    expect(imgs[0]).toHaveAttribute('alt', 'aiGenerate.pdfPreview.title — page 1');
+    expect(imgs[0]).toHaveAttribute('alt', 'documentViewer.pageAlt');
     // mockRender was called twice total: once for résumé, once for cover-letter.
     expect(mockRender).toHaveBeenCalledTimes(2);
     expect(mockRender).toHaveBeenLastCalledWith(
@@ -265,5 +265,41 @@ describe('PdfPreview — an in-flight render is invalidated when the doc goes aw
 
     expect(screen.queryByRole('img')).toBeNull();
     expect(onPageCount).not.toHaveBeenCalledWith(1);
+  });
+});
+
+describe('PdfPreview full-size viewer (#1684)', () => {
+  it('opens every page in the shared viewer from the enlarge button', async () => {
+    mockRender.mockResolvedValue(['<svg>page1</svg>', '<svg>page2</svg>']);
+    render(<PdfPreview text="A real resume body" {...PROPS} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const [enlarge] = screen.getAllByRole('button', { name: 'documentViewer.open' });
+    await act(async () => {
+      enlarge?.click();
+    });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    // 2 inline pages + 2 pages in the viewer.
+    expect(screen.getAllByRole('img')).toHaveLength(4);
+  });
+
+  it('pages between the document and its sibling inside the viewer', async () => {
+    mockRender.mockResolvedValue(['<svg>page1</svg>']);
+    render(<PdfPreview text="Resume body" siblingText="Cover body" {...PROPS} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+    const [enlarge] = screen.getAllByRole('button', { name: 'documentViewer.open' });
+    await act(async () => {
+      enlarge?.click();
+      await vi.advanceTimersByTimeAsync(10);
+    });
+    // The sibling was rendered as a cover letter.
+    expect(
+      mockRender.mock.calls.some((c) => c[0] === 'Cover body' && c[1] === 'cover-letter')
+    ).toBe(true);
+    expect(screen.getByRole('button', { name: 'documentViewer.next' })).toBeEnabled();
   });
 });

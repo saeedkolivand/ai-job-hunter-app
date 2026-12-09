@@ -17,7 +17,7 @@ const GO_TO: Record<string, AppRoute> = {
 };
 
 /** Don't hijack keystrokes the user is typing into a field. */
-function isTypingTarget(el: EventTarget | null): boolean {
+export function isTypingTarget(el: EventTarget | null): boolean {
   return (
     el instanceof HTMLElement &&
     (el instanceof HTMLInputElement ||
