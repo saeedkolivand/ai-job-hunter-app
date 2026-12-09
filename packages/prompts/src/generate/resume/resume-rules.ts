@@ -11,8 +11,16 @@ import { type ApplicantPreferences, neutralizeFenceTag } from '../emphasis/index
 /** The facts block's tag. The Rust fence list (`prompt_fence.rs`) registers the same name. */
 export const APPLICANT_FACTS_TAG = 'applicant_facts';
 
+/** The achievement-facts block's tag. The Rust fence list (`prompt_fence.rs`) registers the same name. */
+export const ACHIEVEMENT_FACTS_TAG = 'achievement_facts';
+
 /** Every fence tag the résumé prompt uses. Each untrusted piece is scrubbed of ALL of them. */
-const RESUME_FENCE_TAGS = [APPLICANT_FACTS_TAG, 'candidate_resume', 'job_ad'] as const;
+const RESUME_FENCE_TAGS = [
+  APPLICANT_FACTS_TAG,
+  ACHIEVEMENT_FACTS_TAG,
+  'candidate_resume',
+  'job_ad',
+] as const;
 
 /**
  * Neutralize every résumé-prompt fence tag inside untrusted text, so a job ad or

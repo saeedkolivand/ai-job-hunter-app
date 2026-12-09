@@ -53,7 +53,8 @@ export interface Setters {
  */
 export function setup(
   target: Target,
-  provenance?: { jobUrl?: string; board?: string }
+  provenance?: { jobUrl?: string; board?: string },
+  resume = 'resume text'
 ): {
   handleGenerate: ReturnType<typeof useGeneration>['handleGenerate'];
   m: Setters;
@@ -92,7 +93,7 @@ export function setup(
 
   const { result } = renderHook(() =>
     useGeneration(
-      'resume text',
+      resume,
       'job ad',
       META,
       'ats',
@@ -132,9 +133,10 @@ export function setup(
 
 export async function runGeneration(
   target: Target,
-  provenance?: { jobUrl?: string; board?: string }
+  provenance?: { jobUrl?: string; board?: string },
+  resume?: string
 ): Promise<ReturnType<typeof setup>> {
-  const harness = setup(target, provenance);
+  const harness = setup(target, provenance, resume);
   await harness.handleGenerate();
   return harness;
 }

@@ -151,6 +151,9 @@ pub fn filter_for_resume(facts: Vec<AchievementFact>, resume_text: &str) -> Vec<
         .collect()
 }
 
+mod ground;
+pub use ground::{experience_text, ground_source, names_company};
+
 pub struct AchievementFactStore {
     conn: Mutex<Connection>,
 }

@@ -2076,7 +2076,20 @@
     "letterLayoutSidebar": "Seitenleiste",
     "letterLayoutSidebarDesc": "Kontaktdaten in einer getönten Seitenspalte. Passt zu Atelier, Aria, Saffron und Deedy. Im ATS-sicheren Modus entfällt die Spalte.",
     "letterLayoutMonogram": "Monogramm",
-    "letterLayoutMonogramDesc": "Ihre Initialen in einer Akzentkachel neben dem Namen. Passt zu Awesome, Jake und Throughline. Im ATS-sicheren Modus entfällt die Kachel."
+    "letterLayoutMonogramDesc": "Ihre Initialen in einer Akzentkachel neben dem Namen. Passt zu Awesome, Jake und Throughline. Im ATS-sicheren Modus entfällt die Kachel.",
+    "missingMetrics": {
+      "title": "Fehlende Kennzahlen",
+      "intro": "Diese Stichpunkte nennen keine Zahl. Tragen Sie das Ergebnis ein, dann nutzen wir es bei der nächsten Erstellung. Ihr Lebenslauf wird nicht verändert.",
+      "company": "Unternehmen",
+      "roleTitle": "Berufsbezeichnung",
+      "question": "Welche Zahl belegt dieses Ergebnis?",
+      "save": "Speichern",
+      "saved": "Als Erfolg gespeichert",
+      "required": "Geben Sie ein Ergebnis ein.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+      "regenerateHint": "Neu erstellen, um Ihre Fakten zu nutzen",
+      "companyInvalid": "Geben Sie einen Unternehmensnamen mit mindestens 2 Zeichen ein."
+    }
   },
   "generationDepth": {
     "option": {
@@ -3353,6 +3366,26 @@
       "deleteSelected": "Auswahl löschen",
       "confirmTitle": "Ausgewählte Dokumente löschen?",
       "confirmBody": "Dadurch werden {{count}} generierte(s) Dokument(e) dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden."
+    },
+    "facts": {
+      "title": "Erfolge",
+      "add": "Erfolg hinzufügen",
+      "company": "Unternehmen",
+      "roleTitle": "Berufsbezeichnung",
+      "text": "Ergebnis, z. B. „Kosten um 30 % gesenkt“",
+      "save": "Speichern",
+      "delete": "Erfolg löschen",
+      "empty": "Noch keine Erfolge",
+      "emptyDesc": "Erfolge stammen aus der Abfrage „Fehlende Kennzahlen“ nach der Erstellung eines Lebenslaufs, oder Sie fügen sie hier hinzu. Sie werden für das passende Unternehmen und die passende Berufsbezeichnung verwendet.",
+      "required": "Geben Sie ein Ergebnis ein.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+      "confirmTitle": "Diesen Erfolg löschen?",
+      "confirmBody": "Er wird bei der Erstellung eines Lebenslaufs nicht mehr verwendet.",
+      "companyInvalid": "Geben Sie einen Unternehmensnamen mit mindestens 2 Zeichen ein.",
+      "cancel": "Abbrechen",
+      "editFact": "Erfolg bearbeiten: {{text}}",
+      "deleteFact": "Erfolg löschen: {{text}}",
+      "deleteFailed": "Löschen fehlgeschlagen. Versuchen Sie es erneut."
     }
   },
   "ai": {

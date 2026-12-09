@@ -1,3 +1,4 @@
+import { groundedSource, type RoleAchievementFact } from '@ajh/prompts/generate';
 import type { AiGenerationSaveRequest, AiGenerationSaveResult } from '@ajh/shared/ipc';
 import type { NotificationApi } from '@ajh/ui';
 
@@ -13,6 +14,7 @@ import {
   type QualityReport,
   serializeQualityReport,
 } from '@/lib/generate';
+import { loadFactsForResume } from '@/lib/generate/achievement-facts';
 import { applyOutputLanguage } from '@/lib/generate/outputLanguage';
 import { resolveActiveProvider } from '@/lib/generate/provider-context';
 import { usePreferencesStore } from '@/store/preferences-store';
@@ -134,6 +136,11 @@ export function useGeneration(
     const startedAt = Date.now();
     console.warn('[handleGenerate] start', { provider, model: activeModel, target });
 
+    // The user's achievement facts for the roles this résumé holds: fed to the
+    // résumé prompt and, as evidence, to the validators (a fact's number is not a
+    // fabrication). Loaded once per run, inside the `try` below, before any provider call.
+    let achievementFacts: RoleAchievementFact[] = [];
+
     let finalResume = '';
     let finalCover = '';
     // Company-research brief that informed the cover letter — persisted so the doc
@@ -156,7 +163,7 @@ export function useGeneration(
       afterCancel = false
     ): Promise<boolean> => {
       const report = await computeQualityReport({
-        sourceResume: resume,
+        sourceResume: groundedSource(resume, achievementFacts),
         jobAd,
         topRequirements: baseMeta.topRequirements,
         targetLanguage: baseMeta.targetLanguage,
@@ -222,6 +229,10 @@ export function useGeneration(
     };
 
     try {
+      achievementFacts = await loadFactsForResume(resume);
+      // Cancel or reset during the load: the catch below owns cleanup (a superseded run
+      // is skipped there); nothing may touch the UI or a provider first.
+      if (controller.signal.aborted) throw new DOMException('Generation cancelled', 'AbortError');
       if (target === 'resume' || target === 'both') {
         setActiveOut('resume');
         setStreamBuffer('');
@@ -238,7 +249,8 @@ export function useGeneration(
           undefined,
           controller.signal,
           onThink,
-          usePreferencesStore.getState().pageTarget
+          usePreferencesStore.getState().pageTarget,
+          achievementFacts
         );
         setResumeOut(finalResume);
         // #23 progressive reveal: in a "both" run, surface the finished résumé

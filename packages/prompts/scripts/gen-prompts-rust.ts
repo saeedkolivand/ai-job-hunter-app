@@ -47,6 +47,10 @@ import {
   TEMPLATE_OPENERS_IT,
 } from '../src/generate/natural-voice/natural-voice.js';
 import {
+  ACHIEVEMENT_FACTS_CARVE_OUT,
+  ACHIEVEMENT_FACTS_NOTE,
+} from '../src/generate/resume/achievement-facts.js';
+import {
   ATS_PRECEDENCE,
   BULLET_CHAR_CEILING,
   BULLET_EVIDENCE_RULES,
@@ -211,6 +215,17 @@ function generateBlocks(): string {
       '/// Trails the fenced `<applicant_facts>` block of the draft prompt.',
       'APPLICANT_FACTS_NOTE',
       APPLICANT_FACTS_NOTE
+    ),
+    rustStrConst(
+      '/// The one exception to the grounding rule: a listed fact is evidence for its own role.\n' +
+        '/// Composed into the draft and repair system prompts next to `FACTUAL_GROUNDING_RULES`.',
+      'ACHIEVEMENT_FACTS_CARVE_OUT',
+      ACHIEVEMENT_FACTS_CARVE_OUT
+    ),
+    rustStrConst(
+      '/// Trails the fenced `<achievement_facts>` block of the draft and repair prompts.',
+      'ACHIEVEMENT_FACTS_NOTE',
+      ACHIEVEMENT_FACTS_NOTE
     ),
     ...PAGE_BUDGET_PAGES.map((pages) =>
       rustStrConst(

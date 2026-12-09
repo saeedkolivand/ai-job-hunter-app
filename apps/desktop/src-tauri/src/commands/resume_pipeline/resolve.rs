@@ -23,7 +23,7 @@
 
 use crate::error::{AppError, AppResult};
 use crate::ipc_contracts::resume_pipeline::ResumePipelineRunRequest;
-use crate::pipeline::resume::types::ResumeFacts;
+use crate::pipeline::resume::types::{ResumeFacts, RoleFact};
 
 /// The renderer-supplied free text of one run request, CLAMPED server-side.
 ///
@@ -424,4 +424,25 @@ pub(crate) fn run_store_job_url(job_url: &str, choice: JobSource<'_>) -> String 
         JobSource::Text(text) => unlinked_run_key(text),
         JobSource::Cache(_) => job_url.to_string(),
     }
+}
+
+/// The user's achievement facts for the roles `resume_text` holds (the store's
+/// own filter: company occurs in the text, capped, list order), cleaned for a
+/// prompt. A missing store or a read failure yields none: generation then has
+/// no facts to use, never an error. Not a wire field: loaded here from app state.
+pub(crate) async fn role_facts_for(app: &tauri::AppHandle, resume_text: &str) -> Vec<RoleFact> {
+    use tauri::Manager;
+
+    let app = app.clone();
+    let text = resume_text.to_string();
+    tokio::task::spawn_blocking(move || {
+        app.try_state::<crate::achievement_facts::AchievementFactStore>()
+            .map(|store| store.facts_for_resume(&text))
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|f| RoleFact::new(&f.company, &f.title, &f.text))
+            .collect()
+    })
+    .await
+    .unwrap_or_default()
 }

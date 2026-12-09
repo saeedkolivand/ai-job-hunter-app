@@ -228,7 +228,7 @@ async fn enforce_dash_ban(ctx: &mut QualityCtx<'_>) {
     let input = ctx.input;
     let graded = validate_documents(
         ctx.draft.clone(),
-        input.source_resume.to_string(),
+        input.facts.grounded_source(input.source_resume),
         input.job_ad.to_string(),
         ctx.top_requirements(),
         input.target_language.to_string(),
@@ -322,7 +322,7 @@ impl Humanize {
                     async move {
                         let (report, _letter_report) = validate_documents(
                             candidate,
-                            input.source_resume.to_string(),
+                            input.facts.grounded_source(input.source_resume),
                             input.job_ad.to_string(),
                             top_requirements,
                             input.target_language.to_string(),
@@ -353,7 +353,7 @@ impl Humanize {
                     async move {
                         let (_resume_report, letter_report) = validate_documents(
                             draft,
-                            input.source_resume.to_string(),
+                            input.facts.grounded_source(input.source_resume),
                             input.job_ad.to_string(),
                             top_requirements,
                             input.target_language.to_string(),

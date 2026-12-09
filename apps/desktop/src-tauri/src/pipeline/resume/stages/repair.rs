@@ -40,7 +40,7 @@ use serde_json::json;
 use crate::error::{AppError, AppResult};
 use crate::pipeline::budget::StoppedReason;
 use crate::pipeline::resume::prompts::{repair_system, repair_user};
-use crate::pipeline::resume::types::SectionKey;
+use crate::pipeline::resume::types::{RoleFact, SectionKey};
 use crate::pipeline::resume::{projects, QualityCtx, RunDeadline};
 use crate::pipeline::{Completer, Stage};
 use crate::validate::content::ContentReport;
@@ -87,6 +87,33 @@ pub enum SectionOutcome {
     Missing,
 }
 
+/// The facts a section's repair turn may see: facts belong to roles, so only an
+/// Experience section gets any, and only those whose company the SOURCE's
+/// Experience section (`section_text`) names, so a role the draft dropped keeps its facts.
+pub(crate) fn section_facts(
+    key: SectionKey,
+    section_text: &str,
+    facts: &[RoleFact],
+) -> Vec<RoleFact> {
+    match key {
+        SectionKey::Experience(_) => facts
+            .iter()
+            .filter(|f| crate::achievement_facts::names_company(section_text, &f.company))
+            .cloned()
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// The optional inputs of [`regenerate_one_section`]: the user's steer, the
+/// reasoning effort, and the achievement facts for the roles the source holds.
+#[derive(Clone, Copy, Default)]
+pub struct RegenOpts<'a> {
+    pub note: Option<&'a str>,
+    pub effort: Option<&'a str>,
+    pub achievements: &'a [RoleFact],
+}
+
 /// Regenerate ONE section against a list of issues and splice it back.
 ///
 /// The shared primitive behind both the repair loop and the per-section
@@ -111,15 +138,24 @@ pub async fn regenerate_one_section(
     document: &str,
     key: SectionKey,
     issues: &[String],
-    note: Option<&str>,
-    effort: Option<&str>,
+    opts: RegenOpts<'_>,
 ) -> AppResult<SectionOutcome> {
+    let RegenOpts {
+        note,
+        effort,
+        achievements,
+    } = opts;
     let split = sections::split(document);
     let Some(section) = sections::find(&split, key) else {
         return Ok(SectionOutcome::Missing);
     };
     let lines: Vec<&str> = document.lines().collect();
     let current = section.text(&lines);
+    let section_facts = section_facts(
+        key,
+        &crate::achievement_facts::experience_text(source_resume),
+        achievements,
+    );
     // Trimmed HERE, once, so the gate below and `repair_user`'s own
     // `!context.trim().is_empty()` cannot disagree: a whitespace-only anchor
     // would otherwise have `repair_system` announce a `<document_context>`
@@ -134,7 +170,14 @@ pub async fn regenerate_one_section(
     let replacement = completer
         .complete_with_effort(
             &repair_system(target_language, !context.is_empty()),
-            &repair_user(source_resume, &current, issues, note, context),
+            &repair_user(
+                source_resume,
+                &current,
+                issues,
+                note,
+                context,
+                &section_facts,
+            ),
             None,
             effort,
         )
@@ -352,8 +395,11 @@ impl<'a> Stage<QualityCtx<'a>> for Repair {
                     &document,
                     key,
                     &issues,
-                    None,
-                    effort,
+                    RegenOpts {
+                        note: None,
+                        effort,
+                        achievements: &input.facts.achievements,
+                    },
                 )
                 .await
             },
@@ -361,7 +407,7 @@ impl<'a> Stage<QualityCtx<'a>> for Repair {
             |candidate| {
                 validate_documents(
                     candidate,
-                    input.source_resume.to_string(),
+                    input.facts.grounded_source(input.source_resume),
                     input.job_ad.to_string(),
                     input.top_requirements.to_vec(),
                     input.target_language.to_string(),

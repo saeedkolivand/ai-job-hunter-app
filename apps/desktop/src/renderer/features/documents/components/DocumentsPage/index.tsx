@@ -16,6 +16,7 @@ import {
 
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { AchievementFactsSection } from '@/features/documents/components/AchievementFacts';
 import { GenerationCard } from '@/features/documents/components/GenerationCard';
 import { InteractionRow } from '@/features/documents/components/InteractionRow';
 import { DOC_TABS, type DocTab, type Interaction } from '@/features/documents/constants';
@@ -290,6 +291,7 @@ function DocumentsPage() {
               </AnimatePresence>
             </motion.div>
           )}
+          <AchievementFactsSection />
         </div>
       </div>
 

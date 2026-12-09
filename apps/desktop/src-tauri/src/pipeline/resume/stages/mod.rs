@@ -22,14 +22,20 @@ pub(crate) use self::analyze::require_answered;
 pub use self::analyze::AnalyzeJob;
 pub use self::cover_letter::CoverLetter;
 pub(crate) use self::cover_letter::{research_brief, LETTER_STAGE};
+#[cfg(test)]
+pub(crate) use self::draft::draft_messages;
 pub use self::draft::Draft;
 pub use self::evidence::MatchEvidence;
 pub use self::humanize::Humanize;
 pub(crate) use self::letter_ahead::LetterAhead;
 #[cfg(test)]
 pub(crate) use self::letter_ahead::{beside, can_overlap, Route};
+#[cfg(test)]
+pub(crate) use self::repair::section_facts;
 pub use self::repair::NAME as REPAIR_STAGE;
-pub use self::repair::{regenerate_one_section, Repair, SectionOutcome, MAX_SECTIONS_PER_ROUND};
+pub use self::repair::{
+    regenerate_one_section, RegenOpts, Repair, SectionOutcome, MAX_SECTIONS_PER_ROUND,
+};
 pub use self::strategy::{seed_company_roster, Strategy, MAX_COMPANY_PLANS};
 pub use self::validate::{validate_documents, Validate};
 

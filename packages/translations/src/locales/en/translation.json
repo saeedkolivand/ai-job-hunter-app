@@ -2072,7 +2072,20 @@
     "letterLayoutSidebar": "Sidebar",
     "letterLayoutSidebarDesc": "Contact details in a tinted side rail. Pairs with Atelier, Aria, Saffron and Deedy. The rail is dropped by ATS-safe mode.",
     "letterLayoutMonogram": "Monogram",
-    "letterLayoutMonogramDesc": "Your initials in an accent tile beside your name. Pairs with Awesome, Jake and Throughline. The tile is dropped by ATS-safe mode."
+    "letterLayoutMonogramDesc": "Your initials in an accent tile beside your name. Pairs with Awesome, Jake and Throughline. The tile is dropped by ATS-safe mode.",
+    "missingMetrics": {
+      "title": "Missing metrics",
+      "intro": "These bullets state no number. Add the result and we will use it the next time you generate. Your résumé is not changed.",
+      "company": "Company",
+      "roleTitle": "Job title",
+      "question": "What number shows this result?",
+      "save": "Save",
+      "saved": "Saved as an achievement fact",
+      "required": "Enter a result.",
+      "saveFailed": "Could not save. Try again.",
+      "regenerateHint": "Regenerate to use your facts",
+      "companyInvalid": "Enter a company name of at least 2 characters."
+    }
   },
   "generationDepth": {
     "option": {
@@ -3349,6 +3362,26 @@
       "deleteSelected": "Delete selected",
       "confirmTitle": "Delete selected documents?",
       "confirmBody": "This will permanently remove {{count}} generated document(s). This can't be undone."
+    },
+    "facts": {
+      "title": "Achievement facts",
+      "add": "Add fact",
+      "company": "Company",
+      "roleTitle": "Job title",
+      "text": "Result, for example \"Cut costs by 30%\"",
+      "save": "Save",
+      "delete": "Delete fact",
+      "empty": "No achievement facts yet",
+      "emptyDesc": "Facts come from the Missing metrics prompt after you generate a résumé, or you can add them here. They are used for the matching company and job title.",
+      "required": "Enter a result.",
+      "saveFailed": "Could not save. Try again.",
+      "confirmTitle": "Delete this fact?",
+      "confirmBody": "It will no longer be used when you generate a résumé.",
+      "companyInvalid": "Enter a company name of at least 2 characters.",
+      "cancel": "Cancel",
+      "editFact": "Edit fact: {{text}}",
+      "deleteFact": "Delete fact: {{text}}",
+      "deleteFailed": "Could not delete the fact. Try again."
     }
   },
   "ai": {

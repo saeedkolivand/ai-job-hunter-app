@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+import { filterAchievementFacts, groundedSource } from '@ajh/prompts/generate';
 
 import { errorDetail } from '@/lib/error-class';
 import {
@@ -7,6 +9,7 @@ import {
   type QualityReport,
   serializeQualityReport,
 } from '@/lib/generate';
+import { useAchievementFacts } from '@/services/use-achievement-facts';
 import { useSaveAiGeneration } from '@/services/use-ai-generations';
 import { useValidateContent } from '@/services/use-resume-validation';
 
@@ -86,6 +89,9 @@ export function useQualityRecheck({
 }: QualityRecheckParams): { recheck: (() => void) | undefined; rechecking: boolean } {
   const validateContent = useValidateContent();
   const saveAiGeneration = useSaveAiGeneration();
+  const { data: storedFacts } = useAchievementFacts();
+  // The whole Re-check (facts + validation), not just the validation call.
+  const [checking, setChecking] = useState(false);
 
   const activeText = docKind === 'resume' ? resumeText : coverLetterText;
 
@@ -182,13 +188,19 @@ export function useQualityRecheck({
   };
 
   const handleRecheck = async () => {
-    if (!sourceResume || !jobAd || !meta || !onReportChange) return;
+    if (!sourceResume || !jobAd || !meta || !onReportChange || checking) return;
+    setChecking(true);
     const epoch = epochRef.current;
     const validatedText = activeText;
     try {
+      // A user fact's number is evidence, exactly as in the first validation.
+      const source = groundedSource(
+        sourceResume,
+        filterAchievementFacts(storedFacts ?? [], sourceResume)
+      );
       const payload = await validateContent.mutateAsync({
         generated: validatedText,
-        source: sourceResume,
+        source,
         jobAd,
         topRequirements: meta.topRequirements,
         targetLanguage: meta.targetLanguage,
@@ -212,12 +224,14 @@ export function useQualityRecheck({
         docKind,
         error: errorDetail(err),
       });
+    } finally {
+      setChecking(false);
     }
   };
 
   return {
     // No session writer means no way to show a result — hide the action.
     recheck: onReportChange ? () => void handleRecheck() : undefined,
-    rechecking: validateContent.isPending,
+    rechecking: checking || validateContent.isPending,
   };
 }

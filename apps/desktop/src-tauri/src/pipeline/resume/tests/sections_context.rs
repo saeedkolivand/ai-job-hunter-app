@@ -126,7 +126,7 @@ fn repair_user_carries_sibling_context_and_excludes_the_target_section() {
     let skills_text = skills.text(&lines);
     let context = sections::context_anchor(&split, &lines, SectionKind::Skills);
 
-    let prompt = repair_user(DRAFTED, &skills_text, &[], None, &context);
+    let prompt = repair_user(DRAFTED, &skills_text, &[], None, &context, &[]);
 
     assert!(prompt.contains("<document_context>"));
     assert!(
@@ -154,7 +154,7 @@ fn repair_user_carries_sibling_context_and_excludes_the_target_section() {
 /// a block that isn't there.
 #[test]
 fn repair_user_omits_document_context_when_the_anchor_is_empty() {
-    let prompt = repair_user("source", "SKILLS\nGo", &[], None, "");
+    let prompt = repair_user("source", "SKILLS\nGo", &[], None, "", &[]);
     assert!(!prompt.contains("<document_context>"));
 }
 

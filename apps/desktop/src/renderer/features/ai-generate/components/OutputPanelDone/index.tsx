@@ -8,7 +8,6 @@ import { Button, cn } from '@ajh/ui';
 import { AtsModeToggle } from '@/components/generation/AtsModeToggle';
 import { AtsViewPanel } from '@/components/generation/AtsViewPanel';
 import { EditableOutput } from '@/components/generation/EditableOutput';
-import { HandEditNudge } from '@/components/generation/HandEditNudge';
 import { LetterLayoutPicker } from '@/components/generation/LetterLayoutPicker';
 import { PdfPreview } from '@/components/generation/PdfPreview';
 import { QualityBadge } from '@/components/generation/QualityReportPanel';
@@ -27,6 +26,7 @@ import {
 import { ExportModal } from '../ExportModal';
 import { TrimPanel } from '../TrimPanel';
 import { RegenerateBar } from './RegenerateBar';
+import { ReportNotices } from './ReportNotices';
 import { useCommittedPreview } from './useCommittedPreview';
 
 interface OutputPanelDoneProps {
@@ -245,7 +245,7 @@ export function OutputPanelDone({
       {/* Hand-edit nudge — once per generation: keyed by the report's timestamp
           so a NEW generation remounts (and re-shows) it, while ordinary
           re-renders (edits, tab switches) leave a dismissal in place. */}
-      {report && <HandEditNudge key={report.generatedAt} className="mx-6 mt-3" />}
+      <ReportNotices report={report} isResume={activeOut === 'resume'} />
 
       {/* Filename preview + active template (#12 — template info on top of the
           resume box; templates apply to résumés, so it's hidden for cover letters). */}

@@ -18,6 +18,10 @@ vi.mock('@/services/use-resume-validation', () => ({
   useValidateContent: () => validateContentMock,
 }));
 
+// The facts come from the `useAchievementFacts` service hook (the pure filter stays in the hook).
+const factsQuery = vi.hoisted(() => ({ data: [] as unknown[] }));
+vi.mock('@/services/use-achievement-facts', () => ({ useAchievementFacts: () => factsQuery }));
+
 const saveGenerationMock = vi.hoisted(() => ({ mutate: vi.fn() }));
 vi.mock('@/services/use-ai-generations', () => ({
   useSaveAiGeneration: () => saveGenerationMock,
@@ -104,14 +108,20 @@ function baseParams(overrides: Partial<Params> = {}): Params {
 
 /** Hold `mutateAsync` pending, returning its resolver. */
 function deferValidation() {
-  let resolve!: (payload: ContentReportPayload) => void;
+  let resolve: ((payload: ContentReportPayload) => void) | undefined;
+  let early: ContentReportPayload | undefined;
   validateContentMock.mutateAsync = vi.fn(
     () =>
       new Promise<ContentReportPayload>((r) => {
         resolve = r;
+        if (early) r(early);
       })
   );
-  return (value: ContentReportPayload) => resolve(value);
+  // Resolving before the call has started is remembered.
+  return (value: ContentReportPayload) => {
+    if (resolve) resolve(value);
+    else early = value;
+  };
 }
 
 /** Let the post-await half of `handleRecheck` run to completion. */
@@ -125,6 +135,7 @@ describe('useQualityRecheck', () => {
   beforeEach(() => {
     validateContentMock.mutateAsync = vi.fn();
     validateContentMock.isPending = false;
+    factsQuery.data = [];
     saveGenerationMock.mutate.mockClear();
   });
 
@@ -327,5 +338,42 @@ describe('useQualityRecheck', () => {
     });
 
     expect(result.current.recheck).toBeUndefined();
+  });
+
+  it('validates against the source plus the user facts, so a fact number is not a fabrication', async () => {
+    factsQuery.data = [
+      { company: 'Acme', title: 'Lead', text: 'Cut load time 40%' },
+      { company: 'Elsewhere', title: 'Lead', text: 'Not in this resume 9%' },
+    ];
+    validateContentMock.mutateAsync = vi.fn().mockResolvedValue(payload(50));
+    const { result } = renderHook((props: Params) => useQualityRecheck(props), {
+      initialProps: baseParams({
+        sourceResume: 'EXPERIENCE\nAcme | Lead | 2021 - Present\n- Built the checkout',
+      }),
+    });
+
+    act(() => result.current.recheck?.());
+    await flushMicrotasks();
+
+    const sent = validateContentMock.mutateAsync.mock.calls[0]?.[0] as { source: string };
+    expect(sent.source).toBe(
+      'EXPERIENCE\nAcme | Lead | 2021 - Present\n- Built the checkout\n- Cut load time 40%'
+    );
+  });
+
+  it('reports rechecking for the whole operation and ignores a second click meanwhile', async () => {
+    const resolveValidation = deferValidation();
+    const { result } = renderHook((props: Params) => useQualityRecheck(props), {
+      initialProps: baseParams(),
+    });
+
+    act(() => result.current.recheck?.());
+    expect(result.current.rechecking).toBe(true);
+    act(() => result.current.recheck?.());
+    expect(validateContentMock.mutateAsync).toHaveBeenCalledTimes(1);
+
+    resolveValidation(payload(50));
+    await flushMicrotasks();
+    expect(result.current.rechecking).toBe(false);
   });
 });

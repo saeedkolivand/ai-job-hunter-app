@@ -64,7 +64,8 @@ use crate::pipeline::resume::projects::{self, ProjectsNormalizeOutcome};
 use crate::pipeline::resume::prompts::{
     draft_language_retry_note, draft_system_for, draft_user_with_facts,
 };
-use crate::pipeline::resume::{QualityCtx, RunDeadline};
+use crate::pipeline::resume::types::ResumeStrategy;
+use crate::pipeline::resume::{QualityCtx, QualityInput, RunDeadline};
 use crate::pipeline::{Completer, Stage};
 
 use super::cover_letter::{take_brief, LetterJob, LETTER_STAGE};
@@ -72,6 +73,32 @@ use super::letter_ahead::{beside, can_overlap, write_traced, Route};
 use super::sections;
 use crate::pipeline::resume::types::SectionKey;
 use crate::validate::content::document_language_mismatch;
+
+/// The draft turn's two messages: the system rules and the user content (résumé,
+/// posting, strategy, requirements, and the user's applicant and achievement
+/// facts). Pure, so the facts wiring is a test rather than a claim.
+pub(crate) fn draft_messages(
+    input: &QualityInput<'_>,
+    strategy: &ResumeStrategy,
+    top_requirements: &[String],
+) -> Vec<AiGenerateRequestMessage> {
+    vec![
+        AiGenerateRequestMessage {
+            role: "system".to_string(),
+            content: draft_system_for(input.target_language, input.market, input.facts.page_target),
+        },
+        AiGenerateRequestMessage {
+            role: "user".to_string(),
+            content: draft_user_with_facts(
+                input.source_resume,
+                input.job_ad,
+                strategy,
+                top_requirements,
+                input.facts,
+            ),
+        },
+    ]
+}
 
 pub struct Draft;
 
@@ -116,26 +143,7 @@ impl<'a> Stage<QualityCtx<'a>> for Draft {
         // "generated". See `pipeline::resume::cache`'s module doc.
         let req = AiGenerateRequest {
             model: String::new(), // overwritten by `Completer::stream` with the resolved model
-            messages: vec![
-                AiGenerateRequestMessage {
-                    role: "system".to_string(),
-                    content: draft_system_for(
-                        input.target_language,
-                        input.market,
-                        input.facts.page_target,
-                    ),
-                },
-                AiGenerateRequestMessage {
-                    role: "user".to_string(),
-                    content: draft_user_with_facts(
-                        input.source_resume,
-                        input.job_ad,
-                        &ctx.strategy,
-                        &top_requirements,
-                        input.facts,
-                    ),
-                },
-            ],
+            messages: draft_messages(&input, &ctx.strategy, &top_requirements),
             locale: input.target_language.to_string(),
             // Sampling comes from the provider's own profile for the declared
             // intent (#958) — an explicit temperature here would override every
