@@ -7,6 +7,7 @@ import { Button } from '@ajh/ui';
 import { AtsViewPanel } from '@/components/generation/AtsViewPanel';
 import { EditableOutput } from '@/components/generation/EditableOutput';
 import { HandEditNudge } from '@/components/generation/HandEditNudge';
+import { MissingMetricsCard } from '@/components/generation/MissingMetricsCard';
 import { PdfPreview } from '@/components/generation/PdfPreview';
 
 import { JobAdView } from '../JobAdView';
@@ -101,6 +102,13 @@ export function OutputBody(props: OutputBodyProps) {
         onAtsModeChange={props.onAtsModeChange}
         onAccentChange={props.onAccentChange}
         onLetterLayoutChange={props.onLetterLayoutChange}
+      />
+      {/* Inside the scrollport, never above it: as a fixed sibling of this region
+          it took the height the preview needed and hid it (and Customize). */}
+      <MissingMetricsCard
+        report={report}
+        docKind={activeOut === 'resume' ? 'resume' : 'coverLetter'}
+        className="mx-3 mt-2"
       />
       {/* Hand-edit nudge — only while editing; keyed by the report's timestamp so a
           NEW generation remounts (and re-shows) it, while ordinary re-renders
