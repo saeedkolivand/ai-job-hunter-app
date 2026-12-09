@@ -372,7 +372,7 @@ windows-native-keyring-store = "1"
 # Microsoft Store (MSIX) flavour apart from the NSIS/MSI one at runtime (same
 # exe, different container) via GetCurrentPackage{FullName,Path,FamilyName},
 # and drives the packaged app's StartupTask (WinRT) for launch-at-login.
-windows = { version = "0.62.2", features = ["ApplicationModel", "Win32_Storage_Packaging_Appx", "Win32_Security_Cryptography", "Win32_Foundation", "UI_ViewManagement", "Win32_System_Registry", "Win32_System_Console"] }
+windows = { version = "0.101.0", features = ["ApplicationModel", "Win32_Storage_Packaging_Appx", "Win32_Security_Cryptography", "Win32_Foundation", "UI_ViewManagement", "Win32_System_Registry", "Win32_System_Console"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-native-keyring-store = { version = "1", features = ["keychain"] }
