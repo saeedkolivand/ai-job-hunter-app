@@ -127,4 +127,45 @@ describe('DocumentViewer', () => {
     await user.click(screen.getByText('opener'));
     expect(screen.getByText('documentViewer.empty')).toBeInTheDocument();
   });
+
+  it('does not swallow arrows when the zoomed region can be panned', async () => {
+    const user = userEvent.setup();
+    await openViewer(user);
+    await user.keyboard('+');
+    const region = screen.getByRole('region');
+    // jsdom does no layout: fake the horizontal overflow zooming produces.
+    Object.defineProperty(region, 'scrollWidth', { configurable: true, value: 900 });
+    Object.defineProperty(region, 'clientWidth', { configurable: true, value: 400 });
+    region.focus();
+    const ev = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+    region.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(false);
+    expect(screen.getByRole('heading', { name: 'Alpha' })).toBeInTheDocument();
+  });
+
+  it('leaves arrows alone with a single item', async () => {
+    const user = userEvent.setup();
+    render(<Harness items={[ITEMS[0] as ViewerItem]} />);
+    await user.click(screen.getByText('opener'));
+    const ev = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+    window.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(false);
+  });
+
+  it('announces the title with the position and renders item actions', async () => {
+    const user = userEvent.setup();
+    render(
+      <DocumentViewer
+        open
+        onClose={() => undefined}
+        items={ITEMS}
+        index={1}
+        onIndexChange={() => undefined}
+        renderActions={(it) => <span>act-{it.id}</span>}
+      />
+    );
+    expect(screen.getByText(/documentViewer\.announce.*"title":"Beta"/)).toBeInTheDocument();
+    expect(screen.getByText('act-b')).toBeInTheDocument();
+    void user;
+  });
 });

@@ -14,7 +14,7 @@ describe('StepTemplate full-size viewer', () => {
     const onTemplateChange = vi.fn();
     renderStepWith(onTemplateChange, vi.fn());
 
-    const openers = screen.getAllByRole('button', { name: 'documentViewer.openNamed' });
+    const openers = screen.getAllByRole('button', { name: /^documentViewer\.openNamed/ });
     expect(openers.length).toBeGreaterThan(1);
     const first = openers[0] as HTMLElement;
     await user.click(first);
@@ -32,5 +32,24 @@ describe('StepTemplate full-size viewer', () => {
     expect(first).toHaveFocus();
     // Looking is not choosing.
     expect(onTemplateChange).not.toHaveBeenCalled();
+  });
+
+  it('names each opener after its template', () => {
+    renderStepWith(vi.fn(), vi.fn());
+    expect(screen.getByRole('button', { name: /openNamed.*ATS Classic/ })).toBeInTheDocument();
+  });
+
+  it('selects the template shown via "Use this template", then marks it Selected', async () => {
+    const user = userEvent.setup();
+    const onTemplateChange = vi.fn();
+    renderStepWith(onTemplateChange, vi.fn(), { templateId: 'classic' });
+    const openers = screen.getAllByRole('button', { name: /^documentViewer\.openNamed/ });
+    await user.click(openers[0] as HTMLElement);
+    // First template is the selected one → marker, no action.
+    expect(screen.getByText('documentViewer.selected')).toBeInTheDocument();
+    await user.keyboard('{ArrowRight}');
+    await user.click(screen.getByRole('button', { name: 'documentViewer.useTemplate' }));
+    expect(onTemplateChange).toHaveBeenCalledTimes(1);
+    expect(onTemplateChange).not.toHaveBeenCalledWith('classic');
   });
 });

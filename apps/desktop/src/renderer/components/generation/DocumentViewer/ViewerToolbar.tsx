@@ -69,7 +69,12 @@ export function ViewerToolbar({
       </h2>
       {many && (
         <p role="status" aria-live="polite" className="text-xs text-foreground/60">
-          {t('documentViewer.position', { current: index + 1, total })}
+          <span aria-hidden="true">
+            {t('documentViewer.position', { current: index + 1, total })}
+          </span>
+          <span className="sr-only">
+            {t('documentViewer.announce', { title, current: index + 1, total })}
+          </span>
         </p>
       )}
       <Button

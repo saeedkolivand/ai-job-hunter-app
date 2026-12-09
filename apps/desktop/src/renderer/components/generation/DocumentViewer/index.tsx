@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
 import { ModalShell } from '@ajh/ui';
 
@@ -14,6 +14,8 @@ interface DocumentViewerProps {
   items: ViewerItem[];
   index: number;
   onIndexChange: (index: number) => void;
+  /** Optional per-item action row under the pages. */
+  renderActions?: (item: ViewerItem) => ReactNode;
 }
 
 /**
@@ -27,6 +29,7 @@ export function DocumentViewer({
   items,
   index,
   onIndexChange,
+  renderActions,
 }: DocumentViewerProps) {
   const titleId = useId();
   return (
@@ -43,6 +46,7 @@ export function DocumentViewer({
         onIndexChange={onIndexChange}
         onClose={onClose}
         titleId={titleId}
+        renderActions={renderActions}
       />
     </ModalShell>
   );

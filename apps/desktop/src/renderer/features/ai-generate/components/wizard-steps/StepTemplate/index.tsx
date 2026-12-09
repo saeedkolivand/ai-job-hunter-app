@@ -188,14 +188,19 @@ export function StepTemplate({
           )}
         </Button>
         {image && (
-          <Button
-            variant="unstyled"
-            aria-label={t('documentViewer.openNamed', { title: tpl.name })}
-            onClick={() => setViewerIndex(viewerItems.findIndex((it) => it.id === tpl.id))}
-            className="absolute right-3 top-9 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-clear)] bg-card/90 text-foreground/70 hover:text-foreground"
-          >
-            <Maximize2 size={12} />
-          </Button>
+          // Overlay box mirrors the thumbnail (card p-2, 3:4) so the button sits at its
+          // bottom-right corner, clear of the tier badge and the selected check.
+          <div className="pointer-events-none absolute inset-x-2 top-2 aspect-[3/4]">
+            <Button
+              variant="unstyled"
+              aria-label={t('documentViewer.openNamed', { title: tpl.name })}
+              title={t('documentViewer.open')}
+              onClick={() => setViewerIndex(viewerItems.findIndex((it) => it.id === tpl.id))}
+              className="pointer-events-auto absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-clear)] bg-card/90 text-foreground/70 hover:text-foreground"
+            >
+              <Maximize2 size={14} />
+            </Button>
+          </div>
         )}
       </div>
     );
@@ -218,6 +223,19 @@ export function StepTemplate({
         items={viewerItems}
         index={viewerIndex ?? 0}
         onIndexChange={setViewerIndex}
+        renderActions={(item) => {
+          const id = item.id as TemplateId;
+          return templateId === id ? (
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-brand">
+              <Check size={14} strokeWidth={3} aria-hidden="true" />
+              {t('documentViewer.selected')}
+            </span>
+          ) : (
+            <Button variant="primary" size="sm" onClick={() => handleTemplateSelect(id)}>
+              {t('documentViewer.useTemplate')}
+            </Button>
+          );
+        }}
       />
       {/* Template thumbnail gallery, grouped by tier (ATS-Safe first, then Design). */}
       <div className="space-y-1.5">

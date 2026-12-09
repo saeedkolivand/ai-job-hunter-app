@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 
 import { useTranslation } from '@ajh/translations';
 import { Image } from '@ajh/ui';
@@ -17,6 +17,8 @@ interface ViewerContentProps {
   onIndexChange: (index: number) => void;
   onClose: () => void;
   titleId: string;
+  /** Optional per-item actions rendered under the pages (e.g. "Use this template"). */
+  renderActions?: (item: ViewerItem) => ReactNode;
 }
 
 /**
@@ -29,9 +31,11 @@ export function ViewerContent({
   onIndexChange,
   onClose,
   titleId,
+  renderActions,
 }: ViewerContentProps) {
   const { t } = useTranslation();
   const [zoom, setZoom] = useState(1);
+  const regionRef = useRef<HTMLDivElement>(null);
   const item = items[index];
   const total = items.length;
 
@@ -46,7 +50,16 @@ export function ViewerContent({
   const onZoomIn = useCallback(() => setZoom((z) => Math.min(MAX_ZOOM, z + ZOOM_STEP)), []);
   const onZoomOut = useCallback(() => setZoom((z) => Math.max(MIN_ZOOM, z - ZOOM_STEP)), []);
   const onZoomReset = useCallback(() => setZoom(1), []);
-  useViewerKeys({ onPrev, onNext, onZoomIn, onZoomOut, onZoomReset });
+  useViewerKeys({
+    regionRef,
+    canPrev: index > 0,
+    canNext: index < total - 1,
+    onPrev,
+    onNext,
+    onZoomIn,
+    onZoomOut,
+    onZoomReset,
+  });
 
   if (!item) return null;
 
@@ -68,6 +81,7 @@ export function ViewerContent({
         onClose={onClose}
       />
       <div
+        ref={regionRef}
         role="region"
         aria-labelledby={titleId}
         tabIndex={0}
@@ -76,10 +90,10 @@ export function ViewerContent({
         {item.pages.length === 0 ? (
           <p className="text-center text-sm text-foreground/50">{t('documentViewer.empty')}</p>
         ) : (
-          <div className="flex min-w-full flex-col gap-4" style={{ width: `${zoom * 100}%` }}>
+          <div className="mx-auto flex flex-col gap-4" style={{ width: `${zoom * 100}%` }}>
             {item.pages.map((src, i) => (
               <Image
-                key={src}
+                key={`${i}-${src}`}
                 src={src}
                 alt={t('documentViewer.pageAlt', {
                   title: item.title,
@@ -94,6 +108,11 @@ export function ViewerContent({
           </div>
         )}
       </div>
+      {renderActions && (
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--border-clear)] px-3 py-2">
+          {renderActions(item)}
+        </div>
+      )}
     </div>
   );
 }
