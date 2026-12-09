@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796763367342,
+  "lastUpdate": 1796784819760,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "c8722079dbf926289b24e48dc733b3a9b093ec82",
-          "message": "fix(bridge): match a tracked job by posting identity when applied.check misses (#1242)\n\napplied.check resolved a url by exact normalized-key equality, and\nnormalize_job_url strips only a leading www. from the host. A posting saved\nunder de.linkedin.com/jobs/view/<id> therefore never matched the same posting\nopened as www.linkedin.com/jobs/view/<id>/, and a slugged /jobs/view/<slug>-<id>\nnever matched a bare numeric one, so the popup card, the side-panel stage strip\nand the results-page stamps all showed a genuinely tracked job as untracked.\n\nThe exact lookup stays the fast path. On a miss, the url now folds onto its\n(board, id) posting identity through scrape_url::job_identity and the store\nlooks for the most recent application whose own url folds onto the same\nidentity. This is the matcher agent_read::job_is_applied already used to close\nthe same gap for the agent read surface, which applied_check never picked up.\nBoth halves decode unreserved escapes before extracting, matching that\nfunction's symmetric leniency. A board job_identity does not cover behaves\nexactly as before.\n\nThe store side scans a light id/job_url/created_at projection and loads only the\nwinning row, rather than materialising every application with its description\nand answers to answer the question — the batch verb reuses this resolver per\nurl, so a results-page stamp of mostly untracked cards takes the miss path\nalmost every time.\n\nCloses #1214\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
-          "timestamp": "2026-09-22T23:28:11+02:00",
-          "tree_id": "5a1e25f3fd075fae669afc30b92f8085f5ff3b89",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/c8722079dbf926289b24e48dc733b3a9b093ec82"
-        },
-        "date": 1790113519520,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2003004,
-            "range": "± 25851",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2366421,
-            "range": "± 55796",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 210013,
-            "range": "± 8117",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 399243,
             "range": "± 11510",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "79e6c56ec21fa3e130659871922f84315a0ee544",
+          "message": "feat(resume): missing metrics card and achievement facts in both generation paths (#1664)\n\n* docs(context): key achievement facts by role and define missing metrics\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* feat(validate): list experience bullets with no number as missing metrics\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* feat(resume): store achievement facts per role with backup and data deletion\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(validate): treat years and label lines as non-metrics in missing metrics\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(resume): harden achievement fact cleaning, import and company matching\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* docs: adr-054 achievement facts store and per-domain db lists\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* feat(resume): missing metrics card and achievement facts section on the documents page\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(resume): facts form validation, focus, live regions and formal german copy\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* feat(resume): feed achievement facts to both resume generation paths\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(resume): ground achievement facts per role and carve them out of the source-only rules\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(resume): address review on achievement facts store and missing metrics\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n* fix(resume): address review on missing metrics card and fact grounding\n\nKeeps metric answers across output tabs, submits on Enter, clears stale form\nerrors, grounds a fact only in the Experience role block that names its company\nand title, picks repair facts from the source, and adds the carve-out to the\nsystem prompt.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFbB3VAuZjqvuV35RkU\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T03:25:42+01:00",
+          "tree_id": "4c21bb2216392a96c2c7523fbd916199c0125282",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/79e6c56ec21fa3e130659871922f84315a0ee544"
+        },
+        "date": 1796784818438,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 2173809,
+            "range": "± 18561",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2674103,
+            "range": "± 190302",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 545430,
+            "range": "± 24112",
             "unit": "ns/iter"
           }
         ]
