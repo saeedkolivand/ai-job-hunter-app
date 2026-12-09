@@ -7,9 +7,11 @@ import { Button, ConfirmModal, useNotification } from '@ajh/ui';
 import {
   useBoardConnect,
   useBoardDisconnect,
+  useBoardFinishLogin,
   useBoardStatus,
   useLinkedInConnect,
   useLinkedInDisconnect,
+  useLinkedInFinishLogin,
   useLinkedInStatus,
 } from '@/services';
 
@@ -44,10 +46,15 @@ export function BoardSessionRow({ board }: { board: Board }) {
   const linkedInDisconnect = useLinkedInDisconnect();
   const boardConnect = useBoardConnect();
   const boardDisconnect = useBoardDisconnect();
+  const linkedInFinish = useLinkedInFinishLogin();
+  const boardFinish = useBoardFinishLogin();
 
   const statusData = isLinkedIn ? linkedInStatus.data : boardStatus.data;
   const connected = (statusData as { connected?: boolean } | undefined)?.connected ?? false;
   const accountEmail = (statusData as { accountEmail?: string } | undefined)?.accountEmail;
+
+  // From the backend, so it survives navigating away while the window is open.
+  const signingIn = (statusData as { signingIn?: boolean } | undefined)?.signingIn ?? false;
 
   const loading = isLinkedIn
     ? linkedInConnect.isPending || linkedInDisconnect.isPending
@@ -59,9 +66,14 @@ export function BoardSessionRow({ board }: { board: Board }) {
         ? await linkedInConnect.mutateAsync()
         : await boardConnect.mutateAsync(board.id);
       const res = result as
-        { connected?: boolean; viaImport?: boolean; error?: string } | undefined;
-      if (res?.error) {
-        notify.error({ message: res.error });
+        { connected?: boolean; viaImport?: boolean; errorCode?: string } | undefined;
+      if (res?.errorCode) {
+        notify.error({
+          message: t(`settings.accounts.boards.loginErrors.${res.errorCode}`, {
+            board: board.name,
+            defaultValue: t('settings.accounts.boards.connectFailed', { board: board.name }),
+          }),
+        });
       } else if (res?.viaImport) {
         notify.success({
           message: t('settings.accounts.connectedViaBrowser', { board: board.name }),
@@ -79,6 +91,11 @@ export function BoardSessionRow({ board }: { board: Board }) {
             : t('settings.accounts.boards.connectFailed', { board: board.name }),
       });
     }
+  };
+
+  const handleFinish = () => {
+    if (isLinkedIn) linkedInFinish.mutate();
+    else boardFinish.mutate(board.id);
   };
 
   const handleDisconnect = async () => {
@@ -130,7 +147,7 @@ export function BoardSessionRow({ board }: { board: Board }) {
             )}
           </div>
           <div className="mt-0.5 text-xs text-foreground/40 leading-snug">
-            {!connected && loading
+            {!connected && (loading || signingIn)
               ? t('settings.accounts.boards.signInWindowHint')
               : connected && accountEmail
                 ? accountEmail
@@ -157,6 +174,11 @@ export function BoardSessionRow({ board }: { board: Board }) {
                 {t('settings.accounts.boards.disconnect')}
               </>
             )}
+          </Button>
+        ) : signingIn ? (
+          <Button variant="info" onClick={handleFinish} className="relative shrink-0">
+            <Check size={11} />
+            {t('settings.accounts.boards.signInDone')}
           </Button>
         ) : (
           <Button

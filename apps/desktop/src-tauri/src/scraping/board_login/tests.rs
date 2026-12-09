@@ -21,26 +21,6 @@ fn test_get_config_indeed() {
 }
 
 #[test]
-fn test_default_is_authed_url_login() {
-    assert!(!default_is_authed_url("https://example.com/login"));
-}
-
-#[test]
-fn test_default_is_authed_url_auth() {
-    assert!(!default_is_authed_url("https://example.com/auth"));
-}
-
-#[test]
-fn test_default_is_authed_url_normal() {
-    assert!(default_is_authed_url("https://example.com/dashboard"));
-}
-
-#[test]
-fn test_default_is_authed_url_checkpoint() {
-    assert!(!default_is_authed_url("https://example.com/checkpoint"));
-}
-
-#[test]
 fn test_board_state_dir() {
     let dir = board_state_dir(Path::new("/tmp"), "linkedin");
     assert!(dir.ends_with("browser-state/linkedin"));
@@ -185,30 +165,6 @@ fn fresh_session_is_not_stale() {
         !session_is_stale(data_dir, board),
         "fresh session must not be stale"
     );
-}
-
-#[test]
-fn test_default_is_authed_url_signin() {
-    assert!(!default_is_authed_url("https://example.com/signin"));
-}
-
-#[test]
-fn test_default_is_authed_url_uas() {
-    assert!(!default_is_authed_url("https://example.com/uas/something"));
-}
-
-#[test]
-fn test_default_is_authed_url_with_query() {
-    assert!(default_is_authed_url(
-        "https://example.com/dashboard?param=value"
-    ));
-}
-
-#[test]
-fn test_default_is_authed_url_with_fragment() {
-    assert!(default_is_authed_url(
-        "https://example.com/dashboard#section"
-    ));
 }
 
 #[test]

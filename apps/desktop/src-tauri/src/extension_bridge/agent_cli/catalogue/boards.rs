@@ -11,8 +11,15 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         args: &[],
     },
     CatalogueEntry {
+        command: "boards_finish_login",
+        description: "\"I'm done signing in\": closes the board's open sign-in window and checks the session.",
+        args: &[
+            CatalogueArg { name: "boardId", required: true, fields: None },
+        ],
+    },
+    CatalogueEntry {
         command: "boards_get_status",
-        description: "Get current connection status for a board.",
+        description: "Get current connection status for a board, including whether a sign-in window is open.",
         args: &[
             CatalogueArg { name: "boardId", required: true, fields: None },
         ],
@@ -31,7 +38,7 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
     },
     CatalogueEntry {
         command: "boards_login_with_browser",
-        description: "Connect to a board by launching a browser for manual login.",
+        description: "Connect to a board by opening the user's own Chrome/Edge as a plain window (no automation, so Google sign-in works) on a throwaway profile.",
         args: &[
             CatalogueArg { name: "boardId", required: true, fields: None },
         ],

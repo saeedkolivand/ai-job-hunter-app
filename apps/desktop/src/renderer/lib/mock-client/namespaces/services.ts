@@ -21,6 +21,7 @@ export const serviceNamespaces = (): Pick<
 
   linkedin: {
     connect: noop,
+    finishLogin: async () => ({ success: false }),
     disconnect: noop,
     getStatus: async () => ({ connected: false }),
     importProfileFromUrl: async () => ({ error: 'not available in mock' }),
@@ -31,6 +32,7 @@ export const serviceNamespaces = (): Pick<
     catalog: async () => [],
     health: async () => [],
     connect: async () => ({ connected: false }),
+    finishLogin: async () => ({ success: false }),
     disconnect: noop,
     getStatus: async () => ({ connected: false }),
     importCookies: async () => ({ outcome: 'NoSession', imported: 0 }),

@@ -93,7 +93,8 @@ fn policy_table_row_count_is_pinned() {
     // `company_contacts_create_company`, all `NotExposed`.
     // +1 (#1631): `company_research_translate_brief`, `NotExposed`.
     // 194 + 3 (achievement facts): `achievement_facts_list`/`_save`/`_remove`.
-    assert_eq!(POLICY.len(), 197);
+    // 197 + 1 (#1683): `boards_finish_login`, `NotExposed`.
+    assert_eq!(POLICY.len(), 198);
 }
 
 /// ADR-038 §1's core invariant: the policy table and `generate_handler!`

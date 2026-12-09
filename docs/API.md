@@ -41,7 +41,7 @@ service hook, query key — see `AGENTS.md` rule 14.
 | [`aiGenerations`](#aigenerations)       | 5       |                                                                                                                                        |
 | [`applications`](#applications)         | 10      | Application-tracking capability (ADR 0001).                                                                                            |
 | [`autopilot`](#autopilot)               | 14      | Job-discovery agent:                                                                                                                   |
-| [`boards`](#boards)                     | 6       |                                                                                                                                        |
+| [`boards`](#boards)                     | 7       |                                                                                                                                        |
 | [`cliAgents`](#cliagents)               | 3       |                                                                                                                                        |
 | [`companyContacts`](#companycontacts)   | 7       | Company-contacts namespace:                                                                                                            |
 | [`companyOverview`](#companyoverview)   | 2       | Company-overview namespace:                                                                                                            |
@@ -62,7 +62,7 @@ service hook, query key — see `AGENTS.md` rule 14.
 | [`insights`](#insights)                 | 1       |                                                                                                                                        |
 | [`jobPreferences`](#jobpreferences)     | 5       |                                                                                                                                        |
 | [`jobs`](#jobs)                         | 5       |                                                                                                                                        |
-| [`linkedin`](#linkedin)                 | 5       |                                                                                                                                        |
+| [`linkedin`](#linkedin)                 | 6       |                                                                                                                                        |
 | [`match`](#match)                       | 3       |                                                                                                                                        |
 | [`menu`](#menu)                         | 3       |                                                                                                                                        |
 | [`nearbyCompanies`](#nearbycompanies)   | 1       | Nearby-companies namespace:                                                                                                            |
@@ -1673,6 +1673,7 @@ Contract: `BoardsContract` in `packages/shared/src/ipc/contracts/boards.ts`
 - [`boards.catalog`](#boardscatalog)
 - [`boards.health`](#boardshealth)
 - [`boards.connect`](#boardsconnect)
+- [`boards.finishLogin`](#boardsfinishlogin)
 - [`boards.disconnect`](#boardsdisconnect)
 - [`boards.getStatus`](#boardsgetstatus)
 - [`boards.importCookies`](#boardsimportcookies)
@@ -1706,10 +1707,22 @@ history are simply absent.
 #### `boards.connect`
 
 ```ts
-connect(req: { boardId: string }): Promise<{ connected: boolean; accountEmail?: string }>;
+connect(req: { boardId: string }): Promise<BoardConnectResult>;
 ```
 
-Connect to a board by launching a browser for manual login.
+Connect to a board by opening the user's own Chrome/Edge as a plain window
+(no automation, so Google sign-in works) on a throwaway profile. Resolves
+once the window is closed or `finishLogin` is called, after the session is
+read back; `connected` says whether it holds a signed-in session.
+
+#### `boards.finishLogin`
+
+```ts
+finishLogin(req: { boardId: string }): Promise<{ success: boolean }>;
+```
+
+"I'm done signing in": closes the board's open sign-in window and checks the
+session. `success` is false when no window is open.
 
 #### `boards.disconnect`
 
@@ -1722,12 +1735,10 @@ Disconnect a board (closes context only; does not delete profile).
 #### `boards.getStatus`
 
 ```ts
-getStatus(req: {
-    boardId: string;
-  }): Promise<{ connected: boolean; accountEmail?: string; lastConnected?: number }>;
+getStatus(req: { boardId: string }): Promise<BoardStatus>;
 ```
 
-Get current connection status for a board.
+Get current connection status for a board, including whether a sign-in window is open.
 
 #### `boards.importCookies`
 
@@ -1754,6 +1765,7 @@ implementation: `apps/desktop/src-tauri/src/scraping/board_login/import.rs`.
 | `catalog`       | `boards:catalog`       |
 | `health`        | `boards:health`        |
 | `connect`       | `boards:connect`       |
+| `finishLogin`   | `boards:finishLogin`   |
 | `disconnect`    | `boards:disconnect`    |
 | `getStatus`     | `boards:getStatus`     |
 | `importCookies` | `boards:importCookies` |
@@ -1811,6 +1823,25 @@ export interface BoardCatalogEntry {
    * supplies none; empty/absent for boards without a seed.
    */
   seededCompanies?: string[];
+}
+
+/** Why a sign-in window could not run; the renderer maps each code to its own copy. */
+export type BoardLoginErrorCode =
+  'unknownBoard' | 'alreadyOpen' | 'noBrowser' | 'flatpakUnsupported' | 'launch' | 'readBack';
+
+/** Result of a sign-in window. `errorCode` is set only when it could not run. */
+export interface BoardConnectResult {
+  connected: boolean;
+  accountEmail?: string;
+  errorCode?: BoardLoginErrorCode;
+}
+
+/** Connection state of a board; `signingIn` is true while its sign-in window is open. */
+export interface BoardStatus {
+  connected: boolean;
+  signingIn?: boolean;
+  accountEmail?: string;
+  lastConnected?: number;
 }
 
 /**
@@ -4250,6 +4281,7 @@ Contract: `LinkedinContract` in `packages/shared/src/ipc/contracts/linkedin.ts`
 ### Methods — `linkedin`
 
 - [`linkedin.connect`](#linkedinconnect)
+- [`linkedin.finishLogin`](#linkedinfinishlogin)
 - [`linkedin.disconnect`](#linkedindisconnect)
 - [`linkedin.getStatus`](#linkedingetstatus)
 - [`linkedin.importProfileFromUrl`](#linkedinimportprofilefromurl)
@@ -4258,10 +4290,18 @@ Contract: `LinkedinContract` in `packages/shared/src/ipc/contracts/linkedin.ts`
 #### `linkedin.connect`
 
 ```ts
-connect(): Promise<{ connected: boolean; accountEmail?: string }>;
+connect(): Promise<BoardConnectResult>;
 ```
 
-Connect to LinkedIn by launching a browser for manual login.
+Connect to LinkedIn by opening a plain browser window for manual sign-in (Google sign-in works).
+
+#### `linkedin.finishLogin`
+
+```ts
+finishLogin(): Promise<{ success: boolean }>;
+```
+
+"I'm done signing in": closes the open LinkedIn sign-in window and checks the session.
 
 #### `linkedin.disconnect`
 
@@ -4274,10 +4314,10 @@ Disconnect and clear LinkedIn session.
 #### `linkedin.getStatus`
 
 ```ts
-getStatus(): Promise<{ connected: boolean; accountEmail?: string; lastConnected?: number }>;
+getStatus(): Promise<BoardStatus>;
 ```
 
-Get current LinkedIn session status.
+Get current LinkedIn session status, including whether the sign-in window is open.
 
 #### `linkedin.importProfileFromUrl`
 
@@ -4304,6 +4344,7 @@ Import an existing LinkedIn session from the installed browser's cookie store.
 | Key                    | Channel                         |
 | ---------------------- | ------------------------------- |
 | `connect`              | `linkedin:connect`              |
+| `finishLogin`          | `linkedin:finishLogin`          |
 | `disconnect`           | `linkedin:disconnect`           |
 | `getStatus`            | `linkedin:getStatus`            |
 | `importProfileFromUrl` | `linkedin:importProfileFromUrl` |
@@ -4311,7 +4352,7 @@ Import an existing LinkedIn session from the installed browser's cookie store.
 
 ### Referenced types — `linkedin`
 
-- `packages/shared/src/ipc/contracts/boards.ts` — `CookieImportResult`
+- `packages/shared/src/ipc/contracts/boards.ts` — `BoardConnectResult`, `BoardStatus`, `CookieImportResult`
 
 ---
 

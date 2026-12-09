@@ -10,14 +10,19 @@
 //!
 //! ── Layout on disk ───────────────────────────────────────────────────────
 //! <app_data_dir>/browser-state/<board_id>/
-//!   ├── profile/             ← Chromium --user-data-dir (cookies, storage)
+//!   ├── profile/             ← sign-in window profile; exists only while signing in
 //!   ├── cookies.json         ← exported cookies for reqwest cookie jar
 //!   └── auth-status.json     ← { connected, connected_at }
 
 mod browser_flow;
 mod import;
-pub use browser_flow::open_login;
+mod profile;
+mod readback;
+mod session;
+mod window;
+pub use browser_flow::{open_login, LoginError};
 pub use import::{import_cookies, ImportOutcome};
+pub use session::{is_open, request_finish};
 
 use anyhow::{anyhow, Result};
 use serde::{Deserialize, Serialize};
@@ -35,9 +40,11 @@ pub struct BoardLoginConfig {
     pub id: &'static str,
     pub display_name: &'static str,
     pub login_url: &'static str,
-    /// True when the URL indicates a logged-in page (default heuristic if None).
-    pub is_authed_url: Option<fn(&str) -> bool>,
-    /// True when the cookie jar contains the auth marker(s) for this board.
+    /// Registrable domains whose cookies belong to this board; every other
+    /// cookie in the sign-in profile (e.g. Google's) is dropped.
+    pub cookie_domains: &'static [&'static str],
+    /// True when the cookies contain this board's auth marker. `None` = no
+    /// verified marker yet: the sign-in can't be confirmed (never a guess).
     pub is_authed_cookies: Option<fn(&[StoredCookie]) -> bool>,
 }
 
@@ -46,7 +53,7 @@ const CONFIGS: &[BoardLoginConfig] = &[
         id: "linkedin",
         display_name: "LinkedIn",
         login_url: "https://www.linkedin.com/login",
-        is_authed_url: None,
+        cookie_domains: &["linkedin.com"],
         is_authed_cookies: Some(|cookies| {
             cookies.iter().any(|c| {
                 c.name == "li_at" && c.value.len() > 10 && c.domain.contains("linkedin.com")
@@ -57,43 +64,27 @@ const CONFIGS: &[BoardLoginConfig] = &[
         id: "indeed",
         display_name: "Indeed",
         login_url: "https://secure.indeed.com/auth",
-        is_authed_url: Some(|u| {
-            u.contains("indeed.com") && !u.contains("/auth") && !u.contains("/login")
-        }),
+        cookie_domains: &["indeed.com"],
         is_authed_cookies: None,
     },
     BoardLoginConfig {
         id: "xing",
         display_name: "Xing",
         login_url: "https://login.xing.com/login",
-        is_authed_url: Some(|u| {
-            u.contains("xing.com") && !u.contains("login.xing.com") && !u.contains("/login")
-        }),
+        cookie_domains: &["xing.com"],
         is_authed_cookies: None,
     },
     BoardLoginConfig {
         id: "glassdoor",
         display_name: "Glassdoor",
         login_url: "https://www.glassdoor.com/profile/login_input.htm",
-        is_authed_url: Some(|u| {
-            u.contains("glassdoor.com")
-                && !u.contains("/profile/login")
-                && !u.contains("/index.htm?sso")
-        }),
+        cookie_domains: &["glassdoor.com"],
         is_authed_cookies: None,
     },
 ];
 
 pub fn get_config(board_id: &str) -> Option<&'static BoardLoginConfig> {
     CONFIGS.iter().find(|c| c.id == board_id)
-}
-
-pub fn default_is_authed_url(url: &str) -> bool {
-    !url.contains("/login")
-        && !url.contains("/auth")
-        && !url.contains("/signin")
-        && !url.contains("/checkpoint")
-        && !url.contains("/uas/")
 }
 
 // ── Persisted cookies ───────────────────────────────────────────────────────
@@ -188,6 +179,12 @@ pub fn touch_session(app_data_dir: &Path, board_id: &str) {
 
 /// Clear the board's session. User will need to log in again.
 pub fn disconnect(app_data_dir: &Path, board_id: &str) {
+    // `board_id` comes from the renderer and is joined into paths below.
+    if get_config(board_id).is_none() {
+        return;
+    }
+    // The sign-in profile can hold a full Google session; never keep it.
+    profile::remove_profile_now(&profile_dir(app_data_dir, board_id));
     // Write disconnected status explicitly — more reliable than nuking the
     // profile directory (Chromium may have files locked on Windows).
     write_auth_status(app_data_dir, board_id, false);

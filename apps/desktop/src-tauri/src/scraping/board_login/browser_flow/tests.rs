@@ -1,3 +1,5 @@
+use std::cell::Cell;
+
 use super::*;
 
 fn cookie(name: &str, domain: &str, value: &str) -> StoredCookie {
@@ -13,138 +15,85 @@ fn cookie(name: &str, domain: &str, value: &str) -> StoredCookie {
 }
 
 fn li_at() -> Vec<StoredCookie> {
-    vec![cookie("li_at", ".linkedin.com", "AQEDAR0123456789abcdef")]
-}
-
-fn rb(cookies: Vec<StoredCookie>, url: Option<&str>) -> Readback {
-    Readback {
-        cookies,
-        landed_url: url.map(String::from),
-    }
+    vec![cookie(
+        "li_at",
+        ".www.linkedin.com",
+        "AQEDAR0123456789abcdef",
+    )]
 }
 
 #[test]
-fn window_args_are_plain_and_not_automated() {
-    let launch = BrowserLaunch::NativePath("/usr/bin/chrome".into());
-    let (prog, args) = window_command(&launch, Path::new("/p/profile"), "https://x.test/login");
-    assert_eq!(prog, OsString::from("/usr/bin/chrome"));
-    let joined: Vec<String> = args
-        .iter()
-        .map(|a| a.to_string_lossy().into_owned())
-        .collect();
-    assert!(joined.contains(&"--user-data-dir=/p/profile".to_string()));
-    assert_eq!(joined.last().unwrap(), "https://x.test/login");
-    for bad in [
-        "remote-debugging",
-        "enable-automation",
-        "headless",
-        "AutomationControlled",
-    ] {
-        assert!(
-            joined.iter().all(|a| !a.contains(bad)),
-            "{bad} must not be passed"
-        );
-    }
-}
-
-#[test]
-fn flatpak_window_mounts_profile() {
-    let launch = BrowserLaunch::FlatpakApp("com.google.Chrome".into());
-    let (prog, args) = window_command(&launch, Path::new("/p/profile"), "https://x.test");
-    assert_eq!(prog, OsString::from("flatpak"));
-    assert_eq!(args[0], OsString::from("run"));
-    assert_eq!(args[1], OsString::from("--filesystem=/p/profile"));
-    assert_eq!(args[2], OsString::from("com.google.Chrome"));
-}
-
-#[test]
-fn session_restore_is_seeded_and_merged() {
-    let fresh = with_session_restore(None).unwrap();
-    assert_eq!(
-        serde_json::from_str::<Value>(&fresh).unwrap()["session"]["restore_on_startup"],
-        1
-    );
-    let merged =
-        with_session_restore(Some(r#"{"a":1,"session":{"x":2,"restore_on_startup":5}}"#)).unwrap();
-    let v: Value = serde_json::from_str(&merged).unwrap();
-    assert_eq!(
-        (
-            v["a"].as_i64(),
-            v["session"]["x"].as_i64(),
-            v["session"]["restore_on_startup"].as_i64()
-        ),
-        (Some(1), Some(2), Some(1))
-    );
-    assert!(with_session_restore(Some(r#"{"session":{"restore_on_startup":1}}"#)).is_none());
-    assert!(with_session_restore(Some("not json")).is_none());
-}
-
-#[test]
-fn scope_drops_foreign_cookies() {
-    let kept = scope_cookies(
-        "https://www.linkedin.com/login",
-        vec![
-            cookie("li_at", ".linkedin.com", "v"),
-            cookie("JSESSIONID", "www.linkedin.com", "v"),
-            cookie("SID", ".google.com", "secret"),
-            cookie("evil", "notlinkedin.com", "v"),
-        ],
-    );
-    let names: Vec<_> = kept.iter().map(|c| c.name.as_str()).collect();
-    assert_eq!(names, ["li_at", "JSESSIONID"]);
-}
-
-#[test]
-fn connected_by_cookie_predicate() {
+fn linkedin_is_connected_by_its_auth_cookie() {
     let cfg = get_config("linkedin").unwrap();
-    assert!(is_connected(cfg, &rb(li_at(), None)));
-    assert!(!is_connected(
-        cfg,
-        &rb(vec![cookie("li_at", ".linkedin.com", "short")], None)
-    ));
+    assert!(matches!(decide(cfg, li_at()), Outcome::Connected(c) if c.len() == 1));
+    let short = vec![cookie("li_at", ".linkedin.com", "short")];
+    assert!(matches!(decide(cfg, short), Outcome::NotConnected));
+    assert!(matches!(decide(cfg, vec![]), Outcome::NotConnected));
 }
 
 #[test]
-fn connected_by_landing_url() {
-    let cfg = get_config("indeed").unwrap();
-    let c = vec![cookie("CTK", ".indeed.com", "v")];
-    assert!(is_connected(
-        cfg,
-        &rb(c.clone(), Some("https://www.indeed.com/"))
-    ));
-    assert!(!is_connected(
-        cfg,
-        &rb(c.clone(), Some("https://secure.indeed.com/auth?x=1"))
-    ));
-    assert!(!is_connected(cfg, &rb(c, None)));
-    assert!(!is_connected(
-        cfg,
-        &rb(vec![], Some("https://www.indeed.com/"))
-    ));
+fn boards_without_a_verified_marker_are_never_confirmed() {
+    for id in ["indeed", "xing", "glassdoor"] {
+        let cfg = get_config(id).unwrap();
+        // Tracking cookies are always present; they must not read as a sign-in.
+        let c = vec![cookie("CTK", ".indeed.com", "0123456789abcdef")];
+        assert!(matches!(decide(cfg, c), Outcome::Unknown), "{id}");
+    }
 }
 
 #[tokio::test]
-async fn timeout_skips_read_back() {
+async fn every_window_end_is_read_back() {
     let cfg = get_config("linkedin").unwrap();
-    let out = settle(cfg, WindowEnd::TimedOut, || async {
-        panic!("must not read back")
-    })
+    for end in [WindowEnd::Closed, WindowEnd::Finished, WindowEnd::TimedOut] {
+        let read = Cell::new(false);
+        let out = settle(
+            cfg,
+            || async move { Ok(end) },
+            || async {
+                read.set(true);
+                Ok(li_at())
+            },
+        )
+        .await
+        .unwrap();
+        assert!(read.get(), "{end:?} must be read back");
+        assert!(matches!(out, Outcome::Connected(_)), "{end:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_failed_launch_skips_the_read_back() {
+    let cfg = get_config("linkedin").unwrap();
+    let read = Cell::new(false);
+    let err = settle(
+        cfg,
+        || async { Err(LoginError::Launch) },
+        || async {
+            read.set(true);
+            Ok(vec![])
+        },
+    )
     .await
-    .unwrap();
-    assert!(out.is_none());
+    .unwrap_err();
+    assert_eq!(err, LoginError::Launch);
+    assert!(!read.get());
 }
 
 #[tokio::test]
-async fn closed_window_reads_back_and_decides() {
+async fn a_failed_read_back_is_an_error_not_a_disconnect() {
     let cfg = get_config("linkedin").unwrap();
-    let ok = settle(cfg, WindowEnd::Closed, || async { Ok(rb(li_at(), None)) })
-        .await
-        .unwrap();
-    assert_eq!(ok.unwrap().len(), 1);
-    let none = settle(cfg, WindowEnd::Closed, || async { Ok(rb(vec![], None)) })
-        .await
-        .unwrap();
-    assert!(none.is_none());
-    let err = settle(cfg, WindowEnd::Closed, || async { Err(anyhow!("boom")) }).await;
-    assert!(err.is_err());
+    let err = settle(
+        cfg,
+        || async { Ok(WindowEnd::Closed) },
+        || async { Err(LoginError::ReadBack) },
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(err, LoginError::ReadBack);
+}
+
+#[test]
+fn error_codes_are_stable_and_carry_no_detail() {
+    assert_eq!(LoginError::AlreadyOpen.code(), "alreadyOpen");
+    assert_eq!(LoginError::FlatpakUnsupported.code(), "flatpakUnsupported");
 }

@@ -48,6 +48,25 @@ export interface BoardCatalogEntry {
   seededCompanies?: string[];
 }
 
+/** Why a sign-in window could not run; the renderer maps each code to its own copy. */
+export type BoardLoginErrorCode =
+  'unknownBoard' | 'alreadyOpen' | 'noBrowser' | 'flatpakUnsupported' | 'launch' | 'readBack';
+
+/** Result of a sign-in window. `errorCode` is set only when it could not run. */
+export interface BoardConnectResult {
+  connected: boolean;
+  accountEmail?: string;
+  errorCode?: BoardLoginErrorCode;
+}
+
+/** Connection state of a board; `signingIn` is true while its sign-in window is open. */
+export interface BoardStatus {
+  connected: boolean;
+  signingIn?: boolean;
+  accountEmail?: string;
+  lastConnected?: number;
+}
+
 export interface BoardsContract {
   /**
    * Full scraper catalog (id, label, mode, auth tier, listed) from the
@@ -67,16 +86,25 @@ export interface BoardsContract {
    *  history are simply absent. */
   health(): Promise<BoardHealthEntry[]>;
 
-  /** Connect to a board by launching a browser for manual login. */
-  connect(req: { boardId: string }): Promise<{ connected: boolean; accountEmail?: string }>;
+  /**
+   * Connect to a board by opening the user's own Chrome/Edge as a plain window
+   * (no automation, so Google sign-in works) on a throwaway profile. Resolves
+   * once the window is closed or `finishLogin` is called, after the session is
+   * read back; `connected` says whether it holds a signed-in session.
+   */
+  connect(req: { boardId: string }): Promise<BoardConnectResult>;
+
+  /**
+   * "I'm done signing in": closes the board's open sign-in window and checks the
+   * session. `success` is false when no window is open.
+   */
+  finishLogin(req: { boardId: string }): Promise<{ success: boolean }>;
 
   /** Disconnect a board (closes context only; does not delete profile). */
   disconnect(req: { boardId: string }): Promise<void>;
 
-  /** Get current connection status for a board. */
-  getStatus(req: {
-    boardId: string;
-  }): Promise<{ connected: boolean; accountEmail?: string; lastConnected?: number }>;
+  /** Get current connection status for a board, including whether a sign-in window is open. */
+  getStatus(req: { boardId: string }): Promise<BoardStatus>;
 
   /**
    * Try to import session cookies from the user's installed Chromium browsers
@@ -222,6 +250,7 @@ export const BOARDS_CHANNELS = {
   catalog: 'boards:catalog',
   health: 'boards:health',
   connect: 'boards:connect',
+  finishLogin: 'boards:finishLogin',
   disconnect: 'boards:disconnect',
   getStatus: 'boards:getStatus',
   importCookies: 'boards:importCookies',

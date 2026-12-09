@@ -206,12 +206,15 @@ export {
 export {
   type BoardAuthRequirement,
   type BoardCatalogEntry,
+  type BoardConnectResult,
   type BoardHealth,
   type BoardHealthEntry,
   type BoardHealthStatus,
+  type BoardLoginErrorCode,
   BOARDS_CHANNELS,
   type BoardsContract,
   type BoardScrapeSummary,
+  type BoardStatus,
   type CookieImportOutcome,
   type CookieImportResult,
 } from './boards.js';
