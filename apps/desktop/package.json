@@ -42,7 +42,7 @@
     "leaflet.heat": "1.0.1",
     "leaflet.markercluster": "2.0.0",
     "lucide-react": "^1.88.0",
-    "motion": "^14.14.0",
+    "motion": "^15.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
