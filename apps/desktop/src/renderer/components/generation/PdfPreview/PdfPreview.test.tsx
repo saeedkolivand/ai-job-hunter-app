@@ -267,3 +267,21 @@ describe('PdfPreview — an in-flight render is invalidated when the doc goes aw
     expect(onPageCount).not.toHaveBeenCalledWith(1);
   });
 });
+
+describe('PdfPreview full-size viewer (#1684)', () => {
+  it('opens every page in the shared viewer from the enlarge button', async () => {
+    mockRender.mockResolvedValue(['<svg>page1</svg>', '<svg>page2</svg>']);
+    render(<PdfPreview text="A real resume body" {...PROPS} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const [enlarge] = screen.getAllByRole('button', { name: 'documentViewer.open' });
+    await act(async () => {
+      enlarge?.click();
+    });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    // 2 inline pages + 2 pages in the viewer.
+    expect(screen.getAllByRole('img')).toHaveLength(4);
+  });
+});

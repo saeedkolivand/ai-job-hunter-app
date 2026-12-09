@@ -1,11 +1,12 @@
-import { Check, FileText } from 'lucide-react';
-import { useId } from 'react';
+import { Check, FileText, Maximize2 } from 'lucide-react';
+import { useId, useState } from 'react';
 
 import { useTranslation } from '@ajh/translations';
 import { Button, cn, Image } from '@ajh/ui';
 
 import { AccentPicker } from '@/components/generation/AccentPicker';
 import { DocumentFontPicker } from '@/components/generation/DocumentFontPicker';
+import { DocumentViewer } from '@/components/generation/DocumentViewer';
 import { LetterLayoutPicker } from '@/components/generation/LetterLayoutPicker';
 import { ResumeLengthPicker } from '@/components/generation/ResumeLengthPicker';
 import {
@@ -66,6 +67,7 @@ export function StepTemplate({
   // only a résumé-only run has no letter to lay out.
   const showLetterLayout = target !== 'resume';
   const { t } = useTranslation();
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   // What the one ATS-safe flag actually drives in THIS run. The résumé half is
   // the original gate (design-tier layouts linearize / drop the photo); the
@@ -132,65 +134,91 @@ export function StepTemplate({
     const selected = templateId === tpl.id;
 
     return (
-      <Button
-        key={tpl.id}
-        onClick={() => handleTemplateSelect(tpl.id)}
-        className={cn(
-          'flex flex-col items-start gap-1.5 rounded-xl border p-2 text-left transition-all h-auto',
-          selected
-            ? 'border-brand/50 bg-brand/10 ring-2 ring-brand/40'
-            : 'border-[var(--border-clear)] bg-card hover:bg-muted'
-        )}
-      >
-        {/* Thumbnail */}
-        <div className="relative w-full rounded-lg overflow-hidden bg-muted aspect-[3/4] flex items-center justify-center">
-          {image ? (
-            <Image
-              src={image}
-              alt={tpl.name}
-              preview={false}
-              rootClassName="w-full h-full"
-              className="w-full h-full object-cover rounded-lg"
-            />
-          ) : (
-            <FileText size={20} className="text-foreground/20" />
-          )}
-          {/* Tier badge — top-left, opposite the selected check. Static label. */}
-          <span className="absolute left-1.5 top-1.5 rounded-full border border-[var(--border-clear)] bg-card/90 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-foreground/60">
-            {t(tpl.tier === 'design' ? 'aiGenerate.tier.designBadge' : 'aiGenerate.tier.atsBadge')}
-          </span>
-          {/* #13 — selected state reads clearly with a check badge. */}
-          {selected && (
-            <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white shadow-sm">
-              <Check size={12} strokeWidth={3} />
-            </span>
-          )}
-        </div>
-
-        {/* Template name */}
-        <span
+      <div key={tpl.id} className="relative">
+        <Button
+          onClick={() => handleTemplateSelect(tpl.id)}
           className={cn(
-            'text-[10px] font-medium leading-tight w-full text-center',
-            selected ? 'text-foreground/90' : 'text-foreground/50'
+            'flex flex-col items-start gap-1.5 rounded-xl border p-2 text-left transition-all h-auto',
+            selected
+              ? 'border-brand/50 bg-brand/10 ring-2 ring-brand/40'
+              : 'border-[var(--border-clear)] bg-card hover:bg-muted'
           )}
         >
-          {tpl.name}
-        </span>
+          {/* Thumbnail */}
+          <div className="relative w-full rounded-lg overflow-hidden bg-muted aspect-[3/4] flex items-center justify-center">
+            {image ? (
+              <Image
+                src={image}
+                alt={tpl.name}
+                preview={false}
+                rootClassName="w-full h-full"
+                className="w-full h-full object-cover rounded-lg"
+              />
+            ) : (
+              <FileText size={20} className="text-foreground/20" />
+            )}
+            {/* Tier badge — top-left, opposite the selected check. Static label. */}
+            <span className="absolute left-1.5 top-1.5 rounded-full border border-[var(--border-clear)] bg-card/90 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-foreground/60">
+              {t(
+                tpl.tier === 'design' ? 'aiGenerate.tier.designBadge' : 'aiGenerate.tier.atsBadge'
+              )}
+            </span>
+            {/* #13 — selected state reads clearly with a check badge. */}
+            {selected && (
+              <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white shadow-sm">
+                <Check size={12} strokeWidth={3} />
+              </span>
+            )}
+          </div>
 
-        {caption && (
-          <span className="text-[9px] text-foreground/30 leading-tight w-full text-center line-clamp-1">
-            {caption}
+          {/* Template name */}
+          <span
+            className={cn(
+              'text-[10px] font-medium leading-tight w-full text-center',
+              selected ? 'text-foreground/90' : 'text-foreground/50'
+            )}
+          >
+            {tpl.name}
           </span>
+
+          {caption && (
+            <span className="text-[9px] text-foreground/30 leading-tight w-full text-center line-clamp-1">
+              {caption}
+            </span>
+          )}
+        </Button>
+        {image && (
+          <Button
+            variant="unstyled"
+            aria-label={t('documentViewer.openNamed', { title: tpl.name })}
+            onClick={() => setViewerIndex(viewerItems.findIndex((it) => it.id === tpl.id))}
+            className="absolute right-3 top-9 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-clear)] bg-card/90 text-foreground/70 hover:text-foreground"
+          >
+            <Maximize2 size={12} />
+          </Button>
         )}
-      </Button>
+      </div>
     );
   };
 
   const atsTemplates = Object.values(TEMPLATES).filter((tpl) => !isDesignTier(tpl.id));
   const designTemplates = Object.values(TEMPLATES).filter((tpl) => isDesignTier(tpl.id));
 
+  // Every template with a preview image, in display order, for the full-size viewer.
+  const viewerItems = [...atsTemplates, ...designTemplates].flatMap((tpl) => {
+    const image = isCover ? COVER_TEMPLATE_PREVIEWS[tpl.id] : TEMPLATE_PREVIEWS[tpl.id];
+    return image ? [{ id: tpl.id, title: tpl.name, pages: [image] }] : [];
+  });
+
   return (
     <div className="space-y-4">
+      <DocumentViewer
+        open={viewerIndex !== null}
+        onClose={() => setViewerIndex(null)}
+        items={viewerItems}
+        index={viewerIndex ?? 0}
+        onIndexChange={setViewerIndex}
+      />
       {/* Template thumbnail gallery, grouped by tier (ATS-Safe first, then Design). */}
       <div className="space-y-1.5">
         <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/45">

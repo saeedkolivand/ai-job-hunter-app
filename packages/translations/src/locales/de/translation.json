@@ -2091,6 +2091,21 @@
       "companyInvalid": "Geben Sie einen Unternehmensnamen mit mindestens 2 Zeichen ein."
     }
   },
+  "documentViewer": {
+    "open": "In voller Größe öffnen",
+    "openNamed": "{{title}} in voller Größe öffnen",
+    "toolbar": "Steuerung der Dokumentansicht",
+    "close": "Ansicht schließen",
+    "previous": "Vorheriges Dokument",
+    "next": "Nächstes Dokument",
+    "position": "{{current}} von {{total}}",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "zoomReset": "An Breite anpassen",
+    "zoomLevel": "Zoom {{percent}} %",
+    "pageAlt": "{{title}}, Seite {{page}} von {{pages}}",
+    "empty": "Nichts anzuzeigen."
+  },
   "generationDepth": {
     "option": {
       "fast": {

@@ -2087,6 +2087,21 @@
       "companyInvalid": "Enter a company name of at least 2 characters."
     }
   },
+  "documentViewer": {
+    "open": "Open full size",
+    "openNamed": "Open {{title}} full size",
+    "toolbar": "Document viewer controls",
+    "close": "Close viewer",
+    "previous": "Previous document",
+    "next": "Next document",
+    "position": "{{current}} of {{total}}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Fit to width",
+    "zoomLevel": "Zoom {{percent}}%",
+    "pageAlt": "{{title}}, page {{page}} of {{pages}}",
+    "empty": "Nothing to show."
+  },
   "generationDepth": {
     "option": {
       "fast": {

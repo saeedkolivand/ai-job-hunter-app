@@ -1,9 +1,10 @@
-import { FileWarning, Loader2 } from 'lucide-react';
+import { FileWarning, Loader2, Maximize2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from '@ajh/translations';
-import { cn, Image } from '@ajh/ui';
+import { Button, cn, Image } from '@ajh/ui';
 
+import { DocumentViewer } from '@/components/generation/DocumentViewer';
 import {
   type GenerationMeta,
   type LetterLayoutId,
@@ -74,6 +75,7 @@ export function PdfPreview({
   const bodyPt = useDocumentBodyPt();
   const [pageUrls, setPageUrls] = useState<string[]>([]);
   const [status, setStatus] = useState<Status>('idle');
+  const [viewerOpen, setViewerOpen] = useState(false);
   // Monotonic token so a slow render that resolves after a newer edit is ignored.
   const renderToken = useRef(0);
   // Track current object URLs so we can revoke them when replaced or on unmount.
@@ -181,19 +183,26 @@ export function PdfPreview({
     >
       {hasPages ? (
         <div className="h-full w-full overflow-y-auto">
-          <Image.PreviewGroup>
-            <div className="flex flex-col items-center gap-4 p-4">
-              {pageUrls.map((url, i) => (
+          <div className="flex flex-col items-center gap-4 p-4">
+            {pageUrls.map((url, i) => (
+              <Button
+                key={url}
+                variant="unstyled"
+                tabIndex={-1}
+                aria-label={t('documentViewer.open')}
+                onClick={() => setViewerOpen(true)}
+                className="w-full cursor-zoom-in rounded bg-white shadow-sm"
+              >
                 <Image
-                  key={i}
                   src={url}
                   alt={`${title} — page ${i + 1}`}
-                  rootClassName="w-full rounded bg-white shadow-sm"
+                  preview={false}
+                  rootClassName="w-full"
                   className="w-full"
                 />
-              ))}
-            </div>
-          </Image.PreviewGroup>
+              </Button>
+            ))}
+          </div>
         </div>
       ) : status === 'error' ? (
         <div className="flex h-full flex-col items-center justify-center gap-2 text-foreground/40">
@@ -209,6 +218,26 @@ export function PdfPreview({
         <div className="flex h-full items-center justify-center text-[12px] text-foreground/25">
           {t('aiGenerate.pdfPreview.empty')}
         </div>
+      )}
+
+      {hasPages && (
+        <>
+          <Button
+            variant="unstyled"
+            aria-label={t('documentViewer.open')}
+            onClick={() => setViewerOpen(true)}
+            className="absolute bottom-2 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-clear)] bg-card/90 text-foreground/70 shadow-sm hover:text-foreground"
+          >
+            <Maximize2 size={14} />
+          </Button>
+          <DocumentViewer
+            open={viewerOpen}
+            onClose={() => setViewerOpen(false)}
+            items={[{ id: docType, title, pages: pageUrls }]}
+            index={0}
+            onIndexChange={() => undefined}
+          />
+        </>
       )}
 
       {/* Keep last good pages visible during re-render / after transient failure,
