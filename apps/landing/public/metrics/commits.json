@@ -1,5 +1,125 @@
 [
   {
+    "sha": "ef66dfce0ea5f0b62b30fa86d8870b282616b751",
+    "commit": {
+      "message": "chore: sync landing download version to v0.170.0",
+      "author": {
+        "date": "2026-12-09T03:17:58Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "7b1e4580257cc068ae8d6bc81be0bcb9be7a5d0f",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.170.0 [skip ci]",
+      "author": {
+        "date": "2026-12-09T03:17:36Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "f604eb068224c0aedd6c852300d22fdca97053cf",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-09T02:53:39Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "3faa04113c56b122563e1980178e291302f0a553",
+    "commit": {
+      "message": "chore(release): 0.170.0 [skip ci]",
+      "author": {
+        "date": "2026-12-09T02:28:28Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "79e6c56ec21fa3e130659871922f84315a0ee544",
+    "commit": {
+      "message": "feat(resume): missing metrics card and achievement facts in both generation paths (#1664)",
+      "author": {
+        "date": "2026-12-09T02:25:42Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "bda9dd0755fbc8b69115215fa3a7ac803aea4e75",
+    "commit": {
+      "message": "feat(resume): achievement facts store and missing metrics detection (#1663)",
+      "author": {
+        "date": "2026-12-09T02:24:37Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "0e8ab5738a4c49e499c3b7388805a5477607d1f4",
+    "commit": {
+      "message": "perf(ui): step the ambient background and pause the webview when hidden to tray (#1662)",
+      "author": {
+        "date": "2026-12-08T21:44:46Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "3b6ce4df57cf21e7a775ae62bde7a06cbae5d18a",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-08T20:56:07Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "498e59909a7a8e3eaada31b00cdfb32e19d989cf",
+    "commit": {
+      "message": "feat(resume): reviewer feedback — summary scope, page target, outcome bullets, short projects (#1660)",
+      "author": {
+        "date": "2026-12-08T20:31:20Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "15f1510daaaa5cf30bc289da5445e6a4fd87c2fe",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-08T14:20:47Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "8a390e64ef22ee8b9afb302d0fc193b00ec12432",
     "commit": {
       "message": "chore: update export benchmark data [skip ci]",
@@ -1077,126 +1197,6 @@
     },
     "author": {
       "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "41990e47260c999668cb89089355c22291299615",
-    "commit": {
-      "message": "chore: bump the desktop-rust group (#1571)",
-      "author": {
-        "date": "2026-11-25T17:31:32Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "b88c3b2edcff9eac73638706a84e01052af19c28",
-    "commit": {
-      "message": "chore: bump dom_smoothie in /apps/desktop/src-tauri (#1570)",
-      "author": {
-        "date": "2026-11-25T17:31:15Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "a7f12bec32484026eafac580b761fa83ffea0b60",
-    "commit": {
-      "message": "chore: bump htmd from 0.5.6 to 0.6.0 in /apps/desktop/src-tauri (#1569)",
-      "author": {
-        "date": "2026-11-25T17:30:57Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "c9a86c0b2051522b98cdf76808ce38c39f7110fb",
-    "commit": {
-      "message": "chore: bump the vitest group with 3 updates (#1568)",
-      "author": {
-        "date": "2026-11-25T17:30:40Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "1ca59e6d9db3dd8b8bc15634c07acb023b5e648f",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-25T12:49:25Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "a115632bb33d23b77fdde132f8bee9e2e687d09c",
-    "commit": {
-      "message": "build(ui): add the react vite plugin to the storybook build (#1567)",
-      "author": {
-        "date": "2026-11-25T06:11:32Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "446f78e8156021b791e632d4db9cb36630eda4fa",
-    "commit": {
-      "message": "chore: sync landing download version to v0.164.0",
-      "author": {
-        "date": "2026-11-24T23:36:45Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "17e7e2e5778c972aabbf76ccee895d200495287e",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.164.0 [skip ci]",
-      "author": {
-        "date": "2026-11-24T23:36:14Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "c54cdf8f5c7d7536ce13c9cf4d430ecf18d1f5e4",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-24T23:05:37Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "c6eb762e1e54c462218e8a0c725f08a43e7457ef",
-    "commit": {
-      "message": "chore(release): 0.164.0 [skip ci]",
-      "author": {
-        "date": "2026-11-24T22:44:30Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
     }
   }
 ]
