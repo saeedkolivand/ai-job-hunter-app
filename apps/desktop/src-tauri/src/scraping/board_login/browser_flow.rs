@@ -52,14 +52,23 @@ impl LoginError {
 pub(crate) enum Outcome {
     Connected(Vec<StoredCookie>),
     NotConnected,
-    /// The board has no verified auth marker, so sign-in can't be confirmed.
+    /// No auth marker is known for this board and the user did not confirm.
     Unknown,
 }
 
-pub(crate) fn decide(config: &BoardLoginConfig, cookies: Vec<StoredCookie>) -> Outcome {
+/// A board with an auth-cookie predicate is decided by its cookies alone,
+/// however the window ended. A board without one is confirmed only by the
+/// user's explicit "Done" plus at least one in-scope cookie; closing the window
+/// or timing out never confirms it.
+pub(crate) fn decide(
+    config: &BoardLoginConfig,
+    end: WindowEnd,
+    cookies: Vec<StoredCookie>,
+) -> Outcome {
     match config.is_authed_cookies {
         Some(is_authed) if is_authed(&cookies) => Outcome::Connected(cookies),
         Some(_) => Outcome::NotConnected,
+        None if end == WindowEnd::Finished && !cookies.is_empty() => Outcome::Connected(cookies),
         None => Outcome::Unknown,
     }
 }
@@ -77,8 +86,8 @@ where
     R: FnOnce() -> RF,
     RF: Future<Output = Result<Vec<StoredCookie>, LoginError>>,
 {
-    window().await?;
-    Ok(decide(config, read().await?))
+    let end = window().await?;
+    Ok(decide(config, end, read().await?))
 }
 
 /// Open the board's sign-in window, wait for the user to finish, and read the

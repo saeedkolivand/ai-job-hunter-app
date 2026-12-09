@@ -4,14 +4,13 @@ import { useState } from 'react';
 import { useTranslation } from '@ajh/translations';
 import { Button, ConfirmModal, useNotification } from '@ajh/ui';
 
+import { BoardSignInDoneButton } from '@/components/ui/BoardSignInDoneButton';
 import {
   useBoardConnect,
   useBoardDisconnect,
-  useBoardFinishLogin,
   useBoardStatus,
   useLinkedInConnect,
   useLinkedInDisconnect,
-  useLinkedInFinishLogin,
   useLinkedInStatus,
 } from '@/services';
 
@@ -46,8 +45,6 @@ export function BoardSessionRow({ board }: { board: Board }) {
   const linkedInDisconnect = useLinkedInDisconnect();
   const boardConnect = useBoardConnect();
   const boardDisconnect = useBoardDisconnect();
-  const linkedInFinish = useLinkedInFinishLogin();
-  const boardFinish = useBoardFinishLogin();
 
   const statusData = isLinkedIn ? linkedInStatus.data : boardStatus.data;
   const connected = (statusData as { connected?: boolean } | undefined)?.connected ?? false;
@@ -91,11 +88,6 @@ export function BoardSessionRow({ board }: { board: Board }) {
             : t('settings.accounts.boards.connectFailed', { board: board.name }),
       });
     }
-  };
-
-  const handleFinish = () => {
-    if (isLinkedIn) linkedInFinish.mutate();
-    else boardFinish.mutate(board.id);
   };
 
   const handleDisconnect = async () => {
@@ -176,10 +168,7 @@ export function BoardSessionRow({ board }: { board: Board }) {
             )}
           </Button>
         ) : signingIn ? (
-          <Button variant="info" onClick={handleFinish} className="relative shrink-0">
-            <Check size={11} />
-            {t('settings.accounts.boards.signInDone')}
-          </Button>
+          <BoardSignInDoneButton board={board.id} className="relative shrink-0" />
         ) : (
           <Button
             variant="info"

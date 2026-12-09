@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { useTranslation } from '@ajh/translations';
 import { Button } from '@ajh/ui';
 
+import { BoardSignInDoneButton } from '@/components/ui/BoardSignInDoneButton';
 import {
   useBoardConnect,
   useBoardDisconnect,
@@ -12,6 +13,9 @@ import {
   useLinkedInDisconnect,
   useLinkedInStatus,
 } from '@/services';
+
+const DONE_CLASS =
+  'inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-400 underline-offset-2 hover:underline';
 
 interface BoardConnectChipProps {
   board: string;
@@ -46,6 +50,11 @@ export function BoardConnectChip({ board, required = false }: BoardConnectChipPr
   const connected = isLinkedIn
     ? ((linkedInStatus.data as { connected?: boolean } | undefined)?.connected ?? false)
     : ((boardStatus.data as { connected?: boolean } | undefined)?.connected ?? false);
+
+  // From the backend, so it survives navigating away while the window is open.
+  const signingIn =
+    ((isLinkedIn ? linkedInStatus.data : boardStatus.data) as { signingIn?: boolean } | undefined)
+      ?.signingIn ?? false;
 
   const connectPending = isLinkedIn ? linkedInConnect.isPending : boardConnect.isPending;
   const disconnectPending = isLinkedIn ? linkedInDisconnect.isPending : boardDisconnect.isPending;
@@ -89,6 +98,10 @@ export function BoardConnectChip({ board, required = false }: BoardConnectChipPr
         </Button>
       </span>
     );
+  }
+
+  if (signingIn) {
+    return <BoardSignInDoneButton board={board} variant="unstyled" className={DONE_CLASS} />;
   }
 
   if (required) {

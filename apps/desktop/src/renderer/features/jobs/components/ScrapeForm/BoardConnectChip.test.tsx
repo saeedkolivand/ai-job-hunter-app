@@ -23,13 +23,19 @@ import userEvent from '@testing-library/user-event';
 // Service hook stubs — module-level refs for per-test control
 // ---------------------------------------------------------------------------
 
-const linkedInStatusRef = { data: { connected: false } as { connected?: boolean } | undefined };
+const linkedInStatusRef = {
+  data: { connected: false } as { connected?: boolean; signingIn?: boolean } | undefined,
+};
 const linkedInConnectRef = { isPending: false, mutateAsync: vi.fn().mockResolvedValue(undefined) };
 const linkedInDisconnectRef = {
   isPending: false,
   mutateAsync: vi.fn().mockResolvedValue(undefined),
 };
-const boardStatusRef = { data: { connected: false } as { connected?: boolean } | undefined };
+const boardStatusRef = {
+  data: { connected: false } as { connected?: boolean; signingIn?: boolean } | undefined,
+};
+const linkedInFinishRef = { mutate: vi.fn() };
+const boardFinishRef = { mutate: vi.fn() };
 const boardConnectRef = { isPending: false, mutateAsync: vi.fn().mockResolvedValue(undefined) };
 const boardDisconnectRef = { isPending: false, mutateAsync: vi.fn().mockResolvedValue(undefined) };
 
@@ -40,6 +46,8 @@ vi.mock('@/services', () => ({
   useBoardStatus: () => boardStatusRef,
   useBoardConnect: () => boardConnectRef,
   useBoardDisconnect: () => boardDisconnectRef,
+  useLinkedInFinishLogin: () => linkedInFinishRef,
+  useBoardFinishLogin: () => boardFinishRef,
 }));
 
 // i18n: identity t() — assert on keys
@@ -65,6 +73,8 @@ function resetRefs() {
   boardConnectRef.mutateAsync = vi.fn().mockResolvedValue(undefined);
   boardDisconnectRef.isPending = false;
   boardDisconnectRef.mutateAsync = vi.fn().mockResolvedValue(undefined);
+  linkedInFinishRef.mutate = vi.fn();
+  boardFinishRef.mutate = vi.fn();
 }
 
 // ---------------------------------------------------------------------------
@@ -333,5 +343,29 @@ describe('BoardConnectChip — chip size consistency', () => {
     });
     // Both optional and required chips are text-[11px]; shape differs intentionally.
     expect(btn.className).toContain('text-[11px]');
+  });
+});
+
+describe('BoardConnectChip: sign-in window open (backend signingIn)', () => {
+  it('shows Done for a generic board and finishes that board', async () => {
+    resetRefs();
+    boardStatusRef.data = { connected: false, signingIn: true };
+    render(<BoardConnectChip board="indeed" />);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'settings.accounts.boards.signInDone' })
+    );
+    expect(boardFinishRef.mutate).toHaveBeenCalledWith('indeed');
+    expect(linkedInFinishRef.mutate).not.toHaveBeenCalled();
+  });
+
+  it('routes LinkedIn to its own finish hook', async () => {
+    resetRefs();
+    linkedInStatusRef.data = { connected: false, signingIn: true };
+    render(<BoardConnectChip board="linkedin" required />);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'settings.accounts.boards.signInDone' })
+    );
+    expect(linkedInFinishRef.mutate).toHaveBeenCalledTimes(1);
+    expect(boardFinishRef.mutate).not.toHaveBeenCalled();
   });
 });

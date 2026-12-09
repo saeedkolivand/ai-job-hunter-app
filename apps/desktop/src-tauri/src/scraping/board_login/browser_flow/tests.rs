@@ -22,22 +22,40 @@ fn li_at() -> Vec<StoredCookie> {
     )]
 }
 
+const ENDS: [WindowEnd; 3] = [WindowEnd::Closed, WindowEnd::Finished, WindowEnd::TimedOut];
+
 #[test]
-fn linkedin_is_connected_by_its_auth_cookie() {
+fn a_board_with_a_predicate_is_decided_by_cookies_however_the_window_ended() {
     let cfg = get_config("linkedin").unwrap();
-    assert!(matches!(decide(cfg, li_at()), Outcome::Connected(c) if c.len() == 1));
-    let short = vec![cookie("li_at", ".linkedin.com", "short")];
-    assert!(matches!(decide(cfg, short), Outcome::NotConnected));
-    assert!(matches!(decide(cfg, vec![]), Outcome::NotConnected));
+    for end in ENDS {
+        assert!(matches!(decide(cfg, end, li_at()), Outcome::Connected(c) if c.len() == 1));
+        let short = vec![cookie("li_at", ".linkedin.com", "short")];
+        assert!(matches!(decide(cfg, end, short), Outcome::NotConnected));
+        assert!(matches!(decide(cfg, end, vec![]), Outcome::NotConnected));
+    }
 }
 
 #[test]
-fn boards_without_a_verified_marker_are_never_confirmed() {
+fn a_board_without_a_predicate_needs_done_and_an_in_scope_cookie() {
+    let c = || vec![cookie("CTK", ".indeed.com", "0123456789abcdef")];
     for id in ["indeed", "xing", "glassdoor"] {
         let cfg = get_config(id).unwrap();
-        // Tracking cookies are always present; they must not read as a sign-in.
-        let c = vec![cookie("CTK", ".indeed.com", "0123456789abcdef")];
-        assert!(matches!(decide(cfg, c), Outcome::Unknown), "{id}");
+        assert!(
+            matches!(decide(cfg, WindowEnd::Finished, c()), Outcome::Connected(_)),
+            "{id}"
+        );
+        // Closing the window or timing out never confirms it.
+        for end in [WindowEnd::Closed, WindowEnd::TimedOut] {
+            assert!(
+                matches!(decide(cfg, end, c()), Outcome::Unknown),
+                "{id} {end:?}"
+            );
+        }
+        // Done with nothing in scope is not a sign-in.
+        assert!(
+            matches!(decide(cfg, WindowEnd::Finished, vec![]), Outcome::Unknown),
+            "{id}"
+        );
     }
 }
 
