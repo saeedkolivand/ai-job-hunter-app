@@ -1277,7 +1277,8 @@
         "disconnected": "Verbindung zu {{board}} getrennt.",
         "disconnectFailed": "Verbindung zu {{board}} konnte nicht getrennt werden.",
         "connectFailed": "Verbindung zu {{board}} fehlgeschlagen.",
-        "signInCancelled": "{{board}}-Anmeldung wurde abgebrochen oder ist abgelaufen.",
+        "signInCancelled": "{{board}}-Anmeldung wurde nicht abgeschlossen. Melden Sie sich an und schließen Sie das Fenster dann.",
+        "signInWindowHint": "Melden Sie sich im geöffneten Fenster an und schließen Sie es dann.",
         "disconnectTitle": "{{board}} trennen",
         "disconnectDescription": "Dadurch werden Sie von {{board}} abgemeldet. Sie können jederzeit erneut eine Verbindung herstellen."
       }

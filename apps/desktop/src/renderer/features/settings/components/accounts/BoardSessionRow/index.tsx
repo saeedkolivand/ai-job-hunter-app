@@ -130,7 +130,11 @@ export function BoardSessionRow({ board }: { board: Board }) {
             )}
           </div>
           <div className="mt-0.5 text-xs text-foreground/40 leading-snug">
-            {connected && accountEmail ? accountEmail : board.hint}
+            {!connected && loading
+              ? t('settings.accounts.boards.signInWindowHint')
+              : connected && accountEmail
+                ? accountEmail
+                : board.hint}
           </div>
         </div>
 

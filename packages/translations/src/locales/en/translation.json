@@ -1277,7 +1277,8 @@
         "disconnected": "Disconnected from {{board}}.",
         "disconnectFailed": "Failed to disconnect from {{board}}.",
         "connectFailed": "Failed to connect to {{board}}.",
-        "signInCancelled": "{{board}} sign-in was cancelled or timed out.",
+        "signInCancelled": "{{board}} sign-in was not completed. Sign in, then close the window.",
+        "signInWindowHint": "Sign in in the window that opened, then close it.",
         "disconnectTitle": "Disconnect {{board}}",
         "disconnectDescription": "This will sign you out of {{board}}. You can reconnect at any time."
       }

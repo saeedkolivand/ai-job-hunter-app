@@ -1,10 +1,12 @@
 //! Board authentication flow.
 //!
-//! Opens a headed Chromium
-//! window via `chromiumoxide` pointed at the board's login URL. Auth is
-//! detected by URL pattern and/or cookie predicates per board. On success
-//! the cookies are exported to `<board-state>/cookies.json` so HTTP scrapers
-//! can reuse the session without launching the browser again.
+//! Opens the user's own Chrome/Edge as a plain, non-automated process (no CDP,
+//! no automation flags) on a per-board profile, so any sign-in method works —
+//! Google refuses OAuth in automation-controlled browsers. When the user
+//! closes the window the same profile is re-opened headless, the board's
+//! cookies are read over CDP and the board's auth predicate decides connected
+//! or not. On success the cookies go to `<board-state>/cookies.json` so HTTP
+//! scrapers can reuse the session.
 //!
 //! ── Layout on disk ───────────────────────────────────────────────────────
 //! <app_data_dir>/browser-state/<board_id>/
@@ -18,7 +20,6 @@ pub use browser_flow::open_login;
 pub use import::{import_cookies, ImportOutcome};
 
 use anyhow::{anyhow, Result};
-use chromiumoxide::Page;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -26,7 +27,6 @@ use std::time::Duration;
 use crate::platform::fs::write_atomic;
 
 pub const LOGIN_TIMEOUT: Duration = Duration::from_secs(300);
-pub const POLL_INTERVAL: Duration = Duration::from_millis(100);
 
 // ── Board configs ───────────────────────────────────────────────────────────
 
@@ -196,28 +196,16 @@ pub fn disconnect(app_data_dir: &Path, board_id: &str) {
 
 // ── Internals ───────────────────────────────────────────────────────────────
 
-async fn read_cookies(page: &Page) -> Result<Vec<StoredCookie>> {
-    let cookies = page
-        .get_cookies()
-        .await
-        .map_err(|e| anyhow!("get_cookies failed: {e}"))?;
-    Ok(cookies
-        .iter()
-        .map(|c| StoredCookie {
-            name: c.name.clone(),
-            value: c.value.clone(),
-            domain: c.domain.clone(),
-            path: c.path.clone(),
-            expires: Some(c.expires),
-            http_only: c.http_only,
-            secure: c.secure,
-        })
-        .collect())
-}
-
-async fn export_cookies(page: &Page, app_data_dir: &Path, board_id: &str) -> Result<()> {
-    let cookies = read_cookies(page).await?;
-    write_cookies(app_data_dir, board_id, &cookies)
+fn stored_from_cdp(c: &chromiumoxide::cdp::browser_protocol::network::Cookie) -> StoredCookie {
+    StoredCookie {
+        name: c.name.clone(),
+        value: c.value.clone(),
+        domain: c.domain.clone(),
+        path: c.path.clone(),
+        expires: Some(c.expires),
+        http_only: c.http_only,
+        secure: c.secure,
+    }
 }
 
 /// Persist `cookies` to `<board-state>/cookies.json` in the exact format the
