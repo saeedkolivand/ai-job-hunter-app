@@ -36,12 +36,24 @@ updates:
           - vitest
           - '@vitest/*'
 
+      # Storybook packages peer-pin each other to the same major, so a lone
+      # major bump of one (e.g. 10 -> 11) can't merge on its own. Same lockstep
+      # reasoning as vitest above.
+      storybook:
+        patterns:
+          - storybook
+          - '@storybook/*'
+          - eslint-plugin-storybook
+
       javascript:
         patterns:
           - '*'
         exclude-patterns:
           - vitest
           - '@vitest/*'
+          - storybook
+          - '@storybook/*'
+          - eslint-plugin-storybook
         update-types:
           - minor
           - patch
