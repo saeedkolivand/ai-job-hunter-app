@@ -93,9 +93,13 @@ export const MIN_FACT_COMPANY_CHARS = 2;
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** True when `company` occurs in the lowercase `text` with no letter or digit directly before or after it. */
-function occursAsWord(lowerText: string, company: string): boolean {
+function occursAsWord(
+  lowerText: string,
+  company: string,
+  minChars = MIN_FACT_COMPANY_CHARS
+): boolean {
   const name = company.trim();
-  if ([...name].length < MIN_FACT_COMPANY_CHARS) return false;
+  if (!name || [...name].length < minChars) return false;
   return new RegExp(
     `(?<![\\p{Alphabetic}\\p{N}])${escapeRegExp(name.toLowerCase())}(?![\\p{Alphabetic}\\p{N}])`,
     'u'
@@ -121,9 +125,45 @@ export function filterAchievementFacts<T extends { company: string }>(
 
 /** A header line is short; a longer line naming the company is prose (a summary). */
 const HEADER_MAX_CHARS = 120;
-const BULLET_RE = /^\s*[-•*–·▪]/u;
+/** A bullet marker followed by whitespace (the résumé parser's rule): `**Bold**` is not a bullet. */
+const BULLET_RE = /^\s*[-•*–·▪]\s/u;
 const isBlank = (line: string): boolean => line.trim() === '';
 const isBullet = (line: string): boolean => BULLET_RE.test(line);
+
+/** Heading words recognised in Title Case (an ALL-CAPS or `#` line needs no list). Mirrors the Rust section lists, minimally. */
+const EXPERIENCE_HEADING_RE =
+  /experience|employment|work history|career history|erfahrung|werdegang|expérience|experiencia|experiência|esperienz|werkervaring/iu;
+const OTHER_HEADINGS = new Set([
+  'summary', 'professional summary', 'profile', 'objective', 'education', 'skills',
+  'technical skills', 'projects', 'certifications', 'languages', 'zusammenfassung',
+  'ausbildung', 'kenntnisse', 'profil', 'formation', 'compétences', 'perfil', 'educación',
+]); // prettier-ignore
+
+/** The heading text of a section-heading line (`#`, ALL CAPS, or a known Title-Case word), else null. */
+function headingText(line: string): string | null {
+  const md = /^\s*#{1,6}\s/.test(line);
+  const plain = line
+    .replace(/^\s*#+/, '')
+    .replace(/\*\*/g, '')
+    .replace(/:\s*$/, '')
+    .trim();
+  if (!plain || [...plain].length > 40 || isBullet(line)) return null;
+  const caps = /\p{Lu}/u.test(plain) && !/\p{Ll}/u.test(plain) && !/[\d|]/.test(plain);
+  const known = OTHER_HEADINGS.has(plain.toLowerCase()) || EXPERIENCE_HEADING_RE.test(plain);
+  return md || caps || (known && [...plain].length <= 30 && !/[|\d]/.test(plain)) ? plain : null;
+}
+
+/** Line range of the first Experience section (heading excluded), or null. */
+function experienceRange(lines: readonly string[]): [number, number] | null {
+  const start = lines.findIndex((l) => {
+    const h = headingText(l);
+    return h !== null && EXPERIENCE_HEADING_RE.test(h);
+  });
+  if (start < 0) return null;
+  let end = start + 1;
+  while (end < lines.length && headingText(lines[end] ?? '') === null) end += 1;
+  return [start + 1, end];
+}
 
 /** Index just past the role block starting at `header`: an optional date line, then bullets. */
 function blockEnd(lines: readonly string[], header: number): number {
@@ -142,23 +182,50 @@ function blockEnd(lines: readonly string[], header: number): number {
 
 /**
  * The source résumé with each fact added as a `- text` bullet at the end of the role
- * block of the first short non-bullet line naming its company, for the factual
- * validators only: a number a bullet takes from a fact is grounded for THAT role, and a
- * fact whose role is not found grounds nothing. Never fed to a prompt. Mirror of Rust
- * `achievement_facts::ground_source`.
+ * block of the first short non-bullet line, inside the Experience section, naming its
+ * company and (when the fact has a title) its title on that line or the one directly above or below it,
+ * for the factual validators only: a number a bullet takes from a fact is grounded for
+ * THAT role, and a fact whose role is not found grounds nothing. Never fed to a prompt.
+ * Mirror of Rust `achievement_facts::ground_source`.
  */
 export function groundedSource(source: string, facts?: readonly RoleAchievementFact[]): string {
   const lines = source.split(/\r?\n/);
-  const lower = lines.map((l) => l.toLowerCase());
+  const range = experienceRange(lines);
+  if (!range) return source;
+  // `**` emphasis is stripped so a bold header reads like a plain one.
+  const lower = lines.map((l) => l.toLowerCase().replace(/\*\*/g, ''));
   const inserts = new Map<number, string[]>();
   for (const fact of facts ?? []) {
     const text = factText(fact);
-    const header = lines.findIndex(
-      (line, i) =>
+    const title = fact.title.trim();
+    const near = (j: number): boolean => {
+      const line = lines[j];
+      return (
+        j >= range[0] &&
+        j < range[1] &&
+        line !== undefined &&
+        !isBlank(line) &&
         !isBullet(line) &&
         [...line].length <= HEADER_MAX_CHARS &&
-        occursAsWord(lower[i] ?? '', fact.company)
-    );
+        occursAsWord(lower[j] ?? '', title, 1)
+      );
+    };
+    // The title sits on the company line or the header-ish line right above or below it.
+    const namesTitle = (i: number): boolean =>
+      !title || occursAsWord(lower[i] ?? '', title, 1) || near(i + 1) || near(i - 1);
+    let header = -1;
+    for (let i = range[0]; i < range[1]; i += 1) {
+      const line = lines[i] ?? '';
+      if (
+        !isBullet(line) &&
+        [...line].length <= HEADER_MAX_CHARS &&
+        occursAsWord(lower[i] ?? '', fact.company) &&
+        namesTitle(i)
+      ) {
+        header = i;
+        break;
+      }
+    }
     if (!text || header < 0) continue;
     const at = blockEnd(lines, header);
     inserts.set(at, [...(inserts.get(at) ?? []), `- ${text}`]);

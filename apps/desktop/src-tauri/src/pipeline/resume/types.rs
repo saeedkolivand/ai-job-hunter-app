@@ -449,10 +449,10 @@ impl ResumeFacts {
     /// grounded, not fabricated); never fed to a prompt. See
     /// `achievement_facts::ground_source`; mirrored by `groundedSource` in TS.
     pub fn grounded_source(&self, source: &str) -> String {
-        let pairs: Vec<(&str, &str)> = self
+        let pairs: Vec<(&str, &str, &str)> = self
             .achievements
             .iter()
-            .map(|f| (f.company.as_str(), f.text.as_str()))
+            .map(|f| (f.company.as_str(), f.title.as_str(), f.text.as_str()))
             .collect();
         crate::achievement_facts::ground_source(source, &pairs)
     }

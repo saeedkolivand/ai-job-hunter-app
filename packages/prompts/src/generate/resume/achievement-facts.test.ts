@@ -156,6 +156,59 @@ describe('groundedSource (mirror of Rust ground_source)', () => {
     );
   });
 
+  describe('role identity (shared vectors with the Rust mirror)', () => {
+    const roles = [
+      'SUMMARY',
+      'Led teams at Acme Payments.',
+      '',
+      'EXPERIENCE',
+      '**Acme Payments | Lead | 2021 - Present**',
+      '- Built checkout',
+      '',
+      'Acme Payments',
+      'Senior Engineer | 2018 - 2021',
+      '- Ran tooling',
+    ].join('\n');
+    const at = (title: string) =>
+      groundedSource(roles, [{ company: 'Acme Payments', title, text: 'T 1' }]);
+
+    it('puts a titled fact only under the role naming company and title, bold header included', () => {
+      expect(at('Lead')).toContain('- Built checkout\n- T 1\n\nAcme Payments');
+      expect(at('Engineer').endsWith('- Ran tooling\n- T 1')).toBe(true);
+    });
+
+    it('grounds nothing when no role carries the title', () => {
+      expect(at('Director')).toBe(roles);
+    });
+
+    it('without a title takes the first company match inside Experience, never the summary', () => {
+      const out = at('');
+      expect(out).toContain('- Built checkout\n- T 1');
+      expect(out).not.toContain('Led teams at Acme Payments.\n- T 1');
+    });
+
+    it('accepts the title on the line above the company (shared vector with Rust)', () => {
+      const src =
+        'EXPERIENCE\nSenior Engineer\nAcme Corp | 2020 - 2022\n- Built it\n\nDesigner\nBeta | 2018 - 2020\n- Drew it';
+      expect(
+        groundedSource(src, [{ company: 'Acme Corp', title: 'Senior Engineer', text: 'E 1' }])
+      ).toBe(
+        'EXPERIENCE\nSenior Engineer\nAcme Corp | 2020 - 2022\n- Built it\n- E 1\n\nDesigner\nBeta | 2018 - 2020\n- Drew it'
+      );
+      expect(groundedSource(src, [{ company: 'Acme Corp', title: 'Designer', text: 'D 2' }])).toBe(
+        src
+      );
+    });
+
+    it('does not read a bold line as a bullet', () => {
+      expect(
+        groundedSource('EXPERIENCE\n**Acme** | 2020\n- a', [
+          { company: 'Acme', title: '', text: 'T 1' },
+        ])
+      ).toBe('EXPERIENCE\n**Acme** | 2020\n- a\n- T 1');
+    });
+  });
+
   it('keeps angle brackets and collapses whitespace in the fact text', () => {
     const out = groundedSource(src, [{ company: 'Beta', title: '', text: 'p95 <50ms\nby 40%' }]);
     expect(out).toContain('- p95 <50ms by 40%');

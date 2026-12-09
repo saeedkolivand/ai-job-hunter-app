@@ -27,7 +27,11 @@ export function MissingMetricRow({ item, onSaved }: { item: MissingMetric; onSav
   const companyBad = error === 'companyInvalid';
   const textBad = error === 'required' || error === 'saveFailed';
 
+  // Editing a field drops the error it caused (a failed save clears on any edit).
+  const edited = (...kinds: Array<typeof error>) => setError((e) => (kinds.includes(e) ? null : e));
+
   const submit = async () => {
+    if (save.isPending) return;
     if (company.trim().length < ACHIEVEMENT_FACT_MIN_COMPANY) {
       setError('companyInvalid');
       return;
@@ -65,14 +69,23 @@ export function MissingMetricRow({ item, onSaved }: { item: MissingMetric; onSav
         )}
       </p>
       {!saved && (
-        <div className="space-y-2">
+        <form
+          className="space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
           <div className="grid gap-2 sm:grid-cols-2">
             <Input
               aria-label={t('aiGenerate.missingMetrics.company')}
               placeholder={t('aiGenerate.missingMetrics.company')}
               value={company}
               maxLength={ACHIEVEMENT_FACT_MAX_COMPANY}
-              onChange={(e) => setCompany(e.target.value)}
+              onChange={(e) => {
+                setCompany(e.target.value);
+                edited('companyInvalid', 'saveFailed');
+              }}
               aria-required="true"
               aria-invalid={companyBad}
               aria-describedby={companyBad ? `${uid}-err` : undefined}
@@ -82,7 +95,10 @@ export function MissingMetricRow({ item, onSaved }: { item: MissingMetric; onSav
               placeholder={t('aiGenerate.missingMetrics.roleTitle')}
               value={title}
               maxLength={ACHIEVEMENT_FACT_MAX_TITLE}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                edited('saveFailed');
+              }}
             />
           </div>
           <div className="flex gap-2">
@@ -91,12 +107,15 @@ export function MissingMetricRow({ item, onSaved }: { item: MissingMetric; onSav
               placeholder={t('aiGenerate.missingMetrics.question')}
               value={text}
               maxLength={ACHIEVEMENT_FACT_MAX_TEXT}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value);
+                edited('required', 'saveFailed');
+              }}
               aria-required="true"
               aria-invalid={textBad}
               aria-describedby={textBad ? `${uid}-err` : undefined}
             />
-            <Button type="button" size="sm" onClick={() => void submit()} disabled={save.isPending}>
+            <Button type="submit" size="sm" disabled={save.isPending}>
               {t('aiGenerate.missingMetrics.save')}
             </Button>
           </div>
@@ -105,7 +124,7 @@ export function MissingMetricRow({ item, onSaved }: { item: MissingMetric; onSav
               ? t(`aiGenerate.missingMetrics.${error === 'saveFailed' ? 'saveFailed' : error}`)
               : ''}
           </p>
-        </div>
+        </form>
       )}
     </li>
   );

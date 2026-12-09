@@ -26,6 +26,19 @@ describe('buildResumeSystemPrompt', () => {
     expect(buildResumeSystemPrompt('ats', 'small')).toMatch(/NEVER omit a work role/i);
   });
 
+  it('carves saved facts out of the source-only rules in all three tiers, and only with facts', () => {
+    const facts = [{ company: 'Acme', title: 'Lead', text: 'Cut load time by 40%' }];
+    const carve = 'counts as grounded, exactly as <candidate_resume> lines do';
+    const tiers = ['large', 'small', { kind: 'cli' as const, sizeHint: 'large' as const }] as const;
+    for (const tier of tiers) {
+      expect(buildResumeSystemPrompt('ats', tier, undefined, 'en', facts)).toContain(carve);
+      expect(buildResumeSystemPrompt('ats', tier, undefined, 'en', [])).not.toContain(carve);
+      expect(buildResumeSystemPrompt('ats', tier)).toBe(
+        buildResumeSystemPrompt('ats', tier, undefined, undefined, [])
+      );
+    }
+  });
+
   it('composes the requested output tone directive on top of the mode instruction', () => {
     const casual = buildResumeSystemPrompt('ats', 'large', 'casual');
     const formal = buildResumeSystemPrompt('ats', 'large', 'formal');

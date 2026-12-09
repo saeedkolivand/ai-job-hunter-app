@@ -28,9 +28,10 @@ let facts: AchievementFact[] = [];
 const saveAsync = vi.fn();
 const removeMutate = vi.fn();
 let removeFails = false;
+let saving = false;
 vi.mock('@/services/use-achievement-facts', () => ({
   useAchievementFacts: () => ({ data: facts }),
-  useSaveAchievementFact: () => ({ mutateAsync: saveAsync, isPending: false, isError: false }),
+  useSaveAchievementFact: () => ({ mutateAsync: saveAsync, isPending: saving, isError: false }),
   useRemoveAchievementFact: () => ({
     mutate: (id: string, opts?: { onError?: () => void }) => {
       removeMutate(id);
@@ -44,6 +45,7 @@ beforeEach(() => {
   saveAsync.mockReset().mockResolvedValue({});
   removeMutate.mockReset();
   removeFails = false;
+  saving = false;
 });
 
 describe('AchievementFactsSection', () => {
@@ -147,6 +149,42 @@ describe('AchievementFactsSection', () => {
     await user.type(screen.getByLabelText('resumes.facts.text'), 'Shipped v2');
     await user.click(screen.getByRole('button', { name: 'resumes.facts.save' }));
     await waitFor(() => expect(screen.getByRole('heading', { level: 2 })).toHaveFocus());
+  });
+
+  it('blocks switching editors while a save is in flight', async () => {
+    facts = [fact({}), fact({ id: 'f2', text: 'Hired 5' })];
+    const user = userEvent.setup();
+    const { rerender } = render(<AchievementFactsSection />);
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.editFact:Cut costs 30%' }));
+    saving = true;
+    rerender(<AchievementFactsSection />);
+    expect(screen.getByRole('button', { name: 'resumes.facts.editFact:Hired 5' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'resumes.facts.add' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'resumes.facts.cancel' })).toBeDisabled();
+  });
+
+  it('clears a field error as soon as the user edits', async () => {
+    const user = userEvent.setup();
+    render(<AchievementFactsSection />);
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.add' }));
+    await user.click(screen.getByRole('button', { name: 'resumes.facts.save' }));
+    expect(filledAlert()).toHaveTextContent('resumes.facts.companyInvalid');
+    await user.type(screen.getByLabelText('resumes.facts.company'), 'A');
+    expect(screen.getByLabelText('resumes.facts.company')).toBeValid();
+  });
+
+  it('labels the confirm modal controls with translated text', async () => {
+    facts = [fact({})];
+    const user = userEvent.setup();
+    render(<AchievementFactsSection />);
+    await user.click(
+      screen.getByRole('button', { name: 'resumes.facts.deleteFact:Cut costs 30%' })
+    );
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByRole('button', { name: 'resumes.facts.cancel' })
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'common.close' })).toBeInTheDocument();
   });
 
   it('shows a translated error when a delete fails', async () => {

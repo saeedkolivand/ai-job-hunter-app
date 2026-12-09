@@ -48,11 +48,44 @@ describe('MissingMetricsCard', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('renders nothing for a cover letter', () => {
-    const { container } = render(
-      <MissingMetricsCard report={reportWith([item])} docKind="coverLetter" />
+  it('hides the card on the cover tab', () => {
+    render(<MissingMetricsCard report={reportWith([item])} docKind="coverLetter" />);
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.getByLabelText('aiGenerate.missingMetrics.question')).not.toBeVisible();
+  });
+
+  it('keeps a typed answer across résumé → cover → résumé', async () => {
+    const user = userEvent.setup();
+    const report = reportWith([item]);
+    const { rerender } = render(<MissingMetricsCard report={report} docKind="resume" />);
+    await user.type(screen.getByLabelText('aiGenerate.missingMetrics.question'), 'Cut costs');
+    rerender(<MissingMetricsCard report={report} docKind="coverLetter" />);
+    rerender(<MissingMetricsCard report={report} docKind="resume" />);
+    expect(screen.getByLabelText('aiGenerate.missingMetrics.question')).toHaveValue('Cut costs');
+  });
+
+  it('resets answers when a new report arrives', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <MissingMetricsCard report={reportWith([item])} docKind="resume" />
     );
-    expect(container).toBeEmptyDOMElement();
+    await user.type(screen.getByLabelText('aiGenerate.missingMetrics.question'), 'Cut costs');
+    rerender(
+      <MissingMetricsCard report={{ ...reportWith([item]), generatedAt: 2 }} docKind="resume" />
+    );
+    expect(screen.getByLabelText('aiGenerate.missingMetrics.question')).toHaveValue('');
+  });
+
+  it('saves on Enter and clears the error when the user edits', async () => {
+    const user = userEvent.setup();
+    render(<MissingMetricsCard report={reportWith([item])} docKind="resume" />);
+    const q = screen.getByLabelText('aiGenerate.missingMetrics.question');
+    await user.type(q, '{Enter}');
+    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('aiGenerate.missingMetrics.required');
+    await user.type(q, '40%');
+    expect(q).toBeValid();
+    await user.type(q, '{Enter}');
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
   });
 
   it('saves company, title and text, then shows the saved state and regenerate hint', async () => {

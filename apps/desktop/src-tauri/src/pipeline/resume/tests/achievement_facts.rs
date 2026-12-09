@@ -125,7 +125,7 @@ const FACT: &str = "Moved checkout to Kubernetes, cutting deploy time by 40%";
 
 fn resume(acme_extra: &str, beta_extra: &str) -> String {
     format!(
-        "EXPERIENCE\n\nAcme Payments | 2021 - Present\n- Built the checkout service\n{acme_extra}\nBeta Logistics | 2018 - 2021\n- Ran the warehouse tooling\n{beta_extra}"
+        "EXPERIENCE\n\nAcme Payments | Lead | 2021 - Present\n- Built the checkout service\n{acme_extra}\nBeta Logistics | Analyst | 2018 - 2021\n- Ran the warehouse tooling\n{beta_extra}"
     )
 }
 
@@ -138,12 +138,12 @@ fn bullet() -> String {
 /// code of any severity (the trailing-blob design flagged a conflated role term).
 #[test]
 fn a_fact_grounds_its_own_role_first_or_last_as_if_the_resume_said_it() {
-    for (company, generated) in [
-        ("Acme Payments", resume(&bullet(), "")),
-        ("Beta Logistics", resume("", &bullet())),
+    for (company, title, generated) in [
+        ("Acme Payments", "Lead", resume(&bullet(), "")),
+        ("Beta Logistics", "Analyst", resume("", &bullet())),
     ] {
         let source = resume("", "");
-        let facts = facts_of(vec![fact(company, "Lead", FACT)]);
+        let facts = facts_of(vec![fact(company, title, FACT)]);
         let grounded = facts.grounded_source(&source);
         assert_eq!(codes(&generated, &grounded), codes(&generated, &generated));
         assert!(
@@ -177,15 +177,77 @@ fn ground_source_vectors_match_the_ts_mirror() {
     let out = crate::achievement_facts::ground_source(
         src,
         &[
-            ("acme payments", "Cut cost 20%"),
-            ("Beta", "Won 3 awards"),
-            ("Nowhere", "x 9"),
+            ("acme payments", "", "Cut cost 20%"),
+            ("Beta", "", "Won 3 awards"),
+            ("Nowhere", "", "x 9"),
         ],
     );
     assert_eq!(
         out,
         "SUMMARY\nLed teams at Acme Payments for years and shipped many things across the whole platform stack of the company for a long long time, really.\n\nEXPERIENCE\nAcme Payments | 2021 - Present\n- Built checkout\n- Ran on-call\n- Cut cost 20%\n\nBeta | 2018 - 2021\n- Ran tooling\n- Won 3 awards"
     );
+}
+
+/// Shared with the TS mirror: role identity is company AND title, grounding is
+/// Experience-only, and a `**bold**` header is a header.
+#[test]
+fn ground_source_scopes_a_fact_to_its_title_and_the_experience_section() {
+    use crate::achievement_facts::ground_source;
+    let src = [
+        "SUMMARY",
+        "Led teams at Acme Payments.",
+        "",
+        "EXPERIENCE",
+        "**Acme Payments | Lead | 2021 - Present**",
+        "- Built checkout",
+        "",
+        "Acme Payments",
+        "Senior Engineer | 2018 - 2021",
+        "- Ran tooling",
+    ]
+    .join("\n");
+    let lead = ground_source(&src, &[("Acme Payments", "Lead", "L 1")]);
+    assert!(
+        lead.contains("- Built checkout\n- L 1\n\nAcme Payments"),
+        "{lead}"
+    );
+    let eng = ground_source(&src, &[("Acme Payments", "Engineer", "E 2")]);
+    assert!(eng.ends_with("- Ran tooling\n- E 2"), "{eng}");
+    assert_eq!(
+        ground_source(&src, &[("Acme Payments", "Director", "D 3")]),
+        src
+    );
+    let any = ground_source(&src, &[("Acme Payments", "", "A 4")]);
+    assert!(any.contains("- Built checkout\n- A 4"), "{any}");
+    assert!(!any.contains("Led teams at Acme Payments.\n- A 4"), "{any}");
+}
+
+/// Shared with the TS mirror: an imported layout puts the title on the line ABOVE the company.
+#[test]
+fn ground_source_accepts_the_title_on_the_line_above_the_company() {
+    use crate::achievement_facts::ground_source;
+    let src = "EXPERIENCE\nSenior Engineer\nAcme Corp | 2020 - 2022\n- Built it\n\nDesigner\nBeta | 2018 - 2020\n- Drew it";
+    let out = ground_source(src, &[("Acme Corp", "Senior Engineer", "E 1")]);
+    assert_eq!(
+        out,
+        "EXPERIENCE\nSenior Engineer\nAcme Corp | 2020 - 2022\n- Built it\n- E 1\n\nDesigner\nBeta | 2018 - 2020\n- Drew it"
+    );
+    assert_eq!(ground_source(src, &[("Acme Corp", "Designer", "D 2")]), src);
+}
+
+/// The repair turn picks facts from the SOURCE's roles, so an employer the draft dropped keeps its facts.
+#[test]
+fn repair_facts_come_from_the_source_experience_not_the_draft() {
+    use crate::achievement_facts::experience_text;
+    use crate::pipeline::resume::stages::section_facts;
+    use crate::pipeline::resume::types::SectionKey;
+    let all = vec![
+        fact("Acme", "Lead", "Cut cost 20%"),
+        fact("Beta", "Dev", "Won 3"),
+    ];
+    let source = "SUMMARY\nHi\n\nEXPERIENCE\nAcme | 2021\n- a\n\nBeta | 2018\n- b";
+    let got = section_facts(SectionKey::Experience(0), &experience_text(source), &all);
+    assert_eq!(got, all);
 }
 
 #[test]

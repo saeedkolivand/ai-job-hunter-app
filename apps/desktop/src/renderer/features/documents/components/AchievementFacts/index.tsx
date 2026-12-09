@@ -21,7 +21,8 @@ export function AchievementFactsSection() {
   const { data: facts = [] } = useAchievementFacts();
   const save = useSaveAchievementFact();
   const remove = useRemoveAchievementFact();
-  // 'new' = add form open; an id = that fact is being edited.
+  // 'new' = add form open; an id = that fact is being edited. Switching is disabled mid-save,
+  // so a finishing save can only ever close the editor that started it.
   const [editing, setEditing] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<AchievementFact | null>(null);
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -60,7 +61,13 @@ export function AchievementFactsSection() {
           {t('resumes.facts.title')}
         </h2>
         {editing !== 'new' && (
-          <Button variant="ghost" size="sm" onClick={() => setEditing('new')} className="gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setEditing('new')}
+            disabled={save.isPending}
+            className="gap-1.5"
+          >
             <Plus size={12} aria-hidden="true" />
             {t('resumes.facts.add')}
           </Button>
@@ -95,6 +102,7 @@ export function AchievementFactsSection() {
                             size="sm"
                             className="h-7 w-7 p-0"
                             aria-label={t('resumes.facts.editFact', { text: f.text })}
+                            disabled={save.isPending}
                             onClick={() => setEditing(f.id)}
                           >
                             <Pencil size={12} />
@@ -132,6 +140,8 @@ export function AchievementFactsSection() {
         title={t('resumes.facts.confirmTitle')}
         description={t('resumes.facts.confirmBody')}
         confirmText={t('resumes.facts.delete')}
+        cancelText={t('resumes.facts.cancel')}
+        closeAriaLabel={t('common.close')}
         variant="danger"
       />
     </section>

@@ -1,4 +1,4 @@
-import { groundedSource } from '@ajh/prompts/generate';
+import { groundedSource, type RoleAchievementFact } from '@ajh/prompts/generate';
 import type { AiGenerationSaveRequest, AiGenerationSaveResult } from '@ajh/shared/ipc';
 import type { NotificationApi } from '@ajh/ui';
 
@@ -138,8 +138,8 @@ export function useGeneration(
 
     // The user's achievement facts for the roles this résumé holds: fed to the
     // résumé prompt and, as evidence, to the validators (a fact's number is not a
-    // fabrication). Loaded once per run.
-    const achievementFacts = await loadFactsForResume(resume);
+    // fabrication). Loaded once per run, inside the `try` below, before any provider call.
+    let achievementFacts: RoleAchievementFact[] = [];
 
     let finalResume = '';
     let finalCover = '';
@@ -229,6 +229,10 @@ export function useGeneration(
     };
 
     try {
+      achievementFacts = await loadFactsForResume(resume);
+      // Cancel or reset during the load: the catch below owns cleanup (a superseded run
+      // is skipped there); nothing may touch the UI or a provider first.
+      if (controller.signal.aborted) throw new DOMException('Generation cancelled', 'AbortError');
       if (target === 'resume' || target === 'both') {
         setActiveOut('resume');
         setStreamBuffer('');

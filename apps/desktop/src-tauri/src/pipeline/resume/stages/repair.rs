@@ -88,7 +88,8 @@ pub enum SectionOutcome {
 }
 
 /// The facts a section's repair turn may see: facts belong to roles, so only an
-/// Experience section gets any, and only those whose company it names.
+/// Experience section gets any, and only those whose company the SOURCE's
+/// Experience section (`section_text`) names, so a role the draft dropped keeps its facts.
 pub(crate) fn section_facts(
     key: SectionKey,
     section_text: &str,
@@ -150,7 +151,11 @@ pub async fn regenerate_one_section(
     };
     let lines: Vec<&str> = document.lines().collect();
     let current = section.text(&lines);
-    let section_facts = section_facts(key, &current, achievements);
+    let section_facts = section_facts(
+        key,
+        &crate::achievement_facts::experience_text(source_resume),
+        achievements,
+    );
     // Trimmed HERE, once, so the gate below and `repair_user`'s own
     // `!context.trim().is_empty()` cannot disagree: a whitespace-only anchor
     // would otherwise have `repair_system` announce a `<document_context>`

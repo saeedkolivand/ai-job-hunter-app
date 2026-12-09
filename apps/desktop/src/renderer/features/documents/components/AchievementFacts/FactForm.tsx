@@ -34,6 +34,8 @@ export function FactForm({
   const companyBad = error === 'companyInvalid';
   const textBad = error === 'required' || error === 'saveFailed';
 
+  const edited = (...kinds: FormError[]) => setError((e) => (e && kinds.includes(e) ? null : e));
+
   const submit = async () => {
     if (company.trim().length < ACHIEVEMENT_FACT_MIN_COMPANY) return setError('companyInvalid');
     if (!text.trim()) return setError('required');
@@ -59,7 +61,10 @@ export function FactForm({
           placeholder={t('resumes.facts.company')}
           value={company}
           maxLength={ACHIEVEMENT_FACT_MAX_COMPANY}
-          onChange={(e) => setCompany(e.target.value)}
+          onChange={(e) => {
+            setCompany(e.target.value);
+            edited('companyInvalid', 'saveFailed');
+          }}
           aria-required="true"
           aria-invalid={companyBad}
           aria-describedby={companyBad ? `${uid}-err` : undefined}
@@ -69,7 +74,10 @@ export function FactForm({
           placeholder={t('resumes.facts.roleTitle')}
           value={title}
           maxLength={ACHIEVEMENT_FACT_MAX_TITLE}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            edited('saveFailed');
+          }}
         />
       </div>
       <Input
@@ -77,7 +85,10 @@ export function FactForm({
         placeholder={t('resumes.facts.text')}
         value={text}
         maxLength={ACHIEVEMENT_FACT_MAX_TEXT}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          edited('required', 'saveFailed');
+        }}
         aria-required="true"
         aria-invalid={textBad}
         aria-describedby={textBad ? `${uid}-err` : undefined}
@@ -86,7 +97,7 @@ export function FactForm({
         {error ? t(`resumes.facts.${error}`) : ''}
       </p>
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={saving}>
           {t('resumes.facts.cancel')}
         </Button>
         <Button type="submit" size="sm" disabled={saving}>

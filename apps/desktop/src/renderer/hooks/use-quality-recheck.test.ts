@@ -18,10 +18,9 @@ vi.mock('@/services/use-resume-validation', () => ({
   useValidateContent: () => validateContentMock,
 }));
 
-// `handleRecheck` loads the user's achievement facts before it validates, so the
-// validation call lands a tick after the click.
-const loadFactsMock = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/generate/achievement-facts', () => ({ loadFactsForResume: loadFactsMock }));
+// The facts come from the `useAchievementFacts` service hook (the pure filter stays in the hook).
+const factsQuery = vi.hoisted(() => ({ data: [] as unknown[] }));
+vi.mock('@/services/use-achievement-facts', () => ({ useAchievementFacts: () => factsQuery }));
 
 const saveGenerationMock = vi.hoisted(() => ({ mutate: vi.fn() }));
 vi.mock('@/services/use-ai-generations', () => ({
@@ -118,7 +117,7 @@ function deferValidation() {
         if (early) r(early);
       })
   );
-  // Resolving before the call has started (it waits on the facts load) is remembered.
+  // Resolving before the call has started is remembered.
   return (value: ContentReportPayload) => {
     if (resolve) resolve(value);
     else early = value;
@@ -136,7 +135,7 @@ describe('useQualityRecheck', () => {
   beforeEach(() => {
     validateContentMock.mutateAsync = vi.fn();
     validateContentMock.isPending = false;
-    loadFactsMock.mockReset().mockResolvedValue([]);
+    factsQuery.data = [];
     saveGenerationMock.mutate.mockClear();
   });
 
@@ -342,18 +341,39 @@ describe('useQualityRecheck', () => {
   });
 
   it('validates against the source plus the user facts, so a fact number is not a fabrication', async () => {
-    loadFactsMock.mockResolvedValue([
+    factsQuery.data = [
       { company: 'Acme', title: 'Lead', text: 'Cut load time 40%' },
-    ]);
+      { company: 'Elsewhere', title: 'Lead', text: 'Not in this resume 9%' },
+    ];
     validateContentMock.mutateAsync = vi.fn().mockResolvedValue(payload(50));
     const { result } = renderHook((props: Params) => useQualityRecheck(props), {
-      initialProps: baseParams({ sourceResume: 'Acme | 2021 - Present\n- Built the checkout' }),
+      initialProps: baseParams({
+        sourceResume: 'EXPERIENCE\nAcme | Lead | 2021 - Present\n- Built the checkout',
+      }),
     });
 
     act(() => result.current.recheck?.());
     await flushMicrotasks();
 
     const sent = validateContentMock.mutateAsync.mock.calls[0]?.[0] as { source: string };
-    expect(sent.source).toBe('Acme | 2021 - Present\n- Built the checkout\n- Cut load time 40%');
+    expect(sent.source).toBe(
+      'EXPERIENCE\nAcme | Lead | 2021 - Present\n- Built the checkout\n- Cut load time 40%'
+    );
+  });
+
+  it('reports rechecking for the whole operation and ignores a second click meanwhile', async () => {
+    const resolveValidation = deferValidation();
+    const { result } = renderHook((props: Params) => useQualityRecheck(props), {
+      initialProps: baseParams(),
+    });
+
+    act(() => result.current.recheck?.());
+    expect(result.current.rechecking).toBe(true);
+    act(() => result.current.recheck?.());
+    expect(validateContentMock.mutateAsync).toHaveBeenCalledTimes(1);
+
+    resolveValidation(payload(50));
+    await flushMicrotasks();
+    expect(result.current.rechecking).toBe(false);
   });
 });

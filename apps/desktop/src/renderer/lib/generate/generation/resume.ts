@@ -40,7 +40,13 @@ export async function generateResume(
   const profile = buildProviderProfile(model);
   const { outputTone: tone, applicant } = usePreferencesStore.getState();
 
-  const system = buildResumeSystemPrompt(mode, profile, tone, meta.targetLanguage);
+  const system = buildResumeSystemPrompt(
+    mode,
+    profile,
+    tone,
+    meta.targetLanguage,
+    achievementFacts
+  );
   const user = buildResumePrompt(resume, jobAd, meta, mode, profile, {
     pageTarget,
     applicant,

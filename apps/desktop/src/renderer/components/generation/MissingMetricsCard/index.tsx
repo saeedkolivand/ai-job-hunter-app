@@ -22,18 +22,35 @@ export function MissingMetricsCard({
   docKind: 'resume' | 'coverLetter';
   className?: string;
 }) {
-  // Résumé only; keyed by the report so a new generation starts with fresh rows.
-  const items = docKind === 'resume' ? (report?.resume?.report.missingMetrics ?? []) : [];
-  return <Card key={report?.generatedAt} items={items} className={className} />;
+  // Résumé items only. Kept mounted (hidden) on the cover tab so typed answers survive a tab
+  // switch; keyed by the report so a new generation starts with fresh rows.
+  const items = report?.resume?.report.missingMetrics ?? [];
+  return (
+    <Card
+      key={report?.generatedAt}
+      items={items}
+      hidden={docKind !== 'resume'}
+      className={className}
+    />
+  );
 }
 
-function Card({ items, className }: { items: MissingMetric[]; className?: string }) {
+function Card({
+  items,
+  hidden,
+  className,
+}: {
+  items: MissingMetric[];
+  hidden: boolean;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const [savedCount, setSavedCount] = useState(0);
   if (items.length === 0) return null;
 
   return (
     <section
+      hidden={hidden}
       aria-label={t('aiGenerate.missingMetrics.title')}
       className={cn(
         'max-h-72 shrink-0 space-y-2 overflow-y-auto rounded-lg border border-[var(--border-clear)] bg-card/50 p-3',
