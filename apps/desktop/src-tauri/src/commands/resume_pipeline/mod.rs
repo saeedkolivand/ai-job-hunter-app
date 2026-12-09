@@ -64,6 +64,7 @@
 
 mod failure;
 pub mod hooks;
+mod languages;
 pub mod max;
 pub mod notify;
 mod persist;

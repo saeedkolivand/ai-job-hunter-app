@@ -18,7 +18,7 @@ fn dismissed_url_is_dropped() {
         "Dropco",
     );
     let dismissed: HashSet<String> = [dismissed_key].into_iter().collect();
-    let out = compute_best_matches(&[ap], &no_tombstones(), &[], &dismissed);
+    let out = compute_best_matches(&[ap], &no_tombstones(), &[], &dismissed, &[]);
     assert!(
         out.matches.is_empty(),
         "a dismissed url's cluster never qualifies"
@@ -64,7 +64,7 @@ fn dismissed_key_on_a_non_canonical_member_still_drops_the_cluster() {
     let dismissed_key =
         crate::scraping::boards::common::canonical_job_key(dup_url, dup_title, dup_company);
     let dismissed: HashSet<String> = [dismissed_key].into_iter().collect();
-    let out = compute_best_matches(&[ap], &no_tombstones(), &[], &dismissed);
+    let out = compute_best_matches(&[ap], &no_tombstones(), &[], &dismissed, &[]);
     assert!(
         out.matches.is_empty(),
         "dismissing the NON-canonical copy's own identity still drops the whole cluster"
@@ -87,7 +87,7 @@ fn degenerate_dismissed_key_does_not_drop_a_blank_identity_job() {
     );
     let ap = single("blank", "", "", "", 90.0);
     let dismissed: HashSet<String> = [degenerate_key].into_iter().collect();
-    let out = compute_best_matches(&[ap], &no_tombstones(), &[], &dismissed);
+    let out = compute_best_matches(&[ap], &no_tombstones(), &[], &dismissed, &[]);
     assert_eq!(
         out.matches.len(),
         1,
@@ -173,13 +173,13 @@ fn a_row_held_for_identity_review_never_qualifies_until_dismissed() {
         resolved_external_id: None,
         detected_at: 1,
     });
-    let held = compute_best_matches(&[ap.clone()], &no_tombstones(), &[], &HashSet::new());
+    let held = compute_best_matches(&[ap.clone()], &no_tombstones(), &[], &HashSet::new(), &[]);
     assert!(
         held.matches.is_empty(),
         "a held row must leave Best Matches"
     );
 
     ap.found_jobs[0].dismiss_identity_review();
-    let released = compute_best_matches(&[ap], &no_tombstones(), &[], &HashSet::new());
+    let released = compute_best_matches(&[ap], &no_tombstones(), &[], &HashSet::new(), &[]);
     assert_eq!(released.matches.len(), 1, "dismissing releases the row");
 }

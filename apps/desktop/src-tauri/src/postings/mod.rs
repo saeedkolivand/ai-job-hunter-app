@@ -201,12 +201,31 @@ impl PostingsCache {
                 "description".to_string(),
                 Value::String(description.to_string()),
             );
+            crate::language_req::postings::refresh_item(obj, description);
         }
         // Pass 2: drop stale embeddings now that `self.items` borrow is released.
         for id in stale_embedding_ids {
             self.embeddings.remove(&id);
         }
         out
+    }
+
+    /// Store the job analysis' language answer on every entry at `normalized_url`
+    /// (replaces the detector's; #1682).
+    pub fn set_languages(
+        &mut self,
+        normalized_url: &str,
+        languages: &crate::language_req::JobLanguages,
+    ) {
+        for item in &mut self.items {
+            let url = item.get("url").and_then(Value::as_str).unwrap_or("");
+            if crate::applications::normalize_job_url(url) != normalized_url {
+                continue;
+            }
+            if let Some(obj) = item.as_object_mut() {
+                crate::language_req::postings::set_item(obj, languages);
+            }
+        }
     }
 
     pub fn clear_all(&mut self) {

@@ -231,7 +231,7 @@ fn a_rows_ghost_signals_come_from_its_canonical_member() {
         ScoreSource::Keyword,
     );
     let ap = autopilot("g", AutopilotStatus::Active, vec![signalled, unsignalled]);
-    let out = compute_best_matches(&[ap], &no_tombstones(), &[], &no_dismissed());
+    let out = compute_best_matches(&[ap], &no_tombstones(), &[], &no_dismissed(), &[]);
     let by_company = |c: &str| out.matches.iter().find(|m| m.company == c).unwrap();
     assert_eq!(by_company("Acme").ghost_signals, Some(signals));
     assert_eq!(by_company("Beta").ghost_signals, None);

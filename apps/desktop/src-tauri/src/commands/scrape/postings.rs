@@ -279,8 +279,12 @@ pub fn scrape_list_postings(app: AppHandle) -> Value {
     // Now join the interactions onto the live postings so the jobs list can show
     // viewed/applied/saved badges (the cache items carry no interactions).
     let cache = app.state::<Mutex<PostingsCache>>();
-    let guard = cache.lock();
-    json!(attach_interactions(guard.get_all(), &interactions))
+    let mut items = attach_interactions(cache.lock().get_all(), &interactions);
+    // Derived `requiresLanguages` (#1682); the filter is off with no spoken language set.
+    if let Some(prefs) = app.try_state::<crate::job_preferences::JobPreferencesStore>() {
+        crate::language_req::postings::annotate(&mut items, &prefs.speaks_languages());
+    }
+    json!(items)
 }
 
 #[tauri::command]

@@ -78,6 +78,7 @@ pub async fn resolve(url: &str) -> Result<Option<JobPosting>> {
     let posting = resolve_uncached(url).await?;
     Ok(posting.map(|mut p| {
         crate::scraping::trust::attach(&mut p);
+        crate::language_req::postings::attach(&mut p);
         p
     }))
 }

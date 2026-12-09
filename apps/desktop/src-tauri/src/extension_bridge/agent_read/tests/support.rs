@@ -84,6 +84,8 @@ pub(in crate::extension_bridge::agent_read) fn full_found_job() -> FoundJob {
         availability: None,
         availability_checked_at: None,
         availability_source: None,
+        languages: None,
+        requires_languages: Vec::new(),
     }
 }
 

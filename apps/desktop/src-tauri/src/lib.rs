@@ -60,6 +60,7 @@ pub mod insights;
 pub mod ipc_contracts;
 pub mod job_preferences;
 pub mod jobs;
+pub mod language_req;
 pub mod limits;
 pub mod locale;
 pub mod model;

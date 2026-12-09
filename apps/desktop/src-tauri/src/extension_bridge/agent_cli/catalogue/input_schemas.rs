@@ -70,7 +70,7 @@ pub(super) const SCHEMAS: &[(&str, &str, &str)] = &[
     (
         "job_preferences_set",
         "prefs",
-        r##"{"type":"object","properties":{"location":{"type":["string","null"]},"countryCode":{"anyOf":[{"type":"string","pattern":"^[A-Za-z]{2}$"},{"type":"null"}]},"techStack":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1},"category":{"type":"string","minLength":1}},"required":["name","category"]}},"salaryExpectation":{"type":"string"},"extraAgencyCompanies":{"maxItems":500,"type":"array","items":{"type":"string","minLength":1}}}}"##,
+        r##"{"type":"object","properties":{"location":{"type":["string","null"]},"countryCode":{"anyOf":[{"type":"string","pattern":"^[A-Za-z]{2}$"},{"type":"null"}]},"techStack":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1},"category":{"type":"string","minLength":1}},"required":["name","category"]}},"salaryExpectation":{"type":"string"},"extraAgencyCompanies":{"maxItems":500,"type":"array","items":{"type":"string","minLength":1}},"speaksLanguages":{"maxItems":40,"type":"array","items":{"type":"string","pattern":"^[A-Za-z]{2}$"}}}}"##,
     ),
     (
         "match_resume",

@@ -10,6 +10,7 @@ use crate::autopilot::tests::support::{
 use crate::autopilot::AutopilotTarget;
 
 mod availability;
+mod language_filter;
 mod merging;
 mod ordering;
 mod qualification;
@@ -75,5 +76,5 @@ fn tombstone_pair(a: &str, b: &str) -> (String, String) {
 
 /// `compute_best_matches` with no dedup tombstones, no extra agencies and nothing dismissed.
 fn best(records: &[Autopilot]) -> BestMatchesOutcome {
-    compute_best_matches(records, &no_tombstones(), &[], &no_dismissed())
+    compute_best_matches(records, &no_tombstones(), &[], &no_dismissed(), &[])
 }

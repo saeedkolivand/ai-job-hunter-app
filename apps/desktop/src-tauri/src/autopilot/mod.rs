@@ -15,6 +15,7 @@ mod corrupt;
 mod fit;
 mod found_jobs_db;
 mod identity;
+mod languages;
 mod merge;
 mod model;
 mod persist;

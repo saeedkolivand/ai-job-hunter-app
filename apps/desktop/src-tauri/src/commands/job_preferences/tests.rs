@@ -19,6 +19,7 @@ fn store_with_saved_preferences() -> (TempDir, JobPreferencesStore) {
             }]),
             salary_expectation: Some("€75,000".to_string()),
             extra_agency_companies: Some(vec!["Hays".to_string()]),
+            speaks_languages: None,
         })
         .unwrap();
     (dir, store)

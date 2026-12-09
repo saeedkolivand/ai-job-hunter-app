@@ -193,6 +193,7 @@ fn job_preferences_store_reset_nullifies_all_fields() {
             }]),
             salary_expectation: Some("€75,000".into()),
             extra_agency_companies: Some(vec!["Hays".into()]),
+            speaks_languages: None,
         })
         .unwrap();
     let before = store.get();

@@ -19,6 +19,7 @@ fn the_serialized_wire_keys_are_the_camel_case_contract() {
         }]),
         salary_expectation: Some("€75,000".to_string()),
         extra_agency_companies: Some(vec!["Hays".to_string()]),
+        speaks_languages: None,
     };
 
     let wire = serde_json::to_value(&prefs).unwrap();

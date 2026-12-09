@@ -91,6 +91,8 @@ pub(super) fn richest_realistic_job(n: usize) -> FoundJob {
         availability: None,
         availability_checked_at: None,
         availability_source: None,
+        languages: None,
+        requires_languages: Vec::new(),
     }
 }
 

@@ -87,6 +87,22 @@ export interface JobTrustAssessment {
   >;
 }
 
+/** One spoken language a posting asks for (#1682). `language` is ISO 639-1; `level` is a CEFR
+ *  level (`C1`) or `native` / `business` / `fluent`, when stated. Hand-synced with Rust
+ *  `language_req::LanguageRequirement`. */
+export interface JobLanguageRequirement {
+  language: string;
+  level?: string;
+  requirement: 'required' | 'nice_to_have';
+}
+
+/** Stored requirements and their source: the ingest-time phrase detector, replaced by the AI
+ *  job analysis' answer once one exists. Hand-synced with Rust `language_req::JobLanguages`. */
+export interface JobLanguages {
+  source: 'detector' | 'ai';
+  items: JobLanguageRequirement[];
+}
+
 export interface JobPosting {
   id: string;
   externalId?: string;
@@ -108,6 +124,12 @@ export interface JobPosting {
    * Greenhouse, Personio) state nothing at all.
    */
   workType?: WorkTypeOption;
+  /** Spoken-language requirements, attached at ingest (#1682). */
+  languages?: JobLanguages;
+  /** Derived per read: codes of the REQUIRED languages the user does not speak
+   *  (`JobPreferences.speaksLanguages`). Present only when non-empty. The UI folds the row
+   *  with "Requires <language>". */
+  requiresLanguages?: string[];
   /** Board-specific metadata (salary, remote status, etc.) */
   [key: string]: unknown;
 }
@@ -525,6 +547,11 @@ export interface AutopilotFoundJob extends AutopilotNoteFit {
   availabilityCheckedAt?: number;
   /** Evidence category behind `availability`. */
   availabilitySource?: AutopilotAvailabilitySource;
+  /** Spoken-language requirements (#1682). Absent on a record written before the field. */
+  languages?: JobLanguages;
+  /** Derived per read, never stored: codes of the REQUIRED languages the user does not speak.
+   *  Absent = not flagged (or the filter is off). Flagged jobs never reach Best Matches. */
+  requiresLanguages?: string[];
 }
 
 /** Whether a posting still takes applications, as last verified. `closed`/`removed` are only

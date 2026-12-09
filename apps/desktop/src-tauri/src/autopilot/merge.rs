@@ -116,6 +116,8 @@ pub(super) fn merge_found_jobs(existing: &[FoundJob], incoming: Vec<FoundJob>) -
                 // `merge_preserves_a_real_description_over_a_blank_resurface`.
                 if !crate::documents::keywords::description_is_blank(inc.description.as_deref()) {
                     row.description = inc.description.clone();
+                    // The detector follows the text it read; an AI answer stays (#1682).
+                    row.refresh_detected_languages(inc.languages.as_ref());
                 }
                 // Same fill-without-clobbering pattern as `board`/`description`: an
                 // existing row persisted before `posted_at` existed (`None`), or

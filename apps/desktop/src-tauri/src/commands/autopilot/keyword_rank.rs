@@ -140,6 +140,8 @@ pub(crate) fn build_found_job(p: &JobPosting, resume: &str, found_at: u64) -> Fo
         availability: None,
         availability_checked_at: None,
         availability_source: None,
+        languages: Some(crate::language_req::postings::detect_posting(p)),
+        requires_languages: Vec::new(),
     }
 }
 

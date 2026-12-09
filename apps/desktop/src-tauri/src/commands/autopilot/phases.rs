@@ -197,7 +197,13 @@ pub(super) async fn assistant_notes_step(
     // A blank re-surfaced description takes the prior row's text first: the merge keeps that
     // text, so the note's stamp must be computed from it.
     crate::autopilot_helpers::fill_blank_descriptions(autopilot, found_jobs);
-    let prior_keys = crate::autopilot_helpers::settled_note_keys(autopilot, found_jobs);
+    let mut prior_keys = crate::autopilot_helpers::settled_note_keys(autopilot, found_jobs);
+    // A job needing a language the user does not speak gets no AI note (#1682).
+    crate::autopilot_helpers::skip_language_flagged(
+        &mut prior_keys,
+        found_jobs,
+        &super::language_enrich::spoken_languages(app),
+    );
 
     // Resolve the active provider from the BACKEND-OWNED store (task #16) through
     // the SAME centralized layer `ai_generate` uses — no longer from the per-record
