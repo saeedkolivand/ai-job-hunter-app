@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.170.1](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.170.0...v0.170.1) (2026-12-09)
+
+### 🐛 Bug Fixes
+
+* **ui:** keep the tailoring preview visible when the missing-metrics card shows ([#1679](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1679)) ([61c6bae](https://github.com/saeedkolivand/ai-job-hunter-app/commit/61c6bae81edbf8b89e5b9d909286cf62d192a9b7)), closes [#1678](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1678)
+
 ## [0.170.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.169.0...v0.170.0) (2026-12-09)
 
 ### ✨ Features
