@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.170.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.169.0...v0.170.0) (2026-12-09)
+
+### ✨ Features
+
+* **jobs:** search several job titles and locations in one run ([#1655](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1655)) ([1d0e5ad](https://github.com/saeedkolivand/ai-job-hunter-app/commit/1d0e5ad5ad921208c6307a66c1ba6d203dad36ec)), closes [#1649](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1649) [#1649](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1649)
+* **resume:** achievement facts store and missing metrics detection ([#1663](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1663)) ([bda9dd0](https://github.com/saeedkolivand/ai-job-hunter-app/commit/bda9dd0755fbc8b69115215fa3a7ac803aea4e75))
+* **resume:** missing metrics card and achievement facts in both generation paths ([#1664](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1664)) ([79e6c56](https://github.com/saeedkolivand/ai-job-hunter-app/commit/79e6c56ec21fa3e130659871922f84315a0ee544))
+* **resume:** reviewer feedback — summary scope, page target, outcome bullets, short projects ([#1660](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1660)) ([498e599](https://github.com/saeedkolivand/ai-job-hunter-app/commit/498e59909a7a8e3eaada31b00cdfb32e19d989cf)), closes [#1658](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1658) [#1656](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1656) [#1657](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1657) [#1658](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1658)
+
+### 🐛 Bug Fixes
+
+* **matching:** score hard skills over boilerplate with a tiered keyword kernel ([#1654](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1654)) ([e144cae](https://github.com/saeedkolivand/ai-job-hunter-app/commit/e144cae3afaeccf9d4a4eaf7bd7d221de679921e)), closes [#1650](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1650)
+* user feedback round — output language, document font, skill-line spacing, macos theme, frontend logs ([#1653](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1653)) ([17c18fd](https://github.com/saeedkolivand/ai-job-hunter-app/commit/17c18fd3c24226b7015382d625f36b34b7469024)), closes [#1651](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1651) [#1652](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1652) [#1652](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1652) [#1624](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1624) [#1646](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1646) [#1648](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1648) [#1647](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1647) [#1648](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1648) [#1632](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1632) [#1647](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1647) [#1648](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1648) [#1652](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1652) [#1646](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1646)
+
+### ⚡ Performance
+
+* **ui:** step the ambient background and pause the webview when hidden to tray ([#1662](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1662)) ([0e8ab57](https://github.com/saeedkolivand/ai-job-hunter-app/commit/0e8ab5738a4c49e499c3b7388805a5477607d1f4)), closes [#1661](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1661)
+
 ## [0.169.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.168.0...v0.169.0) (2026-12-04)
 
 ### ✨ Features
