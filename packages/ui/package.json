@@ -39,7 +39,7 @@
     "react-hook-form": "^7.93.0"
   },
   "devDependencies": {
-    "@storybook/addon-vitest": "^10.6.9",
+    "@storybook/addon-vitest": "^11.0.3",
     "@storybook/react": "^10.6.9",
     "@storybook/react-vite": "^10.6.9",
     "@tailwindcss/vite": "^4.3.5",
