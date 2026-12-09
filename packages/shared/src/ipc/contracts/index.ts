@@ -203,21 +203,7 @@ export {
   type AutopilotFocusEvent,
   type AutopilotStepEvent,
 } from './autopilot.js';
-export {
-  type BoardAuthRequirement,
-  type BoardCatalogEntry,
-  type BoardConnectResult,
-  type BoardHealth,
-  type BoardHealthEntry,
-  type BoardHealthStatus,
-  type BoardLoginErrorCode,
-  BOARDS_CHANNELS,
-  type BoardsContract,
-  type BoardScrapeSummary,
-  type BoardStatus,
-  type CookieImportOutcome,
-  type CookieImportResult,
-} from './boards.js';
+export * from './boards.js';
 export * from './cliAgents.js';
 export {
   CONTACT_PROFILE_CHANNELS,
