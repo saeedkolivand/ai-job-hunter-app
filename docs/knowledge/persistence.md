@@ -1,6 +1,6 @@
 # Persistence Layer — State Ownership, SQLite, Transactions, Atomicity
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 Canonical sources:
 
@@ -214,7 +214,7 @@ pub trait DataStore {
 | `DedupStore`             | `dedup/mod.rs`                        | Dedup tombstones                                                                                                                   |
 | `DiscoveredCompanyStore` | `discovered/mod.rs`                   | Discovered companies                                                                                                               |
 | `PostingHistoryStore`    | `posting_history/mod.rs`              | First/last-seen history behind ghost-job signals (ADR-052)                                                                         |
-| `AchievementFactStore`   | `achievement_facts/mod.rs`            | User-supplied results per role, fed to résumé generation (ADR-054)                                                                 |
+| `AchievementFactStore`   | `achievement_facts/mod.rs`            | User-supplied results per role, to be fed to résumé generation (planned, PR #1664; ADR-054)                                        |
 | `PipelineRunStore`       | `pipeline/runs/store.rs`              | Résumé pipeline runs + their stage events                                                                                          |
 | `AutopilotStore`         | `autopilot/mod.rs`                    | Autopilot records + run status (JSON file); found jobs in SQLite (`autopilot/found_jobs_db.rs`), still exported under `autopilots` |
 | `InteractionStore`       | Exported inline by `commands/data.rs` | Generated autopilot interactions (JSON file)                                                                                       |

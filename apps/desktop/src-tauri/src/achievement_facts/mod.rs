@@ -325,7 +325,7 @@ impl DataStore for AchievementFactStore {
         let records: Vec<AchievementFact> = items
             .iter()
             .filter_map(|item| serde_json::from_value::<AchievementFact>(item.clone()).ok())
-            .filter(|r| valid_id(&r.id) && seen.insert(r.id.clone()))
+            .filter(|r| valid_id(&r.id))
             .filter_map(|r| {
                 let (company, title, text) = clean_fields(&r.company, &r.title, &r.text).ok()?;
                 Some(AchievementFact {
@@ -335,6 +335,7 @@ impl DataStore for AchievementFactStore {
                     ..r
                 })
             })
+            .filter(|r| seen.insert(r.id.clone()))
             .take(MAX_FACTS)
             .collect();
 

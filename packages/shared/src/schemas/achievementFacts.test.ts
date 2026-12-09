@@ -15,6 +15,16 @@ describe('AchievementFactSaveSchema', () => {
     ).toBe(true);
   });
 
+  it('caps the cleaned value, so internal whitespace runs collapse before the length check', () => {
+    const r = AchievementFactSaveSchema.safeParse({
+      company: 'Acme',
+      title: '',
+      text: `${'a'.repeat(298)}  b`,
+    });
+    expect(r.success).toBe(true);
+    expect(r.data?.text).toHaveLength(300);
+  });
+
   it.each([
     { company: '', title: '', text: 'x' },
     { company: 'A', title: '', text: 'x' },

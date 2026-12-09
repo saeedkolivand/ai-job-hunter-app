@@ -18,20 +18,20 @@ TypeScript and the staged Tailor pipeline in Rust, and survive navigation, backu
 1. **A separate store, keyed by role.** An achievement fact is a user-supplied result tied to a role
    (company + job title), persisted in its own SQLite file by `AchievementFactStore`
    (`apps/desktop/src-tauri/src/achievement_facts/mod.rs`). Caps and cleaning are enforced there only;
-   the Zod schema (`packages/shared/src/schemas/achievementFacts.ts`) mirrors them.
-2. **Fed as a fenced block to both paths.** Relevant facts are picked by `filter_for_resume`, wrapped
+   the Zod schema (`packages/shared/src/schemas/achievementFacts.ts`) mirrors them. The TS grounding mirror (`groundedSource`) and answer-saving from missing metrics land with part 2 (PR #1664).
+2. **Fed as a fenced block to both paths (planned, PR #1664 part 2; not implemented in the store PR).** Relevant facts are picked by `filter_for_resume`, wrapped
    in the `<achievement_facts>` fence (registered in `prompt_fence.rs`; builder and rule in
    `packages/prompts/src/generate/resume/achievement-facts.ts` and `resume-rules.ts`), and used in the
    draft and repair prompts of the pipeline and in `buildResumePrompt`.
    The rule: use a fact only in the role it belongs to; never invent a number when none exists.
-3. **Grounded per role for the validators.** `ground_source` (`achievement_facts/ground.rs`, TS mirror
+3. **Grounded per role for the validators (planned, PR #1664 part 2).** `ground_source` (`achievement_facts/ground.rs`, TS mirror
    `groundedSource`) inserts each fact into the source block of its own role, so a fact is evidence for
    that role only. The new block also needs an explicit "counts as grounded" carve-out in the
    source-only MUST rules.
 4. **Backup and deletion coverage.** The store is a `DataStore` (backup export/import) and is registered
    in the privacy stores (`commands/privacy/stores.rs`). Export uses `try_export` with `omit_on_error`
    so a failed read leaves the section out instead of overwriting a backup with an empty list.
-5. **Missing metrics** flags bullets without a number after generation; each answer is saved as a fact.
+5. **Missing metrics** (answer-saving UI planned, PR #1664) flags bullets without a number after generation; each answer is saved as a fact.
 
 ## Alternatives rejected
 

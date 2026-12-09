@@ -258,6 +258,21 @@ fn import_validates_ids_dedupes_and_cleans_like_save() {
 }
 
 #[test]
+fn a_rejected_row_does_not_reserve_its_id_for_a_later_valid_row() {
+    let (_d, s) = store();
+    let row = |company: &str| {
+        serde_json::json!({"id": "same", "company": company, "title": "", "text": "x",
+                           "createdAt": 1, "updatedAt": 1})
+    };
+    assert_eq!(
+        s.import(&serde_json::json!([row("A"), row("Good")]))
+            .unwrap(),
+        1
+    );
+    assert_eq!(s.list().unwrap()[0].company, "Good");
+}
+
+#[test]
 fn generated_ids_pass_the_import_id_check() {
     let (_d, s) = store();
     let f = s.save(None, "Acme", "", "x 1").unwrap();

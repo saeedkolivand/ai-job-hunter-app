@@ -44,6 +44,17 @@ fn a_year_or_quarter_is_a_date_not_a_result_but_version_digits_count() {
 }
 
 #[test]
+fn a_year_in_date_context_is_stripped_but_a_count_that_looks_like_a_year_is_kept() {
+    let m = flagged(
+        "Jane\n\nEXPERIENCE\n\nEngineer | Acme | 2020 - 2022\n\
+         - Served 2000 customers\n- Joined since 2019\n- Ran it from March 2018\n\
+         - Owned it 2019 - Present\n- Wrote docs 2019\u{2013}2021\n",
+    );
+    assert_eq!(bullets(&m), ["Joined since 2019", "Ran it from March 2018"]);
+    assert_eq!(MAX_MISSING_PER_ROLE, 2);
+}
+
+#[test]
 fn a_stack_or_label_line_is_not_flagged() {
     let m = flagged(
         "Jane\n\nEXPERIENCE\n\nEngineer | Acme | 2020 - 2022\n\
