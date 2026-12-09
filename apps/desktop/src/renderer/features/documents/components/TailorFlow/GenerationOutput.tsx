@@ -5,7 +5,6 @@ import { useTranslation } from '@ajh/translations';
 import type { ActionMenuItem, SegmentedOption } from '@ajh/ui';
 
 import { type ExportFormat, ExportPicker } from '@/components/generation/ExportPicker';
-import { MissingMetricsCard } from '@/components/generation/MissingMetricsCard';
 import { QualityBadge } from '@/components/generation/QualityReportPanel';
 
 import { OutputBody } from './GenerationOutput/OutputBody';
@@ -164,11 +163,6 @@ export function GenerationOutput(props: GenerationOutputProps) {
       {!panels.open.score && match.egressNotice && (
         <div className="shrink-0 px-3 pt-2">{match.egressNotice}</div>
       )}
-      <MissingMetricsCard
-        report={report}
-        docKind={activeOut === 'resume' ? 'resume' : 'coverLetter'}
-        className="m-3"
-      />
       <OutputBody
         {...props}
         open={panels.open}
