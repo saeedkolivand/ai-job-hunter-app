@@ -1759,7 +1759,15 @@
       "errorTitle": "Couldn't load AI spend",
       "errorDescription": "Something went wrong loading today's AI spend."
     },
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "speaksLanguages": {
+      "title": "Languages I speak",
+      "description": "Jobs that require a language you do not speak are folded in your job lists and left out of Best matches. Leave empty to turn this off.",
+      "add": "Add a language",
+      "addLabel": "Add a language you speak",
+      "remove": "Remove {{name}}",
+      "empty": "No languages selected, so no jobs are folded."
+    }
   },
   "contactPrompt": {
     "title": "Confirm your contact details",
@@ -3273,6 +3281,20 @@
         "low": "Several details of this posting could not be verified. Treat it with caution."
       },
       "whyPrefix": "What failed:"
+    },
+    "languageFold": {
+      "requires_one": "Requires {{languages}}",
+      "requires_other": "Requires {{languages}}",
+      "show": "Show",
+      "expand": "Show {{title}} ({{reason}})"
+    },
+    "languageReq": {
+      "title": "Language requirements",
+      "sourceDetector": "Detected from the posting text",
+      "sourceAi": "From the AI analysis",
+      "required": "Required",
+      "niceToHave": "Nice to have",
+      "level": "Level {{level}}"
     }
   },
   "resumes": {

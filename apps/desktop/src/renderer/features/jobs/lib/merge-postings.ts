@@ -74,6 +74,8 @@ function collapseDuplicate(incumbent: Posting, challenger: Posting): Posting {
     salaryMax: incumbent.salaryMax ?? challenger.salaryMax,
     salaryCurrency: incumbent.salaryCurrency ?? challenger.salaryCurrency,
     trust: incumbent.trust ?? challenger.trust,
+    languages: incumbent.languages ?? challenger.languages,
+    requiresLanguages: incumbent.requiresLanguages ?? challenger.requiresLanguages,
   };
 }
 

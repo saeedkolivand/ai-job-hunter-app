@@ -18,6 +18,7 @@ import { JobLocationPreferences } from '@/features/settings/components/preferenc
 import { OutputTonePreferences } from '@/features/settings/components/preferences/OutputTonePreferences';
 import { PerformancePreferences } from '@/features/settings/components/preferences/PerformancePreferences';
 import { ResumePreferences } from '@/features/settings/components/preferences/ResumePreferences';
+import { SpokenLanguagesPreferences } from '@/features/settings/components/preferences/SpokenLanguagesPreferences';
 import { TechStackPreferences } from '@/features/settings/components/preferences/TechStackPreferences';
 import { PrivacySettingsTab } from '@/features/settings/components/privacy/PrivacySettingsTab';
 import type { NavItem, SectionId } from '@/features/settings/constants';
@@ -97,6 +98,9 @@ export function SettingsContent({
         </div>
         <div data-settings-anchor="job-agency">
           <AgencyCompaniesPreferences />
+        </div>
+        <div data-settings-anchor="job-languages">
+          <SpokenLanguagesPreferences />
         </div>
       </>
     ),

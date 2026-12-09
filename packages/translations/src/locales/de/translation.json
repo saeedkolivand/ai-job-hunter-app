@@ -1763,7 +1763,15 @@
       "errorTitle": "KI-Ausgaben konnten nicht geladen werden",
       "errorDescription": "Beim Laden der heutigen KI-Ausgaben ist ein Fehler aufgetreten."
     },
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "speaksLanguages": {
+      "title": "Sprachen, die ich spreche",
+      "description": "Stellen, die eine Sprache verlangen, die du nicht sprichst, werden in deinen Joblisten eingeklappt und aus den Besten Treffern ausgeblendet. Leer lassen, um das auszuschalten.",
+      "add": "Sprache hinzufügen",
+      "addLabel": "Eine Sprache hinzufügen, die du sprichst",
+      "remove": "{{name}} entfernen",
+      "empty": "Keine Sprachen ausgewählt, daher wird nichts eingeklappt."
+    }
   },
   "contactPrompt": {
     "title": "Kontaktdaten bestätigen",
@@ -3277,6 +3285,20 @@
         "low": "Mehrere Angaben dieser Anzeige konnten nicht überprüft werden. Mit Vorsicht behandeln."
       },
       "whyPrefix": "Nicht bestanden:"
+    },
+    "languageFold": {
+      "requires_one": "Erfordert {{languages}}",
+      "requires_other": "Erfordert {{languages}}",
+      "show": "Anzeigen",
+      "expand": "{{title}} anzeigen ({{reason}})"
+    },
+    "languageReq": {
+      "title": "Sprachanforderungen",
+      "sourceDetector": "Aus dem Anzeigentext erkannt",
+      "sourceAi": "Aus der KI-Analyse",
+      "required": "Erforderlich",
+      "niceToHave": "Von Vorteil",
+      "level": "Niveau {{level}}"
     }
   },
   "resumes": {
