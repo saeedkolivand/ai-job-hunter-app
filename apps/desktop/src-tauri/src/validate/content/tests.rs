@@ -48,6 +48,7 @@ mod language_sections;
 mod links;
 mod metric_bands;
 mod metrics;
+mod missing_metrics;
 mod project_links;
 mod report_contract;
 mod sections;

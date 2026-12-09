@@ -130,6 +130,7 @@ const NAME: &str = "humanize";
 /// `humanize_one`'s revalidate-error path) instead of calling this on `None`.
 fn empty_ok_report() -> ContentReport {
     ContentReport {
+        missing_metrics: Vec::new(),
         ok: true,
         issues: Vec::new(),
         metrics: ContentMetrics::default(),

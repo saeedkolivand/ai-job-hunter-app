@@ -16,6 +16,7 @@
 
  */
 
+import { ACHIEVEMENT_FACTS_CHANNELS, type AchievementFactsContract } from './achievementFacts.js';
 import { AI_CHANNELS, type AiContract } from './ai.js';
 import { AI_GENERATIONS_CHANNELS, type AiGenerationsContract } from './aiGenerations.js';
 import { APPLICATIONS_CHANNELS, type ApplicationsContract } from './applications.js';
@@ -83,6 +84,7 @@ export interface IpcContract {
   boards: BoardsContract;
   cliAgents: CliAgentsContract;
   privacy: PrivacyContract;
+  achievementFacts: AchievementFactsContract;
   referrals: ReferralsContract;
   resume: ResumeContract;
   resumePipeline: ResumePipelineContract;
@@ -128,6 +130,7 @@ export const IPC_CHANNELS = {
   boards: BOARDS_CHANNELS,
   cliAgents: CLI_AGENTS_CHANNELS,
   privacy: PRIVACY_CHANNELS,
+  achievementFacts: ACHIEVEMENT_FACTS_CHANNELS,
   referrals: REFERRALS_CHANNELS,
   resume: RESUME_CHANNELS,
   resumePipeline: RESUME_PIPELINE_CHANNELS,
@@ -161,6 +164,7 @@ export const PROTOCOL_VERSION = '1.1.0';
 
 // Re-export individual namespace contracts for direct imports if needed
 
+export * from './achievementFacts.js';
 export {
   type ActiveAiConfig,
   AI_CHANNELS,
@@ -283,16 +287,13 @@ export {
   type PrivacyContract,
   type PrivacyResetResult,
 } from './privacy.js';
+export * from './referrals.js';
 export {
-  type ReferralChannel,
-  type ReferralContact,
-  type ReferralPurpose,
-  REFERRALS_CHANNELS,
-  type ReferralsContract,
-  type ReferralStatus,
-  type ReferralUpsertRequest,
-} from './referrals.js';
-export { type ContentReportPayload, RESUME_CHANNELS, type ResumeContract } from './resume.js';
+  type ContentReportPayload,
+  type MissingMetric,
+  RESUME_CHANNELS,
+  type ResumeContract,
+} from './resume.js';
 export {
   type PipelineFabrication,
   type PipelineQualityReport,

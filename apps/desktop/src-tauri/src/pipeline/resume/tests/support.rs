@@ -34,6 +34,7 @@ pub(super) const DRAFTED: &str = "PROFESSIONAL SUMMARY\nA payments engineer.\n\n
 /// that really is in the document, which is what makes it not an absence.
 pub(super) fn criticals(count: usize) -> crate::validate::content::ContentReport {
     crate::validate::content::ContentReport {
+        missing_metrics: Vec::new(),
         ok: count == 0,
         issues: (0..count)
             .map(|n| crate::validate::content::ContentIssue {
@@ -110,6 +111,7 @@ pub(super) fn voice_issue(evidence: &str) -> ContentIssue {
 /// nothing else — `ok` stays `true`, since a Warning never gates a report.
 pub(super) fn voice_report(evidences: &[&str]) -> ContentReport {
     ContentReport {
+        missing_metrics: Vec::new(),
         ok: true,
         issues: evidences.iter().map(|e| voice_issue(e)).collect(),
         metrics: ContentMetrics::default(),
@@ -118,6 +120,7 @@ pub(super) fn voice_report(evidences: &[&str]) -> ContentReport {
 
 pub(super) fn ok_report() -> ContentReport {
     ContentReport {
+        missing_metrics: Vec::new(),
         ok: true,
         issues: Vec::new(),
         metrics: ContentMetrics::default(),

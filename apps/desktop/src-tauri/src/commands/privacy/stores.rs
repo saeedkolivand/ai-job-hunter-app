@@ -130,6 +130,11 @@ impl Resettable for AiConfigStore {
         Ok(())
     }
 }
+impl Resettable for crate::achievement_facts::AchievementFactStore {
+    fn reset(&self) -> AppResult<()> {
+        self.clear_all()
+    }
+}
 impl Resettable for ReferralStore {
     fn reset(&self) -> AppResult<()> {
         self.clear_all()

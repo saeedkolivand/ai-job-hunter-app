@@ -125,6 +125,7 @@ fn serialized_report_matches_the_typescript_wire_mirror() {
             roles_source: 2,
             roles_output: 1,
         },
+        missing_metrics: Vec::new(),
     };
     let value = serde_json::to_value(&report).expect("a report must serialize");
 
@@ -138,7 +139,7 @@ fn serialized_report_matches_the_typescript_wire_mirror() {
         k.sort();
         k
     };
-    assert_eq!(keys(&value), ["issues", "metrics", "ok"]);
+    assert_eq!(keys(&value), ["issues", "metrics", "missingMetrics", "ok"]);
     assert_eq!(
         keys(&value["issues"][0]),
         ["code", "evidence", "message", "section", "severity"],

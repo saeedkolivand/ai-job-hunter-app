@@ -203,6 +203,10 @@ pub(crate) fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + S
         commands::notifications::notifications_remove,
         commands::notifications::notifications_clear_all,
         commands::notifications::notifications_clicked,
+        // achievement facts (per-role results for résumé generation)
+        commands::achievement_facts::achievement_facts_list,
+        commands::achievement_facts::achievement_facts_save,
+        commands::achievement_facts::achievement_facts_remove,
         // referrals (manual referral helper)
         commands::referrals::referrals_list,
         commands::referrals::referrals_upsert,

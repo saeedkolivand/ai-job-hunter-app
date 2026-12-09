@@ -1,6 +1,6 @@
 # Development Setup — AI Job Hunter
 
-Last updated: 2026-10-05
+Last updated: 2026-12-08
 
 <p align="center">
   <a href="https://tauri.app"><img alt="Tauri" src="https://img.shields.io/badge/Tauri-2.x-24C8DB?logo=tauri&logoColor=white"></a>
@@ -314,7 +314,7 @@ app data directory — there is no single `app.db` and no separate vector store.
 files include `documents.db` (imported documents **plus** embedding vectors — the
 `vectors`, `posting_vectors`, `match_scores` tables), `jobs.db`, `applications.db`,
 `ai_generations.db`, `job_preferences.db`, `contact_profile.db`, `referrals.db`,
-`pipeline_cache.db`, and `pipeline_runs.db`.
+`achievement_facts.db`, `pipeline_cache.db`, and `pipeline_runs.db`.
 
 App-data directory per OS (rooted at your home directory, `<HOME>`):
 

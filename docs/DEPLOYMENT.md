@@ -1,6 +1,6 @@
 # Deployment — AI Job Hunter
 
-Last updated: 2026-10-05
+Last updated: 2026-12-08
 
 AI Job Hunter is distributed as a native desktop installer built by [Tauri][tauri]. There is no server to deploy — the entire app runs on the end user's machine.
 
@@ -464,7 +464,7 @@ Contents:
 com.ajh.desktop/
 ├── documents.db    ← imported docs + embedding vectors (vectors/posting_vectors/match_scores tables)
 ├── jobs.db         ← scraped/tracked jobs  (+ applications.db, ai_generations.db, job_preferences.db,
-│                     contact_profile.db, referrals.db, pipeline_cache.db — one SQLite file per domain)
+│                     contact_profile.db, referrals.db, achievement_facts.db, pipeline_cache.db — one SQLite file per domain)
 └── logs/           ← log files
 ```
 

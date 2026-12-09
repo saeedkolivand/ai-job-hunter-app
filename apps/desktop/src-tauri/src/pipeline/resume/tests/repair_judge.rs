@@ -107,6 +107,7 @@ fn a_document_wide_language_critical_routes_to_no_section() {
     );
 
     let report = ContentReport {
+        missing_metrics: Vec::new(),
         ok: false,
         issues: vec![ContentIssue {
             severity: Severity::Critical,
@@ -137,6 +138,7 @@ fn a_per_section_language_critical_still_routes() {
                      WORK EXPERIENCE\n\nAcme Corp | Staff Engineer | 2021 - Present\n\
                      - Built the ledger service\n";
     let report = ContentReport {
+        missing_metrics: Vec::new(),
         ok: false,
         issues: vec![ContentIssue {
             severity: Severity::Critical,
@@ -279,6 +281,7 @@ fn a_repair_round_that_introduces_an_absence_is_worse_whatever_the_count_says() 
 #[test]
 fn a_repair_round_that_drops_role_count_or_coverage_is_worse_even_with_fewer_criticals() {
     let with = |criticals: usize, roles_output: u32, coverage: Option<f64>| ContentReport {
+        missing_metrics: Vec::new(),
         ok: criticals == 0,
         issues: (0..criticals)
             .map(|n| ContentIssue {
@@ -341,6 +344,7 @@ fn entry_grounding_criticals_reach_repair_as_an_actionable_instruction() {
     };
     let document = "Jane Doe\n\nEXPERIENCE\n\nEngineer | Acme | 2020 - 2024\n- Ran Redis\n";
     let report = ContentReport {
+        missing_metrics: Vec::new(),
         ok: false,
         issues: vec![ContentIssue {
             severity: crate::validate::Severity::Critical,

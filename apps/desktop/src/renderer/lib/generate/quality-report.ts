@@ -206,6 +206,7 @@ export function serializeQualityReport(report: QualityReport | null): string | u
 
 type ContentIssue = ContentReportPayload['issues'][number];
 type ContentMetrics = ContentReportPayload['metrics'];
+type MissingMetric = NonNullable<ContentReportPayload['missingMetrics']>[number];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -234,6 +235,15 @@ function parseIssue(value: unknown): ContentIssue | null {
   if (typeof code !== 'string' || typeof message !== 'string') return null;
   if (!isNullableString(section) || !isNullableString(evidence)) return null;
   return { severity, code, section, message, evidence };
+}
+
+/** One missing-metric entry; a malformed one is dropped, never thrown. */
+function parseMissingMetric(value: unknown): MissingMetric | null {
+  if (!isRecord(value)) return null;
+  const { company, title, roleLine, bullet } = value;
+  if (typeof roleLine !== 'string' || typeof bullet !== 'string') return null;
+  if (!isNullableString(company) || !isNullableString(title)) return null;
+  return { company, title, roleLine, bullet };
 }
 
 function parseMetrics(value: unknown): ContentMetrics | null {
@@ -272,7 +282,15 @@ function parseSubReport(value: unknown): ContentReportPayload | undefined {
   const issues = value.issues
     .map(parseIssue)
     .filter((issue): issue is ContentIssue => issue !== null);
-  return { ok: typeof value.ok === 'boolean' ? value.ok : issues.length === 0, issues, metrics };
+  const ok = typeof value.ok === 'boolean' ? value.ok : issues.length === 0;
+  // Only carried when the stored report has it: reports persisted before the
+  // field existed must round-trip unchanged.
+  if (!Array.isArray(value.missingMetrics)) return { ok, issues, metrics };
+  const missingMetrics = value.missingMetrics
+    .map(parseMissingMetric)
+    .filter((m): m is MissingMetric => m !== null)
+    .slice(0, 6);
+  return { ok, issues, metrics, missingMetrics };
 }
 
 /**

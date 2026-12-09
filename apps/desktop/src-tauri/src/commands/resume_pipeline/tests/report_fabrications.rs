@@ -170,6 +170,7 @@ fn an_entry_with_no_locatable_line_omits_the_anchor_but_stays_decidable() {
 fn critical(code: &'static str, evidence: &str) -> crate::validate::content::ContentReport {
     use crate::validate::content::{ContentIssue, ContentMetrics, ContentReport};
     ContentReport {
+        missing_metrics: Vec::new(),
         ok: false,
         issues: vec![ContentIssue {
             severity: crate::validate::Severity::Critical,
@@ -244,7 +245,7 @@ fn an_invented_location_settles_on_its_own_occurrence_not_the_word_documentwide(
     let resume = format!(
         "Jane Doe\n\nEXPERIENCE\n\nDeveloper | Acme | Berlin | 2015 - 2018\n- Built it\n\n{globex}\n- Shipped\n"
     );
-    let report = ContentReport {
+    let report = ContentReport { missing_metrics: Vec::new(),
         ok: false,
         issues: vec![ContentIssue {
             severity: crate::validate::Severity::Critical,

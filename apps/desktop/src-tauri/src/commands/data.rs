@@ -11,6 +11,7 @@ use parking_lot::Mutex;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 
+use crate::achievement_facts::AchievementFactStore;
 use crate::ai_config::AiConfigStore;
 use crate::ai_generations::AiGenerationStore;
 use crate::applications::{ApplicationStatusEvents, ApplicationStore};
@@ -64,6 +65,7 @@ const ARRAY_SECTIONS: &[&str] = &[
     "applications",
     "applicationStatusEvents",
     "referrals",
+    "achievementFacts",
     "autopilots",
     "interactions",
     "spend",
@@ -129,6 +131,10 @@ pub(crate) fn build_bundle(app: &AppHandle) -> Value {
     }
     if let Some(s) = app.try_state::<ReferralStore>() {
         stores.insert(s.key().to_string(), s.export());
+    }
+    // A failed read omits the section so a restore keeps the facts instead of wiping them.
+    if let Some(s) = app.try_state::<AchievementFactStore>() {
+        omit_on_error(&mut stores, s.key(), s.try_export(), "achievement facts");
     }
     if let Some(s) = app.try_state::<std::sync::Arc<Mutex<AutopilotStore>>>() {
         let guard = s.lock();
@@ -352,6 +358,9 @@ pub async fn data_import(app: AppHandle) -> Value {
     }
     if let Some(s) = app.try_state::<ReferralStore>() {
         import_into("referrals", s.inner());
+    }
+    if let Some(s) = app.try_state::<AchievementFactStore>() {
+        import_into("achievementFacts", s.inner());
     }
     if let Some(s) = app.try_state::<std::sync::Arc<Mutex<AutopilotStore>>>() {
         let guard = s.lock();

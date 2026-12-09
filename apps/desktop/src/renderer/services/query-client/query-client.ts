@@ -142,6 +142,7 @@ export const keys = {
   aiGenerations: { all: ['aiGenerations'] as const },
   insights: { outcomes: ['insights', 'outcomes'] as const },
   export: { atsView: (path: string) => ['export', 'atsView', path] as const },
+  achievementFacts: { all: ['achievementFacts'] as const },
   referrals: {
     all: ['referrals'] as const,
     list: (jobUrl?: string) => ['referrals', jobUrl ?? null] as const,

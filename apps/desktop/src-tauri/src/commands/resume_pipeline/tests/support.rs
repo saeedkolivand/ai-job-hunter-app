@@ -36,6 +36,7 @@ pub(super) const FABRICATING_DRAFT: &str = "PROFESSIONAL SUMMARY\nA payments eng
 /// exact span they are about instead of hoping the validator emits it.
 pub(super) fn fabrication_report(evidence: &str) -> ContentReport {
     ContentReport {
+        missing_metrics: Vec::new(),
         ok: false,
         issues: vec![ContentIssue {
             severity: crate::validate::Severity::Critical,

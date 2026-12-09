@@ -34,6 +34,7 @@ pub const MANAGE_RESETTABLE_LABELS: &[&str] = &[
     "portable_prefs",
     "ai_provider_config",
     "referrals",
+    "achievement_facts",
     "job_tracker",
     "postings",
     "interactions",

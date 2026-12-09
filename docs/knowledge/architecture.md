@@ -1,6 +1,6 @@
 # Architecture (map + boundaries + feature ownership)
 
-Last updated: 2026-10-05
+Last updated: 2026-12-08
 
 Canonical: [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md), [`docs/architecture-rules.md`](../architecture-rules.md) (the L0–L3 rules, tested by `cargo test --test architecture`), [`docs/PATTERNS.md`](../PATTERNS.md). Query graphify (MCP `query_graph`, else `graphify explain "<module>"`) for a scoped view.
 
@@ -34,7 +34,7 @@ L0 platform/net/error → L1 domain → L2 services/commands → L3 entrypoints.
 - **Automation** — `scraping/` (boards/, engine/, http/, linkedin/, board_login/, trust/, rate_limiter/, scrape_url/, types/), `autopilot/` + `autopilot_scheduler`, `email_watch/` + `email_watch_scheduler.rs`. _(No auto-apply engine: the app is an apply **assistant** — autopilot finds → ranks → notifies; the user tailors & submits.)_ See ADR-0013 for email-confirmation watching.
 - **AI** — `commands/ai_provider/` (one adapter per provider behind a shared interface; the provider roster is that directory plus `ProviderId`), `commands/ai/`, `documents/` (embeddings), `ai_generations/`, `ai_config/`, `extraction/`, `recommend/`. See ADR-0012 for backend-owned provider/model/base_url resolution.
 - **Notifications** — `notifications/` (persistent store + action registry), `tray/` (system tray + menu). See `notification-center.md`.
-- **Platform/data** — `platform/` (`config.rs` `data_dir()`), `net/` (`http.rs` `shared()`), `error.rs`, `observability.rs` (`Span`), `db.rs`, `data_store.rs`, `credentials/`, `updater/`, `pipeline/`, `jobs/`, `postings/`, `job_preferences/`, `profile_import/`, `applications/`, `salary_research/`, `referrals/`, `spend/`, `limits/`, `deeplink/`, `events/`, `extension_bridge/`.
+- **Platform/data** — `platform/` (`config.rs` `data_dir()`), `net/` (`http.rs` `shared()`), `error.rs`, `observability.rs` (`Span`), `db.rs`, `data_store.rs`, `credentials/`, `updater/`, `pipeline/`, `jobs/`, `postings/`, `job_preferences/`, `profile_import/`, `applications/`, `salary_research/`, `referrals/`, `achievement_facts/`, `spend/`, `limits/`, `deeplink/`, `events/`, `extension_bridge/`.
 
 ## Shared renderer generation components
 

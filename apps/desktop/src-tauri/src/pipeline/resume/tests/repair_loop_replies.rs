@@ -189,6 +189,7 @@ async fn the_repair_loop_applies_normalize_after_splicing_and_before_revalidate(
             async move {
                 Ok((
                     crate::validate::content::ContentReport {
+                        missing_metrics: Vec::new(),
                         ok: true,
                         issues: Vec::new(),
                         metrics: crate::validate::content::ContentMetrics::default(),
