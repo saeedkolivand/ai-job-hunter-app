@@ -144,44 +144,7 @@ pub(in crate::language_req) fn is_language_noun(t: &str) -> bool {
     .any(|p| t.starts_with(p))
 }
 
-/// Words after a bare language name that make it a place/market/entity, not a skill.
-pub(in crate::language_req) fn is_non_skill_noun(t: &str) -> bool {
-    const NOUNS: &[&str] = &[
-        "office",
-        "offices",
-        "market",
-        "markets",
-        "client",
-        "clients",
-        "customer",
-        "customers",
-        "company",
-        "companies",
-        "entity",
-        "subsidiary",
-        "headquarters",
-        "hq",
-        "law",
-        "laws",
-        "tax",
-        "labor",
-        "labour",
-        "regulation",
-        "regulations",
-        "engineering",
-        "government",
-        "speaking",
-        "speakers",
-        "based",
-        "branch",
-        "kunden",
-        "markt",
-        "niederlassung",
-        "standort",
-        "gesellschaft",
-        "klanten",
-        "markt",
-        "kantoor",
-    ];
-    NOUNS.contains(&t)
+/// Whether `token` is a `<name>kenntnisse` compound (it is a skill noun by itself).
+pub(in crate::language_req) fn bare_name_is_compound(token: &str) -> bool {
+    COMPOUND_SUFFIXES.iter().any(|s| token.ends_with(s)) && bare_language(token).is_some()
 }

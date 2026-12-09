@@ -11,14 +11,11 @@ const KEY: &str = "languages";
 /// Derived at read time, never stored on the item.
 const DERIVED_KEY: &str = "requiresLanguages";
 
-/// The detector over a posting's title, description and requirement lines.
+/// The detector over a posting's title and description — the same two fields the
+/// stored found jobs keep, so ingest, refresh and the legacy fallback all read the
+/// same text.
 pub fn detect_posting(job: &JobPosting) -> JobLanguages {
-    let mut text = job.description.clone().unwrap_or_default();
-    for req in job.requirements.iter().flatten() {
-        text.push('\n');
-        text.push_str(req);
-    }
-    JobLanguages::detected(&job.title, &text)
+    JobLanguages::detected(&job.title, job.description.as_deref().unwrap_or(""))
 }
 
 /// Attach [`detect_posting`]'s result to a streamed posting. Called from the

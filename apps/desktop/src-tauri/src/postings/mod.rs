@@ -217,6 +217,9 @@ impl PostingsCache {
         normalized_url: &str,
         languages: &crate::language_req::JobLanguages,
     ) {
+        if normalized_url.is_empty() {
+            return;
+        }
         for item in &mut self.items {
             let url = item.get("url").and_then(Value::as_str).unwrap_or("");
             if crate::applications::normalize_job_url(url) != normalized_url {

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::data_store::DataStore;
 use crate::db::{run_migrations, Migration};
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult};
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -349,12 +349,16 @@ impl JobPreferencesStore {
         let agency_json = clamp_agency_list(prefs.extra_agency_companies.clone())
             .and_then(|list| serde_json::to_string(&list).ok());
 
-        let speaks_json = prefs
-            .speaks_languages
-            .clone()
-            .map(crate::language_req::normalize_spoken)
-            .filter(|l| !l.is_empty())
-            .and_then(|l| serde_json::to_string(&l).ok());
+        // Empty = filter off. A non-empty list that normalises to nothing is a
+        // caller bug: refuse it rather than silently switching the filter off.
+        let speaks = prefs.speaks_languages.clone().filter(|l| !l.is_empty());
+        let speaks = speaks.map(crate::language_req::normalize_spoken);
+        if speaks.as_ref().is_some_and(Vec::is_empty) {
+            return Err(AppError::Validation(
+                "speaksLanguages has no valid ISO 639-1 codes".into(),
+            ));
+        }
+        let speaks_json = speaks.and_then(|l| serde_json::to_string(&l).ok());
 
         conn.execute(
             "UPDATE job_preferences

@@ -16,6 +16,7 @@ mod fit;
 mod found_jobs_db;
 mod identity;
 mod languages;
+use languages::backfill_languages;
 mod merge;
 mod model;
 mod persist;
@@ -243,7 +244,10 @@ impl AutopilotStore {
         if !outcome.block_save {
             // Found jobs live in SQLite (`found_jobs_db.rs`); a legacy file that
             // still carries them is migrated by this one persist.
-            if self.hydrate_found_jobs(&mut map) {
+            // `backfill_languages` is idempotent: it only touches rows still lacking
+            // the field, so once persisted it never reruns (#1682).
+            let hydrated = self.hydrate_found_jobs(&mut map);
+            if backfill_languages(&mut map) | hydrated {
                 if let Err(e) = self.write_to_disk(&map) {
                     let reason = sanitize_reason(&e.to_string());
                     log::error!("[autopilot] found-jobs migration write failed: {reason}");

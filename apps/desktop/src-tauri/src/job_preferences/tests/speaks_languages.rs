@@ -67,3 +67,33 @@ fn a_partial_update_keeps_the_spoken_languages() {
         .unwrap();
     assert_eq!(store.speaks_languages(), vec!["en"]);
 }
+
+#[test]
+fn a_list_with_no_valid_code_is_refused_not_read_as_filter_off() {
+    let (_dir, store) = open_store();
+    store
+        .set(&JobPreferences {
+            speaks_languages: Some(vec!["en".into()]),
+            ..blank()
+        })
+        .unwrap();
+    let refused = store.set(&JobPreferences {
+        speaks_languages: Some(vec!["english".into(), "".into()]),
+        ..blank()
+    });
+    assert!(refused.is_err());
+    assert_eq!(
+        store.speaks_languages(),
+        vec!["en"],
+        "the stored value is untouched"
+    );
+}
+
+#[test]
+fn invalid_entries_are_dropped_before_the_cap() {
+    let junk: Vec<String> = (0..60)
+        .map(|i| format!("junk{i}"))
+        .chain(["nl".to_string()])
+        .collect();
+    assert_eq!(crate::language_req::normalize_spoken(junk), vec!["nl"]);
+}

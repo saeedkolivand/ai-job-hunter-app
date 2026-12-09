@@ -53,6 +53,7 @@ pub struct JobAnalysis {
     /// detector stands. `Some(vec![])` is a real answer, "none required", and
     /// replaces a detector false positive. Persisted per job by the run command,
     /// not used for match scoring.
+    #[serde(deserialize_with = "crate::language_req::lenient_list")]
     pub languages: Option<Vec<crate::language_req::LanguageRequirement>>,
 }
 
@@ -65,7 +66,7 @@ impl JobAnalysis {
   "niceToHave": ["Terraform", "gRPC"],
   "responsibilities": ["Own the payments service end to end"],
   "domainKeywords": ["payments", "PCI"],
-  "languages": [{ "language": "de", "level": "C1", "requirement": "required" }]
+  "languages": []
 }"#;
 
     pub fn schema() -> Value {

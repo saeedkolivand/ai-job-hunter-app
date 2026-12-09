@@ -10,6 +10,7 @@ mod found_jobs_db;
 mod ghost_signals;
 mod identity_dismiss;
 mod identity_drift;
+mod languages;
 mod merge_dedup;
 mod merge_resurface;
 mod new_job_counts;

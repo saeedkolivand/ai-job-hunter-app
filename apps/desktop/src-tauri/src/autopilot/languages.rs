@@ -39,6 +39,9 @@ impl super::AutopilotStore {
     /// Store the job analysis' language answer on every row at `normalized_url`
     /// (it replaces the detector's). Returns how many rows changed.
     pub fn set_job_languages(&self, normalized_url: &str, languages: &JobLanguages) -> usize {
+        if normalized_url.is_empty() {
+            return 0; // a non-http url normalises to "" and would match every blank-url row
+        }
         let mut map = self.load();
         let mut changed = 0;
         for ap in map.values_mut() {
@@ -57,4 +60,25 @@ impl super::AutopilotStore {
         }
         changed
     }
+}
+
+/// Give every found job that predates the field its detector result, once. Returns
+/// whether anything changed (the caller persists). Idempotent by construction: a
+/// filled row is never visited again, so this cannot rerun on every boot.
+pub(super) fn backfill_languages(
+    map: &mut std::collections::HashMap<String, super::Autopilot>,
+) -> bool {
+    let mut changed = false;
+    for job in map
+        .values_mut()
+        .flat_map(|a| a.found_jobs.iter_mut())
+        .filter(|j| j.languages.is_none())
+    {
+        job.languages = Some(JobLanguages::detected(
+            &job.title,
+            job.description.as_deref().unwrap_or(""),
+        ));
+        changed = true;
+    }
+    changed
 }

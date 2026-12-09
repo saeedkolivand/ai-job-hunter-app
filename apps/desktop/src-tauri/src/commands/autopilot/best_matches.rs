@@ -142,7 +142,7 @@ fn qualifies(score: f64, source: ScoreSource) -> bool {
 }
 
 mod pick;
-use pick::{by_representative, is_degenerate_key};
+use pick::{by_representative, is_degenerate_key, requires_unspoken};
 
 /// Compute the cross-autopilot best-matches list. Pure: every input the
 /// command wrapper would otherwise reach through `AppHandle` (the dedup
@@ -304,10 +304,7 @@ pub(super) fn compute_best_matches(
 
         // A copy that requires a language the user does not speak (#1682) takes the
         // whole cluster out: another board's copy of the same role is the same demand.
-        if idxs
-            .iter()
-            .any(|&i| !jobs[i].unspoken_required(speaks).is_empty())
-        {
+        if requires_unspoken(&jobs, idxs, speaks) {
             continue;
         }
 

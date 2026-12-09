@@ -130,14 +130,34 @@ pub fn normalize(items: Vec<LanguageRequirement>) -> Vec<LanguageRequirement> {
     out
 }
 
-/// Normalize a user-supplied list of spoken languages (ISO 639-1, lowercase, unique).
+/// Normalize a user-supplied list of spoken languages (ISO 639-1, lowercase,
+/// unique, at most 40). Invalid entries are dropped BEFORE the cap.
 pub fn normalize_spoken(list: Vec<String>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for code in list.into_iter().take(40) {
+    for code in list {
         let code = code.trim().to_ascii_lowercase();
         if code.len() == 2 && code.bytes().all(|b| b.is_ascii_lowercase()) && !out.contains(&code) {
             out.push(code);
         }
     }
+    out.truncate(40);
     out
+}
+
+/// Lenient `deserialize_with` for the model's `languages` answer: a bad entry
+/// (unknown requirement word, null language) is dropped, and anything that is
+/// not an array reads as "no answer" (`None`) — a metadata field must never fail
+/// the analysis parse it rides in.
+pub fn lenient_list<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<Vec<LanguageRequirement>>, D::Error> {
+    let Some(serde_json::Value::Array(items)) = <Option<serde_json::Value>>::deserialize(d)? else {
+        return Ok(None);
+    };
+    Ok(Some(
+        items
+            .into_iter()
+            .filter_map(|v| serde_json::from_value(v).ok())
+            .collect(),
+    ))
 }

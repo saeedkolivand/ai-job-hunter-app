@@ -28,3 +28,18 @@ pub(super) fn by_representative(a: &FoundJob, b: &FoundJob) -> std::cmp::Orderin
         .then_with(|| solid(b).cmp(&solid(a)))
         .then_with(|| crate::commands::autopilot::rerank::by_rank(a, b))
 }
+
+/// Whether the cluster needs a language the user does not speak (#1682). An AI-sourced
+/// answer on any member decides for the cluster, over detector results on other copies.
+pub(super) fn requires_unspoken(jobs: &[&FoundJob], idxs: &[usize], speaks: &[String]) -> bool {
+    let is_ai = |j: &FoundJob| {
+        j.languages
+            .as_ref()
+            .is_some_and(|l| l.source == crate::language_req::LanguageSource::Ai)
+    };
+    let members = idxs.iter().map(|&i| jobs[i]);
+    let ai = members.clone().any(is_ai);
+    members
+        .filter(|j| !ai || is_ai(j))
+        .any(|j| !j.unspoken_required(speaks).is_empty())
+}

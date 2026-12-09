@@ -1,5 +1,8 @@
 //! Requirement, negation and level cue words for [`super::super::detect`].
 
+use super::levels::is_level_word;
+use super::names::is_language_noun;
+
 pub(in crate::language_req) fn is_negation(t: &str) -> bool {
     const NEG: &[&str] = &[
         "no",
@@ -27,6 +30,9 @@ pub(in crate::language_req) fn is_negation(t: &str) -> bool {
         "cant",
         "arent",
         "neednt",
+        "neither",
+        "nor",
+        "non",
         "unnecessary",
         "irrelevant",
         "entfällt",
@@ -67,6 +73,14 @@ pub(in crate::language_req) fn is_nice(t: &str) -> bool {
         "nice",
         "optional",
         "ideally",
+        "great",
+        "appreciated",
+        "gern",
+        "pluspunt",
+        "pluspunten",
+        "meerwaarde",
+        "wenselijk",
+        "bonuspunkte",
         "idealerweise",
         "wünschenswert",
         "wuenschenswert",
@@ -173,46 +187,64 @@ pub(in crate::language_req) fn is_skill_noun(t: &str) -> bool {
         || t.starts_with("taalvaardig")
 }
 
-/// Level word for `t`, in priority order handled by the caller.
-pub(in crate::language_req) fn is_fluent(t: &str) -> bool {
-    [
-        "fluent",
-        "fluency",
-        "fluently",
-        "fließend",
-        "fliessend",
-        "vloeiend",
-        "courant",
-        "couramment",
-        "fluido",
-        "fluidez",
-    ]
-    .iter()
-    .any(|p| t.starts_with(p))
-}
-
-pub(in crate::language_req) fn is_native(t: &str) -> bool {
-    [
-        "native",
-        "muttersprach",
-        "moedertaal",
-        "nativo",
-        "maternelle",
-    ]
-    .iter()
-    .any(|p| t.starts_with(p))
-        || t == "mother"
-}
-
-pub(in crate::language_req) fn is_business(t: &str) -> bool {
-    t.starts_with("verhandlungssicher") || t.starts_with("geschäftssicher")
-}
-
-pub(in crate::language_req) fn cefr(t: &str) -> Option<&'static str> {
-    ["a1", "a2", "b1", "b2", "c1", "c2"]
-        .iter()
-        .position(|l| *l == t)
-        .map(|i| ["A1", "A2", "B1", "B2", "C1", "C2"][i])
+/// Words that may follow a bare language name and keep it a language skill.
+pub(in crate::language_req) fn may_follow_language(t: &str) -> bool {
+    const PREP: &[&str] = &[
+        "in",
+        "at",
+        "for",
+        "with",
+        "to",
+        "is",
+        "are",
+        "be",
+        "will",
+        "would",
+        "as",
+        "on",
+        "if",
+        "must",
+        "should",
+        "von",
+        "für",
+        "fuer",
+        "auf",
+        "mit",
+        "bei",
+        "zur",
+        "im",
+        "ist",
+        "sind",
+        "wird",
+        "wäre",
+        "voor",
+        "met",
+        "zijn",
+        "wordt",
+        "pour",
+        "con",
+        "para",
+        "est",
+        "sont",
+        "es",
+        "son",
+        "als",
+        "comme",
+        "como",
+        "speaker",
+        "speakers",
+        "muttersprachler",
+    ];
+    PREP.contains(&t)
+        || matches!(t, "," | ";" | "/" | "(" | ")")
+        || is_conjunction(t)
+        || is_or(t)
+        || is_level_word(t)
+        || is_language_noun(t)
+        || is_skill_noun(t)
+        || is_nice(t)
+        || is_required_cue(t)
+        || is_negation(t)
 }
 
 pub(in crate::language_req) fn is_or(t: &str) -> bool {
