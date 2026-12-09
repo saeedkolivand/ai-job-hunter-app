@@ -77,7 +77,7 @@ describe('use-achievement-facts hooks', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
-  it('useRemoveAchievementFact drops the row optimistically and restores it on failure', async () => {
+  it('useRemoveAchievementFact keeps the row visible while pending and when the delete fails', async () => {
     const queryClient = makeQueryClient();
     queryClient.setQueryData(keys.achievementFacts.all, [fact('a'), fact('b')]);
     let during: AchievementFact[] | undefined;
@@ -97,7 +97,25 @@ describe('use-achievement-facts hooks', () => {
       result.current.rm.mutate('a');
     });
     await waitFor(() => expect(result.current.rm.isError).toBe(true));
-    expect(during?.map((f) => f.id)).toEqual(['b']);
-    await waitFor(() => expect(result.current.list.data).toHaveLength(2));
+    expect(during?.map((f) => f.id)).toEqual(['a', 'b']);
+    expect(queryClient.getQueryData<AchievementFact[]>(keys.achievementFacts.all)).toHaveLength(2);
+  });
+
+  it('useRemoveAchievementFact invalidates the list after a successful delete', async () => {
+    const remove = vi.fn().mockResolvedValue(undefined);
+    const client = createMockClient({ 'achievementFacts.remove': remove });
+    const queryClient = makeQueryClient();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const { result } = renderHookWithClient(() => useRemoveAchievementFact(), {
+      client,
+      queryClient,
+    });
+    await act(async () => {
+      result.current.mutate('a');
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(invalidate).toHaveBeenCalledWith(
+      expect.objectContaining({ queryKey: keys.achievementFacts.all })
+    );
   });
 });

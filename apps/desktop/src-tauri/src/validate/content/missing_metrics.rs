@@ -23,11 +23,18 @@ pub const MAX_MISSING_TOTAL: usize = 6;
 static NUMBER_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\p{Nd}|[%\u{FF05}\u{066A}]").expect("static regex"));
 
-/// Dates, not results: a standalone year or a quarter token. Stripped before the
-/// digit test; version/tech digits (Python 3, S3, OAuth2) still count, biasing
-/// towards false negatives.
-static DATE_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)\b(?:(?:19|20)\d{2}|Q[1-4])\b").expect("static regex"));
+/// Dates, not results: a quarter token, or a 19xx/20xx year only in date context (after
+/// a date preposition, next to a month name, or in a range), so "Served 2000 customers"
+/// keeps its count. Stripped before the digit test; version/tech digits (Python 3, S3,
+/// OAuth2) still count, biasing towards false negatives.
+static DATE_RE: LazyLock<Regex> = LazyLock::new(|| {
+    const YEAR: &str = r"(?:19|20)\d{2}";
+    const MONTH: &str = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?";
+    let pattern = format!(
+        r"(?i)\bQ[1-4]\b|\b(?:in|since|from|until|till|by|during|through|to)\s+{YEAR}\b|\b{MONTH}\s+{YEAR}\b|\b{YEAR}\s+{MONTH}|\b{YEAR}\s*[-\u2013\u2014]\s*(?:{YEAR}|present|now|current|today)\b"
+    );
+    Regex::new(&pattern).expect("static regex")
+});
 
 /// At most this many words before a leading colon make a bullet a label line.
 const MAX_LABEL_WORDS: usize = 3;
