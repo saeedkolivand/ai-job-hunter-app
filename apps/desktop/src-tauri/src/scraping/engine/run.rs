@@ -76,6 +76,7 @@ impl ScraperEngine {
                     // caller's `on_item` (PostingsCache + `job.stream`/`SCRAPE_ITEM`
                     // for both the manual scrape and Autopilot UIs).
                     crate::scraping::trust::attach(&mut item);
+                    crate::language_req::postings::attach(&mut item);
                     if let Ok(mut guard) = kept.lock() {
                         guard.push(item.clone());
                     }

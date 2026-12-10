@@ -17,5 +17,6 @@ pub(super) fn blank() -> JobPreferences {
         tech_stack: None,
         salary_expectation: None,
         extra_agency_companies: None,
+        speaks_languages: None,
     }
 }

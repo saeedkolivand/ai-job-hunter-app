@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import type { JobInteraction, JobTrustAssessment } from '@ajh/shared';
+import type { JobInteraction, JobLanguages, JobTrustAssessment } from '@ajh/shared';
 
 import type { Posting } from '../types';
 import { mergePostings } from './merge-postings';
@@ -318,5 +318,30 @@ describe('mergePostings — absorbed out-param (selection traceability)', () => 
 
   it('is a no-op (does not throw) when the caller omits the out-param', () => {
     expect(() => collapse(dup('a'), dup('b'))).not.toThrow();
+  });
+});
+
+describe('mergePostings: language answer', () => {
+  const aiEmpty: JobLanguages = { source: 'ai', items: [] };
+  const detected: JobLanguages = {
+    source: 'detector',
+    items: [{ language: 'de', requirement: 'required' }],
+  };
+  const ai = (id: string) => dup(id, { languages: aiEmpty });
+  const det = (id: string) => dup(id, { languages: detected, requiresLanguages: ['de'] });
+
+  it.each([
+    ['AI first', [ai('a'), det('b')]],
+    ['detector first', [det('b'), ai('a')]],
+  ])('keeps the AI-empty answer and no flag (%s)', (_n, rows) => {
+    const [m] = mergePostings(rows, []);
+    expect(m?.languages?.source).toBe('ai');
+    expect(m?.requiresLanguages).toBeUndefined();
+  });
+
+  it('fills both fields from the challenger when the incumbent has no answer', () => {
+    const [m] = mergePostings([dup('a'), det('b')], []);
+    expect(m?.languages?.source).toBe('detector');
+    expect(m?.requiresLanguages).toEqual(['de']);
   });
 });

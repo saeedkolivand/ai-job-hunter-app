@@ -10,6 +10,29 @@ fn key_of(j: &FoundJob) -> String {
     canonical_job_key(&j.url, &j.title, &j.company)
 }
 
+/// Add the keys of jobs requiring a language the user does not speak (#1682): automation
+/// never spends a generation on a job the user cannot take. `ai` holds the stored AI
+/// answers by canonical key: they override the fresh detector result on `jobs`, both ways.
+pub(crate) fn skip_language_flagged(
+    keys: &mut HashSet<String>,
+    jobs: &[FoundJob],
+    speaks: &[String],
+    ai: &crate::language_req::AiAnswers,
+) {
+    if speaks.is_empty() {
+        return;
+    }
+    keys.extend(
+        jobs.iter()
+            .filter(|j| {
+                !j.effective_languages(ai)
+                    .unspoken_required(speaks)
+                    .is_empty()
+            })
+            .map(key_of),
+    );
+}
+
 /// Canonical keys the notes loop must NOT pay for: every prior job, except one whose note is
 /// stamped against a résumé or description that no longer matches. The description compared is
 /// the one the merge will keep: the incoming copy's when it has real text, else the prior row's.

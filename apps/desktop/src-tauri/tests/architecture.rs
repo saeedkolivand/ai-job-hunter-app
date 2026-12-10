@@ -72,6 +72,9 @@ const L1: &[&str] = &[
     // first/last-seen observations per company+title key. Tauri-free; imports
     // `scraping::cluster::normalize` for the key, like `dedup` does for pairs.
     "posting_history",
+    // Required-language detector (#1682): pure phrase detection over posting text,
+    // plus the `languages` item helpers; imports only `scraping::JobPosting`.
+    "language_req",
     "credentials",
     "job_preferences",
     "contact_profile",

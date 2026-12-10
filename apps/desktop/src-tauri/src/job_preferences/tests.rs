@@ -12,6 +12,7 @@ use super::*;
 
 mod clamped_columns;
 mod migrations;
+mod speaks_languages;
 mod store;
 mod support;
 mod update;

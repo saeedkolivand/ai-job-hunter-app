@@ -97,7 +97,7 @@ fn tombstone_veto_splits_a_cross_autopilot_near_duplicate_into_two_rows() {
     );
     let tombstones: HashSet<(String, String)> =
         [tombstone_pair(&key_a, &key_b)].into_iter().collect();
-    let out = compute_best_matches(&[a, b], &tombstones, &[], &no_dismissed());
+    let out = compute_best_matches(&[a, b], &tombstones, &[], &no_dismissed(), &[]);
     assert_eq!(
         out.matches.len(),
         2,

@@ -7,6 +7,7 @@
 use super::*;
 
 mod add;
+mod languages;
 mod lifecycle;
 mod support;
 mod update_description;

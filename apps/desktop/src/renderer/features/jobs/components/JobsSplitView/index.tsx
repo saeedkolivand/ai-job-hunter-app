@@ -5,6 +5,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTranslation } from '@ajh/translations';
 import { Button } from '@ajh/ui';
 
+import { RequiredLanguageFold } from '@/components/job/RequiredLanguageFold';
 import { JobDetailPane } from '@/features/jobs/components/JobDetailPane';
 import { PostingListItem } from '@/features/jobs/components/PostingListItem';
 import type { Posting } from '@/features/jobs/types';
@@ -186,12 +187,26 @@ export function JobsSplitView({
                     transform: `translateY(${vi.start}px)`,
                   }}
                 >
-                  <PostingListItem
-                    posting={posting}
-                    selected={posting.id === selectedId}
-                    formatRelativeTime={formatRelativeTime}
-                    onSelect={handleSelect}
-                  />
+                  <RequiredLanguageFold
+                    title={posting.title}
+                    company={posting.company}
+                    requiresLanguages={posting.requiresLanguages}
+                    focusAfterExpand={listScrollRef}
+                    rowProps={{
+                      id: `posting-${posting.id}`,
+                      role: 'option',
+                      'aria-selected': posting.id === selectedId,
+                      tabIndex: -1,
+                      onClick: () => handleSelect(posting),
+                    }}
+                  >
+                    <PostingListItem
+                      posting={posting}
+                      selected={posting.id === selectedId}
+                      formatRelativeTime={formatRelativeTime}
+                      onSelect={handleSelect}
+                    />
+                  </RequiredLanguageFold>
                 </div>
               );
             })}

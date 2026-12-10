@@ -138,6 +138,19 @@ export const JobPreferencesSchema = z.object({
   // boundary (per the dedicated single-column setter, PR #695 pattern). `.max`
   // mirrors the Rust `MAX_EXTRA_AGENCY_COMPANIES` cap (same guard as otherKeys).
   extraAgencyCompanies: z.array(z.string().trim().min(1)).max(500).optional(),
+  // Languages the user speaks (ISO 639-1). Empty/absent = the required-language
+  // filter is off; otherwise a job whose posting REQUIRES a language outside
+  // this list is folded out of best matches and skipped by automation (#1682).
+  // The Rust store lowercases, dedupes and caps it (`language_req::normalize_spoken`).
+  speaksLanguages: z
+    .array(
+      z
+        .string()
+        .trim()
+        .regex(/^[A-Za-z]{2}$/)
+    )
+    .max(40)
+    .optional(),
 });
 
 export type AutopilotCreate = z.infer<typeof AutopilotCreateSchema>;

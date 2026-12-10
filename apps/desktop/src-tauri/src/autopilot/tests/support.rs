@@ -169,6 +169,8 @@ pub(crate) fn found_job_full(url: &str, title: &str, company: &str, found_at: u6
         availability: None,
         availability_checked_at: None,
         availability_source: None,
+        languages: None,
+        requires_languages: Vec::new(),
     }
 }
 

@@ -17,6 +17,7 @@ import type { Posting } from '@/features/jobs/types';
 
 import { ClusterSources } from './ClusterSources';
 import { DetailHeader } from './DetailHeader';
+import { LanguageRequirements } from './LanguageRequirements';
 import { useResolvedDescription } from './useResolvedDescription';
 
 // Dwell threshold before a job is marked as viewed (5s per spec).
@@ -89,6 +90,8 @@ function DetailContent({
         </span>
 
         <ClusterSources posting={posting} />
+
+        <LanguageRequirements languages={posting.languages} />
 
         {/* "About the job" section label */}
         <h3 className="mb-3 text-fine-print uppercase tracking-wider text-muted-foreground">

@@ -2,6 +2,7 @@ import {
   AGGREGATOR_BOARD_ID,
   type DATE_FILTER_OPTIONS,
   type JobInteraction,
+  type JobLanguages,
   type JobTrustAssessment,
   type WorkTypeOption,
 } from '@ajh/shared';
@@ -50,6 +51,10 @@ export interface Posting {
   clusterMembers?: Array<{ key: string; board?: string; url: string }>;
   /** Whether the posting's company is a recruiting/staffing agency (ADR-029 §i). */
   isAgency?: boolean;
+  /** Spoken-language requirements and where they came from (#1682). */
+  languages?: JobLanguages;
+  /** Required languages the user doesn't speak; non-empty folds the row (#1682). */
+  requiresLanguages?: string[];
 }
 
 export interface JobEvent {

@@ -241,6 +241,9 @@ impl AutopilotStore {
                 }
                 if let Some(description) = description {
                     job.description = Some(description.to_string());
+                    job.refresh_detected_languages(Some(
+                        &crate::language_req::JobLanguages::detected(&job.title, description),
+                    ));
                     job.trust = Some(crate::scraping::trust::assess_trust(
                         &job.url,
                         &job.company,

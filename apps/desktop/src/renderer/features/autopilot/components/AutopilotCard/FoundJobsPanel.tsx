@@ -5,6 +5,8 @@ import type { AutopilotFoundJob } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 import { Button, Dropdown, transition } from '@ajh/ui';
 
+import { RequiredLanguageFold } from '@/components/job/RequiredLanguageFold';
+
 import type { FoundJobsSortBy } from './found-jobs';
 import { FoundJobRow } from './FoundJobRow';
 
@@ -93,19 +95,26 @@ export function FoundJobsPanel({
           className="max-h-64 divide-y divide-[var(--border-clear)] overflow-y-auto"
         >
           {jobs.map((job, i) => (
-            <FoundJobRow
+            <RequiredLanguageFold
               key={`${job.url}-${i}`}
-              job={job}
-              highlighted={highlightedUrl === job.url}
-              mixedScoreSources={mixedScoreSources}
-              viewed={viewedUrls.has(job.url)}
-              splitPending={splitPending}
-              dismissPending={dismissingUrl === job.url}
-              onOpen={onOpen}
-              onApply={onApply}
-              onSplitCluster={onSplitCluster}
-              onDismissReview={onDismissReview}
-            />
+              title={job.title}
+              company={job.company}
+              requiresLanguages={job.requiresLanguages}
+              rowProps={{ 'data-job-url': job.url }}
+            >
+              <FoundJobRow
+                job={job}
+                highlighted={highlightedUrl === job.url}
+                mixedScoreSources={mixedScoreSources}
+                viewed={viewedUrls.has(job.url)}
+                splitPending={splitPending}
+                dismissPending={dismissingUrl === job.url}
+                onOpen={onOpen}
+                onApply={onApply}
+                onSplitCluster={onSplitCluster}
+                onDismissReview={onDismissReview}
+              />
+            </RequiredLanguageFold>
           ))}
         </div>
       </div>

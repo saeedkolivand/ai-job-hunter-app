@@ -141,30 +141,8 @@ fn qualifies(score: f64, source: ScoreSource) -> bool {
     score >= high_cut(source)
 }
 
-/// A `canonical_job_key` degrades to the empty string or the bare separator
-/// (`"\u{1}"`) when a record carries no url, title, or company at all (see
-/// `canonical_job_key`'s own url-less fallback). Treating either as a real
-/// identity would let ONE degenerate dismissed record veto EVERY other
-/// equally-degenerate cluster — never a job the user actually asked to hide.
-fn is_degenerate_key(key: &str) -> bool {
-    key.is_empty() || key == "\u{1}"
-}
-
-/// `rerank::by_rank`, but a member that qualifies AND carries real description text wins first
-/// (#1497): a stale bare copy with an inflated score must not stand in for a posting whose
-/// described copy independently qualifies. Scores stay as cached; this only picks which one speaks.
-fn by_representative(a: &FoundJob, b: &FoundJob) -> std::cmp::Ordering {
-    let solid = |j: &FoundJob| {
-        j.score.is_some_and(|s| qualifies(s, j.score_source))
-            && !crate::documents::keywords::description_is_blank(j.description.as_deref())
-    };
-    // Block first (ADR-020: Combined before Keyword); the description preference is only
-    // meaningful inside one block, never across.
-    super::rerank::score_block(a.score_source)
-        .cmp(&super::rerank::score_block(b.score_source))
-        .then_with(|| solid(b).cmp(&solid(a)))
-        .then_with(|| super::rerank::by_rank(a, b))
-}
+mod pick;
+use pick::{by_representative, is_degenerate_key, requires_unspoken};
 
 /// Compute the cross-autopilot best-matches list. Pure: every input the
 /// command wrapper would otherwise reach through `AppHandle` (the dedup
@@ -178,6 +156,7 @@ pub(super) fn compute_best_matches(
     tombstones: &HashSet<(String, String)>,
     extra_agency: &[String],
     dismissed_keys: &HashSet<String>,
+    speaks: &[String],
 ) -> BestMatchesOutcome {
     struct Origin {
         autopilot_id: String,
@@ -213,6 +192,8 @@ pub(super) fn compute_best_matches(
     let mut by_key: HashMap<String, (&FoundJob, Vec<Origin>)> = HashMap::new();
     // First note carried by ANY copy of a key, so a note on a dropped duplicate copy survives.
     let mut copy_notes: HashMap<String, NoteSnapshot> = HashMap::new();
+    // Likewise any copy's AI language answer (#1682), whichever copy wins on score.
+    let mut ai_languages = crate::language_req::AiAnswers::new();
     let mut dead_urls: HashSet<String> = HashSet::new();
     for ap in records
         .iter()
@@ -237,6 +218,7 @@ pub(super) fn compute_best_matches(
                 paused,
                 found_at: job.found_at,
             };
+            crate::language_req::note_ai(&mut ai_languages, key.clone(), job.languages.as_ref());
             if let Some(n) = NoteSnapshot::of(job) {
                 copy_notes.entry(key.clone()).or_insert(n);
             }
@@ -320,6 +302,12 @@ pub(super) fn compute_best_matches(
             .iter()
             .any(|m| !is_degenerate_key(&m.key) && dismissed_keys.contains(&m.key))
         {
+            continue;
+        }
+
+        // A copy that requires a language the user does not speak (#1682) takes the
+        // whole cluster out: another board's copy of the same role is the same demand.
+        if requires_unspoken(&jobs, idxs, &ai_languages, speaks) {
             continue;
         }
 

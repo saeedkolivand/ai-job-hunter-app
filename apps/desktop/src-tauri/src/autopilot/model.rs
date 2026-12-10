@@ -381,6 +381,17 @@ pub struct FoundJob {
     /// Sanitized evidence category behind [`Self::availability`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub availability_source: Option<AvailabilityEvidence>,
+    /// Spoken languages the posting asks for (#1682): the ingest-time phrase
+    /// detector, replaced by the job analysis' answer once one exists. `None` on
+    /// a record written before this field; readers then detect from the stored
+    /// description on the fly ([`FoundJob::languages_or_detect`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub languages: Option<crate::language_req::JobLanguages>,
+    /// **Derived** at read time, never persisted: codes of the `required`
+    /// languages the user does not speak (empty = the job is not flagged, or the
+    /// filter is off). The UI folds a non-empty row with "Requires German".
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub requires_languages: Vec<String>,
 }
 
 /// Serde default for [`FoundJob::cluster_canonical`] — a job with no cluster

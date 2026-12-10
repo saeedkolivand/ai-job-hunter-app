@@ -48,6 +48,13 @@ pub struct JobAnalysis {
     pub nice_to_have: Vec<String>,
     pub responsibilities: Vec<String>,
     pub domain_keywords: Vec<String>,
+    /// Spoken languages the posting asks for (#1682). `None` = the model did not
+    /// answer (an older cached analysis, or it skipped the key): the ingest-time
+    /// detector stands. `Some(vec![])` is a real answer, "none required", and
+    /// replaces a detector false positive. Persisted per job by the run command,
+    /// not used for match scoring.
+    #[serde(deserialize_with = "crate::language_req::lenient_list")]
+    pub languages: Option<Vec<crate::language_req::LanguageRequirement>>,
 }
 
 impl JobAnalysis {
@@ -58,7 +65,8 @@ impl JobAnalysis {
   "mustHave": ["Go", "Kubernetes", "distributed systems"],
   "niceToHave": ["Terraform", "gRPC"],
   "responsibilities": ["Own the payments service end to end"],
-  "domainKeywords": ["payments", "PCI"]
+  "domainKeywords": ["payments", "PCI"],
+  "languages": []
 }"#;
 
     pub fn schema() -> Value {
@@ -72,6 +80,7 @@ impl JobAnalysis {
                 "niceToHave": { "type": "array", "items": { "type": "string" } },
                 "responsibilities": { "type": "array", "items": { "type": "string" } },
                 "domainKeywords": { "type": "array", "items": { "type": "string" } },
+                "languages": crate::language_req::LanguageRequirement::list_schema(),
             },
         })
     }

@@ -60,6 +60,13 @@ function mergeInteractions(
  *   whenever the incumbent lacks it and a challenger with it is absorbed.**
  */
 function collapseDuplicate(incumbent: Posting, challenger: Posting): Posting {
+  // One authoritative language answer (AI beats detector; an explicit-empty AI answer counts),
+  // with its derived `requiresLanguages` flag taken from the SAME posting.
+  const lang =
+    !incumbent.languages ||
+    (incumbent.languages.source !== 'ai' && challenger.languages?.source === 'ai')
+      ? challenger
+      : incumbent;
   return {
     ...incumbent,
     description:
@@ -74,6 +81,8 @@ function collapseDuplicate(incumbent: Posting, challenger: Posting): Posting {
     salaryMax: incumbent.salaryMax ?? challenger.salaryMax,
     salaryCurrency: incumbent.salaryCurrency ?? challenger.salaryCurrency,
     trust: incumbent.trust ?? challenger.trust,
+    languages: lang.languages,
+    requiresLanguages: lang.requiresLanguages,
   };
 }
 

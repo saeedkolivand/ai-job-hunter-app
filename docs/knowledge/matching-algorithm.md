@@ -84,6 +84,10 @@ Keyword-coverage tests live in `documents/keywords/tests/` (unit tests for stemm
 
 Job keywords are classified (hard skill, soft skill, other) and weighted by tier, with boilerplate stripped first; gaps list hard skills first. Other languages keep flat scoring. Entry point: `documents/keywords/tiered.rs` (`tiered_coverage`); rationale and alternatives in [ADR-053](decision-records/adr-053-tiered-keyword-kernel-over-skills-taxonomy.md). Knockout gating is still not modelled: the score is a guidance estimate, not an ATS verdict.
 
+## Required-language filter
+
+Separate from the score: a posting that **requires** a spoken language the user did not list in `JobPreferences.speaksLanguages` is flagged, folded out of Best Matches, and skipped by automation's AI notes. A nice-to-have language never flags, and an empty preference turns the filter off. A deterministic phrase detector runs on every posting at ingest (precision over recall: negation, "or" between languages and place/market words emit nothing); the job analysis' structured `languages` answer replaces it for that job. Entry points: `language_req::detect`, `JobLanguages::unspoken_required`, `autopilot::FoundJob::unspoken_required`.
+
 ## UI Rendering
 
 Both metrics are rendered using the `MatchBand` component (`apps/desktop/src/renderer/lib/match-band.tsx`), which provides formula-aware visualization with variant-specific score thresholds. See the component's `scoreTier()` function for the current cut points; thresholds are tuned to the underlying formula (keyword-only vs. hybrid semantic+ATS).

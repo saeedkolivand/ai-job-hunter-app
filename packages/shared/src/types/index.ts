@@ -7,8 +7,10 @@ import type { z } from 'zod';
 
 import type { BoardScrapeSummary } from '../ipc/contracts/boards.js';
 import type { AiStreamChunkSchema, JobEventSchema, WorkTypeOption } from '../schemas/index.js';
+import type { JobLanguages } from './job-languages.js';
 
 export * from './application.js';
+export * from './job-languages.js';
 
 export type Locale = 'en' | 'de' | 'fr' | 'es' | 'it' | 'tr' | 'pt' | 'ru' | 'zh' | 'ja' | 'ko';
 
@@ -108,6 +110,12 @@ export interface JobPosting {
    * Greenhouse, Personio) state nothing at all.
    */
   workType?: WorkTypeOption;
+  /** Spoken-language requirements, attached at ingest (#1682). */
+  languages?: JobLanguages;
+  /** Derived per read: codes of the REQUIRED languages the user does not speak
+   *  (`JobPreferences.speaksLanguages`). Present only when non-empty. The UI folds the row
+   *  with "Requires <language>". */
+  requiresLanguages?: string[];
   /** Board-specific metadata (salary, remote status, etc.) */
   [key: string]: unknown;
 }
@@ -525,6 +533,11 @@ export interface AutopilotFoundJob extends AutopilotNoteFit {
   availabilityCheckedAt?: number;
   /** Evidence category behind `availability`. */
   availabilitySource?: AutopilotAvailabilitySource;
+  /** Spoken-language requirements (#1682). Absent on a record written before the field. */
+  languages?: JobLanguages;
+  /** Derived per read, never stored: codes of the REQUIRED languages the user does not speak.
+   *  Absent = not flagged (or the filter is off). Flagged jobs never reach Best Matches. */
+  requiresLanguages?: string[];
 }
 
 /** Whether a posting still takes applications, as last verified. `closed`/`removed` are only

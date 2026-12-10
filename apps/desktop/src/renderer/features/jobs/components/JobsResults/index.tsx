@@ -7,6 +7,7 @@ import { type BoardScrapeSummary, PROVIDER_SLOTS } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
 import { Button, EmptyState, ErrorState, GlassCard, ProgressBar, RowSkeleton } from '@ajh/ui';
 
+import { RequiredLanguageFold } from '@/components/job/RequiredLanguageFold';
 import { ROUTES } from '@/constants/routes/routes';
 import { JobsSplitView } from '@/features/jobs/components/JobsSplitView';
 import { PostingRow } from '@/features/jobs/components/PostingRow';
@@ -343,7 +344,13 @@ export function JobsResults({
                 {/* pb-2 reproduces the old gap-2 between rows (included in the
                     measured height so virtual offsets stay correct). */}
                 <div className="pb-2">
-                  <PostingRow posting={posting} formatRelativeTime={formatRelativeTime} />
+                  <RequiredLanguageFold
+                    title={posting.title}
+                    company={posting.company}
+                    requiresLanguages={posting.requiresLanguages}
+                  >
+                    <PostingRow posting={posting} formatRelativeTime={formatRelativeTime} />
+                  </RequiredLanguageFold>
                 </div>
               </div>
             );

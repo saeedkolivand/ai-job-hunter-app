@@ -23,7 +23,7 @@ pub use crate::ipc_contracts::autopilot::{AutopilotCreateRequest, AutopilotUpdat
 // needs the SAME store handle to reach `Autopilot.found_jobs` on a
 // description correction, rather than duplicating this state-extraction
 // boilerplate a second time in a sibling module.
-pub(super) fn store(app: &AppHandle) -> Arc<Mutex<AutopilotStore>> {
+pub(crate) fn store(app: &AppHandle) -> Arc<Mutex<AutopilotStore>> {
     app.state::<Arc<Mutex<AutopilotStore>>>().inner().clone()
 }
 
@@ -78,6 +78,7 @@ pub fn autopilot_list(app: AppHandle) -> Value {
     let mut list = store(&app).lock().list();
     enrich_applied(&app, &mut list);
     fit_enrich::enrich_notes_stale(&app, &mut list);
+    language_enrich::enrich_requires_languages(&app, &mut list);
     json!(list)
 }
 
@@ -87,6 +88,7 @@ pub fn autopilot_get(app: AppHandle, autopilot_id: String) -> Value {
         let mut one = [a];
         enrich_applied(&app, &mut one);
         fit_enrich::enrich_notes_stale(&app, &mut one);
+        language_enrich::enrich_requires_languages(&app, &mut one);
         let [ap] = one;
         ap
     });
@@ -371,7 +373,14 @@ fn autopilot_best_matches_blocking(app: &AppHandle, capped: bool) -> Value {
         })
         .unwrap_or_default();
 
-    let mut outcome = compute_best_matches(&records, &tombstones, &extra_agency, &dismissed_keys);
+    let speaks = language_enrich::spoken_languages(app);
+    let mut outcome = compute_best_matches(
+        &records,
+        &tombstones,
+        &extra_agency,
+        &dismissed_keys,
+        &speaks,
+    );
     limit_rows(&mut outcome.matches, capped);
     mark_applied(&mut outcome.matches, &applied_job_urls(app));
 
@@ -412,6 +421,7 @@ mod linkedin_enrich;
 pub(crate) mod fit_enrich;
 mod guards;
 mod keyword_rank;
+mod language_enrich;
 mod phases;
 mod run;
 pub(crate) use keyword_rank::build_found_job;

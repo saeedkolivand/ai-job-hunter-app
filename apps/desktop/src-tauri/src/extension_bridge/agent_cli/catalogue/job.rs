@@ -12,7 +12,7 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
     },
     CatalogueEntry {
         command: "job_preferences_set",
-        description: "Merge job preferences. Body `{\"prefs\": {...}}` (JSON Schema in `args[].schema`): a key you omit keeps its stored value and a key sent as `null` clears it (only `location` and `countryCode` accept `null`; clearing `location` clears `countryCode` with it). Fields: location, countryCode, techStack ([{name, category}], replaces the whole list), salaryExpectation, extraAgencyCompanies.",
+        description: "Merge job preferences. Body `{\"prefs\": {...}}` (JSON Schema in `args[].schema`): a key you omit keeps its stored value and a key sent as `null` clears it (only `location` and `countryCode` accept `null`; clearing `location` clears `countryCode` with it). Fields: location, countryCode, techStack ([{name, category}], replaces the whole list), salaryExpectation, extraAgencyCompanies, speaksLanguages (ISO 639-1 codes of languages the user speaks; empty = the required-language filter is off).",
         args: &[
             CatalogueArg { name: "prefs", required: true, fields: Some(&[]) },
         ],

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::data_store::DataStore;
 use crate::db::{run_migrations, Migration};
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult};
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -65,49 +65,17 @@ pub struct JobPreferences {
         rename = "extraAgencyCompanies"
     )]
     pub extra_agency_companies: Option<Vec<String>>,
+    /// Languages the user speaks (ISO 639-1, lowercase). Empty/absent = the
+    /// required-language filter is off (#1682). Normalised in [`set`](Self::set)
+    /// by `language_req::normalize_spoken`.
+    #[serde(skip_serializing_if = "Option::is_none", rename = "speaksLanguages")]
+    pub speaks_languages: Option<Vec<String>>,
 }
 
-/// Byte cap on `salary_expectation` — this is free text, not a bounded enum,
-/// so the store clamps it the same way `extension_bridge`'s own verb caps
-/// clamp untrusted/renderer-supplied strings (`answers_suggest::clamp_bytes`
-/// et al.), rather than trusting the renderer's own zod `.optional()` (no
-/// length cap there) to always be the one write path.
-const MAX_SALARY_EXPECTATION_BYTES: usize = 200;
-
-/// Per-entry byte cap on an extra agency company name (same discipline as
-/// [`MAX_SALARY_EXPECTATION_BYTES`]).
-const MAX_AGENCY_COMPANY_BYTES: usize = 200;
-/// Cap on how many extra agency company names are stored — bounds a
-/// looping/XSS'd renderer from ballooning the single JSON column.
-const MAX_EXTRA_AGENCY_COMPANIES: usize = 500;
-
-/// Clamp `s` to at most `max` bytes, cutting on a UTF-8 char boundary — same
-/// discipline as `extension_bridge::answers_suggest::clamp_bytes`.
-fn clamp_bytes(mut s: String, max: usize) -> String {
-    if s.len() <= max {
-        return s;
-    }
-    let mut end = max;
-    while end > 0 && !s.is_char_boundary(end) {
-        end -= 1;
-    }
-    s.truncate(end);
-    s
-}
-
-/// Normalize an untrusted extra-agency list at the write boundary: drop blank
-/// entries, clamp each to [`MAX_AGENCY_COMPANY_BYTES`], and cap the list to
-/// [`MAX_EXTRA_AGENCY_COMPANIES`]. `None`/all-blank collapses to `None` so an
-/// empty list is stored as SQL NULL, not `"[]"`.
-fn clamp_agency_list(list: Option<Vec<String>>) -> Option<Vec<String>> {
-    let cleaned: Vec<String> = list?
-        .into_iter()
-        .map(|s| clamp_bytes(s.trim().to_string(), MAX_AGENCY_COMPANY_BYTES))
-        .filter(|s| !s.is_empty())
-        .take(MAX_EXTRA_AGENCY_COMPANIES)
-        .collect();
-    (!cleaned.is_empty()).then_some(cleaned)
-}
+mod clamp;
+use clamp::{clamp_agency_list, clamp_bytes, MAX_SALARY_EXPECTATION_BYTES};
+#[cfg(test)]
+use clamp::{MAX_AGENCY_COMPANY_BYTES, MAX_EXTRA_AGENCY_COMPANIES};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TechStackItem {
@@ -212,6 +180,16 @@ impl JobPreferencesStore {
                 Ok(())
             },
         },
+        // Languages the user speaks, a JSON array in one TEXT column (#1682).
+        Migration {
+            name: "add_job_preferences_speaks_languages",
+            up: |conn| {
+                conn.execute_batch(
+                    "ALTER TABLE job_preferences ADD COLUMN speaks_languages TEXT;",
+                )?;
+                Ok(())
+            },
+        },
     ];
 
     pub fn open(data_dir: &PathBuf) -> AppResult<Self> {
@@ -235,7 +213,8 @@ impl JobPreferencesStore {
     /// the critical section would deadlock).
     fn read_row(conn: &Connection) -> JobPreferences {
         conn.query_row(
-            "SELECT location, tech_stack, country_code, salary_expectation, extra_agency_companies
+            "SELECT location, tech_stack, country_code, salary_expectation, extra_agency_companies,
+                    speaks_languages
              FROM job_preferences WHERE id = 1",
             [],
             |row| {
@@ -250,6 +229,9 @@ impl JobPreferencesStore {
                     tech_stack,
                     salary_expectation: row.get(3)?,
                     extra_agency_companies,
+                    speaks_languages: row
+                        .get::<_, Option<String>>(5)?
+                        .and_then(|s| serde_json::from_str(&s).ok()),
                 })
             },
         )
@@ -259,6 +241,7 @@ impl JobPreferencesStore {
             tech_stack: None,
             salary_expectation: None,
             extra_agency_companies: None,
+            speaks_languages: None,
         })
     }
 
@@ -303,11 +286,16 @@ impl JobPreferencesStore {
         Ok(())
     }
 
+    /// The languages the user speaks; empty = required-language filter off.
+    pub fn speaks_languages(&self) -> Vec<String> {
+        self.get().speaks_languages.unwrap_or_default()
+    }
+
     /// Reset all job preferences to empty (factory reset).
     pub fn clear(&self) -> AppResult<()> {
         let conn = self.conn.lock();
         conn.execute(
-            "UPDATE job_preferences SET location = NULL, tech_stack = NULL, country_code = NULL, salary_expectation = NULL, extra_agency_companies = NULL, semantic_scoring = NULL WHERE id = 1",
+            "UPDATE job_preferences SET location = NULL, tech_stack = NULL, country_code = NULL, salary_expectation = NULL, extra_agency_companies = NULL, semantic_scoring = NULL, speaks_languages = NULL WHERE id = 1",
             [],
         )
         .map_err(|e| e.to_string())?;
@@ -361,17 +349,29 @@ impl JobPreferencesStore {
         let agency_json = clamp_agency_list(prefs.extra_agency_companies.clone())
             .and_then(|list| serde_json::to_string(&list).ok());
 
+        // Empty = filter off. A non-empty list that normalises to nothing is a
+        // caller bug: refuse it rather than silently switching the filter off.
+        let speaks = prefs.speaks_languages.clone().filter(|l| !l.is_empty());
+        let speaks = speaks.map(crate::language_req::normalize_spoken);
+        if speaks.as_ref().is_some_and(Vec::is_empty) {
+            return Err(AppError::Validation(
+                "speaksLanguages has no valid ISO 639-1 codes".into(),
+            ));
+        }
+        let speaks_json = speaks.and_then(|l| serde_json::to_string(&l).ok());
+
         conn.execute(
             "UPDATE job_preferences
              SET location = ?1, tech_stack = ?2, country_code = ?3, salary_expectation = ?4,
-                 extra_agency_companies = ?5
+                 extra_agency_companies = ?5, speaks_languages = ?6
              WHERE id = 1",
             params![
                 prefs.location,
                 tech_stack_json,
                 prefs.country_code,
                 salary_expectation,
-                agency_json
+                agency_json,
+                speaks_json
             ],
         )
         .map_err(|e| e.to_string())?;
