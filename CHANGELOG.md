@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.171.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.170.1...v0.171.0) (2026-12-10)
+
+### ✨ Features
+
+* fold jobs that require a language the user doesn't speak ([#1686](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1686)) ([fa3246e](https://github.com/saeedkolivand/ai-job-hunter-app/commit/fa3246e3ef4d4c9db55703fd91fe7a451bca177d)), closes [#1682](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1682)
+
+### 🐛 Bug Fixes
+
+* google sign-in for job boards, and a full-size résumé viewer ([#1685](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1685)) ([1977fc3](https://github.com/saeedkolivand/ai-job-hunter-app/commit/1977fc33b7bec3e774a4835421cb79692d223522)), closes [#1684](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1684) [#1683](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1683)
+
 ## [0.170.1](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.170.0...v0.170.1) (2026-12-09)
 
 ### 🐛 Bug Fixes
