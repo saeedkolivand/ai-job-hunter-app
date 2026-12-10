@@ -1,4 +1,4 @@
-import type { CookieImportResult } from './boards';
+import type { BoardConnectResult, BoardStatus, CookieImportResult } from './boards';
 
 export interface LinkedinContract {
   // `connect`/`disconnect`/`getStatus`/`importCookies` dispatch the SAME Tauri command as their
@@ -9,14 +9,17 @@ export interface LinkedinContract {
   // `check_input` actually validates); the published DESCRIPTION is keyed per namespace, so this
   // file keeps its own LinkedIn-specific wording without failing codegen.
 
-  /** Connect to LinkedIn by launching a browser for manual login. */
-  connect(): Promise<{ connected: boolean; accountEmail?: string }>;
+  /** Connect to LinkedIn by opening a plain browser window for manual sign-in (Google sign-in works). */
+  connect(): Promise<BoardConnectResult>;
+
+  /** "I'm done signing in": closes the open LinkedIn sign-in window and checks the session. */
+  finishLogin(): Promise<{ success: boolean }>;
 
   /** Disconnect and clear LinkedIn session. */
   disconnect(): Promise<void>;
 
-  /** Get current LinkedIn session status. */
-  getStatus(): Promise<{ connected: boolean; accountEmail?: string; lastConnected?: number }>;
+  /** Get current LinkedIn session status, including whether the sign-in window is open. */
+  getStatus(): Promise<BoardStatus>;
 
   /** Fetch a LinkedIn profile URL and return extracted resume text. */
   importProfileFromUrl(
@@ -29,6 +32,7 @@ export interface LinkedinContract {
 
 export const LINKEDIN_CHANNELS = {
   connect: 'linkedin:connect',
+  finishLogin: 'linkedin:finishLogin',
   disconnect: 'linkedin:disconnect',
   getStatus: 'linkedin:getStatus',
   importProfileFromUrl: 'linkedin:importProfileFromUrl',

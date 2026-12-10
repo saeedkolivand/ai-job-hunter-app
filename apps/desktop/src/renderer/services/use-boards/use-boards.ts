@@ -47,6 +47,12 @@ export const useLinkedInConnect = () => {
   });
 };
 
+/** "I'm done signing in" — closes the open sign-in window; the pending connect then resolves. */
+export const useLinkedInFinishLogin = () => {
+  const api = useAppClient();
+  return useMutation({ mutationFn: () => api.linkedin.finishLogin() });
+};
+
 export const useLinkedInDisconnect = () => {
   const api = useAppClient();
   const qc = useQueryClient();
@@ -96,6 +102,11 @@ export const useBoardConnect = () => {
     },
     onSuccess: (_data, boardId) => qc.invalidateQueries({ queryKey: KEYS.boardStatus(boardId) }),
   });
+};
+
+export const useBoardFinishLogin = () => {
+  const api = useAppClient();
+  return useMutation({ mutationFn: (boardId: string) => api.boards.finishLogin({ boardId }) });
 };
 
 export const useBoardDisconnect = () => {

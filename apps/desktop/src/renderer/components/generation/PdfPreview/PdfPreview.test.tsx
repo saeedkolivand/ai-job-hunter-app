@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 
 import type * as Generate from '@/lib/generate';
+import { createMockClient, withProviders } from '@/test-support';
 
 import { PdfPreview } from './index';
 
@@ -34,6 +35,10 @@ beforeEach(() => {
   });
 });
 
+// PdfPreview reads the sibling render through React Query service hooks.
+const renderPdf = (ui: React.ReactElement) =>
+  render(ui, { wrapper: withProviders(createMockClient()) });
+
 const PROPS = { docType: 'resume' as const, templateId: 'classic' as const };
 
 beforeEach(() => {
@@ -48,7 +53,7 @@ afterEach(() => {
 describe('PdfPreview (#24)', () => {
   it('renders SVG pages as <img> elements with blob URLs after the debounce settles', async () => {
     mockRender.mockResolvedValue(['<svg>page1</svg>', '<svg>page2</svg>']);
-    render(<PdfPreview text="A real resume body" {...PROPS} />);
+    renderPdf(<PdfPreview text="A real resume body" {...PROPS} />);
 
     // Before the debounce elapses nothing is rendered yet.
     expect(mockRender).not.toHaveBeenCalled();
@@ -65,14 +70,14 @@ describe('PdfPreview (#24)', () => {
     expect(imgs[0]).toHaveAttribute('src', 'blob:mock/1');
     expect(imgs[1]).toHaveAttribute('src', 'blob:mock/2');
     // Descriptive alt text
-    expect(imgs[0]).toHaveAttribute('alt', 'aiGenerate.pdfPreview.title — page 1');
-    expect(imgs[1]).toHaveAttribute('alt', 'aiGenerate.pdfPreview.title — page 2');
+    expect(imgs[0]).toHaveAttribute('alt', 'documentViewer.pageAlt');
+    expect(imgs[1]).toHaveAttribute('alt', 'documentViewer.pageAlt');
     // No iframe
     expect(screen.queryByRole('iframe')).toBeNull();
   });
 
   it('does not render while paused (still generating)', async () => {
-    render(<PdfPreview text="A real resume body" paused {...PROPS} />);
+    renderPdf(<PdfPreview text="A real resume body" paused {...PROPS} />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(600);
     });
@@ -81,7 +86,7 @@ describe('PdfPreview (#24)', () => {
   });
 
   it('does not render for empty/whitespace text', async () => {
-    render(<PdfPreview text="   " {...PROPS} />);
+    renderPdf(<PdfPreview text="   " {...PROPS} />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(600);
     });
@@ -90,7 +95,7 @@ describe('PdfPreview (#24)', () => {
 
   it('shows an error state when the render fails', async () => {
     mockRender.mockRejectedValue(new Error('render boom'));
-    render(<PdfPreview text="A real resume body" {...PROPS} />);
+    renderPdf(<PdfPreview text="A real resume body" {...PROPS} />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(600);
     });
@@ -100,7 +105,7 @@ describe('PdfPreview (#24)', () => {
 
   it('debounces rapid edits into a single render of the latest text', async () => {
     mockRender.mockResolvedValue(['<svg>page</svg>']);
-    const { rerender } = render(<PdfPreview text="v1" {...PROPS} />);
+    const { rerender } = renderPdf(<PdfPreview text="v1" {...PROPS} />);
     rerender(<PdfPreview text="v2" {...PROPS} />);
     rerender(<PdfPreview text="v3" {...PROPS} />);
 
@@ -123,7 +128,7 @@ describe('PdfPreview (#24)', () => {
 
   it('revokes old blob URLs when a new render batch resolves', async () => {
     mockRender.mockResolvedValue(['<svg>page</svg>']);
-    const { rerender } = render(<PdfPreview text="v1" {...PROPS} />);
+    const { rerender } = renderPdf(<PdfPreview text="v1" {...PROPS} />);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(600);
@@ -146,7 +151,7 @@ describe('PdfPreview (#24)', () => {
 
   it('revokes all blob URLs on unmount', async () => {
     mockRender.mockResolvedValue(['<svg>p1</svg>', '<svg>p2</svg>']);
-    const { unmount } = render(<PdfPreview text="A resume" {...PROPS} />);
+    const { unmount } = renderPdf(<PdfPreview text="A resume" {...PROPS} />);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(600);
@@ -160,7 +165,7 @@ describe('PdfPreview (#24)', () => {
   it('clears stale pages immediately on doc-switch and renders without the 500ms debounce', async () => {
     // First render: résumé settles after the debounce.
     mockRender.mockResolvedValue(['<svg>resume-page</svg>']);
-    const { rerender } = render(<PdfPreview text="resume body" {...PROPS} />);
+    const { rerender } = renderPdf(<PdfPreview text="resume body" {...PROPS} />);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(600);
@@ -189,7 +194,7 @@ describe('PdfPreview (#24)', () => {
     // New cover-letter page renders without waiting the full debounce period.
     const imgs = screen.getAllByRole('img');
     expect(imgs).toHaveLength(1);
-    expect(imgs[0]).toHaveAttribute('alt', 'aiGenerate.pdfPreview.title — page 1');
+    expect(imgs[0]).toHaveAttribute('alt', 'documentViewer.pageAlt');
     // mockRender was called twice total: once for résumé, once for cover-letter.
     expect(mockRender).toHaveBeenCalledTimes(2);
     expect(mockRender).toHaveBeenLastCalledWith(
@@ -217,7 +222,7 @@ describe('PdfPreview — an in-flight render is invalidated when the doc goes aw
     );
     const onPageCount = vi.fn();
 
-    const { rerender } = render(
+    const { rerender } = renderPdf(
       <PdfPreview text="A real resume body" {...PROPS} onPageCount={onPageCount} />
     );
     await act(async () => {
@@ -250,7 +255,7 @@ describe('PdfPreview — an in-flight render is invalidated when the doc goes aw
     );
     const onPageCount = vi.fn();
 
-    const { rerender } = render(
+    const { rerender } = renderPdf(
       <PdfPreview text="A real resume body" {...PROPS} onPageCount={onPageCount} />
     );
     await act(async () => {
@@ -265,5 +270,68 @@ describe('PdfPreview — an in-flight render is invalidated when the doc goes aw
 
     expect(screen.queryByRole('img')).toBeNull();
     expect(onPageCount).not.toHaveBeenCalledWith(1);
+  });
+});
+
+describe('PdfPreview full-size viewer (#1684)', () => {
+  it('opens every page in the shared viewer from the enlarge button', async () => {
+    mockRender.mockResolvedValue(['<svg>page1</svg>', '<svg>page2</svg>']);
+    renderPdf(<PdfPreview text="A real resume body" {...PROPS} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const [enlarge] = screen.getAllByRole('button', { name: 'documentViewer.open' });
+    await act(async () => {
+      enlarge?.click();
+    });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    // 2 inline pages + 2 pages in the viewer.
+    expect(screen.getAllByRole('img')).toHaveLength(4);
+  });
+
+  it('pages between the document and its sibling inside the viewer', async () => {
+    mockRender.mockResolvedValue(['<svg>page1</svg>']);
+    renderPdf(<PdfPreview text="Resume body" siblingText="Cover body" {...PROPS} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+    const [enlarge] = screen.getAllByRole('button', { name: 'documentViewer.open' });
+    await act(async () => {
+      enlarge?.click();
+      await vi.advanceTimersByTimeAsync(10);
+    });
+    // The sibling was rendered as a cover letter.
+    expect(
+      mockRender.mock.calls.some((c) => c[0] === 'Cover body' && c[1] === 'cover-letter')
+    ).toBe(true);
+    expect(screen.getByRole('button', { name: 'documentViewer.next' })).toBeEnabled();
+  });
+
+  it('exposes ONE keyboard-reachable open control for a multi-page document', async () => {
+    mockRender.mockResolvedValue(['<svg>page1</svg>', '<svg>page2</svg>']);
+    renderPdf(<PdfPreview text="Resume body" {...PROPS} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+    const open = screen.getAllByRole('button', { name: 'documentViewer.open' });
+    expect(open).toHaveLength(1);
+    expect(open[0]).not.toHaveAttribute('tabindex', '-1');
+  });
+
+  it('renders the sibling with its own locale, not the document locale', async () => {
+    mockRender.mockResolvedValue(['<svg>page1</svg>']);
+    renderPdf(
+      <PdfPreview text="Resume body" siblingText="Cover body" siblingLocale="de" {...PROPS} />
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+    await act(async () => {
+      screen.getByRole('button', { name: 'documentViewer.open' }).click();
+      await vi.advanceTimersByTimeAsync(10);
+    });
+    const cover = mockRender.mock.calls.find((c) => c[0] === 'Cover body');
+    expect(cover?.[5]).toBe('de');
   });
 });

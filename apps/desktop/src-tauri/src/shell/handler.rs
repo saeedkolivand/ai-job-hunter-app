@@ -130,6 +130,7 @@ pub(crate) fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + S
         commands::credentials::credentials_available,
         // boards
         commands::boards::boards_login_with_browser,
+        commands::boards::boards_finish_login,
         commands::boards::boards_import_cookies,
         commands::boards::boards_logout,
         commands::boards::boards_get_status,

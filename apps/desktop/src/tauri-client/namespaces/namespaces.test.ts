@@ -83,6 +83,9 @@ describe('tauri-client namespaces', () => {
     boards.connect({ boardId: 'indeed' });
     expect(invoke).toHaveBeenCalledWith('boards_login_with_browser', { boardId: 'indeed' });
 
+    boards.finishLogin({ boardId: 'indeed' });
+    expect(invoke).toHaveBeenCalledWith('boards_finish_login', { boardId: 'indeed' });
+
     boards.disconnect({ boardId: 'indeed' });
     expect(invoke).toHaveBeenCalledWith('boards_logout', { boardId: 'indeed' });
 
