@@ -83,6 +83,11 @@ fn only_real_headings_open_or_close_an_optional_section() {
         got("We offer great benefits\nRequirements\nFluent German required"),
         want(&[("de", Some("fluent"), Req)])
     );
+    // No heading follows to reset it: the prose line alone must not open a section.
+    assert_eq!(
+        got("We offer great benefits\nFluent German"),
+        want(&[("de", Some("fluent"), Req)])
+    );
     assert_eq!(
         got("Nice to have\nDutch\nRequirements\nFluent German"),
         want(&[("nl", None, Nice), ("de", Some("fluent"), Req)])
