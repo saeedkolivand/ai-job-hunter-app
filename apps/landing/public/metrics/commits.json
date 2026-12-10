@@ -1,5 +1,269 @@
 [
   {
+    "sha": "c7a4f067d1cbd25ec4b6e31510779d3126e42a50",
+    "commit": {
+      "message": "chore: sync landing download version to v0.171.0",
+      "author": {
+        "date": "2026-12-10T13:28:31Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "d7ddb0bf4815228eb87ae01fab650b6f9f25e099",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.171.0 [skip ci]",
+      "author": {
+        "date": "2026-12-10T13:27:53Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "d65766944acddf16af7f372c785807007983dd4b",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-10T12:36:19Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "c92d4e15ebd38be14c621c310d29c554291c8651",
+    "commit": {
+      "message": "chore(release): 0.171.0 [skip ci]",
+      "author": {
+        "date": "2026-12-10T12:19:00Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "fa3246e3ef4d4c9db55703fd91fe7a451bca177d",
+    "commit": {
+      "message": "feat: fold jobs that require a language the user doesn't speak (#1686)",
+      "author": {
+        "date": "2026-12-10T12:16:04Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "79ab51a4221e251187d56cd246b4a51084dd964a",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-10T02:45:28Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "1977fc33b7bec3e774a4835421cb79692d223522",
+    "commit": {
+      "message": "fix: google sign-in for job boards, and a full-size résumé viewer (#1685)",
+      "author": {
+        "date": "2026-12-10T02:21:28Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "061ba4b67f59b6ba1be4f7fdef942a8c946265fb",
+    "commit": {
+      "message": "chore: sync landing download version to v0.170.1",
+      "author": {
+        "date": "2026-12-09T23:17:17Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "0eab6e0c8cdfaf4f9a0aa46e72b54d2868159f8f",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.170.1 [skip ci]",
+      "author": {
+        "date": "2026-12-09T23:16:59Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "d3905d43f800ab9a3b8aa32a8fb1c50768916d6e",
+    "commit": {
+      "message": "chore: bump the javascript group across 1 directory with 3 updates (#1681)",
+      "author": {
+        "date": "2026-12-09T19:57:35Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "84f1fda64d835784cfcf963845bce7da3b46d85f",
+    "commit": {
+      "message": "chore: bump the storybook group with 5 updates (#1680)",
+      "author": {
+        "date": "2026-12-09T19:49:30Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "fd4969cc6c9f6a665a646fe80b4137260ff5ca04",
+    "commit": {
+      "message": "chore(release): 0.170.1 [skip ci]",
+      "author": {
+        "date": "2026-12-09T19:47:31Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "61c6bae81edbf8b89e5b9d909286cf62d192a9b7",
+    "commit": {
+      "message": "fix(ui): keep the tailoring preview visible when the missing-metrics card shows (#1679)",
+      "author": {
+        "date": "2026-12-09T19:45:13Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "8f141e39fae956ca90484f9d62a679120179ee00",
+    "commit": {
+      "message": "chore: bump motion from 14.14.0 to 15.0.1 (#1674)",
+      "author": {
+        "date": "2026-12-09T19:37:12Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "04e9325971b01a92adc96b4c001b796c3ffa6544",
+    "commit": {
+      "message": "ci(deps): group storybook packages in one dependabot pr (#1677)",
+      "author": {
+        "date": "2026-12-09T19:36:57Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "f0edb05a2adf0b2ddb20dc9ea55a8876f1e03352",
+    "commit": {
+      "message": "chore: bump the javascript group with 28 updates (#1670)",
+      "author": {
+        "date": "2026-12-09T19:03:24Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "4f342d8fa8247b109e735ff4e302482bf74063f3",
+    "commit": {
+      "message": "chore: bump the ci-actions group with 5 updates (#1669)",
+      "author": {
+        "date": "2026-12-09T19:03:11Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "00968ac428e4b20c280a6435edadf858fa7f96dd",
+    "commit": {
+      "message": "chore: bump windows from 0.62.2 to 0.101.0 in /apps/desktop/src-tauri (#1668)",
+      "author": {
+        "date": "2026-12-09T19:02:54Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "e577314ce1900fe5e567d1d255ae81a5140458ac",
+    "commit": {
+      "message": "chore: bump lopdf from 0.47.0 to 0.48.0 in /apps/desktop/src-tauri (#1667)",
+      "author": {
+        "date": "2026-12-09T19:02:39Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "f7e7512dcb02a5abeb7cf1dcf6c4e73ab887b8a4",
+    "commit": {
+      "message": "chore: bump the desktop-rust group (#1666)",
+      "author": {
+        "date": "2026-12-09T19:02:25Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "a998719be63bb92c1078a768eda3eeabb365e493",
+    "commit": {
+      "message": "chore: bump web-ext from 10.8.0 to 10.9.0 in /apps/extension/tools/amo (#1665)",
+      "author": {
+        "date": "2026-12-09T19:02:07Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "06b7b4da2977172e1e998caa7b04d4ec18011b54",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-09T16:41:19Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "ef66dfce0ea5f0b62b30fa86d8870b282616b751",
     "commit": {
       "message": "chore: sync landing download version to v0.170.0",
@@ -933,270 +1197,6 @@
     },
     "author": {
       "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "78034b8996a9bdea2ca7cbd3a39e173be456e19d",
-    "commit": {
-      "message": "ui: application page opens on an overview with one next step (#1597)",
-      "author": {
-        "date": "2026-11-29T11:28:50Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "ae207a870ccbf757846eb5ad283114875e5e4ca6",
-    "commit": {
-      "message": "ui: calmer insights page with one takeaway and details behind disclosures (#1596)",
-      "author": {
-        "date": "2026-11-29T09:51:47Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "25a3b15f0064bfa596d021275fedfe8cab07378d",
-    "commit": {
-      "message": "chore: sync landing download version to v0.165.0",
-      "author": {
-        "date": "2026-11-29T03:15:36Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "e8ed2f53710ca11c64a8d3fa51757b5854fd74cd",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.165.0 [skip ci]",
-      "author": {
-        "date": "2026-11-29T03:15:00Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "b2e27aafa1786568ec229583072e10fae4c8dd59",
-    "commit": {
-      "message": "chore(release): 0.165.0 [skip ci]",
-      "author": {
-        "date": "2026-11-29T02:30:32Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "cdbd7d226482ecee3b59fe41ea04bfd9076b5d8e",
-    "commit": {
-      "message": "fix(prompts): neutralize forged fence tags with attributes, zero-width or full-width forms (#1595)",
-      "author": {
-        "date": "2026-11-29T02:29:25Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "a972f2538051d033778b093e17e313861a0cdd37",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-29T02:07:44Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "d7f7adec7409bb3a65f45c73562df08c6eb5d248",
-    "commit": {
-      "message": "fix(desktop): get main green again (r2 allowlist, rustfmt, react import lint) (#1594)",
-      "author": {
-        "date": "2026-11-29T01:41:48Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "617415e100476ac1817f953a8d56b6c754c35375",
-    "commit": {
-      "message": "feat: applications board, skill gaps, outreach drafts and linkedin profile suggestions (#1593)",
-      "author": {
-        "date": "2026-11-29T01:41:03Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "aaa47204cda7bb2697bbf5a429677367738e6927",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-28T11:41:18Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "ace544420fa13d77a3ea54f8feb69532e2ad9fd7",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-27T12:12:36Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "0296b11d48489b34953060f55e012f52dedd0cbd",
-    "commit": {
-      "message": "chore: sync landing download version to v0.164.1",
-      "author": {
-        "date": "2026-11-27T11:55:35Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "d64990de5242b573cb4cbd97d6b9ffd5ff5e1447",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.164.1 [skip ci]",
-      "author": {
-        "date": "2026-11-27T11:55:04Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "c7e8f4fcf2b998eb92552f2ec67981971cc34394",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-11-27T11:28:31Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "03c7434d414c0bb73e7fecc3c7eedcb4e5445261",
-    "commit": {
-      "message": "chore(release): 0.164.1 [skip ci]",
-      "author": {
-        "date": "2026-11-27T11:04:11Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "d04185e1b42f953208901d0543dd0e7127040c7f",
-    "commit": {
-      "message": "fix(desktop): reload the webview after its page process crashes (#1579)",
-      "author": {
-        "date": "2026-11-27T11:02:24Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "17ae0a72e929aaa0100e49442f7878829e4e5c67",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-26T12:26:51Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "844b43bc7374ce9dffa22d54482a72ea83f0ab2a",
-    "commit": {
-      "message": "build(ui): drop the redundant storybook vitest setup file (#1577)",
-      "author": {
-        "date": "2026-11-26T07:05:54Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "443b4aa09cd5f0090da99d016fa6d28e61474a2c",
-    "commit": {
-      "message": "chore: bump the javascript group across 1 directory with 24 updates (#1574)",
-      "author": {
-        "date": "2026-11-26T07:05:21Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "f148a5e0d6461d66ae5b28d1bdeecd8680d8284d",
-    "commit": {
-      "message": "chore: bump @testing-library/jest-dom from 7.0.1 to 8.0.0 (#1575)",
-      "author": {
-        "date": "2026-11-25T17:34:47Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "efc8b2177659c38213059ef2fb960dcb1b25fb55",
-    "commit": {
-      "message": "chore: bump the ci-actions group with 4 updates (#1573)",
-      "author": {
-        "date": "2026-11-25T17:32:40Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "a3920a1a8fe239b4d73bf367905acd57d9e230b9",
-    "commit": {
-      "message": "chore: bump the codeql-action group with 3 updates (#1572)",
-      "author": {
-        "date": "2026-11-25T17:32:11Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
     }
   }
 ]
