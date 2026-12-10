@@ -203,6 +203,7 @@ pub(super) async fn assistant_notes_step(
         &mut prior_keys,
         found_jobs,
         &super::language_enrich::spoken_languages(app),
+        &super::language_enrich::stored_ai_answers(app),
     );
 
     // Resolve the active provider from the BACKEND-OWNED store (task #16) through

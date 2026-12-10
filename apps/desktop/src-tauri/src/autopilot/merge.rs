@@ -95,6 +95,7 @@ pub(super) fn merge_found_jobs(existing: &[FoundJob], incoming: Vec<FoundJob>) -
                 .get(&merge_key(e))
                 .filter(|_| e.identity_review.is_none())
             {
+                let title_changed = row.title != inc.title;
                 row.title = inc.title.clone();
                 row.company = inc.company.clone();
                 if inc.location.is_some() {
@@ -118,6 +119,11 @@ pub(super) fn merge_found_jobs(existing: &[FoundJob], incoming: Vec<FoundJob>) -
                     row.description = inc.description.clone();
                     // The detector follows the text it read; an AI answer stays (#1682).
                     row.refresh_detected_languages(inc.languages.as_ref());
+                }
+                // The title is detector input too: a title-only change re-detects (#1682).
+                if title_changed {
+                    let own = row.detect_languages();
+                    row.refresh_detected_languages(Some(&own));
                 }
                 // Same fill-without-clobbering pattern as `board`/`description`: an
                 // existing row persisted before `posted_at` existed (`None`), or

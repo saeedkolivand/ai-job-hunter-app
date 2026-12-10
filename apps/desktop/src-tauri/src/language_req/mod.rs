@@ -11,6 +11,7 @@
 
 use serde::{Deserialize, Serialize};
 
+mod answers;
 pub mod detect;
 mod lexicon;
 pub mod postings;
@@ -18,6 +19,7 @@ pub mod postings;
 #[cfg(test)]
 mod tests;
 
+pub use answers::{note_ai, target_url, AiAnswers};
 pub use detect::detect;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -147,17 +149,18 @@ pub fn normalize_spoken(list: Vec<String>) -> Vec<String> {
 /// Lenient `deserialize_with` for the model's `languages` answer: a bad entry
 /// (unknown requirement word, null language) is dropped, and anything that is
 /// not an array reads as "no answer" (`None`) — a metadata field must never fail
-/// the analysis parse it rides in.
+/// the analysis parse it rides in. An explicit `[]` stays an answer ("none
+/// required"); a nonempty array with no usable entry is no answer.
 pub fn lenient_list<'de, D: serde::Deserializer<'de>>(
     d: D,
 ) -> Result<Option<Vec<LanguageRequirement>>, D::Error> {
     let Some(serde_json::Value::Array(items)) = <Option<serde_json::Value>>::deserialize(d)? else {
         return Ok(None);
     };
-    Ok(Some(
-        items
-            .into_iter()
-            .filter_map(|v| serde_json::from_value(v).ok())
-            .collect(),
-    ))
+    let asked = !items.is_empty();
+    let kept: Vec<LanguageRequirement> = items
+        .into_iter()
+        .filter_map(|v| serde_json::from_value(v).ok())
+        .collect();
+    Ok((!asked || !kept.is_empty()).then_some(kept))
 }

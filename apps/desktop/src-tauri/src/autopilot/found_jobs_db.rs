@@ -103,7 +103,7 @@ impl FoundJobsDb {
     }
 
     /// Every stored row, grouped per autopilot in position order.
-    fn load_all(&mut self) -> AppResult<HashMap<String, Vec<FoundJob>>> {
+    pub(super) fn load_all(&mut self) -> AppResult<HashMap<String, Vec<FoundJob>>> {
         #[cfg(test)]
         if self.fail_load {
             return Err(AppError::Storage("injected load failure (test)".into()));

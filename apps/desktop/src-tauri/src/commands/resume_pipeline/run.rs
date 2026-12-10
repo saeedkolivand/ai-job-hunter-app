@@ -326,7 +326,7 @@ async fn execute(
         &ctx,
         RUN_DEPTH,
     );
-    super::languages::persist(app, &job_url, &ctx, &ledger);
+    super::languages::persist(app, &job_url, &meta.title, &ctx, &ledger);
     // A REFUSED save is not a successful run. `is_persistable` rejects a
     // document that lost the source's whole work history, and `terminal_state`
     // would otherwise read `outcome == Ok` and report `completed` — a run the

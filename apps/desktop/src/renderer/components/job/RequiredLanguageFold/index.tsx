@@ -91,6 +91,9 @@ export function RequiredLanguageFold({
         size="sm"
         aria-expanded={false}
         aria-label={t('jobs.languageFold.expand', { title, reason })}
+        // The listbox ancestor preventDefaults Enter/Space, which would cancel this button's
+        // native activation; keep the key event from reaching it (no preventDefault here).
+        onKeyDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation();
           setExpanded(true);

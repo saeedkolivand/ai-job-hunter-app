@@ -1,6 +1,7 @@
 //! Which member of a best-matches cluster speaks for it, and the degenerate-key guard.
 
 use crate::autopilot::FoundJob;
+use crate::language_req::{AiAnswers, JobLanguages, LanguageSource};
 
 /// A `canonical_job_key` degrades to the empty string or the bare separator
 /// (`"\u{1}"`) when a record carries no url, title, or company at all (see
@@ -29,17 +30,25 @@ pub(super) fn by_representative(a: &FoundJob, b: &FoundJob) -> std::cmp::Orderin
         .then_with(|| crate::commands::autopilot::rerank::by_rank(a, b))
 }
 
-/// Whether the cluster needs a language the user does not speak (#1682). An AI-sourced
-/// answer on any member decides for the cluster, over detector results on other copies.
-pub(super) fn requires_unspoken(jobs: &[&FoundJob], idxs: &[usize], speaks: &[String]) -> bool {
-    let is_ai = |j: &FoundJob| {
-        j.languages
-            .as_ref()
-            .is_some_and(|l| l.source == crate::language_req::LanguageSource::Ai)
-    };
-    let members = idxs.iter().map(|&i| jobs[i]);
-    let ai = members.clone().any(is_ai);
-    members
-        .filter(|j| !ai || is_ai(j))
-        .any(|j| !j.unspoken_required(speaks).is_empty())
+/// Whether the cluster needs a language the user does not speak (#1682). An AI answer
+/// from any copy of any member's job (`ai`, collected across every same-key copy) decides
+/// for the cluster, over detector results on other copies.
+pub(super) fn requires_unspoken(
+    jobs: &[&FoundJob],
+    idxs: &[usize],
+    ai: &AiAnswers,
+    speaks: &[String],
+) -> bool {
+    if speaks.is_empty() {
+        return false;
+    }
+    let langs: Vec<JobLanguages> = idxs
+        .iter()
+        .map(|&i| jobs[i].effective_languages(ai))
+        .collect();
+    let any_ai = langs.iter().any(|l| l.source == LanguageSource::Ai);
+    langs
+        .iter()
+        .filter(|l| !any_ai || l.source == LanguageSource::Ai)
+        .any(|l| !l.unspoken_required(speaks).is_empty())
 }

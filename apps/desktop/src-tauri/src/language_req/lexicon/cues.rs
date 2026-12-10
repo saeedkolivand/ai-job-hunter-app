@@ -102,6 +102,51 @@ pub(in crate::language_req) fn is_nice(t: &str) -> bool {
     NICE.contains(&t) || t.starts_with("vorteil")
 }
 
+/// A short line that opens an optional section ("Nice to have", "Preferred
+/// qualifications", "Bonus points"). Narrower than [`is_nice`]: ordinary prose
+/// ("We offer great benefits") must not open one.
+pub(in crate::language_req) fn is_optional_heading(tokens: &[String]) -> bool {
+    const WORDS: &[&str] = &[
+        "plus",
+        "pluses",
+        "preferred",
+        "optional",
+        "desirable",
+        "advantages",
+        "assets",
+        "wünschenswert",
+        "wuenschenswert",
+        "pluspunt",
+        "pluspunten",
+        "pluspunkte",
+        "bonuspunkte",
+        "wenselijk",
+        "meerwaarde",
+        "vorteile",
+    ];
+    tokens.iter().enumerate().any(|(i, t)| {
+        WORDS.contains(&t.as_str())
+            || (t == "nice" && tokens.get(i + 1).is_some_and(|n| n == "to"))
+            || (t == "bonus" && tokens.get(i + 1).is_some_and(|n| n == "points"))
+    })
+}
+
+/// A word that makes a short line a "Requirements"-style heading.
+pub(in crate::language_req) fn is_requirements_heading_word(t: &str) -> bool {
+    matches!(
+        t,
+        "requirements"
+            | "qualifications"
+            | "anforderungen"
+            | "voraussetzungen"
+            | "vereisten"
+            | "profil"
+            | "profile"
+            | "exigences"
+            | "requisitos"
+    )
+}
+
 pub(in crate::language_req) fn is_required_cue(t: &str) -> bool {
     const REQ: &[&str] = &[
         "required",

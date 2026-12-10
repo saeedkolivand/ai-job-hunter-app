@@ -16,6 +16,7 @@ mod fit;
 mod found_jobs_db;
 mod identity;
 mod languages;
+pub(crate) use languages::ai_answers;
 use languages::backfill_languages;
 mod merge;
 mod model;

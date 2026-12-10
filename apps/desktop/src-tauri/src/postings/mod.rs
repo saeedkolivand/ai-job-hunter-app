@@ -210,25 +210,40 @@ impl PostingsCache {
         out
     }
 
-    /// Store the job analysis' language answer on every entry at `normalized_url`
-    /// (replaces the detector's; #1682).
-    pub fn set_languages(
-        &mut self,
-        normalized_url: &str,
-        languages: &crate::language_req::JobLanguages,
-    ) {
-        if normalized_url.is_empty() {
+    /// Store the job analysis' language answer on the entries of the posting at
+    /// `url` (replaces the detector's; #1682): entries with exactly that url, else
+    /// the one distinct stored url sharing its normalized key.
+    pub fn set_languages(&mut self, url: &str, languages: &crate::language_req::JobLanguages) {
+        let url_of = |i: &Value| {
+            i.get("url")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string()
+        };
+        let Some(target) = crate::language_req::target_url(
+            self.items
+                .iter()
+                .map(url_of)
+                .collect::<Vec<_>>()
+                .iter()
+                .map(String::as_str),
+            url,
+        ) else {
             return;
-        }
+        };
         for item in &mut self.items {
-            let url = item.get("url").and_then(Value::as_str).unwrap_or("");
-            if crate::applications::normalize_job_url(url) != normalized_url {
+            if url_of(item) != target {
                 continue;
             }
             if let Some(obj) = item.as_object_mut() {
                 crate::language_req::postings::set_item(obj, languages);
             }
         }
+    }
+
+    /// The AI language answers held by cached postings, by canonical job key.
+    pub fn ai_language_answers(&self, out: &mut crate::language_req::AiAnswers) {
+        crate::language_req::postings::note_ai_items(&self.items, out);
     }
 
     pub fn clear_all(&mut self) {

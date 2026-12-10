@@ -53,4 +53,28 @@ describe('RequiredLanguageFold', () => {
     expect(screen.getByText('FULL ROW')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it.each(['{Enter}', ' '])(
+    'expands on %j even inside a listbox that cancels Enter/Space',
+    async (key) => {
+      const user = userEvent.setup();
+      render(
+        <div
+          role="listbox"
+          tabIndex={0}
+          aria-label="list"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') e.preventDefault();
+          }}
+        >
+          <RequiredLanguageFold title="Dev" company="Acme" requiresLanguages={['de']}>
+            {full}
+          </RequiredLanguageFold>
+        </div>
+      );
+      screen.getByRole('button').focus();
+      await user.keyboard(key);
+      expect(screen.getByText('FULL ROW')).toBeTruthy();
+    }
+  );
 });

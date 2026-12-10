@@ -19,7 +19,7 @@ fn the_serialized_wire_keys_are_the_camel_case_contract() {
         }]),
         salary_expectation: Some("€75,000".to_string()),
         extra_agency_companies: Some(vec!["Hays".to_string()]),
-        speaks_languages: None,
+        speaks_languages: Some(vec!["en".to_string()]),
     };
 
     let wire = serde_json::to_value(&prefs).unwrap();
@@ -36,6 +36,7 @@ fn the_serialized_wire_keys_are_the_camel_case_contract() {
         "techStack",
         "salaryExpectation",
         "extraAgencyCompanies",
+        "speaksLanguages",
     ];
     expected.sort_unstable();
     assert_eq!(keys, expected, "wire keys drifted from the shared contract");
@@ -48,6 +49,7 @@ fn the_serialized_wire_keys_are_the_camel_case_contract() {
     assert_eq!(back.tech_stack, prefs.tech_stack);
     assert_eq!(back.salary_expectation, prefs.salary_expectation);
     assert_eq!(back.extra_agency_companies, prefs.extra_agency_companies);
+    assert_eq!(back.speaks_languages, prefs.speaks_languages);
 }
 
 /// Back-compat for the #1149 rename: a body written against the OLD snake_case

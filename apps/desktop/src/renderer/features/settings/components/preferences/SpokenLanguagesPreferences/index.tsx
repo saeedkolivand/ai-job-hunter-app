@@ -1,4 +1,5 @@
 import { Languages, X } from 'lucide-react';
+import { useState } from 'react';
 
 import { useTranslation } from '@ajh/translations';
 import { Button, Dropdown, GlassCard } from '@ajh/ui';
@@ -19,10 +20,22 @@ export function SpokenLanguagesPreferences() {
   const setJobPreferences = useSetJobPreferences();
   const selected = jobPrefs?.speaksLanguages ?? [];
 
+  const [failed, setFailed] = useState(false);
+  // The mutation stays pending until the preferences refetch settles, so a second edit can never
+  // be composed against the stale list and drop the first one.
+  const busy = setJobPreferences.isPending;
+
   // Guard the pre-load window so a write never replaces a list the user can't see yet.
-  const save = (speaksLanguages: string[]) => {
-    if (!jobPrefs) return;
-    setJobPreferences.mutate({ speaksLanguages });
+  const save = async (speaksLanguages: string[]) => {
+    if (!jobPrefs || busy) return;
+    setFailed(false);
+    try {
+      // The command resolves `{ error }` on a store failure instead of rejecting.
+      const res: unknown = await setJobPreferences.mutateAsync({ speaksLanguages });
+      if (res && typeof res === 'object' && 'error' in res) setFailed(true);
+    } catch {
+      setFailed(true);
+    }
   };
 
   const options = SPOKEN_LANGUAGE_CODES.filter((c) => !selected.includes(c))
@@ -47,7 +60,8 @@ export function SpokenLanguagesPreferences() {
               <span className="text-foreground">{name(code)}</span>
               <Button
                 variant="unstyled"
-                onClick={() => save(selected.filter((c) => c !== code))}
+                onClick={() => void save(selected.filter((c) => c !== code))}
+                disabled={busy}
                 aria-label={t('settings.speaksLanguages.remove', { name: name(code) })}
                 className="ml-1 rounded-full p-0.5 transition-colors hover:bg-foreground/10"
               >
@@ -63,12 +77,17 @@ export function SpokenLanguagesPreferences() {
       <Dropdown
         options={options}
         value=""
-        onChange={(code) => code && save([...selected, code])}
+        onChange={(code) => code && void save([...selected, code])}
         placeholder={t('settings.speaksLanguages.add')}
         aria-label={t('settings.speaksLanguages.addLabel')}
-        disabled={!jobPrefs || options.length === 0}
+        disabled={!jobPrefs || busy || options.length === 0}
         searchable
       />
+      {failed && (
+        <p role="alert" className="mt-3 text-sm text-red-400">
+          {t('settings.speaksLanguages.saveError')}
+        </p>
+      )}
     </GlassCard>
   );
 }

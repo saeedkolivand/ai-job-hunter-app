@@ -1782,7 +1782,8 @@
       "add": "Sprache hinzufügen",
       "addLabel": "Eine Sprache hinzufügen, die du sprichst",
       "remove": "{{name}} entfernen",
-      "empty": "Keine Sprachen ausgewählt, daher wird nichts eingeklappt."
+      "empty": "Keine Sprachen ausgewählt, daher wird nichts eingeklappt.",
+      "saveError": "Die Sprachen konnten nicht gespeichert werden. Bitte versuche es erneut."
     }
   },
   "contactPrompt": {

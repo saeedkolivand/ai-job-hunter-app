@@ -38,7 +38,7 @@ fn set_job_languages_hits_every_matching_row_across_autopilots_only() {
         vec![found_job("https://x.example.com/jobs/1", 1)],
     );
 
-    let changed = store.set_job_languages(&url_key("https://x.example.com/jobs/1"), &ai("de"));
+    let changed = store.set_job_languages("https://x.example.com/jobs/1", &ai("de"));
     assert_eq!(changed, 2, "both autopilots' copies, not the other posting");
 
     let hit = |id: &str, url: &str| {
@@ -55,7 +55,7 @@ fn set_job_languages_hits_every_matching_row_across_autopilots_only() {
     assert_ne!(hit(&a.id, "https://x.example.com/jobs/2"), Some(ai("de")));
     // Same answer again changes nothing.
     assert_eq!(
-        store.set_job_languages(&url_key("https://x.example.com/jobs/1"), &ai("de")),
+        store.set_job_languages("https://x.example.com/jobs/1", &ai("de")),
         0
     );
 }
@@ -93,7 +93,7 @@ fn an_ai_answer_survives_a_resurface_and_a_description_update_but_the_detector_f
     assert_eq!(stored.items.len(), 1);
 
     // The AI answers "nothing required": a later re-surface must not bring the detector back.
-    store.set_job_languages(&url_key(url), &JobLanguages::from_ai(vec![]));
+    store.set_job_languages(url, &JobLanguages::from_ai(vec![]));
     record(&store, &ap.id, 3, vec![resurfaced]);
     let kept = store.get(&ap.id).unwrap().found_jobs[0]
         .languages
@@ -143,12 +143,22 @@ fn rows_written_before_the_field_are_backfilled_once_on_load() {
         .clone()
         .expect("backfilled");
     assert_eq!(first.items.len(), 1);
+    // Read the row straight from the database: no `load()`, so no backfill can mask a
+    // migration that stopped writing its result.
     let store = crate::autopilot::AutopilotStore::new(&temp.path().to_path_buf());
-    assert_eq!(
-        store.list()[0].found_jobs[0].languages,
-        Some(first),
-        "persisted, not recomputed"
-    );
+    let rows = store
+        .found_jobs_db
+        .as_ref()
+        .expect("found-jobs db")
+        .lock()
+        .load_all()
+        .expect("readable");
+    let stored = rows
+        .values()
+        .next()
+        .and_then(|jobs| jobs.first())
+        .expect("row");
+    assert_eq!(stored.languages, Some(first), "persisted, not recomputed");
 }
 
 /// Timing for the one-time backfill of a 4000-job store (printed, loosely bounded).
@@ -180,4 +190,85 @@ fn backfilling_four_thousand_jobs_is_fast() {
     eprintln!("backfill 4000 jobs: {backfill:?}; steady-state list enrichment: {steady:?}");
     assert_eq!(flagged, 0);
     assert!(backfill.as_secs() < 30 && steady.as_millis() < 500);
+}
+
+/// #1686 #0: two postings whose urls normalize to one key (a board whose query is dropped)
+/// never receive each other's answer.
+#[test]
+fn an_answer_goes_to_the_exact_url_and_never_to_an_ambiguous_key() {
+    let (_temp, store) = temp_store();
+    let a = create_ap(&store, "A", "linkedin", 0.0, "manual");
+    let b = create_ap(&store, "B", "linkedin", 0.0, "manual");
+    let (one, two) = (
+        "https://board.example/jobs?id=1",
+        "https://board.example/jobs?id=2",
+    );
+    assert_eq!(
+        url_key(one),
+        url_key(two),
+        "the premise: one normalized key"
+    );
+    record(
+        &store,
+        &a.id,
+        1,
+        vec![found_job_full(one, "Engineer A", "Acme", 1)],
+    );
+    record(
+        &store,
+        &b.id,
+        1,
+        vec![found_job_full(two, "Engineer B", "Acme", 1)],
+    );
+
+    assert_eq!(store.set_job_languages(one, &ai("de")), 1, "exact url only");
+    let langs = |id: &str| store.get(id).unwrap().found_jobs[0].languages.clone();
+    assert_eq!(langs(&a.id), Some(ai("de")));
+    assert_ne!(langs(&b.id), Some(ai("de")));
+
+    // No exact row and two distinct urls share the key: ambiguous, nothing written.
+    assert_eq!(
+        store.set_job_languages("https://board.example/jobs?id=3", &ai("fr")),
+        0
+    );
+}
+
+/// #1686 #1: a title-only change re-detects a detector result; an AI answer is untouched.
+#[test]
+fn a_title_only_change_redetects_unless_the_ai_answered() {
+    let (_temp, store) = temp_store();
+    let ap = create_ap(&store, "A", "linkedin", 0.0, "manual");
+    let (plain, ai_url) = (
+        "https://x.example.com/jobs/t1",
+        "https://x.example.com/jobs/t2",
+    );
+    record(
+        &store,
+        &ap.id,
+        1,
+        vec![found_job(plain, 1), found_job(ai_url, 1)],
+    );
+    store.set_job_languages(ai_url, &JobLanguages::from_ai(vec![]));
+    let retitled = |url: &str| {
+        let mut j = found_job(url, 2);
+        j.title = "Sales Manager (German native speaker)".into();
+        j
+    };
+    record(&store, &ap.id, 2, vec![retitled(plain), retitled(ai_url)]);
+    let jobs = store.get(&ap.id).unwrap().found_jobs;
+    let of = |u: &str| {
+        jobs.iter()
+            .find(|j| j.url == u)
+            .unwrap()
+            .languages
+            .clone()
+            .unwrap()
+    };
+    assert_eq!(of(plain).items.len(), 1, "title now requires German");
+    assert_eq!(of(plain).source, LanguageSource::Detector);
+    assert_eq!(
+        of(ai_url),
+        JobLanguages::from_ai(vec![]),
+        "the AI answer stays"
+    );
 }

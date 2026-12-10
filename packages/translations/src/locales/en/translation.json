@@ -1778,7 +1778,8 @@
       "add": "Add a language",
       "addLabel": "Add a language you speak",
       "remove": "Remove {{name}}",
-      "empty": "No languages selected, so no jobs are folded."
+      "empty": "No languages selected, so no jobs are folded.",
+      "saveError": "Couldn't save your languages. Please try again."
     }
   },
   "contactPrompt": {

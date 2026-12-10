@@ -192,6 +192,8 @@ pub(super) fn compute_best_matches(
     let mut by_key: HashMap<String, (&FoundJob, Vec<Origin>)> = HashMap::new();
     // First note carried by ANY copy of a key, so a note on a dropped duplicate copy survives.
     let mut copy_notes: HashMap<String, NoteSnapshot> = HashMap::new();
+    // Likewise any copy's AI language answer (#1682), whichever copy wins on score.
+    let mut ai_languages = crate::language_req::AiAnswers::new();
     let mut dead_urls: HashSet<String> = HashSet::new();
     for ap in records
         .iter()
@@ -216,6 +218,7 @@ pub(super) fn compute_best_matches(
                 paused,
                 found_at: job.found_at,
             };
+            crate::language_req::note_ai(&mut ai_languages, key.clone(), job.languages.as_ref());
             if let Some(n) = NoteSnapshot::of(job) {
                 copy_notes.entry(key.clone()).or_insert(n);
             }
@@ -304,7 +307,7 @@ pub(super) fn compute_best_matches(
 
         // A copy that requires a language the user does not speak (#1682) takes the
         // whole cluster out: another board's copy of the same role is the same demand.
-        if requires_unspoken(&jobs, idxs, speaks) {
+        if requires_unspoken(&jobs, idxs, &ai_languages, speaks) {
             continue;
         }
 

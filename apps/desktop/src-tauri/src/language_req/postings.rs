@@ -4,7 +4,7 @@
 
 use serde_json::{Map, Value};
 
-use super::{JobLanguages, LanguageSource};
+use super::{AiAnswers, JobLanguages, LanguageSource};
 use crate::scraping::JobPosting;
 
 const KEY: &str = "languages";
@@ -28,6 +28,24 @@ pub fn attach(job: &mut JobPosting) {
 
 fn stored(item: &Value) -> Option<JobLanguages> {
     serde_json::from_value(item.get(KEY)?.clone()).ok()
+}
+
+/// Record the AI answers stored on `items`, by canonical job key.
+pub fn note_ai_items(items: &[Value], out: &mut AiAnswers) {
+    let text = |item: &Value, k: &str| {
+        item.get(k)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string()
+    };
+    for item in items {
+        let key = crate::scraping::boards::common::canonical_job_key(
+            &text(item, "url"),
+            &text(item, "title"),
+            &text(item, "company"),
+        );
+        super::note_ai(out, key, stored(item).as_ref());
+    }
 }
 
 /// Add `requiresLanguages` (codes) to every item that needs a language the user

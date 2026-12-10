@@ -96,3 +96,49 @@ fn a_flagged_copy_takes_its_cluster_out() {
     );
     assert!(out.matches.is_empty());
 }
+
+/// #1686 #3: the AI answer written to ONE autopilot's copy decides for the job even when
+/// another autopilot's higher-scored copy is the one kept for the key.
+#[test]
+fn an_ai_answer_on_a_dropped_same_key_copy_still_decides() {
+    let url = "https://x.example.com/shared";
+    let run_two = |a_text: &str, a_ai: Option<JobLanguages>, b_text: &str| {
+        let mut a = with_description(url, a_text);
+        a.languages = a_ai;
+        a.score = Some(MATCH_TIER_COVERAGE_HIGH + 20.0);
+        let mut b = with_description(url, b_text);
+        b.score = Some(MATCH_TIER_COVERAGE_HIGH + 40.0); // B wins on score
+        let records = [
+            autopilot("a", AutopilotStatus::Active, vec![a]),
+            autopilot("b", AutopilotStatus::Active, vec![b]),
+        ];
+        compute_best_matches(
+            &records,
+            &no_tombstones(),
+            &[],
+            &no_dismissed(),
+            &["en".to_string()],
+        )
+        .matches
+        .len()
+    };
+    let requires_dutch = Some(JobLanguages::from_ai(vec![LanguageRequirement {
+        language: "nl".into(),
+        level: None,
+        requirement: Requirement::Required,
+    }]));
+    assert_eq!(
+        run_two("Join us.", requires_dutch, "Join our team."),
+        0,
+        "A's AI requirement excludes although B's detector found nothing"
+    );
+    assert_eq!(
+        run_two(
+            "Fluent German is required.",
+            Some(JobLanguages::from_ai(vec![])),
+            "Fluent German is required."
+        ),
+        1,
+        "A's AI clearance keeps the job although B's detector flags German"
+    );
+}

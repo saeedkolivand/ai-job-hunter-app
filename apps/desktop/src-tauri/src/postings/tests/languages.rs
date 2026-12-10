@@ -48,3 +48,22 @@ fn a_description_update_keeps_an_ai_answer_and_redetects_a_detector_one() {
     cache.update_description(&key, "Fluent German required, truly.");
     assert_eq!(stored(&cache, "a"), ai_dutch());
 }
+
+#[test]
+fn an_answer_goes_to_the_exact_url_never_to_an_ambiguous_key() {
+    let mut cache = PostingsCache::default();
+    cache.add(
+        serde_json::json!({"id": "a", "url": "https://board.example/jobs?id=1", "title": "A"}),
+    );
+    cache.add(
+        serde_json::json!({"id": "b", "url": "https://board.example/jobs?id=2", "title": "B"}),
+    );
+    cache.set_languages("https://board.example/jobs?id=1", &ai_dutch());
+    assert_eq!(stored(&cache, "a"), ai_dutch());
+    assert!(cache.get_all()[1].get("languages").is_none());
+    cache.set_languages("https://board.example/jobs?id=9", &ai_dutch());
+    assert!(
+        cache.get_all()[1].get("languages").is_none(),
+        "ambiguous key writes nothing"
+    );
+}

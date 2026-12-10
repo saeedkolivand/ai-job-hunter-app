@@ -11,15 +11,24 @@ fn key_of(j: &FoundJob) -> String {
 }
 
 /// Add the keys of jobs requiring a language the user does not speak (#1682): automation
-/// never spends a generation on a job the user cannot take.
+/// never spends a generation on a job the user cannot take. `ai` holds the stored AI
+/// answers by canonical key: they override the fresh detector result on `jobs`, both ways.
 pub(crate) fn skip_language_flagged(
     keys: &mut HashSet<String>,
     jobs: &[FoundJob],
     speaks: &[String],
+    ai: &crate::language_req::AiAnswers,
 ) {
+    if speaks.is_empty() {
+        return;
+    }
     keys.extend(
         jobs.iter()
-            .filter(|j| !j.unspoken_required(speaks).is_empty())
+            .filter(|j| {
+                !j.effective_languages(ai)
+                    .unspoken_required(speaks)
+                    .is_empty()
+            })
             .map(key_of),
     );
 }

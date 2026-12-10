@@ -57,10 +57,9 @@ fn merge(found: &mut Vec<LanguageRequirement>, req: LanguageRequirement) {
     };
     // Required beats nice-to-have, and takes its level with it.
     if existing.requirement == Requirement::NiceToHave && req.requirement == Requirement::Required {
+        // The required mention's own level (or none): never the optional one's.
         existing.requirement = Requirement::Required;
-        if req.level.is_some() {
-            existing.level = req.level;
-        }
+        existing.level = req.level;
     } else if existing.level.is_none() && existing.requirement == req.requirement {
         existing.level = req.level;
     }
@@ -76,8 +75,10 @@ fn heading(line: &str, tokens: &[String]) -> Option<bool> {
     if tokens.is_empty() || bullet || named {
         return None;
     }
-    let nice = tokens.len() <= 8 && tokens.iter().any(|t| lex::is_nice(t));
-    (nice || trimmed.ends_with(':') || trimmed.starts_with('#')).then_some(nice)
+    let short = tokens.len() <= 5 && !trimmed.ends_with(['.', '!', '?']);
+    let nice = short && lex::is_optional_heading(tokens);
+    let section = short && tokens.iter().any(|t| lex::is_requirements_heading_word(t));
+    (nice || section || trimmed.ends_with(':') || trimmed.starts_with('#')).then_some(nice)
 }
 
 /// Sentences of one line: a `.`/`!`/`?` followed by whitespace or the end, or a bullet glyph.
@@ -260,7 +261,9 @@ fn cue_for(
     let (lo, hi) = group_span(tokens, a, b, i);
     let near = &tokens[lo.saturating_sub(WINDOW).max(a)..(hi + WINDOW + 1).min(b)];
     let adjacent = &tokens[lo.saturating_sub(LEVEL_WINDOW).max(a)..(hi + LEVEL_WINDOW + 1).min(b)];
-    let level = level_of(adjacent).or_else(|| level_of(near));
+    let level = nearest_cefr(tokens, a, b, i)
+        .or_else(|| level_of(adjacent))
+        .or_else(|| level_of(near));
     if tokens[a..b].iter().any(|t| lex::is_nice(t)) {
         return Some((Requirement::NiceToHave, level));
     }
@@ -270,6 +273,15 @@ fn cue_for(
     let required =
         near.iter().any(|t| lex::is_required_cue(t)) || quality || level_of(adjacent).is_some();
     required.then_some((Requirement::Required, level))
+}
+
+/// The CEFR token closest to mention `i` (within [`LEVEL_WINDOW`]), so each name
+/// in "English C1 and German B2" keeps its own level.
+fn nearest_cefr(tokens: &[String], a: usize, b: usize, i: usize) -> Option<String> {
+    (i.saturating_sub(LEVEL_WINDOW).max(a)..(i + LEVEL_WINDOW + 1).min(b))
+        .filter_map(|j| lex::cefr(&tokens[j]).map(|l| (j.abs_diff(i), l)))
+        .min_by_key(|(d, _)| *d)
+        .map(|(_, l)| l.to_string())
 }
 
 fn level_of(words: &[String]) -> Option<String> {

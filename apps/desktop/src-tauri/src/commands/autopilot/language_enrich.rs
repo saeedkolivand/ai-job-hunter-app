@@ -22,3 +22,19 @@ pub(crate) fn enrich_requires_languages(app: &AppHandle, list: &mut [Autopilot])
         job.requires_languages = job.unspoken_required(&speaks);
     }
 }
+
+/// Every stored AI language answer, by canonical job key: from any autopilot's
+/// found jobs and from any cached posting. They override fresh detector results.
+pub(crate) fn stored_ai_answers(app: &AppHandle) -> crate::language_req::AiAnswers {
+    let mut out = crate::autopilot::ai_answers(
+        super::store(app)
+            .lock()
+            .list()
+            .iter()
+            .flat_map(|a| a.found_jobs.iter()),
+    );
+    if let Some(cache) = app.try_state::<parking_lot::Mutex<crate::postings::PostingsCache>>() {
+        cache.lock().ai_language_answers(&mut out);
+    }
+    out
+}
