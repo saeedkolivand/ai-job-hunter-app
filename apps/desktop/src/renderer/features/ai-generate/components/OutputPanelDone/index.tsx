@@ -17,7 +17,6 @@ import {
   isDecoratedLetterLayout,
   type LetterLayoutId,
   type QualityReport,
-  resolveMarket,
   shouldClearAtsMode,
   type TemplateId,
   TEMPLATES,
@@ -25,6 +24,7 @@ import {
 
 import { ExportModal } from '../ExportModal';
 import { TrimPanel } from '../TrimPanel';
+import { previewDocs } from './previewDocs';
 import { RegenerateBar } from './RegenerateBar';
 import { ReportNotices } from './ReportNotices';
 import { useCommittedPreview } from './useCommittedPreview';
@@ -127,22 +127,14 @@ export function OutputPanelDone({
     onOutputChange
   );
 
-  const docType = activeOut === 'resume' ? 'resume' : 'cover-letter';
-  // The cover letter's preview layout follows the resolved market (job country →
-  // language → override), exactly like the real export; résumé keeps the locale.
-  const coverLocale = resolveMarket({
-    jobCountry: meta?.jobCountry,
-    targetLanguage: meta?.targetLanguage,
-    override: locale,
+  const { docType, previewLocale, siblingLocale, siblingText } = previewDocs({
+    activeOut,
+    generatingDoc,
+    resumeOut,
+    coverOut,
+    locale,
+    meta,
   });
-  const previewLocale = docType === 'cover-letter' ? coverLocale : locale;
-  // The sibling document's own locale (the letter resolves a market, the résumé doesn't).
-  const siblingLocale = docType === 'cover-letter' ? locale : coverLocale;
-  // Hold the sibling back while IT is still generating, so streamed updates don't
-  // re-render (and blank) it inside the open viewer — same gate as `paused`.
-  const siblingOut = activeOut === 'resume' ? 'cover' : 'resume';
-  const siblingText =
-    generatingDoc === siblingOut ? undefined : siblingOut === 'cover' ? coverOut : resumeOut;
 
   // If the active tab has no content but the other does, switch automatically
   useEffect(() => {
