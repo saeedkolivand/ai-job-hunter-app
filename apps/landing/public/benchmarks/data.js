@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796784819760,
+  "lastUpdate": 1796870728666,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "c92785b43daae7293043e38db952ff50efb36e20",
-          "message": "fix(extension): tell a dead api key apart from a retriable draft failure (#1246)\n\n* fix(extension): escalate bridge backoff after a failed handshake\n\nThe desktop accepts the transport before it judges our HMAC proof, so a\nstale token produces connect-then-silent-close on every attempt. Resetting\n`backoffIndex` at the top of `attach()` meant that loop re-armed at the\nladder's floor forever — one probe every 500ms instead of settling at the\ndocumented 10s cap.\n\nReset the ladder only where the connection is genuinely usable: the\nno-token attach that reaches `connected`, and a completed mutual handshake.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\n* fix(extension): tell a dead api key apart from a retriable draft failure\n\n`to_draft_failed` collapsed every downstream compose error into one\nsentinel ending \"Please retry.\" — including a provider 401/403, which\n`friendly_api_error` maps to `AppError::Config` and which retrying can never\nfix. The daily provider budget is charged before each attempt, so every retry\nthe message invited also burned quota on a doomed call.\n\nBranch on the typed error and return a second fixed sentinel pointing at\nSettings → AI. Still a fixed string, so the provider's raw error text\ncontinues never to reach the wire.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\n---------\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
-          "timestamp": "2026-09-23T04:38:11Z",
-          "tree_id": "5fc91c0d7277cfe496b6dc8dcfa8735350785e54",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/c92785b43daae7293043e38db952ff50efb36e20"
-        },
-        "date": 1790139774459,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2296775,
-            "range": "± 45194",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2805849,
-            "range": "± 94540",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 326957,
-            "range": "± 5601",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 545430,
             "range": "± 24112",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1977fc33b7bec3e774a4835421cb79692d223522",
+          "message": "fix: google sign-in for job boards, and a full-size résumé viewer (#1685)\n\n* feat(ui): open resumes in a full-size viewer with paging and zoom\n\nTemplate thumbnails and generated documents open in one shared viewer\nthat shows every page, steps between siblings and zooms from fit-to-width.\n\nCloses #1684\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* fix(scraping): sign in to job boards in a real browser window so google sign-in works\n\nchromiumoxide 0.9.1 puts --enable-automation in its default args and drives\nthe page over CDP, so Google refused \"Continue with Google\" in the login\nwindow. The window is now a plain Chrome/Edge process on the board's own\nprofile; once it closes, the profile is reopened headless to read the\nboard's cookies back (Google cookies are filtered out).\n\nCloses #1683\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* fix(ui): make viewer zoom-out work and keep arrow keys for panning\n\nZoom below 100% was floored by min-w-full; arrow keys no longer page when\nthe zoomed region overflows; the viewer pages between resume and cover\nletter, offers \"use this template\", and announces the item title.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* fix(scraping): finish board sign-in on done, wipe the profile and guard board ids\n\nThe headless read-back no longer inherits chromiumoxide's mock keychain,\nso cookies written by the real browser decrypt on macOS and Linux. A\n\"done, I've signed in\" action closes the browser gracefully and reads the\nsession back (also on timeout). Connection is decided from the board's\nauth cookie; the per-board profile, which can now hold a Google session,\nis deleted after every attempt and on disconnect, and board ids are\nvalidated before any path is built.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* fix(scraping): confirm predicate-less boards on done and offer done on the jobs page\n\nIndeed, Xing and Glassdoor have no known auth cookie, so an explicit\n\"done\" press with in-scope cookies confirms them; a window close alone\nleaves the prior state. The jobs-page connect chip gets the same done\nbutton through a shared component.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* refactor(shared): re-export the boards contract wholesale to stay under the size cap\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* test(agent-cli): count boards_finish_login in the pinned command totals\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* fix: address pr review on board sign-in read-back and the resume viewer\n\nThe headless read-back passed \"--user-data-dir=...\" as a raw chromiumoxide\narg, which renders as \"----user-data-dir\" and fell back to a temp profile,\nso the sign-in was never read; it now uses user_data_dir(). Sign-in\nprofiles are wiped on cancel via a drop guard, cleared before launch and\nswept at startup; done is only accepted during the window phase. The\nviewer's sibling render moves to a react query service hook, uses each\ndocument's own locale and opens from one keyboard-accessible button.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* refactor(ui): move output-panel preview locale logic into a helper\n\nKeeps OutputPanelDone under the 300-line cap after the sibling-locale fix.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T03:21:28+01:00",
+          "tree_id": "5b38f820a579ab0f0b33480e3e4e98367faff8f9",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/1977fc33b7bec3e774a4835421cb79692d223522"
+        },
+        "date": 1796870727469,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1729621,
+            "range": "± 38549",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2300130,
+            "range": "± 51838",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 430094,
+            "range": "± 26970",
             "unit": "ns/iter"
           }
         ]
