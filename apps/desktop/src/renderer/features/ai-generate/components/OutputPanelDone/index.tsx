@@ -17,7 +17,6 @@ import {
   isDecoratedLetterLayout,
   type LetterLayoutId,
   type QualityReport,
-  resolveMarket,
   shouldClearAtsMode,
   type TemplateId,
   TEMPLATES,
@@ -25,6 +24,7 @@ import {
 
 import { ExportModal } from '../ExportModal';
 import { TrimPanel } from '../TrimPanel';
+import { previewDocs } from './previewDocs';
 import { RegenerateBar } from './RegenerateBar';
 import { ReportNotices } from './ReportNotices';
 import { useCommittedPreview } from './useCommittedPreview';
@@ -127,17 +127,14 @@ export function OutputPanelDone({
     onOutputChange
   );
 
-  const docType = activeOut === 'resume' ? 'resume' : 'cover-letter';
-  // The cover letter's preview layout follows the resolved market (job country →
-  // language → override), exactly like the real export; résumé keeps the locale.
-  const previewLocale =
-    docType === 'cover-letter'
-      ? resolveMarket({
-          jobCountry: meta?.jobCountry,
-          targetLanguage: meta?.targetLanguage,
-          override: locale,
-        })
-      : locale;
+  const { docType, previewLocale, siblingLocale, siblingText } = previewDocs({
+    activeOut,
+    generatingDoc,
+    resumeOut,
+    coverOut,
+    locale,
+    meta,
+  });
 
   // If the active tab has no content but the other does, switch automatically
   useEffect(() => {
@@ -328,6 +325,8 @@ export function OutputPanelDone({
               accent={accent}
               letterLayoutId={letterLayoutId}
               locale={previewLocale}
+              siblingText={siblingText}
+              siblingLocale={siblingLocale}
               paused={generatingDoc === activeOut}
               onPageCount={setPageCount}
               className="h-full w-full"

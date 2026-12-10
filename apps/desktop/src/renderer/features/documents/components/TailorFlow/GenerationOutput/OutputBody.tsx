@@ -69,6 +69,11 @@ export function OutputBody(props: OutputBodyProps) {
       accent={accent}
       letterLayoutId={letterLayoutId}
       locale={market}
+      // Held back while a run is generating (`editable` false), like `paused`, so
+      // streamed updates don't re-render the sibling inside the open viewer. One
+      // market serves both documents here, so the sibling shares `market`.
+      siblingText={editable ? committed[activeOut === 'resume' ? 'cover' : 'resume'] : undefined}
+      siblingLocale={market}
       paused={!editable}
       className="h-full w-full"
     />

@@ -21,26 +21,6 @@ fn test_get_config_indeed() {
 }
 
 #[test]
-fn test_default_is_authed_url_login() {
-    assert!(!default_is_authed_url("https://example.com/login"));
-}
-
-#[test]
-fn test_default_is_authed_url_auth() {
-    assert!(!default_is_authed_url("https://example.com/auth"));
-}
-
-#[test]
-fn test_default_is_authed_url_normal() {
-    assert!(default_is_authed_url("https://example.com/dashboard"));
-}
-
-#[test]
-fn test_default_is_authed_url_checkpoint() {
-    assert!(!default_is_authed_url("https://example.com/checkpoint"));
-}
-
-#[test]
 fn test_board_state_dir() {
     let dir = board_state_dir(Path::new("/tmp"), "linkedin");
     assert!(dir.ends_with("browser-state/linkedin"));
@@ -188,30 +168,6 @@ fn fresh_session_is_not_stale() {
 }
 
 #[test]
-fn test_default_is_authed_url_signin() {
-    assert!(!default_is_authed_url("https://example.com/signin"));
-}
-
-#[test]
-fn test_default_is_authed_url_uas() {
-    assert!(!default_is_authed_url("https://example.com/uas/something"));
-}
-
-#[test]
-fn test_default_is_authed_url_with_query() {
-    assert!(default_is_authed_url(
-        "https://example.com/dashboard?param=value"
-    ));
-}
-
-#[test]
-fn test_default_is_authed_url_with_fragment() {
-    assert!(default_is_authed_url(
-        "https://example.com/dashboard#section"
-    ));
-}
-
-#[test]
 fn test_stored_cookie_defaults() {
     let cookie = StoredCookie {
         name: "test".to_string(),
@@ -318,4 +274,59 @@ fn cookie_never_sent_to_unrelated_host() {
         jar.cookies(&unrelated).is_none(),
         "cookie must never reach a host it wasn't issued for"
     );
+}
+
+// ── disconnect ──────────────────────────────────────────────────────────────
+
+fn seed_board(dir: &Path, board: &str) {
+    write_cookies(dir, board, &[stored_cookie("li_at", ".linkedin.com")]).unwrap();
+    write_auth_status(dir, board, true);
+    let profile = profile_dir(dir, board);
+    std::fs::create_dir_all(&profile).unwrap();
+    std::fs::write(profile.join("Cookies"), b"x").unwrap();
+}
+
+#[test]
+fn disconnect_wipes_profile_and_cookies_of_a_configured_board() {
+    let tmp = tempfile::tempdir().unwrap();
+    seed_board(tmp.path(), "linkedin");
+    disconnect(tmp.path(), "linkedin");
+    assert!(!profile_dir(tmp.path(), "linkedin").exists());
+    assert!(!cookies_path(tmp.path(), "linkedin").exists());
+    assert!(!get_status(tmp.path(), "linkedin"));
+}
+
+#[test]
+fn disconnect_ignores_unknown_and_traversal_ids() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("data");
+    std::fs::create_dir_all(data.join("browser-state")).unwrap();
+    // Sentinels where a joined traversal id would land.
+    let outside = tmp.path().join("x");
+    std::fs::create_dir_all(outside.join("profile")).unwrap();
+    std::fs::write(outside.join("cookies.json"), b"[]").unwrap();
+    std::fs::write(outside.join("auth-status.json"), b"{}").unwrap();
+    let abs = tmp.path().join("abs");
+    std::fs::create_dir_all(abs.join("profile")).unwrap();
+    std::fs::write(abs.join("cookies.json"), b"[]").unwrap();
+
+    let abs_id = abs.to_string_lossy().into_owned();
+    for id in [
+        "../../x",
+        "..\\..\\x",
+        "../x",
+        "unknown",
+        "",
+        abs_id.as_str(),
+    ] {
+        disconnect(&data, id);
+    }
+    assert!(outside.join("profile").exists());
+    assert!(outside.join("cookies.json").exists());
+    assert_eq!(
+        std::fs::read(outside.join("auth-status.json")).unwrap(),
+        b"{}"
+    );
+    assert!(abs.join("profile").exists());
+    assert!(abs.join("cookies.json").exists());
 }

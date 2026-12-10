@@ -1277,7 +1277,19 @@
         "disconnected": "Disconnected from {{board}}.",
         "disconnectFailed": "Failed to disconnect from {{board}}.",
         "connectFailed": "Failed to connect to {{board}}.",
-        "signInCancelled": "{{board}} sign-in was cancelled or timed out.",
+        "signInCancelled": "{{board}} sign-in was not completed. Sign in, click Done, then try again.",
+        "signInWindowHint": "Sign in in the window that opened, then click Done.",
+        "signInDone": "Done, I've signed in",
+        "signInDoneFailed": "Couldn't finish the sign-in. Close the window and try again.",
+        "loginErrors": {
+          "unknownBoard": "{{board}} can't be connected.",
+          "alreadyOpen": "A {{board}} sign-in window is already open.",
+          "noBrowser": "Chrome or Edge is needed to sign in to {{board}}.",
+          "flatpakUnsupported": "Signing in isn't supported with a Flatpak browser. Install Chrome or Edge as a regular app.",
+          "launch": "Couldn't open the browser for {{board}}.",
+          "profileLocked": "Couldn't clear an earlier {{board}} sign-in. Restart the app and try again.",
+          "readBack": "Couldn't check your {{board}} sign-in. Try again."
+        },
         "disconnectTitle": "Disconnect {{board}}",
         "disconnectDescription": "This will sign you out of {{board}}. You can reconnect at any time."
       }
@@ -2094,6 +2106,24 @@
       "regenerateHint": "Regenerate to use your facts",
       "companyInvalid": "Enter a company name of at least 2 characters."
     }
+  },
+  "documentViewer": {
+    "open": "Open full size",
+    "openNamed": "Open {{title}} full size",
+    "toolbar": "Document viewer controls",
+    "close": "Close viewer",
+    "previous": "Previous",
+    "next": "Next",
+    "announce": "{{title}}, {{current}} of {{total}}",
+    "useTemplate": "Use this template",
+    "selected": "Selected",
+    "position": "{{current}} of {{total}}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Fit to width",
+    "zoomLevel": "Zoom {{percent}}%",
+    "pageAlt": "{{title}}, page {{page}} of {{pages}}",
+    "empty": "Nothing to show."
   },
   "generationDepth": {
     "option": {

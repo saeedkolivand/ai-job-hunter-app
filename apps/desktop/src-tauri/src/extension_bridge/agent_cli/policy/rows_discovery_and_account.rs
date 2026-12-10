@@ -117,6 +117,13 @@ pub(super) const DISCOVERY_AND_ACCOUNT: &[PolicyEntry] = &[
              browser opens, and the call blocks on human input",
         ),
     },
+    PolicyEntry {
+        path: "commands::boards::boards_finish_login",
+        effect: Effect::NotExposed(
+            "answers the interactive sign-in window that boards_login_with_browser opens; only \
+             meaningful to the user who is looking at that window",
+        ),
+    },
     PolicyEntry { path: "commands::boards::boards_import_cookies", effect: Effect::Reversible },
     PolicyEntry { path: "commands::boards::boards_logout", effect: Effect::Reversible },
     PolicyEntry { path: "commands::boards::boards_get_status", effect: Effect::Read },

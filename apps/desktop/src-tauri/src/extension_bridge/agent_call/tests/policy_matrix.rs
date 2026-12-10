@@ -80,5 +80,5 @@ fn agent_call_gate_matches_every_policy_rows_declared_effect() {
     // Hand-written literal (not derived from `POLICY.len()` itself -- same "pair a loop with a
     // literal" discipline `policy.rs`'s own tests use): every row must actually have been
     // walked. The count's history lives with the table's own pin in `table_coverage.rs`.
-    assert_eq!(checked, 197);
+    assert_eq!(checked, 198);
 }

@@ -27,8 +27,16 @@ pub async fn boards_login_with_browser(app: AppHandle, board_id: String) -> Valu
 
     match crate::scraping::board_login::open_login(&data_dir, &board_id, on_status).await {
         Ok(success) => json!({ "connected": success }),
-        Err(e) => json!({ "connected": false, "error": e.to_string() }),
+        // A fixed code, never the cause (it can contain local paths); the
+        // renderer maps it to its own copy.
+        Err(e) => json!({ "connected": false, "errorCode": e.code() }),
     }
+}
+
+/// "I'm done signing in": closes the open sign-in window and checks the session.
+#[tauri::command]
+pub fn boards_finish_login(board_id: String) -> Value {
+    json!({ "success": crate::scraping::board_login::request_finish(&board_id) })
 }
 
 #[tauri::command]
@@ -70,7 +78,14 @@ pub fn boards_get_status(app: AppHandle, board_id: String) -> Value {
         .path()
         .app_data_dir()
         .unwrap_or_else(|_| std::path::PathBuf::from("."));
-    json!({ "connected": crate::scraping::board_login::get_status(&data_dir, &board_id) })
+    // `board_id` is joined into a path: only known boards may reach the disk.
+    if crate::scraping::board_login::get_config(&board_id).is_none() {
+        return json!({ "connected": false, "signingIn": false });
+    }
+    json!({
+        "connected": crate::scraping::board_login::get_status(&data_dir, &board_id),
+        "signingIn": crate::scraping::board_login::is_open(&board_id),
+    })
 }
 
 /// Board catalog driving the manual jobs picker — the registry is the single

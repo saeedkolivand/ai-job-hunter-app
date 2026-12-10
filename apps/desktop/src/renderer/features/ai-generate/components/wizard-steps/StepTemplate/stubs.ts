@@ -10,7 +10,11 @@ const CAPTION_TRANSLATIONS: Record<string, string> = {
   'aiGenerate.templateCaption.jake': 'Best for a dense, classic single column.',
 };
 export const translationsMock = {
-  useTranslation: () => ({ t: (key: string) => CAPTION_TRANSLATIONS[key] ?? key }),
+  useTranslation: () => ({
+    // Options are echoed so interpolated names (e.g. the template title) are assertable.
+    t: (key: string, opts?: Record<string, unknown>) =>
+      CAPTION_TRANSLATIONS[key] ?? (opts ? `${key} ${JSON.stringify(opts)}` : key),
+  }),
 };
 
 // TEMPLATE_PREVIEWS, COVER_TEMPLATE_PREVIEWS, and TEMPLATE_CAPTIONS use

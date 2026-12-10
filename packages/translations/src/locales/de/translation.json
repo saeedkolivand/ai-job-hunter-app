@@ -1277,7 +1277,19 @@
         "disconnected": "Verbindung zu {{board}} getrennt.",
         "disconnectFailed": "Verbindung zu {{board}} konnte nicht getrennt werden.",
         "connectFailed": "Verbindung zu {{board}} fehlgeschlagen.",
-        "signInCancelled": "{{board}}-Anmeldung wurde abgebrochen oder ist abgelaufen.",
+        "signInCancelled": "{{board}}-Anmeldung wurde nicht abgeschlossen. Melden Sie sich an, klicken Sie auf „Fertig“ und versuchen Sie es erneut.",
+        "signInWindowHint": "Melden Sie sich im geöffneten Fenster an und klicken Sie dann auf „Fertig“.",
+        "signInDone": "Fertig, ich bin angemeldet",
+        "signInDoneFailed": "Die Anmeldung konnte nicht abgeschlossen werden. Schließen Sie das Fenster und versuchen Sie es erneut.",
+        "loginErrors": {
+          "unknownBoard": "{{board}} kann nicht verbunden werden.",
+          "alreadyOpen": "Ein Anmeldefenster für {{board}} ist bereits geöffnet.",
+          "noBrowser": "Für die Anmeldung bei {{board}} wird Chrome oder Edge benötigt.",
+          "flatpakUnsupported": "Die Anmeldung wird mit einem Flatpak-Browser nicht unterstützt. Installieren Sie Chrome oder Edge als normale App.",
+          "launch": "Der Browser für {{board}} konnte nicht geöffnet werden.",
+          "profileLocked": "Eine frühere {{board}}-Anmeldung konnte nicht gelöscht werden. Starten Sie die App neu und versuchen Sie es erneut.",
+          "readBack": "Ihre {{board}}-Anmeldung konnte nicht geprüft werden. Versuchen Sie es erneut."
+        },
         "disconnectTitle": "{{board}} trennen",
         "disconnectDescription": "Dadurch werden Sie von {{board}} abgemeldet. Sie können jederzeit erneut eine Verbindung herstellen."
       }
@@ -2098,6 +2110,24 @@
       "regenerateHint": "Neu erstellen, um Ihre Fakten zu nutzen",
       "companyInvalid": "Geben Sie einen Unternehmensnamen mit mindestens 2 Zeichen ein."
     }
+  },
+  "documentViewer": {
+    "open": "In voller Größe öffnen",
+    "openNamed": "{{title}} in voller Größe öffnen",
+    "toolbar": "Steuerung der Dokumentansicht",
+    "close": "Ansicht schließen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "announce": "{{title}}, {{current}} von {{total}}",
+    "useTemplate": "Diese Vorlage verwenden",
+    "selected": "Ausgewählt",
+    "position": "{{current}} von {{total}}",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "zoomReset": "An Breite anpassen",
+    "zoomLevel": "Zoom {{percent}} %",
+    "pageAlt": "{{title}}, Seite {{page}} von {{pages}}",
+    "empty": "Nichts anzuzeigen."
   },
   "generationDepth": {
     "option": {
