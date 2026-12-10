@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796870728666,
+  "lastUpdate": 1796906179647,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "9aa17ab1b86bba99865965b5d6240740d26416b5",
-          "message": "fix(extension): clear a stale fit badge, read trailing-currency salaries, drop junk chips (#1247)\n\nThree defects found in the same \"Check fit\" surface.\n\nThe on-page badge never noticed an SPA job-to-job navigation, so it sat on\nscreen showing the previous posting's verdict. A pushState fires no event in\nany world and the isolated world cannot observe the page world's own calls,\nso the rendered badge now polls its captured url and clears itself the moment\nthe page moves. Teardown runs on dismiss and on re-render.\n\nSalary extraction required the currency marker before the first number, so\nthe German convention of a trailing symbol never matched. The pattern gains a\nsecond, trailing-currency branch; a magnitude floor keeps that new branch from\nclaiming bare number ranges, and is scoped to it alone so the pre-existing\nleading-currency path keeps matching sub-10k monthly ranges verbatim.\n\nMissing-keyword chips could carry scraped page chrome — url path crumbs and\nchart axis date labels — as if they were skills. The keyword kernel now drops\nboth shapes, after synonym canonicalization so no real keyword is lost.\n\n\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
-          "timestamp": "2026-09-23T05:34:53Z",
-          "tree_id": "61c302ef5fdfa5e17042c464ef504443cc14fffc",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/9aa17ab1b86bba99865965b5d6240740d26416b5"
-        },
-        "date": 1790142729467,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 1381460,
-            "range": "± 39816",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 1615859,
-            "range": "± 80510",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 155374,
-            "range": "± 3365",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 430094,
             "range": "± 26970",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fa3246e3ef4d4c9db55703fd91fe7a451bca177d",
+          "message": "feat: fold jobs that require a language the user doesn't speak (#1686)\n\n* feat(jobs): flag jobs that require a language the user doesn't speak\n\nA multilingual phrase detector (en/de/nl/fr/es, negation-aware) reads every\nposting at ingest; the job analysis now returns structured language\nrequirements that override it. Jobs requiring a language outside the user's\n`speaksLanguages` preference are dropped from best matches and skipped by\nautopilot AI notes, and carry `requiresLanguages` for the UI.\n\nRefs #1682\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* feat(ui): fold jobs that need a language the user doesn't speak\n\nSettings gets a \"languages I speak\" card; job lists fold flagged jobs\ninto a row with the reason and an expand action, and the job detail shows\nthe detected requirements and their source.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* fix(jobs): make the language detector precision-first and the ai field lenient\n\nNice-to-have headings now cover the bullets under them, bare language\nnames only count in a skill context with an adjacent cue, or-lists and\nneither/nor are ambiguous, and \"react native\" is not a native speaker.\nThe analysis `languages` field drops bad entries instead of failing the\npipeline, the ai answer is only stored from a sound run, and legacy found\njobs are backfilled once instead of re-detected on every list call.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* fix: address pr review on the required-language filter\n\nAn ai language answer from any same-key copy now decides over detector\nresults in best matches, the notes gate and the jobs list merge. A\nnonempty all-invalid ai answer no longer clears detection, title-only\nrequirements survive the ai answer, and answers are written to the exact\nurl instead of every posting sharing a normalized key. The detector keeps\nper-language levels, drops optional levels on promotion and only treats\nreal headings as optional sections. Spoken-language saves surface errors\nand no longer drop overlapping edits.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n* test: pin that prose alone never opens an optional language section\n\nThe earlier case was masked by the following requirements heading resetting the section; this one fails if the old any-nice-word rule returns.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFcKpc4pe7hzipjvTpT\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T13:16:04+01:00",
+          "tree_id": "20c74238bb934fcdd374fcdb3d8254bdfb3e9ba9",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/fa3246e3ef4d4c9db55703fd91fe7a451bca177d"
+        },
+        "date": 1796906178956,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1448354,
+            "range": "± 17565",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 1754091,
+            "range": "± 175838",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 279265,
+            "range": "± 15948",
             "unit": "ns/iter"
           }
         ]
