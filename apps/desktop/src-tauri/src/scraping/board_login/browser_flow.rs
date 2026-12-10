@@ -4,11 +4,14 @@
 //! board's auth predicate decides. The profile is wiped in every outcome.
 
 use std::future::Future;
+use std::sync::Arc;
+
+use tokio::sync::Notify;
 
 use crate::observability::sanitize_reason;
 use crate::platform::BrowserLaunch;
 
-use super::profile::{remove_profile, seed_prefs};
+use super::profile::{clear_for_launch, remove_profile, seed_prefs, ProfileGuard};
 use super::readback::read_back;
 use super::window::{drive_window, ChildWindow, WindowEnd};
 use super::*;
@@ -30,6 +33,8 @@ pub enum LoginError {
     FlatpakUnsupported,
     #[error("could not open the browser")]
     Launch,
+    #[error("an earlier sign-in profile could not be removed")]
+    ProfileLocked,
     #[error("could not check the sign-in")]
     ReadBack,
 }
@@ -42,6 +47,7 @@ impl LoginError {
             Self::NoBrowser => "noBrowser",
             Self::FlatpakUnsupported => "flatpakUnsupported",
             Self::Launch => "launch",
+            Self::ProfileLocked => "profileLocked",
             Self::ReadBack => "readBack",
         }
     }
@@ -111,26 +117,17 @@ where
         Some(BrowserLaunch::FlatpakApp(_)) => return Err(LoginError::FlatpakUnsupported),
         None => return Err(LoginError::NoBrowser),
     };
-    let (_slot, done) = session::begin(board_id).ok_or(LoginError::AlreadyOpen)?;
-
-    let profile = profile_dir(app_data_dir, board_id);
-    std::fs::create_dir_all(&profile).map_err(|e| {
-        log::warn!(
-            "[board_login] profile dir: {}",
-            sanitize_reason(&e.to_string())
-        );
-        LoginError::Launch
-    })?;
-    seed_prefs(&profile);
-
     on_status("Waiting for you to sign in");
-    let outcome = settle(
+    let (win_exe, win_profile) = (exe.clone(), profile_dir(app_data_dir, board_id));
+    login_with(
+        app_data_dir,
         config,
-        || async {
-            let mut win = ChildWindow::spawn(&exe, &profile, config.login_url).map_err(|e| {
-                log::warn!("[board_login] launch: {}", sanitize_reason(&e.to_string()));
-                LoginError::Launch
-            })?;
+        |done| async move {
+            let mut win =
+                ChildWindow::spawn(&win_exe, &win_profile, config.login_url).map_err(|e| {
+                    log::warn!("[board_login] launch: {}", sanitize_reason(&e.to_string()));
+                    LoginError::Launch
+                })?;
             drive_window(&mut win, &done, LOGIN_TIMEOUT, CLOSE_GRACE)
                 .await
                 .map_err(|e| {
@@ -140,18 +137,67 @@ where
         },
         || async {
             on_status("Checking your sign-in");
-            read_back(&exe, &profile, config).await.map_err(|e| {
-                log::warn!(
-                    "[board_login] read-back: {}",
-                    sanitize_reason(&e.to_string())
-                );
-                LoginError::ReadBack
-            })
+            read_back(&exe, &profile_dir(app_data_dir, board_id), config)
+                .await
+                .map_err(|e| {
+                    log::warn!(
+                        "[board_login] read-back: {}",
+                        sanitize_reason(&e.to_string())
+                    );
+                    LoginError::ReadBack
+                })
         },
     )
+    .await
+}
+
+/// Everything around the two browser effects: the in-flight slot, a fresh
+/// profile that is wiped in EVERY outcome (including cancellation), and the
+/// persisted result, written only on a confirmed connect.
+pub(crate) async fn login_with<W, WF, R, RF>(
+    app_data_dir: &Path,
+    config: &BoardLoginConfig,
+    window: W,
+    read: R,
+) -> Result<bool, LoginError>
+where
+    W: FnOnce(Arc<Notify>) -> WF,
+    WF: Future<Output = Result<WindowEnd, LoginError>>,
+    R: FnOnce() -> RF,
+    RF: Future<Output = Result<Vec<StoredCookie>, LoginError>>,
+{
+    let board_id = config.id;
+    let (slot, done) = session::begin(board_id).ok_or(LoginError::AlreadyOpen)?;
+
+    // Never reuse a profile (and any Google session in it) from an earlier run.
+    let profile = profile_dir(app_data_dir, board_id);
+    if !clear_for_launch(&profile) {
+        return Err(LoginError::ProfileLocked);
+    }
+    let guard = ProfileGuard(profile.clone());
+    std::fs::create_dir_all(&profile).map_err(|e| {
+        log::warn!(
+            "[board_login] profile dir: {}",
+            sanitize_reason(&e.to_string())
+        );
+        LoginError::Launch
+    })?;
+    seed_prefs(&profile);
+
+    let outcome = settle(
+        config,
+        || async {
+            let end = window(done).await;
+            slot.end_window();
+            end
+        },
+        read,
+    )
     .await;
-    // Whatever happened: the profile may hold a Google session. Wipe it.
+    // The profile may hold a Google session: wipe it now (retrying while the
+    // browser lets go); the guard covers cancellation.
     remove_profile(&profile).await;
+    drop(guard);
 
     match outcome? {
         Outcome::Connected(cookies) => {

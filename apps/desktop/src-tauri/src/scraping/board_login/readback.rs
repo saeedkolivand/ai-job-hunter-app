@@ -17,23 +17,20 @@ const PROFILE_RELEASE_DELAY: Duration = Duration::from_millis(800);
 const ATTEMPTS: u32 = 3;
 const BACKOFF: Duration = Duration::from_millis(600);
 
-/// Args for the read-back browser. chromiumoxide's defaults are disabled: they
-/// add `--password-store=basic` and `--use-mock-keychain`, which would make the
+/// Switches for the read-back browser, WITHOUT leading dashes: chromiumoxide
+/// renders every key as `--{key}`. chromiumoxide's defaults are disabled: they
+/// add the basic password store and a mock keychain, which would make the
 /// profile's cookies (encrypted by the window with the real OS key) unreadable
-/// on macOS/Linux, and `--enable-automation`.
-pub(crate) fn readback_args(profile: &Path) -> Vec<String> {
-    vec![
-        format!("--user-data-dir={}", profile.display()),
-        "--no-first-run".into(),
-        "--no-default-browser-check".into(),
-        "--disable-sync".into(),
-    ]
-}
+/// on macOS/Linux, and the automation switch. The profile goes through
+/// `user_data_dir`, never as a switch (a string switch is not parsed).
+pub(crate) const READBACK_SWITCHES: [&str; 3] =
+    ["no-first-run", "no-default-browser-check", "disable-sync"];
 
 pub(crate) fn readback_config(exe: PathBuf, profile: &Path) -> Result<BrowserConfig> {
     BrowserConfig::builder()
         .disable_default_args()
-        .args(readback_args(profile))
+        .user_data_dir(profile)
+        .args(READBACK_SWITCHES)
         .chrome_executable(exe)
         .build()
         .map_err(|e| anyhow!("BrowserConfig build failed: {e}"))

@@ -141,7 +141,11 @@ export const keys = {
   },
   aiGenerations: { all: ['aiGenerations'] as const },
   insights: { outcomes: ['insights', 'outcomes'] as const },
-  export: { atsView: (path: string) => ['export', 'atsView', path] as const },
+  export: {
+    atsView: (path: string) => ['export', 'atsView', path] as const,
+    /** One rendered preview — the whole request is the key (text, template, locale, …). */
+    preview: (params: object | null) => ['export', 'preview', params] as const,
+  },
   achievementFacts: { all: ['achievementFacts'] as const },
   referrals: {
     all: ['referrals'] as const,

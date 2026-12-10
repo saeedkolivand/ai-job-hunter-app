@@ -1,68 +1,25 @@
 import { useEffect, useState } from 'react';
 
-import {
-  type GenerationMeta,
-  type LetterLayoutId,
-  renderDocumentPreview,
-  type TemplateId,
-} from '@/lib/generate';
-
-interface SiblingRender {
-  text?: string;
-  docType: 'resume' | 'cover-letter';
-  meta?: GenerationMeta | null;
-  templateId: TemplateId;
-  atsMode: boolean;
-  accent?: string;
-  letterLayoutId?: LetterLayoutId;
-  locale?: string;
-  /** Render only while the viewer is open — the other document is never previewed inline. */
-  enabled: boolean;
-}
+import { type DocumentPreviewParams, useDocumentPreviewSvgs } from '@/services';
 
 /**
- * Renders the OTHER document (résumé ↔ cover letter) for the full-size viewer so
- * the two can be compared there. Blob URLs are revoked on change/unmount.
+ * Pages of the OTHER document (résumé ↔ cover letter) as blob URLs for the
+ * full-size viewer. The render itself is a React Query service hook (a superseded
+ * or failed request yields no data, so no URLs are ever allocated for it); this
+ * hook only owns the URL lifetime — created when SVGs arrive, revoked when they
+ * are replaced, the viewer closes (`params` → null) or the component unmounts.
  */
-export function useSiblingPages({
-  text,
-  docType,
-  meta,
-  templateId,
-  atsMode,
-  accent,
-  letterLayoutId,
-  locale,
-  enabled,
-}: SiblingRender): string[] {
+export function useSiblingPages(params: DocumentPreviewParams | null): string[] {
+  const { data } = useDocumentPreviewSvgs(params);
   const [urls, setUrls] = useState<string[]>([]);
   useEffect(() => {
-    if (!enabled || !text?.trim()) return;
-    let cancelled = false;
-    let made: string[] = [];
-    renderDocumentPreview(
-      text,
-      docType,
-      meta ?? undefined,
-      templateId,
-      atsMode,
-      locale,
-      accent,
-      letterLayoutId
-    )
-      .then((svgs) => {
-        if (cancelled) return;
-        made = svgs.map((svg) => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })));
-        setUrls(made);
-      })
-      .catch(() => {
-        if (!cancelled) setUrls([]);
-      });
-    return () => {
-      cancelled = true;
-      made.forEach((u) => URL.revokeObjectURL(u));
+    if (!data) {
       setUrls([]);
-    };
-  }, [enabled, text, docType, meta, templateId, atsMode, accent, letterLayoutId, locale]);
+      return;
+    }
+    const made = data.map((svg) => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })));
+    setUrls(made);
+    return () => made.forEach((u) => URL.revokeObjectURL(u));
+  }, [data]);
   return urls;
 }

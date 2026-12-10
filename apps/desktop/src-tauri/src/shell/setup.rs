@@ -90,6 +90,10 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
             // push orchestration (OS banner / tray / renderer event) is Phase 4.
             notifications::manage(app, &mut reset_registry, &data_dir);
 
+            // A sign-in profile left by an app quit mid-sign-in holds a live
+            // session of the user's other accounts: delete it.
+            crate::scraping::board_login::sweep_profiles(&data_dir);
+
             app.manage(reset_registry);
 
             // Build and set the application menu. Predefined roles self-handle;

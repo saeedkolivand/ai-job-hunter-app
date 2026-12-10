@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { type TemplateId, TEMPLATES } from '@/lib/generate';
+
+import { StepTemplate } from './index';
 import { renderStepWith } from './test-support';
 
 vi.mock('@ajh/translations', async () => (await import('./stubs')).translationsMock);
@@ -39,17 +42,37 @@ describe('StepTemplate full-size viewer', () => {
     expect(screen.getByRole('button', { name: /openNamed.*ATS Classic/ })).toBeInTheDocument();
   });
 
-  it('selects the template shown via "Use this template", then marks it Selected', async () => {
+  it('selects the EXACT template shown, then swaps the action for the Selected marker', async () => {
     const user = userEvent.setup();
     const onTemplateChange = vi.fn();
-    renderStepWith(onTemplateChange, vi.fn(), { templateId: 'classic' });
+    const onAtsModeChange = vi.fn();
+    const { rerender } = renderStepWith(onTemplateChange, onAtsModeChange, {
+      templateId: 'classic',
+    });
     const openers = screen.getAllByRole('button', { name: /^documentViewer\.openNamed/ });
     await user.click(openers[0] as HTMLElement);
     // First template is the selected one → marker, no action.
     expect(screen.getByText('documentViewer.selected')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'documentViewer.useTemplate' })).toBeNull();
+
     await user.keyboard('{ArrowRight}');
+    const shown = screen.getByRole('heading', { level: 2 }).textContent;
+    const expected = Object.values(TEMPLATES).find((tpl) => tpl.name === shown);
+    expect(expected).toBeDefined();
     await user.click(screen.getByRole('button', { name: 'documentViewer.useTemplate' }));
     expect(onTemplateChange).toHaveBeenCalledTimes(1);
-    expect(onTemplateChange).not.toHaveBeenCalledWith('classic');
+    expect(onTemplateChange).toHaveBeenCalledWith(expected?.id);
+
+    // The host applies the pick → the viewer shows the marker instead of the action.
+    rerender(
+      <StepTemplate
+        templateId={expected?.id as TemplateId}
+        atsMode={false}
+        onTemplateChange={onTemplateChange}
+        onAtsModeChange={onAtsModeChange}
+      />
+    );
+    expect(screen.getByText('documentViewer.selected')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'documentViewer.useTemplate' })).toBeNull();
   });
 });

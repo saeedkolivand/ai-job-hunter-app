@@ -1,4 +1,4 @@
-import { FileWarning, Loader2, Maximize2 } from 'lucide-react';
+import { FileWarning, Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from '@ajh/translations';
@@ -33,6 +33,8 @@ interface PdfPreviewProps {
    * and non-empty, the full-size viewer can page between the two.
    */
   siblingText?: string;
+  /** Locale for the sibling document — resolved separately (a letter's market ≠ the résumé locale). */
+  siblingLocale?: string;
   /** Skip rendering — e.g. while the document is still generating. */
   paused?: boolean;
   /** Rendered page count, emitted after each successful render. */
@@ -74,6 +76,7 @@ export function PdfPreview({
   letterLayoutId,
   locale,
   siblingText,
+  siblingLocale,
   paused = false,
   onPageCount,
   className,
@@ -189,17 +192,22 @@ export function PdfPreview({
   const hasPages = pageUrls.length > 0;
   // The viewer must not outlive the pages it shows (it would reappear later).
   if (!hasPages && viewerOpen) setViewerOpen(false);
-  const siblingPages = useSiblingPages({
-    text: siblingText,
-    docType: docType === 'resume' ? 'cover-letter' : 'resume',
-    meta,
-    templateId,
-    atsMode,
-    accent,
-    letterLayoutId,
-    locale,
-    enabled: viewerOpen,
-  });
+  const siblingPages = useSiblingPages(
+    viewerOpen && siblingText?.trim()
+      ? {
+          text: siblingText,
+          docType: docType === 'resume' ? 'cover-letter' : 'resume',
+          meta,
+          templateId,
+          atsMode,
+          accent,
+          letterLayoutId,
+          locale: siblingLocale,
+          fontFamily,
+          bodyPt,
+        }
+      : null
+  );
   const nameOf = (d: 'resume' | 'cover-letter') =>
     t(d === 'resume' ? 'autopilot.apply.target.resume' : 'autopilot.apply.target.cover');
   const mine: ViewerItem = { id: docType, title: nameOf(docType), pages: pageUrls };
@@ -223,24 +231,30 @@ export function PdfPreview({
     >
       {hasPages ? (
         <div className="h-full w-full overflow-y-auto">
-          <div className="flex flex-col items-center gap-4 p-4">
-            {pageUrls.map((url, i) => (
-              <div
-                role="presentation"
-                key={`${i}-${url}`}
-                onClick={openViewer}
-                className="w-full cursor-zoom-in rounded bg-white shadow-sm"
-              >
-                <Image
-                  src={url}
-                  alt={t('documentViewer.pageAlt', { title, page: i + 1, pages: pageUrls.length })}
-                  preview={false}
-                  rootClassName="w-full"
-                  className="w-full"
-                />
-              </div>
-            ))}
-          </div>
+          <Button
+            variant="unstyled"
+            aria-label={t('documentViewer.open')}
+            onClick={openViewer}
+            className="block w-full cursor-zoom-in"
+          >
+            <div className="flex flex-col items-center gap-4 p-4">
+              {pageUrls.map((url, i) => (
+                <div key={`${i}-${url}`} className="w-full rounded bg-white shadow-sm">
+                  <Image
+                    src={url}
+                    alt={t('documentViewer.pageAlt', {
+                      title,
+                      page: i + 1,
+                      pages: pageUrls.length,
+                    })}
+                    preview={false}
+                    rootClassName="w-full"
+                    className="w-full"
+                  />
+                </div>
+              ))}
+            </div>
+          </Button>
         </div>
       ) : status === 'error' ? (
         <div className="flex h-full flex-col items-center justify-center gap-2 text-foreground/40">
@@ -260,14 +274,6 @@ export function PdfPreview({
 
       {hasPages && (
         <>
-          <Button
-            variant="unstyled"
-            aria-label={t('documentViewer.open')}
-            onClick={openViewer}
-            className="absolute bottom-2 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-clear)] bg-card/90 text-foreground/70 shadow-sm hover:text-foreground"
-          >
-            <Maximize2 size={14} />
-          </Button>
           <DocumentViewer
             open={viewerOpen}
             onClose={closeViewer}

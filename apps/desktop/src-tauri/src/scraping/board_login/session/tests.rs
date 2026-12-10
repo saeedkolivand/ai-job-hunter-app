@@ -20,3 +20,18 @@ async fn finish_wakes_the_open_window_once() {
         .expect("woken");
     assert!(!request_finish("t-session-unknown"));
 }
+
+#[test]
+fn done_is_refused_once_the_window_phase_is_over_but_the_slot_stays_held() {
+    let (guard, _) = begin("t-session-c").unwrap();
+    assert!(is_open("t-session-c"));
+    guard.end_window();
+    assert!(!is_open("t-session-c"), "UI must stop offering Done");
+    assert!(
+        !request_finish("t-session-c"),
+        "nothing consumes it any more"
+    );
+    assert!(begin("t-session-c").is_none(), "read-back still in flight");
+    drop(guard);
+    assert!(begin("t-session-c").is_some());
+}

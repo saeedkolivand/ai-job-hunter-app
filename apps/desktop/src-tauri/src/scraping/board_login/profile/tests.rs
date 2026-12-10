@@ -88,3 +88,37 @@ async fn remove_profile_deletes_the_tree() {
     assert!(!profile.exists());
     remove_profile(&profile).await; // already gone: no panic
 }
+
+#[test]
+fn guard_removes_the_profile_on_drop() {
+    let tmp = tempfile::tempdir().unwrap();
+    let profile = tmp.path().join("profile");
+    std::fs::create_dir_all(&profile).unwrap();
+    drop(ProfileGuard(profile.clone()));
+    assert!(!profile.exists());
+}
+
+#[test]
+fn clear_for_launch_deletes_a_leftover_and_accepts_none() {
+    let tmp = tempfile::tempdir().unwrap();
+    let profile = tmp.path().join("profile");
+    assert!(clear_for_launch(&profile));
+    std::fs::create_dir_all(profile.join("Default")).unwrap();
+    assert!(clear_for_launch(&profile));
+    assert!(!profile.exists());
+}
+
+#[test]
+fn sweep_removes_only_configured_boards_profiles() {
+    let tmp = tempfile::tempdir().unwrap();
+    let state = tmp.path().join("browser-state");
+    for board in ["linkedin", "not-a-board"] {
+        std::fs::create_dir_all(state.join(board).join("profile")).unwrap();
+        std::fs::write(state.join(board).join("cookies.json"), b"[]").unwrap();
+    }
+    sweep_profiles(tmp.path());
+    assert!(!state.join("linkedin").join("profile").exists());
+    assert!(state.join("linkedin").join("cookies.json").exists());
+    assert!(state.join("not-a-board").join("profile").exists());
+    sweep_profiles(&tmp.path().join("missing")); // no panic
+}

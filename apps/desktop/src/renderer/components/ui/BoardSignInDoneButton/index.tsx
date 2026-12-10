@@ -22,12 +22,21 @@ export function BoardSignInDoneButton({
   const { t } = useTranslation();
   const linkedInFinish = useLinkedInFinishLogin();
   const boardFinish = useBoardFinishLogin();
-  const finish = () => (board === 'linkedin' ? linkedInFinish.mutate() : boardFinish.mutate(board));
+  const isLinkedIn = board === 'linkedin';
+  const failed = (isLinkedIn ? linkedInFinish : boardFinish).isError;
+  const finish = () => (isLinkedIn ? linkedInFinish.mutate() : boardFinish.mutate(board));
 
   return (
-    <Button variant={variant} type="button" onClick={finish} className={className}>
-      <Check size={11} />
-      {t('settings.accounts.boards.signInDone')}
-    </Button>
+    <>
+      <Button variant={variant} type="button" onClick={finish} className={className}>
+        <Check size={11} />
+        {t('settings.accounts.boards.signInDone')}
+      </Button>
+      {failed && (
+        <span role="alert" className="text-[11px] text-red-400">
+          {t('settings.accounts.boards.signInDoneFailed')}
+        </span>
+      )}
+    </>
   );
 }

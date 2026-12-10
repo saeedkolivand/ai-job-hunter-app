@@ -1277,15 +1277,17 @@
         "disconnected": "Disconnected from {{board}}.",
         "disconnectFailed": "Failed to disconnect from {{board}}.",
         "connectFailed": "Failed to connect to {{board}}.",
-        "signInCancelled": "{{board}} sign-in was not completed. Sign in, then close the window.",
+        "signInCancelled": "{{board}} sign-in was not completed. Sign in, click Done, then try again.",
         "signInWindowHint": "Sign in in the window that opened, then click Done.",
         "signInDone": "Done, I've signed in",
+        "signInDoneFailed": "Couldn't finish the sign-in. Close the window and try again.",
         "loginErrors": {
           "unknownBoard": "{{board}} can't be connected.",
           "alreadyOpen": "A {{board}} sign-in window is already open.",
           "noBrowser": "Chrome or Edge is needed to sign in to {{board}}.",
           "flatpakUnsupported": "Signing in isn't supported with a Flatpak browser. Install Chrome or Edge as a regular app.",
           "launch": "Couldn't open the browser for {{board}}.",
+          "profileLocked": "Couldn't clear an earlier {{board}} sign-in. Restart the app and try again.",
           "readBack": "Couldn't check your {{board}} sign-in. Try again."
         },
         "disconnectTitle": "Disconnect {{board}}",

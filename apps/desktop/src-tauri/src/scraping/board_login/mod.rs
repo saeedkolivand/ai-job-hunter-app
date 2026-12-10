@@ -22,6 +22,7 @@ mod session;
 mod window;
 pub use browser_flow::{open_login, LoginError};
 pub use import::{import_cookies, ImportOutcome};
+pub use profile::sweep_profiles;
 pub use session::{is_open, request_finish};
 
 use anyhow::{anyhow, Result};

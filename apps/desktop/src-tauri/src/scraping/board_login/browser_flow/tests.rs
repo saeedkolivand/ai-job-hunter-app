@@ -115,3 +115,110 @@ fn error_codes_are_stable_and_carry_no_detail() {
     assert_eq!(LoginError::AlreadyOpen.code(), "alreadyOpen");
     assert_eq!(LoginError::FlatpakUnsupported.code(), "flatpakUnsupported");
 }
+
+// ── orchestration (`login_with`) with injected effects and a temp data dir ───
+
+fn seed_session(dir: &Path, board: &str) {
+    write_cookies(dir, board, &[cookie("keep", ".x.com", "v")]).unwrap();
+    write_auth_status(dir, board, true);
+}
+
+fn leave_profile_files(dir: &Path, board: &str) {
+    let p = profile_dir(dir, board);
+    std::fs::create_dir_all(p.join("Default")).unwrap();
+    std::fs::write(p.join("Default").join("Cookies"), b"google session").unwrap();
+}
+
+#[tokio::test]
+async fn a_failed_read_back_wipes_the_profile_keeps_the_session_and_frees_the_slot() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cfg = get_config("indeed").unwrap();
+    seed_session(tmp.path(), cfg.id);
+    let err = login_with(
+        tmp.path(),
+        cfg,
+        |_| async {
+            leave_profile_files(tmp.path(), cfg.id);
+            Ok(WindowEnd::Closed)
+        },
+        || async { Err(LoginError::ReadBack) },
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(err, LoginError::ReadBack);
+    assert!(!profile_dir(tmp.path(), cfg.id).exists());
+    assert_eq!(load_cookies(tmp.path(), cfg.id).len(), 1);
+    assert!(get_status(tmp.path(), cfg.id));
+    assert!(session::begin(cfg.id).is_some(), "slot must be released");
+}
+
+#[tokio::test]
+async fn a_failed_launch_also_wipes_and_frees() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cfg = get_config("xing").unwrap();
+    let err = login_with(
+        tmp.path(),
+        cfg,
+        |_| async {
+            leave_profile_files(tmp.path(), cfg.id);
+            Err(LoginError::Launch)
+        },
+        || async { Ok(vec![]) },
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(err, LoginError::Launch);
+    assert!(!profile_dir(tmp.path(), cfg.id).exists());
+    assert!(session::begin(cfg.id).is_some());
+}
+
+#[tokio::test]
+async fn a_stale_profile_is_removed_before_launch_and_a_connect_is_persisted() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cfg = get_config("glassdoor").unwrap();
+    leave_profile_files(tmp.path(), cfg.id);
+    let profile = profile_dir(tmp.path(), cfg.id);
+    let ok = login_with(
+        tmp.path(),
+        cfg,
+        |_| async {
+            assert!(
+                !profile.join("Default").join("Cookies").exists(),
+                "stale session reused"
+            );
+            Ok(WindowEnd::Finished)
+        },
+        || async { Ok(vec![cookie("GD", ".glassdoor.com", "0123456789abcdef")]) },
+    )
+    .await
+    .unwrap();
+    assert!(ok);
+    assert!(get_status(tmp.path(), cfg.id));
+    assert_eq!(load_cookies(tmp.path(), cfg.id).len(), 1);
+    assert!(!profile.exists());
+}
+
+#[tokio::test]
+async fn done_is_only_accepted_while_the_window_phase_runs() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cfg = get_config("linkedin").unwrap();
+    login_with(
+        tmp.path(),
+        cfg,
+        |_| async {
+            assert!(session::is_open(cfg.id));
+            Ok(WindowEnd::Closed)
+        },
+        || async {
+            assert!(
+                !session::is_open(cfg.id),
+                "UI must not offer Done during read-back"
+            );
+            assert!(!session::request_finish(cfg.id));
+            assert!(session::begin(cfg.id).is_none(), "still in flight");
+            Ok(vec![])
+        },
+    )
+    .await
+    .unwrap();
+}

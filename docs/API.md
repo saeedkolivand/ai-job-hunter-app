@@ -1827,7 +1827,13 @@ export interface BoardCatalogEntry {
 
 /** Why a sign-in window could not run; the renderer maps each code to its own copy. */
 export type BoardLoginErrorCode =
-  'unknownBoard' | 'alreadyOpen' | 'noBrowser' | 'flatpakUnsupported' | 'launch' | 'readBack';
+  | 'unknownBoard'
+  | 'alreadyOpen'
+  | 'noBrowser'
+  | 'flatpakUnsupported'
+  | 'launch'
+  | 'profileLocked'
+  | 'readBack';
 
 /** Result of a sign-in window. `errorCode` is set only when it could not run. */
 export interface BoardConnectResult {

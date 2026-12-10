@@ -88,6 +88,39 @@ pub(crate) fn remove_profile_now(profile: &Path) {
     let _ = std::fs::remove_dir_all(profile);
 }
 
+/// Removes the profile when dropped, so it goes even when the sign-in future is
+/// cancelled (app quit mid-sign-in).
+pub(crate) struct ProfileGuard(pub(crate) std::path::PathBuf);
+
+impl Drop for ProfileGuard {
+    fn drop(&mut self) {
+        remove_profile_now(&self.0);
+    }
+}
+
+/// Make sure no earlier profile (and the Google session it may hold) is reused.
+/// False when a leftover could not be deleted: the caller must not launch.
+pub(crate) fn clear_for_launch(profile: &Path) -> bool {
+    match std::fs::remove_dir_all(profile) {
+        Ok(()) => true,
+        Err(e) => e.kind() == std::io::ErrorKind::NotFound,
+    }
+}
+
+/// Delete leftover sign-in profiles from a previous run (quit or crash
+/// mid-sign-in). Only directories named after a configured board are touched.
+pub fn sweep_profiles(app_data_dir: &Path) {
+    let Ok(entries) = std::fs::read_dir(app_data_dir.join("browser-state")) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        if name.to_str().and_then(super::get_config).is_some() {
+            remove_profile_now(&entry.path().join("profile"));
+        }
+    }
+}
+
 /// Delete the profile, retrying while the browser releases its files.
 pub(crate) async fn remove_profile(profile: &Path) {
     for _ in 0..4 {
