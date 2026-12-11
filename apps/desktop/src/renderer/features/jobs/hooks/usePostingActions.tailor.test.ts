@@ -131,7 +131,6 @@ describe('usePostingActions — handleTailor', () => {
     expect(callArg?.applyMatchLevel).toBeNull();
     expect(callArg?.applyWizardStep).toBe(0);
     expect(callArg?.applyWizardForm).toBeNull();
-    expect(callArg?.applySeedResume).toBeNull();
   });
 
   it("success branch: carries the job's best-fit résumé id as the wizard seed (null when unscored)", async () => {

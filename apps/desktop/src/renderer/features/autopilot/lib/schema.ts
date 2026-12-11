@@ -64,7 +64,6 @@ const wizardFields = z.object({
   minMatchScore: z.number().min(0).max(100),
   keywords: z.string(),
   excludeKeywords: z.string(),
-  resumeText: z.string(),
   assistant: z.boolean(),
   assistantProvider: z.string().optional(),
   assistantModel: z.string().optional(),

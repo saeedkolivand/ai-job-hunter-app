@@ -225,7 +225,6 @@ describe('ApplicationDetailPage — seedResumeDocId (Score tab résumé identity
   it("seeds the default résumé id when the seeded text IS that résumé's text (matched branch)", () => {
     state.docsData = [{ _id: 'doc-1', name: 'Resume.pdf', isDefault: true }];
     state.documentText = 'Default resume text';
-    mockSessionState.applicationApply.applySeedResume = null; // no autopilot one-shot
     mockUseAiGenerations.mockReturnValue({ data: [] }); // no generation fallback needed
 
     renderLoaded({ id: 'app-1' });
@@ -316,28 +315,11 @@ describe('ApplicationDetailPage — seedResumeDocId (Score tab résumé identity
     });
   });
 
-  it('does NOT seed a résumé id when the text came from the autopilot one-shot seed', () => {
-    state.docsData = [{ _id: 'doc-1', name: 'Resume.pdf', isDefault: true }];
-    // Even though a default résumé (with its OWN text) exists, the one-shot
-    // seed wins priority — an id backing DIFFERENT text must never be seeded.
-    state.documentText = 'Default resume text';
-    mockSessionState.applicationApply.applySeedResume = 'Autopilot one-shot resume text';
-    mockUseAiGenerations.mockReturnValue({ data: [] });
-
-    renderLoaded({ id: 'app-1' });
-
-    expect(screen.getByTestId(TEST_IDS.documents.tailorFlow)).toHaveAttribute(
-      'data-resumedocid',
-      ''
-    );
-  });
-
   it('strips a persisted résumé id whose document no longer exists', () => {
     // `resume_source` is ID-WINS with NO fallback: a stale id fails the whole
     // run with "resume not found" while the résumé text sits visible on screen.
     state.docsData = [{ _id: 'doc-alive', name: 'Resume.pdf', isDefault: true }];
     state.documentText = 'Default resume text';
-    mockSessionState.applicationApply.applySeedResume = null;
     mockSessionState.applicationApply.applyWizardForm = {
       resume: 'Some resume text',
       outputType: 'both',
@@ -354,7 +336,6 @@ describe('ApplicationDetailPage — seedResumeDocId (Score tab résumé identity
   it('keeps a persisted résumé id whose document still exists', () => {
     state.docsData = [{ _id: 'doc-alive', name: 'Resume.pdf', isDefault: true }];
     state.documentText = 'Default resume text';
-    mockSessionState.applicationApply.applySeedResume = null;
     mockSessionState.applicationApply.applyWizardForm = {
       resume: 'Some resume text',
       outputType: 'both',
@@ -379,7 +360,6 @@ describe('ApplicationDetailPage — seedResumeDocId (Score tab résumé identity
     // non-empty default text would win the chain and legitimately seed the id.
     state.docsData = [{ _id: 'doc-1', name: 'Resume.pdf', isDefault: true }];
     state.documentText = '';
-    mockSessionState.applicationApply.applySeedResume = null;
     // `renderLoaded` always overwrites the generations mock to `{ data: [] }`
     // (it's the "no matching generation" default for every OTHER test in this
     // file) — call the two mocks + render directly instead, mirroring the

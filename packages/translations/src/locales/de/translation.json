@@ -2430,6 +2430,9 @@
       "coverage": "Stichwortabdeckung %",
       "combined": "Match %"
     },
+    "roleFilter": {
+      "label": "Nach Rolle filtern"
+    },
     "scoreAbbr": {
       "coverage": "Stichwort",
       "combined": "Match"
@@ -2760,9 +2763,9 @@
           "highDesc": "Streng"
         },
         "minMatchScoreDesc": "Jobs mit niedrigerer Bewertung werden übersprungen.",
-        "resume": "Lebenslauf",
-        "resumeOptional": "(optional — für Übereinstimmungsbewertung)",
-        "resumePlaceholder": "Lebenslauftext hier einfügen für genaue Bewertung…",
+        "baseResumes": "Jobs werden mit deinen Basis-Lebensläufen abgeglichen.",
+        "noResumes": "Füge einen Lebenslauf hinzu, damit Läufe Jobs damit abgleichen können.",
+        "manageResumes": "Lebensläufe verwalten",
         "mustInclude": "Muss Stichwörter enthalten",
         "commaSeparated": "(kommagetrennt)",
         "keywordsPlaceholder": "TypeScript, React",
@@ -2808,7 +2811,7 @@
       "alreadyRunning": "Für diesen Autopilot läuft bereits ein Durchlauf.",
       "createFailed": "Autopilot konnte nicht erstellt werden",
       "updateFailed": "Autopilot konnte nicht aktualisiert werden",
-      "noResumeWarning": "Dieser Autopilot hat keinen Lebenslauftext und es gibt kein Standarddokument, daher können Läufe Jobs nicht mit einem Lebenslauf abgleichen. Füge einen Lebenslauf hinzu oder lege ein Standarddokument fest.",
+      "noResumeWarning": "Deine Bibliothek enthält keinen Lebenslauf, daher können Läufe Jobs nicht bewerten. Füge einen Lebenslauf unter Einstellungen → Lebenslauf hinzu.",
       "running": "Läuft…",
       "run": "Ausführen",
       "never": "Nie",

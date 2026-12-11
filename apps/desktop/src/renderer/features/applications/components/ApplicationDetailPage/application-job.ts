@@ -27,16 +27,15 @@ export function toFoundJob(application: Application): AutopilotFoundJob {
 }
 
 /**
- * The résumé the Documents tab seeds `TailorFlow` with: the autopilot one-shot seed, then
- * the default résumé's text, then the latest generation's output. ONE resolver for the
- * Documents tab and for the assistants that now live outside it.
+ * The résumé the Documents tab seeds `TailorFlow` with: the seed library résumé's text,
+ * then the latest generation's output. ONE resolver for the Documents tab and for the
+ * assistants that now live outside it.
  */
 export function resolveSeedResume(
-  applySeed: string | null | undefined,
-  defaultResumeText: string | undefined,
+  seedResumeText: string | undefined,
   generations: AiGenerationRecord[]
 ): string {
-  return (applySeed ?? '') || (defaultResumeText ?? '') || (generations[0]?.resumeText ?? '');
+  return (seedResumeText ?? '') || (generations[0]?.resumeText ?? '');
 }
 
 /**
@@ -97,13 +96,13 @@ export function useDetailAssistantInputs(
 
   const form = apply.applyForId === application.id ? apply.applyWizardForm : null;
   // While the sticky pick / its text still load, the résumé is unknown: hand the helpers
-  // '' (their Generate gates on non-empty text) rather than the default's, unless a form or
-  // pasted seed already supplies it.
-  const supplied = !!(form?.resume || apply.applySeedResume);
+  // '' (their Generate gates on non-empty text) rather than the default's, unless a form
+  // already supplies it.
+  const supplied = !!form?.resume;
   const resumeReady = supplied || !(seed.pending || (!!seed.id && resumeQuery.isLoading));
   const resume = !resumeReady
     ? ''
-    : form?.resume || resolveSeedResume(apply.applySeedResume, resumeQuery.data, generations);
+    : form?.resume || resolveSeedResume(resumeQuery.data, generations);
   // `TailorFlow` never fell back to the generation's job ad; a posting we could not read
   // is the only case where this differs (and the helpers then still have something).
   const jobDesc = tailorDesc || (generations[0]?.jobAd ?? '').trim();

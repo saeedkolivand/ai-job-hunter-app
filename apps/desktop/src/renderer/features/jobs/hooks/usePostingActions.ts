@@ -95,7 +95,6 @@ export function usePostingActions(posting: Posting) {
     void trackInteraction('applied');
     setApplicationApply({
       applyForId: res.id,
-      applySeedResume: null,
       applySeedResumeId: bestFit?.resumeId ?? null,
       applyMatchLevel: typeof score?.combined === 'number' ? scoreToLevel(score.combined) : null,
       applyWizardStep: 0,

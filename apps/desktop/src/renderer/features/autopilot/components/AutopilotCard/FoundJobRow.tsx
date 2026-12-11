@@ -9,6 +9,7 @@ import { AgencyChip } from '@/components/job/AgencyChip';
 import { AiNote } from '@/components/job/AiNote';
 import { ClusterSourceChips } from '@/components/job/ClusterSourceChips';
 import { GhostBadge } from '@/components/job/GhostBadge';
+import { RoleChip } from '@/components/job/RoleChip';
 import { useFormatRelativeTime } from '@/hooks/use-format-relative-time';
 import { MatchBand } from '@/lib/match-band';
 import { TrustBadge } from '@/lib/trust-badge';
@@ -24,6 +25,8 @@ interface Props {
   /** The list mixes both score scales — each row then names its own metric. */
   mixedScoreSources: boolean;
   viewed: boolean;
+  /** More than one base résumé exists, so the row names the role its score came from. */
+  showRole: boolean;
   splitPending: boolean;
   dismissPending: boolean;
   onOpen: (job: AutopilotFoundJob) => void;
@@ -38,6 +41,7 @@ export function FoundJobRow({
   highlighted,
   mixedScoreSources,
   viewed,
+  showRole,
   splitPending,
   dismissPending,
   onOpen,
@@ -117,6 +121,9 @@ export function FoundJobRow({
               {job.location && <span className="truncate">· {job.location}</span>}
             </div>
           </div>
+          {showRole && job.baseResumeTitle && typeof job.score === 'number' && (
+            <RoleChip title={job.baseResumeTitle} score={job.score} />
+          )}
           {typeof job.score === 'number' && (
             // One wrapper for both cases so the metric label
             // ("Keyword Coverage %" / "Match %") is always

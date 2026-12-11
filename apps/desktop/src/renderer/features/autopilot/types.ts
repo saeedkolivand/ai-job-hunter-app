@@ -28,7 +28,6 @@ export interface WizardState {
   minMatchScore: number;
   keywords: string;
   excludeKeywords: string;
-  resumeText: string;
   // Step 3 — Action
   /** Opt-in (Phase 4): ask for a short AI-reasoned note on the top matches of
    *  each scheduled run. The scheduler runs headless (no renderer), so the

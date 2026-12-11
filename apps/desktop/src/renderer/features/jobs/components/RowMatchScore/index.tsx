@@ -1,8 +1,9 @@
 import { Info } from 'lucide-react';
 
 import { useTranslation } from '@ajh/translations';
-import { Button, HoverPopover, Tag } from '@ajh/ui';
+import { Button, HoverPopover } from '@ajh/ui';
 
+import { RoleChip } from '@/components/job/RoleChip';
 import { useRowMatchScore } from '@/features/jobs/providers';
 import { MatchBand, matchBandDescriptionKey, scoreTier } from '@/lib/match-band';
 
@@ -40,11 +41,7 @@ export function RowMatchScore({ jobId, jobUrl }: { jobId: string; jobUrl?: strin
       ariaLabel={`${tierDescription} ${t('jobs.scoreGuidance')}`}
       trigger={
         <div className="flex items-center gap-1">
-          {showRole && bestFit && (
-            <Tag className="max-w-[12rem] truncate rounded-full px-2 py-0.5 text-[10px] font-semibold">
-              {t('jobs.roleChip', { title: bestFit.resumeTitle, score: bestFit.score })}
-            </Tag>
-          )}
+          {showRole && bestFit && <RoleChip title={bestFit.resumeTitle} score={bestFit.score} />}
           <MatchBand value={score.combined} describe={false} />
           {/* Always-visible estimate framing — present without interaction. */}
           <span className="text-fine-print text-foreground/50">{t('jobs.scoreEst')}</span>

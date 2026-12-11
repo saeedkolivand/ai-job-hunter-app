@@ -75,8 +75,7 @@ export function ApplicationDetailLoaded({
         applyForId: application.id,
         applyWizardStep: 0,
         applyWizardForm: null,
-        // Drop any autopilot one-shot seed/badge left over from another application.
-        applySeedResume: null,
+        // Drop any one-shot seed/badge left over from another application.
         applySeedResumeId: null,
         applyMatchLevel: null,
         // …and any staged-run reconnect target. Not load-bearing for

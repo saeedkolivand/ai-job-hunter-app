@@ -44,7 +44,6 @@ function makeForm(overrides: Partial<WizardState> = {}): WizardState {
     minMatchScore: 0,
     keywords: '',
     excludeKeywords: '',
-    resumeText: '',
     assistant: false,
     schedule: 'daily',
     scheduleHour: 9,
