@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797018538820,
+  "lastUpdate": 1797026585397,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "5bd90be1510f1c236850728fb495747c41afac43",
-          "message": "fix(extension): recognise the embedded board, not just any third-party frame (#1256)\n\nEnd-to-end testing against a real careers page showed the #1238 fix never\nfired. It required that no description was extracted AND that the page\nembedded a cross-origin frame. A careers page has plenty of prose, so a\ndescription WAS extracted - just not the job's - and the import still reported\na confident success naming the company's own heading at a single-digit fit.\n\nThe unit test passed because its fixture was written to match that assumption\nrather than the page.\n\nKey the signal on recognising the BOARD instead, through the existing ATS\nregistry, and drop the description condition. Recognising the board is what\nseparates a wrapper careers page from the analytics, consent and video frames\nthat are cross-origin on nearly every page, so the extra condition was not\nearning its place - it was suppressing the finding.\n\n\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
-          "timestamp": "2026-09-23T14:43:59Z",
-          "tree_id": "96ec10a8d7071b839155ea636bb2eba0bcb60eb1",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/5bd90be1510f1c236850728fb495747c41afac43"
-        },
-        "date": 1790175905543,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 1776430,
-            "range": "± 34021",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2106609,
-            "range": "± 48133",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 246639,
-            "range": "± 7519",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 430561,
             "range": "± 27907",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f2e8f757164f5d26607518dd4b090e6218b1dd22",
+          "message": "refactor(documents): remove the unused delete_posting_vector and delete_match_scores_for_resume (#1693)\n\nAutopilots score library résumés since ADR-055, so nothing deletes a single\nautopilot résumé snapshot any more; the one-shot purge_autopilot_resume_cache\ncovers the leftover rows.\n\nCloses #1692\n\n\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-11T22:41:16+01:00",
+          "tree_id": "99a5f36a1ebbbfa9327daae09efb7af2b1b681d1",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/f2e8f757164f5d26607518dd4b090e6218b1dd22"
+        },
+        "date": 1797026584223,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1416604,
+            "range": "± 32957",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 1770478,
+            "range": "± 118237",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 287977,
+            "range": "± 12799",
             "unit": "ns/iter"
           }
         ]
