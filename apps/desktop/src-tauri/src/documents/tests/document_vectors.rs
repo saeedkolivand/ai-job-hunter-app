@@ -227,3 +227,30 @@ fn test_sha256_hex_is_deterministic_and_distinct() {
         "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     );
 }
+
+/// An embed in flight when its résumé is deleted must not recreate the vector as an orphan.
+#[tokio::test]
+async fn upsert_vector_async_skips_a_document_deleted_meanwhile() {
+    let (_dir, store) = open_store();
+    store.insert(&record("live", "cv")).unwrap();
+    store.insert(&record("gone", "cv")).unwrap();
+    store.remove("gone").unwrap();
+
+    store
+        .upsert_vector_async("live", &ev(vec![0.1]))
+        .await
+        .unwrap();
+    store
+        .upsert_vector_async("gone", &ev(vec![0.2]))
+        .await
+        .unwrap();
+
+    assert!(
+        store.get_vector("live").is_some(),
+        "a live document still gets its vector"
+    );
+    assert!(
+        store.get_vector("gone").is_none(),
+        "no orphan vector for a deleted document"
+    );
+}

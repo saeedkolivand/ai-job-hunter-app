@@ -87,5 +87,24 @@ pub(crate) fn fill_blank_descriptions(autopilot: &Autopilot, incoming: &mut [Fou
     }
 }
 
+/// An UNSCORED re-surfaced job keeps its prior row's base résumé in the merge, so its note must be
+/// grounded in and stamped against that résumé, not the first base one. Scored jobs keep the
+/// incoming winner. Only `base_resume_id` is set: the merge adopts it only together with a score.
+pub(crate) fn inherit_prior_base_resumes(autopilot: &Autopilot, incoming: &mut [FoundJob]) {
+    let prior: HashMap<String, &str> = autopilot
+        .found_jobs
+        .iter()
+        .filter_map(|p| Some((key_of(p), p.base_resume_id.as_deref()?)))
+        .collect();
+    for job in incoming
+        .iter_mut()
+        .filter(|j| j.score.is_none() && j.base_resume_id.is_none())
+    {
+        if let Some(id) = prior.get(&key_of(job)) {
+            job.base_resume_id = Some((*id).to_string());
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests;

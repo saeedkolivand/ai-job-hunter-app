@@ -19,3 +19,17 @@ export function baseResumeIds(
     );
   return new Set(fallback ? [fallback._id] : []);
 }
+
+/**
+ * The base résumés a run can actually score: {@link baseResumeIds} minus blank-text ones
+ * (the backend's `BaseResumes::new` drops those). A blank default is NOT swapped for a usable
+ * unmarked résumé — the backend's fallback picks one document first, then filters.
+ */
+export function scorableBaseResumeIds(
+  docs: readonly Pick<RawDoc, '_id' | 'isBase' | 'isDefault' | 'createdAt' | 'text'>[]
+) {
+  const base = baseResumeIds(docs);
+  return new Set(
+    docs.filter((d) => base.has(d._id) && (d.text ?? '').trim() !== '').map((d) => d._id)
+  );
+}

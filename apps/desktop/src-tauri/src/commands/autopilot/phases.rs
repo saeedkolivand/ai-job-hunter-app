@@ -198,6 +198,8 @@ pub(super) async fn assistant_notes_step(
     // A blank re-surfaced description takes the prior row's text first: the merge keeps that
     // text, so the note's stamp must be computed from it.
     crate::autopilot_helpers::fill_blank_descriptions(autopilot, found_jobs);
+    // An unscored re-surfaced job keeps its prior base résumé in the merge: ground the note in it.
+    crate::autopilot_helpers::inherit_prior_base_resumes(autopilot, found_jobs);
     let mut prior_keys = crate::autopilot_helpers::settled_note_keys(autopilot, base, found_jobs);
     // A job needing a language the user does not speak gets no AI note (#1682).
     crate::autopilot_helpers::skip_language_flagged(
