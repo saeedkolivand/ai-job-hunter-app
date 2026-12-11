@@ -24,6 +24,8 @@ export function ResumeTitleEditor({ title, onSave }: TitleProps) {
   // Set by the Escape / saved exit paths only (never blur: Tab keeps its natural order).
   const refocus = useRef(false);
   const inFlight = useRef(false);
+  // Cleared by any blur after Enter, so a Tab-away during the save keeps its focus.
+  const keepFocus = useRef(false);
   const errorId = useId();
 
   const renameRef = (node: HTMLButtonElement | null) => {
@@ -52,10 +54,11 @@ export function ResumeTitleEditor({ title, onSave }: TitleProps) {
       return;
     }
     inFlight.current = true;
+    keepFocus.current = viaKeyboard;
     send('SAVE');
     try {
       await onSave(next);
-      refocus.current = viaKeyboard;
+      refocus.current = keepFocus.current;
       send('DONE');
     } catch {
       send('FAIL');
@@ -105,6 +108,7 @@ export function ResumeTitleEditor({ title, onSave }: TitleProps) {
         }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
             e.preventDefault();
             void commit(true);
           } else if (e.key === 'Escape') {
@@ -112,7 +116,10 @@ export function ResumeTitleEditor({ title, onSave }: TitleProps) {
             cancel();
           }
         }}
-        onBlur={() => void commit(false)}
+        onBlur={() => {
+          keepFocus.current = false;
+          void commit(false);
+        }}
       />
       {error && (
         <span id={errorId} role="alert" className="text-xs text-red-400">

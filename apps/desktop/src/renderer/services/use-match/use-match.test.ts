@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { QueryClient } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 
 import { usePreferencesStore } from '@/store/preferences-store';
@@ -143,33 +144,61 @@ describe('useBestFit', () => {
   });
 });
 
-describe.each([
-  [
-    'useSetJobResumePick',
-    'match.setPick',
-    () => useSetJobResumePick(),
-    { jobUrl: 'u', resumeId: 'r1' },
-  ],
-  ['useClearJobResumePick', 'match.clearPick', () => useClearJobResumePick(), 'u'],
-] as const)('%s', (_name, method, hook, arg) => {
+type MockClient = ReturnType<typeof createMockClient>;
+interface Harness {
+  queryClient: QueryClient;
+  call: () => Promise<unknown>;
+}
+interface Case {
+  name: string;
+  method: string;
+  setup: (client: MockClient) => Harness;
+}
+
+// Each case renders its own hook with typed args; only the assertions are shared.
+const cases: Case[] = [
+  {
+    name: 'useSetJobResumePick',
+    method: 'match.setPick',
+    setup: (client) => {
+      const { result, queryClient } = renderHookWithClient(() => useSetJobResumePick(), { client });
+      return {
+        queryClient,
+        call: () => result.current.mutateAsync({ jobUrl: 'u', resumeId: 'r1' }),
+      };
+    },
+  },
+  {
+    name: 'useClearJobResumePick',
+    method: 'match.clearPick',
+    setup: (client) => {
+      const { result, queryClient } = renderHookWithClient(() => useClearJobResumePick(), {
+        client,
+      });
+      return { queryClient, call: () => result.current.mutateAsync('u') };
+    },
+  },
+];
+
+describe.each(cases)('$name', ({ method, setup }) => {
   it('invalidates the match queries on success', async () => {
-    const client = createMockClient({ [method]: vi.fn().mockResolvedValue(undefined) });
-    const { result, queryClient } = renderHookWithClient(hook as () => never, { client });
+    const { queryClient, call } = setup(
+      createMockClient({ [method]: vi.fn().mockResolvedValue(undefined) })
+    );
     const spy = vi.spyOn(queryClient, 'invalidateQueries');
     await act(async () => {
-      await (result.current as { mutateAsync: (a: unknown) => Promise<unknown> }).mutateAsync(arg);
+      await call();
     });
     expect(spy).toHaveBeenCalledWith({ queryKey: ['match'] });
   });
 
   it('surfaces a rejection and does not invalidate', async () => {
-    const client = createMockClient({ [method]: vi.fn().mockRejectedValue(new Error('nope')) });
-    const { result, queryClient } = renderHookWithClient(hook as () => never, { client });
+    const { queryClient, call } = setup(
+      createMockClient({ [method]: vi.fn().mockRejectedValue(new Error('nope')) })
+    );
     const spy = vi.spyOn(queryClient, 'invalidateQueries');
     await act(async () => {
-      await expect(
-        (result.current as { mutateAsync: (a: unknown) => Promise<unknown> }).mutateAsync(arg)
-      ).rejects.toThrow('nope');
+      await expect(call()).rejects.toThrow('nope');
     });
     expect(spy).not.toHaveBeenCalled();
   });

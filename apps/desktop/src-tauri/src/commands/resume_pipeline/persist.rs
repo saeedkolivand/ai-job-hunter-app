@@ -147,18 +147,6 @@ pub(super) fn persist_document(
             .map(|letter| (letter, letter_text)),
     );
     let store = app.try_state::<AiGenerationStore>()?;
-    // Read-only lookup, never create-on-miss — see this function's own doc.
-    // A miss (no Application, or the store isn't running) just leaves the FK
-    // unset; the row is still found by `AiGenerationStore::find_for_job`
-    // (keyed on `job_url`, not the FK) — only Application-scoped readers
-    // miss it, and a later save retries the same idempotent lookup.
-    let application_id = app
-        .try_state::<crate::applications::ApplicationStore>()
-        .and_then(|apps| {
-            let normalized = crate::applications::normalize_job_url(job_url);
-            apps.find_by_job_url(&normalized).map(|found| found.id)
-        });
-    let stamp_target = application_id.clone();
     let record = AiGenerationRecord {
         id: make_generation_id(),
         created_at: crate::db::now_ms(),
@@ -183,22 +171,45 @@ pub(super) fn persist_document(
         company_name: meta.company.clone(),
         job_title: meta.title.clone(),
         quality_report: wrapper.clone(),
-        application_id,
-        // The library résumé this run tailored from (empty on the pasted-text
-        // path); verified against the library just below, never trusted as-is.
-        base_resume_id: Some(clamped.resume_id.clone()).filter(|id| !id.trim().is_empty()),
         ..empty_record()
     };
-    save_record(
+    save_generation(
         &store,
         app.try_state::<crate::applications::ApplicationStore>()
             .as_deref(),
         app.try_state::<crate::documents::DocumentStore>()
             .as_deref(),
+        clamped,
+        job_url,
         record,
-        stamp_target.as_deref(),
     )
     .then_some(wrapper)
+}
+
+/// Link `record` to the posting's Application and to the library résumé the run
+/// tailored from (`clamped.resume_id`, empty on the pasted-text path; verified
+/// against the library by [`save_record`], never trusted as-is), then save it.
+pub(super) fn save_generation(
+    store: &AiGenerationStore,
+    apps: Option<&crate::applications::ApplicationStore>,
+    docs: Option<&crate::documents::DocumentStore>,
+    clamped: &ClampedRequest,
+    job_url: &str,
+    mut record: AiGenerationRecord,
+) -> bool {
+    // Read-only lookup, never create-on-miss — see `persist_document`'s own doc.
+    // A miss (no Application, or the store isn't running) just leaves the FK
+    // unset; the row is still found by `AiGenerationStore::find_for_job`
+    // (keyed on `job_url`, not the FK) — only Application-scoped readers
+    // miss it, and a later save retries the same idempotent lookup.
+    let application_id = apps.and_then(|apps| {
+        let normalized = crate::applications::normalize_job_url(job_url);
+        apps.find_by_job_url(&normalized).map(|found| found.id)
+    });
+    let stamp_target = application_id.clone();
+    record.application_id = application_id;
+    record.base_resume_id = Some(clamped.resume_id.clone()).filter(|id| !id.trim().is_empty());
+    save_record(store, apps, docs, record, stamp_target.as_deref())
 }
 
 /// Verify the library résumé, save the generation, and only then stamp the résumé

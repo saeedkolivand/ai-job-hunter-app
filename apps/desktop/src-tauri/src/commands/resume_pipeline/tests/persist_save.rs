@@ -1,7 +1,10 @@
 //! `save_record`: the library-résumé snapshot lands on the generation and the
 //! Application only when the generation save succeeds.
 
-use super::super::{empty_record, persist::save_record};
+use super::super::{
+    clamp_request, empty_record,
+    persist::{save_generation, save_record},
+};
 use crate::ai_generations::{AiGenerationRecord, AiGenerationStore};
 use crate::applications::{ApplicationMeta, ApplicationOrigin, ApplicationStore};
 use crate::documents::{DocumentRecord, DocumentStore};
@@ -106,4 +109,42 @@ fn a_failed_save_leaves_the_application_snapshot_unchanged() {
     ));
     let app = f.apps.get(&f.app_id).unwrap();
     assert_eq!((app.base_resume_id, app.base_resume_title), (None, None));
+}
+
+#[test]
+fn save_generation_links_the_requests_library_resume_and_the_application() {
+    let f = fixture();
+    let req = |resume_id: &str| {
+        serde_json::from_value(serde_json::json!({ "resumeId": resume_id, "jobUrl": URL })).unwrap()
+    };
+    let mut rec = record("gen-linked");
+    rec.base_resume_id = None; // only the request's resumeId may set it
+    assert!(save_generation(
+        &f.gens,
+        Some(&f.apps),
+        Some(&f.docs),
+        &clamp_request(&req("doc-1")),
+        URL,
+        rec,
+    ));
+    let saved = f.gens.find_for_job(URL).unwrap();
+    assert_eq!(saved.base_resume_id.as_deref(), Some("doc-1"));
+    assert_eq!(saved.application_id.as_deref(), Some(f.app_id.as_str()));
+    let app = f.apps.get(&f.app_id).unwrap();
+    assert_eq!(app.base_resume_id.as_deref(), Some("doc-1"));
+    assert_eq!(app.base_resume_title.as_deref(), Some("Fullstack"));
+
+    // The pasted-text path (empty resumeId) links no résumé (fresh store: a re-save merges).
+    let f = fixture();
+    let mut rec = record("gen-text");
+    rec.base_resume_id = Some("doc-1".into()); // must be overwritten, not trusted
+    assert!(save_generation(
+        &f.gens,
+        Some(&f.apps),
+        Some(&f.docs),
+        &clamp_request(&req("")),
+        URL,
+        rec,
+    ));
+    assert_eq!(f.gens.find_for_job(URL).unwrap().base_resume_id, None);
 }

@@ -191,3 +191,68 @@ async fn a_missing_posting_or_an_empty_library_is_an_error() {
             .is_err()
     );
 }
+
+/// Delegates to [`FakeScoreIo`], but each translate call first marks one more
+/// résumé (`late-N`) and, for the first, picks it — the library changing
+/// mid-flight.
+struct Churning<'a> {
+    inner: FakeScoreIo,
+    store: &'a DocumentStore,
+    endless: bool,
+    calls: std::sync::atomic::AtomicUsize,
+}
+
+#[async_trait::async_trait]
+impl Embedder for Churning<'_> {
+    async fn embed_one(&self, text: &str) -> Option<EmbeddingVector> {
+        self.inner.embed_one(text).await
+    }
+}
+
+#[async_trait::async_trait]
+impl ScoreIo for Churning<'_> {
+    async fn translate(&self, job_id: &str, text: String, lang: &str) -> String {
+        let n = self.calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if n == 0 || self.endless {
+            let id = format!("late-{n}");
+            self.store.insert(&doc(&id, 10 + n as u64, false)).unwrap();
+            self.store.set_base(&id, true).unwrap();
+            if n == 0 {
+                self.store.set_pick(JOB_URL, &id).unwrap();
+            }
+        }
+        self.inner.translate(job_id, text, lang).await
+    }
+}
+
+#[tokio::test]
+async fn a_resume_marked_and_picked_mid_flight_is_scored_and_wins() {
+    let (_dir, store) = seeded();
+    let io = Churning {
+        inner: FakeScoreIo::new(&store, &[]),
+        store: &store,
+        endless: false,
+        calls: Default::default(),
+    };
+    let url = Some(JOB_URL);
+    let fit = best_fit(&io, &store, "job-1", Some(ENGLISH_JD.into()), 0, url)
+        .await
+        .unwrap();
+    assert_eq!((fit.resume_id.as_str(), fit.picked), ("late-0", true));
+    assert_eq!(fit.per_resume.len(), 3, "every snapshot member is scored");
+}
+
+#[tokio::test]
+async fn a_library_that_never_settles_is_an_error_not_a_wrong_winner() {
+    let (_dir, store) = seeded();
+    let io = Churning {
+        inner: FakeScoreIo::new(&store, &[]),
+        store: &store,
+        endless: true,
+        calls: Default::default(),
+    };
+    let err = best_fit(&io, &store, "job-1", Some(ENGLISH_JD.into()), 0, None)
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("kept changing"), "{err}");
+}

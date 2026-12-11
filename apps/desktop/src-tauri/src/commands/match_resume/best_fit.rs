@@ -82,14 +82,20 @@ pub(crate) fn select(
     choose(base, kept, pick)
 }
 
+/// Snapshots to settle before giving up: each round scores whatever the latest
+/// snapshot gained, so more than a few means the library is churning under us.
+const MAX_SNAPSHOTS: usize = 4;
+
 /// Score `job_text` against every base résumé and [`choose`] among them.
 ///
 /// The winner is chosen from ONE coherent snapshot of the base set and the sticky
-/// pick ([`DocumentStore::base_snapshot`]) taken after scoring; a base résumé
-/// marked mid-flight is scored and the snapshot re-read (two passes at most).
+/// pick ([`DocumentStore::base_snapshot`]) in which EVERY member is scored: the
+/// loop scores the snapshot's unscored members and re-reads it until nothing is
+/// left to score, so a résumé marked (and picked) mid-flight is never dropped.
 ///
-/// `Err` when the job text is unavailable (`score_one`'s job-not-found message) or
-/// there is no résumé at all. A résumé whose score cannot be read counts as 0,
+/// `Err` when the job text is unavailable (`score_one`'s job-not-found message),
+/// there is no résumé at all, or the base set kept changing past
+/// [`MAX_SNAPSHOTS`] rounds. A résumé whose score cannot be read counts as 0,
 /// never a failure of the whole call.
 pub(super) async fn best_fit(
     io: &dyn ScoreIo,
@@ -100,20 +106,20 @@ pub(super) async fn best_fit(
     job_url: Option<&str>,
 ) -> AppResult<BestFit> {
     let url = job_url.unwrap_or("");
-    let mut snapshot = store.base_snapshot(url);
-    if snapshot.0.is_empty() {
-        return Err(AppError::Validation("no resume available".into()));
-    }
     let active = store.embedding_config();
     let mut scores: Vec<ResumeScore> = Vec::new();
-    for pass in 0..2 {
-        let todo: Vec<DocumentRecord> = snapshot
+    for _ in 0..MAX_SNAPSHOTS {
+        let snapshot = store.base_snapshot(url);
+        let todo: Vec<&DocumentRecord> = snapshot
             .0
             .iter()
             .filter(|r| !scores.iter().any(|s| s.resume_id == r.id))
-            .cloned()
             .collect();
-        for resume in &todo {
+        if todo.is_empty() {
+            return select(&snapshot.0, &scores, snapshot.1.as_deref())
+                .ok_or_else(|| AppError::Validation("no resume available".into()));
+        }
+        for resume in todo {
             let scored = score_one(
                 io,
                 store,
@@ -140,16 +146,8 @@ pub(super) async fn best_fit(
                     .unwrap_or(0.0),
             });
         }
-        snapshot = store.base_snapshot(url);
-        if pass == 1
-            || snapshot
-                .0
-                .iter()
-                .all(|r| scores.iter().any(|s| s.resume_id == r.id))
-        {
-            break;
-        }
     }
-    select(&snapshot.0, &scores, snapshot.1.as_deref())
-        .ok_or_else(|| AppError::Validation("no resume available".into()))
+    Err(AppError::Validation(
+        "résumé library kept changing; try again".into(),
+    ))
 }

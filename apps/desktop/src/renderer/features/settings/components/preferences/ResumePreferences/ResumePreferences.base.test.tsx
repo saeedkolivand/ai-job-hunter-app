@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { ResumePreferences } from './index';
@@ -165,5 +165,51 @@ describe('ResumePreferences — base résumés', () => {
     await user.tab();
     await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
     expect(screen.getAllByRole('button', { name: 'settings.resume.rename' })[1]).not.toHaveFocus();
+  });
+
+  const renameButton = () =>
+    screen.getAllByRole('button', { name: 'settings.resume.rename' })[1] as HTMLElement;
+
+  it('refocuses the rename button once a pending Enter save resolves', async () => {
+    let resolve!: () => void;
+    mockTitle.mockReturnValueOnce(new Promise<void>((r) => (resolve = r)));
+    const user = userEvent.setup();
+    render(<ResumePreferences />);
+    const input = await startRename(user);
+    await user.clear(input);
+    await user.type(input, 'Deferred{Enter}');
+    await waitFor(() => expect(input).toHaveAttribute('readonly'));
+    resolve();
+    await waitFor(() => expect(renameButton()).toHaveFocus());
+  });
+
+  it('does not yank focus back when the user tabbed away during the save', async () => {
+    let resolve!: () => void;
+    mockTitle.mockReturnValueOnce(new Promise<void>((r) => (resolve = r)));
+    const user = userEvent.setup();
+    render(<ResumePreferences />);
+    const input = await startRename(user);
+    await user.clear(input);
+    await user.type(input, 'Deferred{Enter}');
+    await waitFor(() => expect(input).toHaveAttribute('readonly'));
+    await user.tab();
+    expect(input).not.toHaveFocus();
+    resolve();
+    await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
+    expect(renameButton()).not.toHaveFocus();
+  });
+
+  it('ignores an Enter that confirms an IME candidate, then saves on a real Enter', async () => {
+    const user = userEvent.setup();
+    render(<ResumePreferences />);
+    const input = await startRename(user);
+    await user.clear(input);
+    await user.type(input, 'Ingénieur');
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+    expect(mockTitle).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox')).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(mockTitle).toHaveBeenCalledWith({ id: 'd2', title: 'Ingénieur' }));
   });
 });
