@@ -380,5 +380,44 @@ impl DocumentStore {
                 )
             },
         },
+        Migration {
+            // Base résumés (ADR-055): `is_base` marks the résumés that stand for a
+            // role. The same migration marks the CURRENT default row (the row
+            // `default_document` returns: `ORDER BY is_default DESC, created_at
+            // DESC`) so an existing install keeps exactly one base résumé and
+            // behaves as before. Guarded by `column_exists`, so a re-run (or a
+            // DB that already has the column) neither errors nor re-marks.
+            name: "add_is_base_column",
+            up: |conn| {
+                if !column_exists(conn, "documents", "is_base") {
+                    conn.execute(
+                        "ALTER TABLE documents ADD COLUMN is_base INTEGER NOT NULL DEFAULT 0",
+                        [],
+                    )?;
+                    conn.execute(
+                        "UPDATE documents SET is_base = 1 WHERE id =
+                         (SELECT id FROM documents ORDER BY is_default DESC, created_at DESC LIMIT 1)",
+                        [],
+                    )?;
+                }
+                Ok(())
+            },
+        },
+        Migration {
+            // Sticky per-job résumé pick, keyed by the canonical job url
+            // (`applications::normalize_job_url`). User content, but tiny and
+            // re-derivable (a lost pick falls back to best fit).
+            name: "create_job_resume_picks",
+            up: |conn| {
+                conn.execute_batch(
+                    "CREATE TABLE IF NOT EXISTS job_resume_picks (
+                        job_key   TEXT PRIMARY KEY,
+                        resume_id TEXT NOT NULL,
+                        picked_at INTEGER NOT NULL
+                    );
+                     CREATE INDEX IF NOT EXISTS idx_job_resume_picks_resume ON job_resume_picks(resume_id);",
+                )
+            },
+        },
     ];
 }

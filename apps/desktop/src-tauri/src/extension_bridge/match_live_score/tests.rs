@@ -12,6 +12,7 @@ fn doc(id: &str, title: &str, is_default: bool, created_at: u64) -> DocumentReco
         created_at,
         indexed: false,
         is_default,
+        is_base: false,
         keywords_json: None,
     }
 }

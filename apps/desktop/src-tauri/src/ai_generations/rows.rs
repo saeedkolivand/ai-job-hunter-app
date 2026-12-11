@@ -10,7 +10,7 @@ use rusqlite::{params, Connection};
 use super::AiGenerationRecord;
 use crate::db::{ts_from_db, ts_to_db};
 
-/// The 24-column projection every record read selects, in the order
+/// The 25-column projection every record read selects, in the order
 /// [`row_to_record`] decodes it — so the column list lives in one place.
 pub(super) const SELECT_COLS: &str =
     "SELECT id, created_at, candidate_name, job_title, company_name,
@@ -18,7 +18,7 @@ pub(super) const SELECT_COLS: &str =
             top_requirements, mode, resume_text, cover_letter_text, job_ad,
             job_url, board, application_answers, company_brief, application_id,
             interview_questions, email_subject, email_body, quality_report,
-            last_export_template
+            last_export_template, base_resume_id
      FROM ai_generations";
 
 /// Repair pre-#955 mojibake in `resume_text`/`cover_letter_text` on every
@@ -40,7 +40,7 @@ pub(super) fn repaired_generation_texts<'a>(
     )
 }
 
-/// Bind and run the 24-column `INSERT` for one whole record — the single copy of the
+/// Bind and run the 25-column `INSERT` for one whole record — the single copy of the
 /// statement, shared by [`super::AiGenerationStore::insert`] and the bulk-restore loop in
 /// `import` (which binds its own transaction and cannot go through `insert`, whose
 /// connection lock it would deadlock on). The caller supplies `quality_report`
@@ -67,8 +67,8 @@ pub(super) fn insert_row(
               top_requirements, mode, resume_text, cover_letter_text, job_ad,
               job_url, board, application_answers, company_brief, application_id,
               interview_questions, email_subject, email_body, quality_report,
-              last_export_template)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23,?24)",
+              last_export_template, base_resume_id)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25)",
             params![
                 rec.id,
                 ts_to_db(rec.created_at),
@@ -94,11 +94,12 @@ pub(super) fn insert_row(
                 rec.email_body,
                 quality_report,
                 rec.last_export_template,
+                rec.base_resume_id,
             ],
         )
 }
 
-/// Map a DB row (the full 24-column projection) to a record. Shared by `list`
+/// Map a DB row (the full 25-column projection) to a record. Shared by `list`
 /// and `find_by_job_url` so the column order lives in one place.
 pub(super) fn row_to_record(row: &rusqlite::Row) -> rusqlite::Result<AiGenerationRecord> {
     let top_req_json: String = row.get(9)?;
@@ -129,5 +130,6 @@ pub(super) fn row_to_record(row: &rusqlite::Row) -> rusqlite::Result<AiGeneratio
         email_body: row.get(21)?,
         quality_report: row.get(22)?,
         last_export_template: row.get(23)?,
+        base_resume_id: row.get(24)?,
     })
 }

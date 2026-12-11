@@ -546,6 +546,9 @@ const R3_ALLOW: &[&str] = &[
     "documents/caches.rs",
     "documents/migrations.rs",
     "documents/vectors.rs",
+    // Base résumés + the per-job pick table (ADR-055): `DocumentStore` methods on the same
+    // `documents.db` connection, split out of `mod.rs` (R8 LOC cap).
+    "documents/base.rs",
     // Same store, split only to stay under R8's LOC cap: the
     // `repair_pre_pdf_text_string_mojibake` migration body. Persistence
     // still lives entirely inside the `documents` domain store.

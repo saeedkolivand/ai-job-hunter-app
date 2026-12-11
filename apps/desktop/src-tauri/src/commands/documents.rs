@@ -8,6 +8,7 @@ mod seed;
 
 // DocumentsImportRequest is generated from DocumentImportRequestSchema by `pnpm gen:ipc`.
 pub use crate::ipc_contracts::documents::DocumentsImportRequest;
+use crate::ipc_contracts::documents::JobResumePickSetRequest;
 
 #[tauri::command]
 pub async fn documents_list(app: AppHandle) -> Value {
@@ -87,6 +88,7 @@ pub async fn documents_import(app: AppHandle, req: DocumentsImportRequest) -> Va
         created_at: crate::db::now_ms(),
         indexed: false,
         is_default: false,
+        is_base: false,
         keywords_json,
     };
     match store.insert(&record) {
@@ -142,4 +144,40 @@ pub async fn documents_set_default(app: AppHandle, id: String) -> Value {
 pub async fn documents_get_text(app: AppHandle, id: String) -> AppResult<String> {
     let store = app.state::<crate::documents::DocumentStore>();
     Ok(store.get(&id).map(|doc| doc.text).unwrap_or_default())
+}
+
+/// Mark/unmark a document as a base résumé; unmarking drops its per-job picks.
+#[tauri::command]
+pub async fn documents_set_base(app: AppHandle, id: String, is_base: bool) -> AppResult<()> {
+    app.state::<crate::documents::DocumentStore>()
+        .set_base(&id, is_base)
+}
+
+/// Rename a document (trimmed, non-blank, capped — see `DocumentStore::set_title`).
+#[tauri::command]
+pub async fn documents_set_title(app: AppHandle, id: String, title: String) -> AppResult<()> {
+    app.state::<crate::documents::DocumentStore>()
+        .set_title(&id, &title)
+}
+
+/// The sticky résumé pick for a job, `None` when unset or no longer a base résumé.
+#[tauri::command]
+pub async fn job_resume_pick_get(app: AppHandle, job_url: String) -> AppResult<Option<String>> {
+    Ok(app
+        .state::<crate::documents::DocumentStore>()
+        .valid_pick(&job_url))
+}
+
+/// Stick a base résumé for a job.
+#[tauri::command]
+pub async fn job_resume_pick_set(app: AppHandle, req: JobResumePickSetRequest) -> AppResult<()> {
+    app.state::<crate::documents::DocumentStore>()
+        .set_pick(&req.job_url, &req.resume_id)
+}
+
+/// Forget the sticky pick for a job (back to best fit).
+#[tauri::command]
+pub async fn job_resume_pick_clear(app: AppHandle, job_url: String) -> AppResult<()> {
+    app.state::<crate::documents::DocumentStore>()
+        .clear_pick(&job_url)
 }

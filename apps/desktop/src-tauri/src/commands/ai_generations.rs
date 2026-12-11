@@ -67,6 +67,7 @@ pub async fn ai_generations_save(app: AppHandle, req: AiGenerationSaveRequest) -
         ),
         // Written only by an export (`record_export_template_by_id`), never by a content save.
         last_export_template: None,
+        base_resume_id: req.base_resume_id.filter(|id| !id.trim().is_empty()),
     };
 
     // ADR 0001: the Application aggregate is the source of truth for status +
@@ -76,6 +77,8 @@ pub async fn ai_generations_save(app: AppHandle, req: AiGenerationSaveRequest) -
     // own job/company/board copy for backward compatibility + offline export).
     link_application(
         app.try_state::<crate::applications::ApplicationStore>()
+            .as_deref(),
+        app.try_state::<crate::documents::DocumentStore>()
             .as_deref(),
         &mut rec,
     );
@@ -95,8 +98,12 @@ pub async fn ai_generations_save(app: AppHandle, req: AiGenerationSaveRequest) -
 /// command so the gate is unit-testable without an `AppHandle`.
 fn link_application(
     apps: Option<&crate::applications::ApplicationStore>,
+    docs: Option<&crate::documents::DocumentStore>,
     rec: &mut crate::ai_generations::AiGenerationRecord,
 ) {
+    // Verified first, so an unknown id never lands on the generation even when
+    // the save is job-less and links no Application.
+    let base = verified_base_resume(docs, rec);
     let Some(apps) = apps.filter(|_| !rec.job_url.trim().is_empty()) else {
         return;
     };
@@ -123,7 +130,10 @@ fn link_application(
         // page can join docs by `application_id` instead of a raw-vs-normalized
         // url string compare (which never matches for query-id boards like Indeed:
         // the Application stores the normalized url, the generation the raw one).
-        Ok(app_id) => rec.application_id = Some(app_id),
+        Ok(app_id) => {
+            stamp_base_resume(apps, &app_id, base.as_ref());
+            rec.application_id = Some(app_id);
+        }
         // Non-fatal: a failed Application upsert must not lose the generation the
         // user just produced. The generation save is the user-visible action; the
         // aggregate (and the FK, via boot-time backfill) can be re-derived.
@@ -131,6 +141,43 @@ fn link_application(
             "[ai_generations] application upsert failed (non-fatal): {}",
             sanitize_reason(&e.to_string())
         ),
+    }
+}
+
+/// Check the base résumé a run claims against the library: keep `rec.base_resume_id`
+/// only when it names a stored document (a pasted-text run, an unknown or deleted
+/// id → `None`) and return `(id, title snapshot)` for the Application. `pub(crate)`:
+/// the staged pipeline's save reuses it.
+pub(crate) fn verified_base_resume(
+    docs: Option<&crate::documents::DocumentStore>,
+    rec: &mut crate::ai_generations::AiGenerationRecord,
+) -> Option<(String, String)> {
+    let doc = rec.base_resume_id.take().and_then(|id| docs?.get(&id))?;
+    let title = if doc.title.trim().is_empty() {
+        doc.name.clone()
+    } else {
+        doc.title.clone()
+    };
+    rec.base_resume_id = Some(doc.id.clone());
+    Some((doc.id, title))
+}
+
+/// Stamp the résumé on the Application, non-fatally: the generation the user just
+/// produced matters more than this bookkeeping. Never overwrites with nothing
+/// (`set_base_resume` ignores a blank id).
+pub(crate) fn stamp_base_resume(
+    apps: &crate::applications::ApplicationStore,
+    app_id: &str,
+    base: Option<&(String, String)>,
+) {
+    let Some((resume_id, title)) = base else {
+        return;
+    };
+    if let Err(e) = apps.set_base_resume(app_id, resume_id, title) {
+        log::warn!(
+            "[ai_generations] could not record the base résumé (non-fatal): {}",
+            sanitize_reason(&e.to_string())
+        );
     }
 }
 

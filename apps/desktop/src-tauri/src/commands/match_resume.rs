@@ -10,11 +10,12 @@ use crate::applications::{clamp_to_bytes, MAX_JOB_DESCRIPTION_BYTES};
 use crate::documents::evidence::{rank_bullets, EvidenceBullet};
 use crate::documents::{DocumentRecord, DocumentStore};
 use crate::ipc_contracts::matching::{
-    MatchResumeRequest, MatchTextRequest, ResumeTrimSuggestionsRequest,
+    MatchBestFitRequest, MatchResumeRequest, MatchTextRequest, ResumeTrimSuggestionsRequest,
 };
 use crate::ipc_contracts::resume::ResumeExtractTextRequest;
 use crate::locale::LocaleProfile;
 
+mod best_fit;
 /// The hard-constraint pass — the non-negotiables (can I take this job at all?)
 /// that a relevance score structurally cannot answer. A sibling module rather
 /// than more of this file: it shares nothing with the scoring kernel by design,
@@ -90,6 +91,25 @@ pub async fn match_resume(app: AppHandle, req: MatchResumeRequest) -> Value {
     // Autopilot and extension entry points — which share the kernel but not this
     // command — byte-identical.
     constraints::attach(&app, &posting_facts, scored)
+}
+
+/// Which base résumé stands for a cached posting — see [`best_fit::best_fit`].
+/// Rejects (typed error) when the posting has left the cache or the library is empty.
+#[tauri::command]
+pub async fn match_best_fit(
+    app: AppHandle,
+    req: MatchBestFitRequest,
+) -> crate::error::AppResult<best_fit::BestFit> {
+    let store = app.state::<DocumentStore>();
+    best_fit::best_fit(
+        &AppScoreIo(&app),
+        &store,
+        &req.job_id,
+        job_text_for(&app, &req.job_id),
+        semantic_enabled_bit(req.semantic_scoring_enabled),
+        req.job_url.as_deref(),
+    )
+    .await
 }
 
 /// [`match_resume_text`]'s two structural preconditions, in the SAME order the

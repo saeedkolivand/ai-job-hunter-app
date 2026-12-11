@@ -16,6 +16,7 @@ use tempfile::TempDir;
 use super::*;
 use crate::commands::ai_provider::{EmbeddingSpace, EmbeddingVector, EMBEDDING_VECTOR_VERSION};
 
+mod base;
 mod document_vectors;
 mod help_cache;
 mod import_export;

@@ -86,6 +86,11 @@ pub(crate) fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + S
         commands::documents::documents_remove,
         commands::documents::documents_set_default,
         commands::documents::documents_get_text,
+        commands::documents::documents_set_base,
+        commands::documents::documents_set_title,
+        commands::documents::job_resume_pick_get,
+        commands::documents::job_resume_pick_set,
+        commands::documents::job_resume_pick_clear,
         // job preferences
         commands::job_preferences::job_preferences_get,
         commands::job_preferences::job_preferences_set,
@@ -123,6 +128,7 @@ pub(crate) fn invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + S
         commands::discovery::discovery_watched,
         // match
         commands::match_resume::match_resume,
+        commands::match_resume::match_best_fit,
         commands::match_resume::match_resume_text,
         commands::match_resume::resume_extract_text,
         commands::match_resume::resume_trim_suggestions,

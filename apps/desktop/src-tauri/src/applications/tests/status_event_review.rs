@@ -11,16 +11,16 @@ use super::{support::*, *};
 fn status_events_source_confirmed_migration_is_appended_not_inserted() {
     assert_eq!(
         migrations::MIGRATIONS.len(),
-        11,
+        12,
         "a new migration must be APPENDED — this pins the total count"
     );
     assert_eq!(
-        migrations::MIGRATIONS[10].name,
-        "add_status_events_dismissed"
+        migrations::MIGRATIONS[11].name,
+        "add_applications_base_resume"
     );
     assert_eq!(
-        migrations::MIGRATIONS[9].name,
-        "add_status_events_source_confirmed",
+        migrations::MIGRATIONS[10].name,
+        "add_status_events_dismissed",
         "the entry immediately before the new one must be unchanged — proves \
          nothing was inserted ahead of it"
     );

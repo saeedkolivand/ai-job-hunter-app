@@ -158,7 +158,8 @@ pub(super) fn persist_document(
             let normalized = crate::applications::normalize_job_url(job_url);
             apps.find_by_job_url(&normalized).map(|found| found.id)
         });
-    let record = AiGenerationRecord {
+    let stamp_target = application_id.clone();
+    let mut record = AiGenerationRecord {
         id: make_generation_id(),
         created_at: crate::db::now_ms(),
         target_language: clamped.target_language.clone(),
@@ -183,10 +184,26 @@ pub(super) fn persist_document(
         job_title: meta.title.clone(),
         quality_report: wrapper.clone(),
         application_id,
+        // The library résumé this run tailored from (empty on the pasted-text
+        // path); verified against the library just below, never trusted as-is.
+        base_resume_id: Some(clamped.resume_id.clone()).filter(|id| !id.trim().is_empty()),
         ..empty_record()
     };
+    let base = crate::commands::ai_generations::verified_base_resume(
+        app.try_state::<crate::documents::DocumentStore>()
+            .as_deref(),
+        &mut record,
+    );
     match store.save_application(record) {
-        Ok(_) => Some(wrapper),
+        Ok(_) => {
+            if let (Some(app_id), Some(apps)) = (
+                stamp_target.as_deref(),
+                app.try_state::<crate::applications::ApplicationStore>(),
+            ) {
+                crate::commands::ai_generations::stamp_base_resume(&apps, app_id, base.as_ref());
+            }
+            Some(wrapper)
+        }
         Err(e) => {
             // Non-fatal, and logged rather than swallowed: the run's text is
             // already in the renderer's hands via the stream, so failing here
@@ -233,5 +250,6 @@ pub(super) fn empty_record() -> AiGenerationRecord {
         application_id: None,
         quality_report: String::new(),
         last_export_template: None,
+        base_resume_id: None,
     }
 }

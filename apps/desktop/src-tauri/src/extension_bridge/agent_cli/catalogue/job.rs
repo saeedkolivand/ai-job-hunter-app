@@ -38,4 +38,25 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
             CatalogueArg { name: "enabled", required: true, fields: None },
         ],
     },
+    CatalogueEntry {
+        command: "job_resume_pick_clear",
+        description: "Forget the sticky pick for a job, returning it to best fit.",
+        args: &[
+            CatalogueArg { name: "jobUrl", required: true, fields: None },
+        ],
+    },
+    CatalogueEntry {
+        command: "job_resume_pick_get",
+        description: "The sticky résumé pick for a job, or `null` when there is none — or when the stored pick no longer names a base résumé (unmarked or deleted), which falls back to best fit.",
+        args: &[
+            CatalogueArg { name: "jobUrl", required: true, fields: None },
+        ],
+    },
+    CatalogueEntry {
+        command: "job_resume_pick_set",
+        description: "Stick a base résumé for a job (replacing any earlier pick).",
+        args: &[
+            CatalogueArg { name: "req", required: true, fields: Some(&["jobUrl", "resumeId"]) },
+        ],
+    },
 ];

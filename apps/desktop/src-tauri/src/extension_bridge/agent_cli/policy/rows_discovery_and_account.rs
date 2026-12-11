@@ -102,6 +102,16 @@ pub(super) const DISCOVERY_AND_ACCOUNT: &[PolicyEntry] = &[
              change, not this table's fix",
         ),
     },
+    // ADR-055 best fit: `score_one` once per base résumé, so it carries the SAME
+    // unbudgeted paid-embedding exposure as `match_resume` (and N× per call).
+    PolicyEntry {
+        path: "commands::match_resume::match_best_fit",
+        effect: Effect::NotExposed(
+            "scores the posting against every base resume through score_one, so it reaches a \
+             paid embedding provider with budget=None whenever semanticScoringEnabled=true and a \
+             pair is not cached — the same ungated spend as match_resume, once per base resume",
+        ),
+    },
     PolicyEntry { path: "commands::match_resume::resume_extract_text", effect: Effect::Read },
     PolicyEntry { path: "commands::match_resume::resume_trim_suggestions", effect: Effect::Read },
 

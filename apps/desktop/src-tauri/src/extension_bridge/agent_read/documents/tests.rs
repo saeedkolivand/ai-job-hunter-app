@@ -28,6 +28,7 @@ fn generation_record(resume_text: &str, cover_letter_text: &str) -> AiGeneration
         application_id: None,
         quality_report: String::new(),
         last_export_template: None,
+        base_resume_id: None,
     }
 }
 
@@ -42,6 +43,7 @@ fn doc(id: &str, name: &str, created_at: u64, locale: Option<&str>) -> DocumentR
         created_at,
         indexed: false,
         is_default: false,
+        is_base: false,
         keywords_json: None,
     }
 }

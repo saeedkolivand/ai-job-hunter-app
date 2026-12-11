@@ -252,6 +252,14 @@ pub struct Application {
     /// ISO-4217 currency for `salary_min`/`salary_max`.
     #[serde(default)]
     pub salary_currency: Option<String>,
+    /// The library résumé a tailoring run used for this application (document id).
+    /// Set when a run links the application; never replaced by `None`.
+    #[serde(default)]
+    pub base_resume_id: Option<String>,
+    /// Title of [`Application::base_resume_id`]'s résumé when it was linked — a
+    /// snapshot, so it survives a later rename or delete of that document.
+    #[serde(default)]
+    pub base_resume_title: Option<String>,
 }
 
 pub fn make_application_id() -> String {

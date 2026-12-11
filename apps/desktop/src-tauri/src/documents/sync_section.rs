@@ -62,12 +62,12 @@ impl SyncSection for DocumentStore {
             .optional()?;
         tx.execute(
             "INSERT INTO documents
-                (id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, ?8, ?9)
+                (id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json, is_base)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, ?8, ?9, ?10)
              ON CONFLICT(id) DO UPDATE SET
                 title = excluded.title, name = excluded.name, locale = excluded.locale,
                 text = excluded.text, pages = excluded.pages, created_at = excluded.created_at,
-                is_default = excluded.is_default, keywords_json = excluded.keywords_json",
+                is_default = excluded.is_default, keywords_json = excluded.keywords_json, is_base = excluded.is_base",
             params![
                 id,
                 rec.title,
@@ -78,6 +78,7 @@ impl SyncSection for DocumentStore {
                 ts_to_db(rec.created_at),
                 i64::from(rec.is_default),
                 rec.keywords_json,
+                i64::from(rec.is_base),
             ],
         )?;
         if old_text.as_deref() != Some(text.as_ref()) {

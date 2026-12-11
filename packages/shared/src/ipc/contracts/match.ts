@@ -1,9 +1,11 @@
 import type {
+  JobResumePickSetRequest,
+  MatchBestFitRequest,
   MatchResumeRequest,
   MatchTextRequest,
   ResumeTrimSuggestionsRequest,
 } from '../../schemas/index.js';
-import type { MatchScore, TrimSuggestions } from '../../types/index.js';
+import type { MatchScore, ResumeBestFit, TrimSuggestions } from '../../types/index.js';
 
 export interface MatchContract {
   /**
@@ -36,10 +38,41 @@ export interface MatchContract {
    */
   text(req: MatchTextRequest): Promise<MatchScore>;
   trimSuggestions(req: ResumeTrimSuggestionsRequest): Promise<TrimSuggestions>;
+
+  /**
+   * Resolve which base résumé stands for one cached posting: score it against
+   * every base résumé through the same kernel (and `match_scores` cache) as
+   * {@link MatchContract.resume}, so a repeat call is free. A valid sticky pick
+   * for `jobUrl` wins; otherwise the highest score, ties to the default résumé,
+   * then the oldest. Rejects when the posting is no longer cached or the library
+   * is empty. Keyword-only unless `semanticScoringEnabled` is true.
+   */
+  bestFit(req: MatchBestFitRequest): Promise<ResumeBestFit>;
+
+  /**
+   * The sticky résumé pick for a job, or `null` when there is none — or when the
+   * stored pick no longer names a base résumé (unmarked or deleted), which falls
+   * back to best fit. `jobUrl` is canonicalised, so tracking-param variants share
+   * one pick.
+   */
+  getPick(jobUrl: string): Promise<string | null>;
+
+  /**
+   * Stick a base résumé for a job (replacing any earlier pick). Rejects when
+   * `resumeId` is not a base résumé or `jobUrl` is blank.
+   */
+  setPick(req: JobResumePickSetRequest): Promise<void>;
+
+  /** Forget the sticky pick for a job, returning it to best fit. A missing pick is not an error. */
+  clearPick(jobUrl: string): Promise<void>;
 }
 
 export const MATCH_CHANNELS = {
   resume: 'match:resume',
   text: 'match:text',
   trimSuggestions: 'match:trimSuggestions',
+  bestFit: 'match:bestFit',
+  getPick: 'match:getPick',
+  setPick: 'match:setPick',
+  clearPick: 'match:clearPick',
 } as const;

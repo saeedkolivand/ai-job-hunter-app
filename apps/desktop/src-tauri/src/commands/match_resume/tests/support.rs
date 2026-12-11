@@ -134,6 +134,7 @@ pub(super) fn resume_doc(id: &str, text: &str) -> DocumentRecord {
         created_at: 0,
         indexed: false,
         is_default: false,
+        is_base: false,
         keywords_json: None,
     }
 }

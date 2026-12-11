@@ -1,6 +1,12 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { MatchResumeRequest, MatchScore, TrimSuggestions } from '@ajh/shared';
+import type {
+  JobResumePickSetRequest,
+  MatchResumeRequest,
+  MatchScore,
+  ResumeBestFit,
+  TrimSuggestions,
+} from '@ajh/shared';
 
 import { useAppClient } from '@/providers/AppClientProvider';
 import { useSemanticScoring } from '@/store/preferences-store';
@@ -106,5 +112,54 @@ export const useTrimSuggestions = (
     // single junk argument, so a `.trim()` in the render path throws.
     enabled: enabled && !!resumeText && !!jobText,
     staleTime: QUERY_TIMES.TEN_MIN,
+  });
+};
+
+/**
+ * Which base résumé stands for one cached posting: the job's sticky pick if it
+ * still names a base résumé, else the best-scoring one (same kernel and cache as
+ * `useJobMatchScore`, so repeats are free). Gated on the same `semanticScoring`
+ * preference. Pass `jobUrl` so a pick can win; omit it for pure best fit.
+ */
+export const useBestFit = (jobId: string, jobUrl: string | undefined, enabled = true) => {
+  const api = useAppClient();
+  const semanticScoring = useSemanticScoring();
+  return useQuery({
+    queryKey: keys.match.bestFit(jobId, jobUrl, semanticScoring),
+    queryFn: (): Promise<ResumeBestFit> =>
+      api.match.bestFit({ jobId, jobUrl, semanticScoringEnabled: semanticScoring }),
+    // Truthy checks only — see `useTrimSuggestions`.
+    enabled: enabled && !!jobId,
+    staleTime: QUERY_TIMES.TEN_MIN,
+  });
+};
+
+/** The sticky résumé pick for a job (`null` when none, or when it is no longer a base résumé). */
+export const useJobResumePick = (jobUrl: string | undefined) => {
+  const api = useAppClient();
+  return useQuery({
+    queryKey: keys.match.pick(jobUrl ?? ''),
+    queryFn: () => api.match.getPick(jobUrl ?? ''),
+    enabled: !!jobUrl,
+  });
+};
+
+/** Stick a base résumé for a job; refreshes that job's pick and every best fit. */
+export const useSetJobResumePick = () => {
+  const api = useAppClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (req: JobResumePickSetRequest) => api.match.setPick(req),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['match'] }),
+  });
+};
+
+/** Forget a job's sticky pick (back to best fit). */
+export const useClearJobResumePick = () => {
+  const api = useAppClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (jobUrl: string) => api.match.clearPick(jobUrl),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['match'] }),
   });
 };

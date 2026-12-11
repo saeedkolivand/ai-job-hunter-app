@@ -149,6 +149,28 @@ pub(super) const PIPELINE_RESUME_AND_DOCUMENTS: &[PolicyEntry] = &[
         path: "commands::documents::documents_get_text",
         effect: Effect::Read,
     },
+    // ADR-055: base-résumé marking, rename and the sticky per-job pick. Each is a
+    // single-row flag/title/pick write the user flips back by calling it again.
+    PolicyEntry {
+        path: "commands::documents::documents_set_base",
+        effect: Effect::Reversible,
+    },
+    PolicyEntry {
+        path: "commands::documents::documents_set_title",
+        effect: Effect::Reversible,
+    },
+    PolicyEntry {
+        path: "commands::documents::job_resume_pick_get",
+        effect: Effect::Read,
+    },
+    PolicyEntry {
+        path: "commands::documents::job_resume_pick_set",
+        effect: Effect::Reversible,
+    },
+    PolicyEntry {
+        path: "commands::documents::job_resume_pick_clear",
+        effect: Effect::Reversible,
+    },
     // commands/job_preferences.rs
     PolicyEntry {
         path: "commands::job_preferences::job_preferences_get",

@@ -123,6 +123,16 @@ pub struct AiGenerationRecord {
         skip_serializing_if = "Option::is_none"
     )]
     pub last_export_template: Option<String>,
+    /// The library résumé (document id) the run behind this generation tailored
+    /// from, so a regenerate can start from the same base résumé. `None` for a
+    /// pasted-text run, an older row, or a save that carries none; a merge never
+    /// replaces a stored value with `None`.
+    #[serde(
+        rename = "baseResumeId",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub base_resume_id: Option<String>,
 }
 
 /// Merge an incoming per-job save into the existing application row: keep the
@@ -202,6 +212,7 @@ pub(super) fn merge_application(
         last_export_template: incoming
             .last_export_template
             .or(existing.last_export_template),
+        base_resume_id: incoming.base_resume_id.or(existing.base_resume_id),
     }
 }
 

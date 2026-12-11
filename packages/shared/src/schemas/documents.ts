@@ -26,3 +26,10 @@ export const ResumeExtractTextSchema = z.object({
 export type ResumeExtractTextRequest = z.infer<typeof ResumeExtractTextSchema>;
 
 export type DocumentImportRequest = z.infer<typeof DocumentImportRequestSchema>;
+
+/** Request for `match:setPick`: stick `resumeId` as the résumé for the job at `jobUrl`. */
+export const JobResumePickSetRequestSchema = z.object({
+  jobUrl: z.string().min(1).max(4096),
+  resumeId: z.string().min(1).max(512),
+});
+export type JobResumePickSetRequest = z.infer<typeof JobResumePickSetRequestSchema>;

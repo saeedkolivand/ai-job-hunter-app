@@ -17,6 +17,7 @@ fn import_of_a_malformed_bundle_leaves_the_existing_library_intact() {
         title: "Keep".to_string(),
         name: "keep.pdf".to_string(),
         is_default: true,
+        is_base: false,
         ..record("doc-keep", "precious")
     };
     store.insert(&existing).unwrap();
@@ -74,6 +75,7 @@ fn test_data_store_export_import_round_trip() {
         name: "b.pdf".to_string(),
         created_at: now_ms() + 1,
         is_default: true,
+        is_base: false,
         ..record("doc-b", "second")
     };
     store.insert(&a).unwrap();

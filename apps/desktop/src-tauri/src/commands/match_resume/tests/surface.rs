@@ -57,6 +57,7 @@ fn the_autopilot_resume_snapshot_resolves_its_language_like_a_jobs_page_document
         created_at: 0,
         indexed: false,
         is_default: false,
+        is_base: false,
         keywords_json: None,
     };
     let autopilot = autopilot_resume_record(german);

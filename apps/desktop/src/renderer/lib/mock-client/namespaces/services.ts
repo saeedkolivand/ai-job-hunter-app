@@ -9,6 +9,10 @@ export const serviceNamespaces = (): Pick<
     resume: noop,
     text: noop,
     trimSuggestions: async () => ({ maxPages: 2, lines: [] }),
+    bestFit: noop,
+    getPick: async () => null,
+    setPick: noop,
+    clearPick: noop,
   },
 
   geocode: {

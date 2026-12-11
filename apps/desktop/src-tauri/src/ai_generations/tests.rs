@@ -17,6 +17,7 @@ use crate::data_store::DataStore;
 use crate::db::now_ms;
 
 mod aggregate;
+mod base_resume;
 mod edits;
 mod export_template;
 mod import_export;

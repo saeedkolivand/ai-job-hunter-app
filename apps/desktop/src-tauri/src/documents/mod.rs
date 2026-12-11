@@ -26,6 +26,7 @@ use crate::error::AppResult;
 
 mod async_ops;
 mod backup;
+mod base;
 mod caches;
 mod embedding;
 pub mod evidence;
@@ -74,6 +75,9 @@ pub struct DocumentRecord {
     pub indexed: bool,
     #[serde(rename = "isDefault")]
     pub is_default: bool,
+    /// User-marked base résumé (one per role). Absent in pre-feature backups → `false`.
+    #[serde(rename = "isBase", default)]
+    pub is_base: bool,
     /// Cached normalized (un-stemmed) résumé keywords as a sorted JSON array.
     /// Populated at import; the match path stems these at query time.
     #[serde(rename = "keywordsJson", skip_serializing_if = "Option::is_none")]
@@ -113,6 +117,7 @@ fn record_from_row(row: &rusqlite::Row) -> rusqlite::Result<DocumentRecord> {
         indexed: row.get::<_, i64>(7)? != 0,
         is_default: row.get::<_, i64>(8).unwrap_or(0) != 0,
         keywords_json: row.get::<_, Option<String>>(9).unwrap_or(None),
+        is_base: row.get::<_, i64>(10).unwrap_or(0) != 0,
     })
 }
 
@@ -151,6 +156,7 @@ impl DocumentStore {
                 "DELETE FROM posting_vectors",
                 "DELETE FROM match_scores",
                 "DELETE FROM help_vectors",
+                "DELETE FROM job_resume_picks",
                 "DROP TABLE IF EXISTS documents_pre_mojibake_repair",
             ]
             .map(|sql| conn.execute(sql, [])),
@@ -160,7 +166,7 @@ impl DocumentStore {
     pub fn list(&self) -> Vec<DocumentRecord> {
         let conn = self.conn.lock();
         conn.prepare(
-            "SELECT id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json
+            "SELECT id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json, is_base
              FROM documents ORDER BY created_at DESC",
         )
         .ok()
@@ -176,7 +182,7 @@ impl DocumentStore {
     pub fn get(&self, id: &str) -> Option<DocumentRecord> {
         let conn = self.conn.lock();
         conn.query_row(
-            "SELECT id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json
+            "SELECT id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json, is_base
              FROM documents WHERE id = ?1",
             params![id],
             record_from_row,
@@ -189,7 +195,7 @@ impl DocumentStore {
     pub fn default_document(&self) -> Option<DocumentRecord> {
         let conn = self.conn.lock();
         conn.query_row(
-            "SELECT id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json
+            "SELECT id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json, is_base
              FROM documents ORDER BY is_default DESC, created_at DESC LIMIT 1",
             [],
             record_from_row,
@@ -213,8 +219,8 @@ impl DocumentStore {
         let text_was_repaired = matches!(text, std::borrow::Cow::Owned(_));
 
         conn.execute(
-            "INSERT INTO documents (id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+            "INSERT INTO documents (id, title, name, locale, text, pages, created_at, indexed, is_default, keywords_json, is_base)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
             params![
                 rec.id,
                 rec.title,
@@ -226,6 +232,7 @@ impl DocumentStore {
                 rec.indexed as i64,
                 is_default as i64,
                 rec.keywords_json,
+                rec.is_base as i64,
             ],
         )
         .map_err(|e| e.to_string())?;
@@ -278,6 +285,11 @@ impl DocumentStore {
             .map_err(|e| e.to_string())?;
         tx.execute("DELETE FROM vectors WHERE doc_id = ?1", params![id])
             .map_err(|e| e.to_string())?;
+        tx.execute(
+            "DELETE FROM job_resume_picks WHERE resume_id = ?1",
+            params![id],
+        )
+        .map_err(|e| e.to_string())?;
         if was_default {
             tx.execute(
                 "UPDATE documents SET is_default = 1 WHERE id =

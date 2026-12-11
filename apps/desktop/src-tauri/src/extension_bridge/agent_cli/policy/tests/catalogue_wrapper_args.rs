@@ -59,7 +59,7 @@ fn unresolved_wrapper_args_match_the_hand_written_list() {
 /// Hand-written pin for every catalogued arg with a RESOLVED, non-empty nested-field list
 /// (`fields: Some(&["…"])`) — the sibling [`EXPECTED_UNRESOLVED_WRAPPER_ARGS`] only pinned the
 /// empty class (A1-r1-AC-2 MEDIUM): nothing caught a generator regression that downgraded one of
-/// THESE 32 rows to `fields: None` (a plain scalar — nested-key validation silently disabled for
+/// THESE 34 rows to `fields: None` (a plain scalar — nested-key validation silently disabled for
 /// that command) or to `fields: Some(&[])` (mis-labelled unresolved on the wire) — only
 /// `applications_save_from_posting` had its own dedicated fixture assertion
 /// (`validate/tests.rs`'s `resolved_fields` panic). Same shrink-only discipline as
@@ -88,6 +88,8 @@ const EXPECTED_RESOLVED_WRAPPER_ARGS: &[(&str, &str)] = &[
     ("documents_render_preview_images", "request"),
     ("generate_pipeline", "req"),
     ("help_search", "req"),
+    ("job_resume_pick_set", "req"),
+    ("match_best_fit", "req"),
     ("match_resume", "req"),
     ("match_resume_text", "req"),
     ("privacy_set_crash_reporting", "settings"),

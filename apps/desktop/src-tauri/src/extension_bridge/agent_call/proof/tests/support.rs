@@ -22,6 +22,7 @@ pub(super) fn a_document_record(id: &str, name: &str) -> Value {
         created_at: 0,
         indexed: false,
         is_default: false,
+        is_base: false,
         keywords_json: None,
     })
     .unwrap()
