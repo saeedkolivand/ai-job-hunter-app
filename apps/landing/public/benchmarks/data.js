@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796906179647,
+  "lastUpdate": 1796989481518,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "9bd91fefa972b854cd187e0db19b1b1fd16055ec",
-          "message": "fix(extension): keep accepted answers writable, honour instructions, stop cancelled spend (#1251)\n\n* fix(extension): keep accepted answers writable, honour instructions, stop cancelled spend\n\nAccept into field worked exactly once per row. A successful write into an\nempty field never flipped the field's kind, so the next accept still took the\nfill path, whose locator only searches empty candidates — it could not find\nthe field it had just filled and claimed the page had changed. The kind now\nflips on a confirmed write, and a rescan migrates drafts onto the row that\nowns the field instead of orphaning them.\n\nThe free-text instruction was sent and then dropped: chips ignored the typed\nbox, and the draft compose path never read the field at all. Both now reach\nthe model. The instruction is user-typed and untrusted, so it is byte-capped\nand fenced as its own block, with the tag registered so a crafted question\ncannot forge a sibling.\n\nCancelling a Prep draft reverted the UI but still paid for the request. Only\nthe company-brief grounding checked for a cancel that raced ahead of\nregistration; the salary lookup and the web-search notes did not, which is\nexactly the path the report hit. All three now share one named guard.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\n* test(extension): register the new fence tag with the drift guard\n\n`every_registered_fence_tag_is_load_bearing` keeps an independent copy of the\nfence vocabulary so a tag added to the registry cannot go silently untested.\nAdding `candidate_instruction` without updating that copy failed the guard,\nexactly as designed. With it listed, the shared loop now probes the new tag\nwith all three forgery shapes too.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\n* refactor(extension): split answer_assist's payload parsing into its own module\n\nThe instruction work pushed answer_assist.rs to 1471 LOC, past R8's hard cap\nof 1400. The pure, AppHandle-free half lifts out cleanly: clamping, every\npayload parser, the mode enum, and rewrite-field validation are total\nfunctions of the incoming wire value, touching no network, store or registry.\n\n1471 down to 1282. No behaviour change; the architecture test passes on its\nown terms rather than through an allowlist entry.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\n---------\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
-          "timestamp": "2026-09-23T10:42:35Z",
-          "tree_id": "368caef11a8083b9596744e466fa555d23730687",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/9bd91fefa972b854cd187e0db19b1b1fd16055ec"
-        },
-        "date": 1790161566891,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2227905,
-            "range": "± 21541",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2675077,
-            "range": "± 58470",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 251787,
-            "range": "± 1534",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 279265,
             "range": "± 15948",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b274d6d86e221eb5730444befc1105dea37bb65a",
+          "message": "feat(resume): base résumés, best-fit scoring and per-job résumé picks (#1688)\n\n* feat(resume): base résumés, best-fit scoring and per-job résumé picks\n\nA library résumé can be marked as a base résumé standing for one kind of role,\nand renamed so its title names the role. The migration marks the current\ndefault. One Rust definition of the base set (marked, else the default) feeds a\nbest-fit resolver that scores a posting against every base résumé through the\nexisting match kernel and cache; a per-job pick, keyed by the normalized job\nURL, wins while its résumé stays in the base set.\n\nApplications and generation runs record the base résumé they used (id plus a\ntitle snapshot on the application). ADR-055 records the design.\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n* feat(settings): mark base résumés and rename them in the résumé library\n\nEach résumé in Settings gets a Base résumé switch, a Base marker and an inline\nrename (Enter or blur saves, Escape cancels, an empty name is refused). One\nhelper line explains that every job is scored against all base résumés, and\nthat the default résumé is used while none is marked. Adds the Base résumé,\nDefault résumé and Best fit glossary terms.\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n* fix(resume): address review on base résumés and per-job picks\n\nUnmarking a base résumé now hides its sticky picks instead of deleting them,\nand re-marking restores them; removing a résumé still deletes its picks. That\nkeeps the mark reversible from every path, sync included. A pick's base-set\ncheck and insert run in one transaction, best fit selects from one coherent\nsnapshot of the base set and pick taken after scoring, and the base résumé is\nstamped on the application only after the generation save succeeds.\n\nThe rename editor locks while saving (a small state machine), keeps the draft\non failure and returns focus to the rename button after Escape or Enter. Adds\nbehavioural tests for the save paths, the service hooks and failed mutations,\nand makes the mock best fit reject instead of resolving nothing.\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n* fix(resume): close the remaining best-fit and rename races from review\n\nBest fit re-snapshots until every base résumé in the snapshot has a score, so\na résumé marked and picked mid-flight is scored and can win; a library that\nnever settles returns an error instead of a wrong winner. The pipeline's\nrésumé and application linking moves into a small seam with a behavioural\ntest through the real assignment.\n\nThe rename editor ignores an Enter that confirms an IME candidate and does not\npull focus back after the user tabbed away during a pending save. The service\nhook test tables are typed per case instead of cast.\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-11T12:17:46+01:00",
+          "tree_id": "bdf4fac871a9ff7566af22d2e521ca25f738661f",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/b274d6d86e221eb5730444befc1105dea37bb65a"
+        },
+        "date": 1796989481091,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 2222332,
+            "range": "± 62558",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2849174,
+            "range": "± 88180",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 557835,
+            "range": "± 16822",
             "unit": "ns/iter"
           }
         ]
