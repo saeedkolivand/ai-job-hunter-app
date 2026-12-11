@@ -85,17 +85,26 @@ pub(super) fn fabrication_keys(wrapper: &str) -> Vec<String> {
 /// limitation) — driving it for real is not available. A source pin is the
 /// cheapest HONEST guard: it fails the instant the exact line it names is
 /// edited away, which is what a mutation check below actually exercises.
+/// The persist path's source: `persist_document` plus `save_generation`, the
+/// seam it hands the Application lookup and record linking to.
 pub(super) fn persist_document_source() -> String {
+    ["persist_document", "save_generation"]
+        .map(fn_source)
+        .join("\n")
+}
+
+fn fn_source(name: &str) -> String {
     const SRC: &str = include_str!("../persist.rs");
     let lines: Vec<&str> = SRC.lines().collect();
+    let signature = format!("pub(super) fn {name}(");
     let start = lines
         .iter()
-        .position(|l| l.trim_start() == "pub(super) fn persist_document(")
-        .expect("persist_document must still exist under this exact signature line");
+        .position(|l| l.trim_start() == signature)
+        .unwrap_or_else(|| panic!("{name} must still exist under this exact signature line"));
     let end = start
         + lines[start..]
             .iter()
             .position(|l| *l == "}")
-            .expect("persist_document's own top-level closing brace (column 0)");
+            .unwrap_or_else(|| panic!("{name}'s own top-level closing brace (column 0)"));
     lines[start..=end].join("\n")
 }

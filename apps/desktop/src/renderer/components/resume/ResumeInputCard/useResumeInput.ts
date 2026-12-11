@@ -44,10 +44,15 @@ interface Params {
    * on a pipeline run; every other caller omits it.
    */
   onDocIdChange?: (id: string | null) => void;
+  /**
+   * Fires only when the USER picks a saved résumé from the saved menu — never for the
+   * mount-time auto-fill of the default. Lets a host remember an explicit choice.
+   */
+  onPickSaved?: (id: string) => void;
 }
 
 /** State + behavior for ResumeInputCard: saved docs, upload, paste, profile import. */
-export function useResumeInput({ value, onChange, docId, onDocIdChange }: Params) {
+export function useResumeInput({ value, onChange, docId, onDocIdChange, onPickSaved }: Params) {
   const { t } = useTranslation();
   const notify = useNotification();
   const api = useAppClient();
@@ -160,6 +165,7 @@ export function useResumeInput({ value, onChange, docId, onDocIdChange }: Params
     if (!text) return;
     onChange(text);
     selectDoc(doc.id);
+    onPickSaved?.(doc.id);
     setShowSaved(false);
     setExpanded(false);
   };

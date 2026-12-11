@@ -13,6 +13,8 @@ import { getWorkTypeBadge } from '@/features/jobs/lib/work-type-badge';
 import type { Posting } from '@/features/jobs/types';
 import { TrustBadge } from '@/lib/trust-badge';
 
+import { JobResumePicker } from './JobResumePicker';
+
 type Actions = Pick<
   ReturnType<typeof usePostingActions>,
   | 'has'
@@ -89,7 +91,7 @@ export function DetailHeader({
             {posting.postedAt && <span>· {formatRelativeTime(posting.postedAt)}</span>}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <RowMatchScore jobId={posting.id} />
+            <RowMatchScore jobId={posting.id} jobUrl={posting.url} />
             {/* Status badges — viewed + applied + saved */}
             {(has('opened') || has('viewed')) && (
               <Tag color="blue" icon={<Eye size={8} />} className={statusTagCls}>
@@ -108,6 +110,7 @@ export function DetailHeader({
             )}
             <TrustBadge trust={posting.trust} className={statusTagCls} />
           </div>
+          <JobResumePicker jobId={posting.id} jobUrl={posting.url} />
         </div>
 
         {/* RIGHT: action cluster — Save/View, Tailor, ActionMenu.

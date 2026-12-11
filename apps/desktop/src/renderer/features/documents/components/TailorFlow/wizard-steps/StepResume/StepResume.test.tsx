@@ -9,7 +9,7 @@
  * `useResumeInput.test.ts` already covers).
  */
 import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 
 import type * as AjhUi from '@ajh/ui';
@@ -26,8 +26,12 @@ vi.mock('@ajh/ui', async () => {
   return { ...actual, useNotification: () => ({ success: vi.fn(), error: vi.fn() }) };
 });
 
+const setPick = vi.fn();
+let docs: Array<Record<string, unknown>> = [];
+
 vi.mock('@/services', () => ({
-  useDocuments: () => ({ data: [{ _id: 'doc-1', title: 'Résumé A', isDefault: true }] }),
+  useDocuments: () => ({ data: docs }),
+  useSetJobResumePick: () => ({ mutateAsync: setPick }),
   useProfileImport: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRemoveDocument: () => ({ mutateAsync: vi.fn() }),
   useSetDefaultDocument: () => ({ mutateAsync: vi.fn() }),
@@ -43,18 +47,29 @@ vi.mock('@/hooks/use-import-with-ocr', () => ({
   }),
 }));
 
+beforeEach(() => {
+  setPick.mockReset().mockResolvedValue(undefined);
+  docs = [{ _id: 'doc-1', title: 'Résumé A', isDefault: true }];
+});
+
 const clientWrapper = withProviders(createMockClient());
 
-function Harness({ methods }: { methods: UseFormReturn<TailorWizardState> }) {
+function Harness({
+  methods,
+  jobUrl,
+}: {
+  methods: UseFormReturn<TailorWizardState>;
+  jobUrl?: string;
+}) {
   return (
     <FormProvider {...methods}>
-      <StepResume />
+      <StepResume jobUrl={jobUrl} />
     </FormProvider>
   );
 }
 
-const renderStep = (methods: UseFormReturn<TailorWizardState>) =>
-  render(<Harness methods={methods} />, { wrapper: clientWrapper });
+const renderStep = (methods: UseFormReturn<TailorWizardState>, jobUrl?: string) =>
+  render(<Harness methods={methods} jobUrl={jobUrl} />, { wrapper: clientWrapper });
 
 describe('StepResume — remount + hand edit', () => {
   it('clears the form doc id on a hand edit after the step remounts', () => {
@@ -92,5 +107,52 @@ describe('StepResume — remount + hand edit', () => {
     renderStep(methods.current);
 
     expect(methods.current.getValues('resumeDocId')).toBe('doc-1');
+  });
+});
+
+describe('StepResume — sticky per-job pick', () => {
+  const setup = (jobUrl: string | undefined) => {
+    docs = [
+      { _id: 'doc-1', title: 'Fullstack', isDefault: true, isBase: true, text: 'one' },
+      { _id: 'doc-2', title: 'Data', isBase: true, text: 'two' },
+      { _id: 'doc-3', title: 'Scratch', isBase: false, text: 'three' },
+    ];
+    const { result: methods } = renderHook(() =>
+      useForm<TailorWizardState>({ defaultValues: buildTailorDefaults('one', false, 'doc-1') })
+    );
+    renderStep(methods.current, jobUrl);
+    fireEvent.click(screen.getByRole('button', { name: 'resumeInput.saved' }));
+    return methods;
+  };
+
+  it('writes the pick when a base résumé is chosen for a job with a url', () => {
+    const methods = setup('https://jobs.test/1');
+    fireEvent.click(screen.getByText('Data'));
+    expect(setPick).toHaveBeenCalledWith({ jobUrl: 'https://jobs.test/1', resumeId: 'doc-2' });
+    expect(methods.current.getValues('resumeDocId')).toBe('doc-2');
+  });
+
+  it('does not write a pick when the job has no url (the run still uses the choice)', () => {
+    const methods = setup(undefined);
+    fireEvent.click(screen.getByText('Data'));
+    expect(setPick).not.toHaveBeenCalled();
+    expect(methods.current.getValues('resumeDocId')).toBe('doc-2');
+  });
+
+  it('does not write a pick for a résumé outside the base set', () => {
+    const methods = setup('https://jobs.test/1');
+    fireEvent.click(screen.getByText('Scratch'));
+    expect(setPick).not.toHaveBeenCalled();
+    expect(methods.current.getValues('resumeDocId')).toBe('doc-3');
+  });
+
+  it('does not write a pick for the mount-time auto-fill of the default', () => {
+    docs = [{ _id: 'doc-1', title: 'Fullstack', isDefault: true, isBase: true, text: 'one' }];
+    const { result: methods } = renderHook(() =>
+      useForm<TailorWizardState>({ defaultValues: buildTailorDefaults('') })
+    );
+    renderStep(methods.current, 'https://jobs.test/1');
+    expect(methods.current.getValues('resumeDocId')).toBe('doc-1');
+    expect(setPick).not.toHaveBeenCalled();
   });
 });

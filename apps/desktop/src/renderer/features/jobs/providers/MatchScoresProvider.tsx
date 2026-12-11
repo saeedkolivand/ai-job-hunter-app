@@ -8,9 +8,9 @@ import {
   useState,
 } from 'react';
 
-import type { MatchScore } from '@ajh/shared';
+import type { ResumeBestFit } from '@ajh/shared';
 
-import { useJobMatchScore } from '@/services';
+import { useBestFit } from '@/services';
 
 interface MatchScoresContextValue {
   requested: Set<string>;
@@ -28,12 +28,14 @@ const MatchScoresContext = createContext<MatchScoresContextValue | null>(null);
  * ONLY when the user opens a job (`scoreJob(jobId)` called by `JobDetailPane`).
  *
  * Reactive model: `scoreJob` adds the jobId to a `requested` Set in React state.
- * Each `RowMatchScore` row calls `useJobMatchScore(resumeId, jobId, requested.has(jobId))`
- * which is a `useQuery`-backed subscription — not a snapshot. The row re-renders
+ * Each `RowMatchScore` row calls `useBestFit(jobId, jobUrl, requested.has(jobId))`
+ * (the job's sticky pick, else its best-scoring base résumé) — a `useQuery`-backed
+ * subscription, not a snapshot. The row re-renders
  * reactively when the score lands, without any polling or event wiring.
  *
- * Per-job cache key (`['match', resumeId, jobId]`) means repeated opens within
- * `TEN_MIN` are free — no re-embed on every click.
+ * The per-job query cache means repeated opens within `TEN_MIN` are free — no
+ * re-embed on every click. `resumeId` (the default résumé) only gates whether
+ * scoring is possible at all and resets the requested set when it changes.
  */
 export function MatchScoresProvider({
   resumeId,
@@ -68,21 +70,27 @@ export function MatchScoresProvider({
 }
 
 /**
- * Per-row hook: returns `{ score, hasResume }` backed by a reactive `useQuery`
- * subscription. The query is gated — it only enables when the user has opened
- * this job (`requested.has(jobId)`), so rows that have never been opened show
- * no badge rather than a loading placeholder.
+ * Per-row hook: returns `{ score, bestFit, hasResume }` backed by a reactive
+ * `useQuery` subscription. The query is gated — it only enables when the user has
+ * opened this job (`requested.has(jobId)`), so rows that have never been opened
+ * show no badge rather than a loading placeholder. `score` is the best fit's
+ * combined score; `bestFit.perResume` lists every base résumé's score. Pass
+ * `jobUrl` so a sticky pick can win.
  */
-export function useRowMatchScore(jobId: string): {
-  score: MatchScore | undefined;
+export function useRowMatchScore(
+  jobId: string,
+  jobUrl?: string
+): {
+  score: { combined: number } | undefined;
+  bestFit: ResumeBestFit | undefined;
   hasResume: boolean;
 } {
   const ctx = useContext(MatchScoresContext);
   if (!ctx) throw new Error('useRowMatchScore must be used within MatchScoresProvider');
-  const { requested, resumeId, hasResume } = ctx;
+  const { requested, hasResume } = ctx;
   const enabled = requested.has(jobId) && hasResume;
-  const { data } = useJobMatchScore(resumeId, jobId, enabled);
-  return { score: data, hasResume };
+  const { data } = useBestFit(jobId, jobUrl, enabled);
+  return { score: data && { combined: data.score }, bestFit: data, hasResume };
 }
 
 /**

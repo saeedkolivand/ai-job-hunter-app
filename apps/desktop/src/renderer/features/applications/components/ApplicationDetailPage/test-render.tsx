@@ -148,7 +148,8 @@ vi.mock('@/services', () => ({
   useAcceptStatusEvent: () => ({ mutate: mockAcceptStatusEventMutate }),
   useRejectStatusEvent: () => ({ mutate: mockRejectStatusEventMutate }),
   useDocuments: () => ({ data: state.docsData, isLoading: false }),
-  useDocumentText: () => ({ data: state.documentText, isLoading: false }),
+  useDocumentText: () => ({ data: state.documentText, isLoading: state.textLoading }),
+  useJobResumePick: () => ({ data: state.pick, isLoading: state.pickLoading }),
   useImportJobUrl: () => ({
     mutate: mockImportJobUrlMutate,
     isPending: false,
@@ -175,8 +176,8 @@ vi.mock('@/services/use-ai-generations', () => ({
 export function renderLoaded(overrides: Partial<Application> = {}) {
   const app = makeApp(overrides);
   setLoaded(app);
-  render(<ApplicationDetailPage />);
-  return app;
+  const { rerender } = render(<ApplicationDetailPage />);
+  return Object.assign(app, { rerender: () => rerender(<ApplicationDetailPage />) });
 }
 
 /** Open the Overview with `events` and expand "See full timeline" (default: a plain `makeApp`). */

@@ -402,3 +402,22 @@ describe('ApplicationDetailPage — contact write rejection', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
+
+describe('ApplicationDetailPage — Overview base résumé fact', () => {
+  it('shows the recorded base résumé title when the application has one', () => {
+    state.tab = 'overview';
+    setLoaded(makeApp({ baseResumeId: 'doc-1', baseResumeTitle: 'Fullstack' }));
+    rtlRender(<ApplicationDetailPage />);
+    expect(screen.getByText('applications.detail.overview.baseResumeLabel')).toBeInTheDocument();
+    expect(screen.getByText('Fullstack')).toBeInTheDocument();
+  });
+
+  it('shows nothing about a base résumé when none was recorded', () => {
+    state.tab = 'overview';
+    setLoaded(makeApp({}));
+    rtlRender(<ApplicationDetailPage />);
+    expect(
+      screen.queryByText('applications.detail.overview.baseResumeLabel')
+    ).not.toBeInTheDocument();
+  });
+});

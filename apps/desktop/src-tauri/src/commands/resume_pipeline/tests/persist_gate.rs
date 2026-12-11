@@ -20,8 +20,8 @@ use super::support::persist_document_source;
 ///
 /// Mutation check, both applied and reverted: change `find_by_job_url(` back
 /// to `upsert_for_origin(` and the second assertion fails; delete the
-/// `application_id,` field from the `AiGenerationRecord` literal (falls back
-/// to `..empty_record()`'s `None`) and the third fails.
+/// `record.application_id = application_id;` assignment in `save_generation`
+/// (the record keeps `None`) and the third fails.
 ///
 /// **This is a SOURCE pin, not a behavior test** — see
 /// [`persist_document_lookup_never_resurrects_a_deleted_application`] and
@@ -42,8 +42,8 @@ fn persist_document_looks_up_the_application_read_only_never_creates_one() {
          resurrection hazard e695f4cf closed at the sibling call site"
     );
     assert!(
-        body.contains("application_id,"),
-        "a FOUND id must still land on the AiGenerationRecord literal — otherwise \
+        body.contains("record.application_id = application_id;"),
+        "a FOUND id must still land on the AiGenerationRecord — otherwise \
          the fix disabled linking entirely instead of narrowing it to read-only"
     );
 }

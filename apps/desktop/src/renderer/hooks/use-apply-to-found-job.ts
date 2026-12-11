@@ -65,6 +65,7 @@ export function useApplyToFoundJob() {
         setApplicationApply({
           applyForId: res.id,
           applySeedResume: ap.resumeText ?? null,
+          applySeedResumeId: null,
           applyMatchLevel: typeof job.score === 'number' ? scoreToLevel(job.score) : null,
           applyWizardStep: 0,
           applyWizardForm: null,

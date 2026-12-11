@@ -24,7 +24,7 @@ export function usePostingActions(posting: Posting) {
   const openExternalMutation = useOpenExternal();
   const persistJobMutation = usePersistJob();
   const saveFromPostingMutation = useSaveFromPosting();
-  const { score } = useRowMatchScore(posting.id);
+  const { score, bestFit } = useRowMatchScore(posting.id, posting.url);
 
   const [interactionTypes, setInteractionTypes] = useState(
     () => new Set<string>(posting.interactions?.map((i) => i.interactionType) ?? [])
@@ -96,6 +96,7 @@ export function usePostingActions(posting: Posting) {
     setApplicationApply({
       applyForId: res.id,
       applySeedResume: null,
+      applySeedResumeId: bestFit?.resumeId ?? null,
       applyMatchLevel: typeof score?.combined === 'number' ? scoreToLevel(score.combined) : null,
       applyWizardStep: 0,
       applyWizardForm: null,

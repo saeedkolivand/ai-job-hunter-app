@@ -9,6 +9,20 @@ use rusqlite::params;
 
 use super::quality_report::sanitize_quality_report;
 use super::record::merge_application;
+
+/// [`merge_application`], optionally letting the incoming `base_resume_id` win outright.
+fn merge_with(
+    existing: AiGenerationRecord,
+    incoming: AiGenerationRecord,
+    replace_base: bool,
+) -> AiGenerationRecord {
+    let base = incoming.base_resume_id.clone();
+    let mut merged = merge_application(existing, incoming);
+    if replace_base {
+        merged.base_resume_id = base;
+    }
+    merged
+}
 use super::rows::{insert_row, repaired_generation_texts};
 use super::{AiGenerationRecord, AiGenerationStore};
 use crate::error::AppResult;
@@ -40,7 +54,7 @@ impl AiGenerationStore {
               cover_letter_text = ?12, job_ad = ?13, job_url = ?14, board = ?15,
               application_answers = ?16, company_brief = ?17, application_id = ?18,
               interview_questions = ?19, email_subject = ?20, email_body = ?21,
-              quality_report = ?22, base_resume_id = COALESCE(?23, base_resume_id)
+              quality_report = ?22, base_resume_id = ?23
              WHERE id = ?1",
             params![
                 rec.id,
@@ -77,7 +91,22 @@ impl AiGenerationStore {
     /// résumé, cover letter, answers, and brief from separate user actions land on
     /// one record; otherwise insert a fresh row (manual generations with no link).
     /// Returns the id of the affected row.
-    pub fn save_application(&self, mut incoming: AiGenerationRecord) -> AppResult<String> {
+    pub fn save_application(&self, incoming: AiGenerationRecord) -> AppResult<String> {
+        self.save_merged(incoming, false)
+    }
+
+    /// [`save_application`](Self::save_application) for a TAILORING run: the save
+    /// states its source résumé authoritatively, so `incoming.base_resume_id`
+    /// replaces the stored one even when `None` (a pasted-text run clears it).
+    pub fn save_tailoring_run(&self, incoming: AiGenerationRecord) -> AppResult<String> {
+        self.save_merged(incoming, true)
+    }
+
+    fn save_merged(
+        &self,
+        mut incoming: AiGenerationRecord,
+        replace_base: bool,
+    ) -> AppResult<String> {
         // Key the aggregate on the NORMALIZED url — the identity `ApplicationStore`
         // already dedupes on. Matching the raw url split the same job into two
         // "one-per-job" rows as soon as it was reached under different tracking
@@ -91,7 +120,7 @@ impl AiGenerationStore {
             found = self.find_by_job_url(&raw);
         }
         if let Some(existing) = found {
-            let merged = merge_application(existing, incoming);
+            let merged = merge_with(existing, incoming, replace_base);
             let id = merged.id.clone();
             self.update(&merged)?;
             return Ok(id);
@@ -111,7 +140,7 @@ impl AiGenerationStore {
             let Some(existing) = self.find_by_job_url(&incoming.job_url) else {
                 return Err(insert_err);
             };
-            let merged = merge_application(existing, incoming);
+            let merged = merge_with(existing, incoming, replace_base);
             let merged_id = merged.id.clone();
             self.update(&merged)?;
             return Ok(merged_id);

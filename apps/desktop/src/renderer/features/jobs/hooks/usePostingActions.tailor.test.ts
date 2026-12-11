@@ -134,6 +134,26 @@ describe('usePostingActions — handleTailor', () => {
     expect(callArg?.applySeedResume).toBeNull();
   });
 
+  it("success branch: carries the job's best-fit résumé id as the wizard seed (null when unscored)", async () => {
+    await run(setup(), (a) => a.handleTailor());
+    expect(lastApplyArg()?.applySeedResumeId).toBeNull();
+
+    mockSetApplicationApply.mockClear();
+    mockUseRowMatchScore.mockReturnValue({
+      score: { combined: 80 },
+      bestFit: {
+        resumeId: 'doc-fit',
+        resumeTitle: 'Data',
+        score: 80,
+        picked: false,
+        perResume: [],
+      },
+      hasResume: true,
+    });
+    await run(setup(), (a) => a.handleTailor());
+    expect(lastApplyArg()?.applySeedResumeId).toBe('doc-fit');
+  });
+
   it('success branch: setApplicationApply carries applyMatchLevel from scoreToLevel(score.combined)', async () => {
     // Override for this call only so combined=80 flows into scoreToLevel.
     mockUseRowMatchScore.mockReturnValueOnce({

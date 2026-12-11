@@ -2540,7 +2540,8 @@
         },
         "resume": {
           "title": "Ihr Lebenslauf",
-          "subtitle": "Laden Sie den Lebenslauf hoch oder fügen Sie ihn ein"
+          "subtitle": "Laden Sie den Lebenslauf hoch oder fügen Sie ihn ein",
+          "pickError": "Dieser Lebenslauf konnte für den Job nicht gemerkt werden. Er wird trotzdem für diesen Durchlauf verwendet."
         },
         "output": {
           "title": "Was generieren",
@@ -3053,6 +3054,13 @@
     "scoreGuidance": "Dieser Score ist eine Schätzung — keine Entscheidung des Arbeitgebers oder eines ATS-Systems.",
     "scoreGuidanceLabel": "Über diese Bewertung",
     "scoreEst": "ca.",
+    "roleChip": "{{title}} · {{score}}",
+    "resumePick": {
+      "label": "Lebenslauf für diesen Job",
+      "auto": "Beste Übereinstimmung (automatisch)",
+      "current": "aktuell",
+      "error": "Die Lebenslaufauswahl konnte nicht gespeichert werden. Bitte erneut versuchen."
+    },
     "showMore": "Mehr anzeigen",
     "tailor": "Anpassen",
     "tailorHint": "Lebenslauf & Anschreiben für diesen Job anpassen",
@@ -4353,6 +4361,7 @@
         "hideTimeline": "Gesamten Verlauf ausblenden",
         "facts": "Details",
         "matchLabel": "Match",
+        "baseResumeLabel": "Angepasst aus",
         "appliedLabel": "Beworben",
         "notSet": "Nicht festgelegt",
         "editDetails": "Details bearbeiten",

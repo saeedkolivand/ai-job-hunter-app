@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { QueryClient } from '@tanstack/react-query';
-import { act } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 
 import { createMockClient, exerciseServiceHooks, renderHookWithClient } from '@/test-support';
 
 import { keys } from '../query-client';
+import { useBestFit } from '../use-match';
 import * as mod from './use-documents';
 
 describe('use-documents services', () => {
@@ -46,6 +47,26 @@ const cases: Case[] = [
       return { queryClient, call: () => result.current.mutateAsync({ id: 'd1', title: 'T' }) };
     },
   },
+  {
+    name: 'useSetDefaultDocument',
+    method: 'documents.setDefault',
+    setup: (client) => {
+      const { result, queryClient } = renderHookWithClient(() => mod.useSetDefaultDocument(), {
+        client,
+      });
+      return { queryClient, call: () => result.current.mutateAsync('d1') };
+    },
+  },
+  {
+    name: 'useRemoveDocument',
+    method: 'documents.remove',
+    setup: (client) => {
+      const { result, queryClient } = renderHookWithClient(() => mod.useRemoveDocument(), {
+        client,
+      });
+      return { queryClient, call: () => result.current.mutateAsync('d1') };
+    },
+  },
 ];
 
 describe.each(cases)('$name', ({ method, setup }) => {
@@ -70,5 +91,28 @@ describe.each(cases)('$name', ({ method, setup }) => {
       await expect(call()).rejects.toThrow('nope');
     });
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe('best-fit cache vs base-set changes', () => {
+  it.each([
+    ['setDefault', 'documents.setDefault', () => mod.useSetDefaultDocument()],
+    ['remove', 'documents.remove', () => mod.useRemoveDocument()],
+  ])('%s refetches a mounted best fit', async (_n, method, useMutationHook) => {
+    const bestFit = vi.fn().mockResolvedValue({ resumeId: 'old' });
+    const { result } = renderHookWithClient(
+      () => ({ fit: useBestFit('job-1', 'https://x.test/1'), m: useMutationHook() }),
+      {
+        client: createMockClient({
+          'match.bestFit': bestFit,
+          [method]: vi.fn().mockResolvedValue(undefined),
+        }),
+      }
+    );
+    await waitFor(() => expect(bestFit).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      await result.current.m.mutateAsync('d1');
+    });
+    await waitFor(() => expect(bestFit).toHaveBeenCalledTimes(2));
   });
 });

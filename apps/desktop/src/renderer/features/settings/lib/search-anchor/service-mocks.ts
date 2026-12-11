@@ -80,6 +80,8 @@ export const servicesMock: Record<string, unknown> = {
   useDocuments: () => ({ data: [], isLoading: false }),
   useRemoveDocument: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSetDefaultDocument: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useSetDocumentBase: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useSetDocumentTitle: () => ({ mutateAsync: vi.fn(), isPending: false }),
   // AggregatorKeysSettings
   useHasProviderKey: () => ({ data: { has: false } }),
   useScrapingSettings: () => ({

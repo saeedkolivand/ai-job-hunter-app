@@ -203,3 +203,38 @@ describe.each(cases)('$name', ({ method, setup }) => {
     expect(spy).not.toHaveBeenCalled();
   });
 });
+
+describe('pick write serialization', () => {
+  it('runs overlapping writes for one job in order, so the last selection wins', async () => {
+    const order: string[] = [];
+    let releaseFirst: () => void = () => {};
+    const setPick = vi.fn(({ resumeId }: { resumeId: string }) => {
+      order.push(`start:${resumeId}`);
+      return resumeId === 'a'
+        ? new Promise<void>((r) => {
+            releaseFirst = () => {
+              order.push('end:a');
+              r();
+            };
+          })
+        : Promise.resolve();
+    });
+    const { result } = renderHookWithClient(() => useSetJobResumePick('https://x.test/1'), {
+      client: createMockClient({ 'match.setPick': setPick }),
+    });
+    let p1: Promise<unknown> = Promise.resolve();
+    let p2: Promise<unknown> = Promise.resolve();
+    act(() => {
+      p1 = result.current.mutateAsync({ jobUrl: 'https://x.test/1', resumeId: 'a' });
+      p2 = result.current.mutateAsync({ jobUrl: 'https://x.test/1', resumeId: 'b' });
+    });
+    await waitFor(() => expect(setPick).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(order).toEqual(['start:a']);
+    await act(async () => {
+      releaseFirst();
+      await Promise.all([p1, p2]);
+    });
+    expect(order).toEqual(['start:a', 'end:a', 'start:b']);
+  });
+});

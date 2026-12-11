@@ -3,35 +3,36 @@
  *
  * Reactive model: `scoreJob(jobId)` adds to a `requested` Set in state.
  * `useRowMatchScore(jobId)` gates `useJobMatchScore(resumeId, jobId, enabled)`
- * where `enabled = requested.has(jobId) && hasResume`.
+ * gates `useBestFit(jobId, jobUrl, enabled)` where `enabled = requested.has(jobId) && hasResume`.
  *
- * Tests stub `@/services` with `useJobMatchScore` so no IPC or QueryClient needed.
+ * Tests stub `@/services` with `useBestFit` so no IPC or QueryClient needed.
  *
  * Exposed surface:
  *   - hasResume           → !!resumeId
- *   - useRowMatchScore    → { score, hasResume }; query only fires after scoreJob
+ *   - useRowMatchScore    → { score, bestFit, hasResume }; query only fires after scoreJob
  *   - useMatchScores      → { scoreJob, hasResume }
  */
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 
-import type { MatchScore } from '@ajh/shared';
+import type { ResumeBestFit } from '@ajh/shared';
 
-// ── useJobMatchScore stub ─────────────────────────────────────────────────────
+// ── useBestFit stub ───────────────────────────────────────────────────────────
 // Controls what the reactive query returns per (jobId, enabled) call.
 
-const scoreCache = new Map<string, MatchScore>();
+const scoreCache = new Map<string, ResumeBestFit>();
 let lastEnabled = false;
+let lastJobUrl: string | undefined;
 
-const mockUseJobMatchScore = vi.fn((_resumeId: string | null, _jobId: string, enabled = true) => {
+const mockUseBestFit = vi.fn((_jobId: string, jobUrl: string | undefined, enabled = true) => {
   lastEnabled = enabled;
+  lastJobUrl = jobUrl;
   return { data: enabled ? scoreCache.get(_jobId) : undefined };
 });
 
 vi.mock('@/services', () => ({
-  useJobMatchScore: (...args: Parameters<typeof mockUseJobMatchScore>) =>
-    mockUseJobMatchScore(...args),
+  useBestFit: (...args: Parameters<typeof mockUseBestFit>) => mockUseBestFit(...args),
 }));
 
 import { MatchScoresProvider, useMatchScores, useRowMatchScore } from './MatchScoresProvider';
@@ -42,16 +43,9 @@ const RESUME_ID = 'resume-xyz';
 const JOB_A = 'job-a';
 const JOB_B = 'job-b';
 
-function score(jobId: string, combined: number): MatchScore {
-  return {
-    resumeId: RESUME_ID,
-    jobId,
-    ats: combined - 10,
-    semantic: combined + 5,
-    combined,
-    gaps: [],
-    recommendations: [],
-  };
+function fit(combined: number): ResumeBestFit {
+  const entry = { resumeId: RESUME_ID, resumeTitle: 'Fullstack', score: combined };
+  return { ...entry, picked: false, perResume: [entry] };
 }
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -66,7 +60,7 @@ function wrapper(resumeId: string | null) {
 
 beforeEach(() => {
   scoreCache.clear();
-  mockUseJobMatchScore.mockClear();
+  mockUseBestFit.mockClear();
   lastEnabled = false;
 });
 
@@ -92,19 +86,19 @@ describe('MatchScoresProvider — hasResume', () => {
 
 describe('MatchScoresProvider — reactive gate', () => {
   it('score is undefined before scoreJob is called (query disabled)', () => {
-    scoreCache.set(JOB_A, score(JOB_A, 82));
+    scoreCache.set(JOB_A, fit(82));
 
     const { result } = renderHook(() => useRowMatchScore(JOB_A), {
       wrapper: wrapper(RESUME_ID),
     });
 
-    // useJobMatchScore is called with enabled=false (not yet requested)
+    // useBestFit is called with enabled=false (not yet requested)
     expect(result.current.score).toBeUndefined();
     expect(lastEnabled).toBe(false);
   });
 
   it('score is returned once scoreJob is called (query enabled)', async () => {
-    scoreCache.set(JOB_A, score(JOB_A, 75));
+    scoreCache.set(JOB_A, fit(75));
 
     const { result } = renderHook(
       () => ({ row: useRowMatchScore(JOB_A), ctrl: useMatchScores() }),
@@ -119,12 +113,24 @@ describe('MatchScoresProvider — reactive gate', () => {
     });
 
     // After scoring: enabled → stub returns cached score
-    expect(result.current.row.score).toEqual(score(JOB_A, 75));
+    expect(result.current.row.score).toEqual({ combined: 75 });
+    expect(result.current.row.bestFit).toEqual(fit(75));
     expect(lastEnabled).toBe(true);
   });
 
+  it('passes the posting url through so a sticky pick can win', async () => {
+    const { result } = renderHook(
+      () => ({ row: useRowMatchScore(JOB_A, 'https://x.test/a'), ctrl: useMatchScores() }),
+      { wrapper: wrapper(RESUME_ID) }
+    );
+    await act(async () => {
+      result.current.ctrl.scoreJob(JOB_A);
+    });
+    expect(lastJobUrl).toBe('https://x.test/a');
+  });
+
   it('scoreJob is idempotent (same job scored twice does not re-enable the query)', async () => {
-    scoreCache.set(JOB_A, score(JOB_A, 90));
+    scoreCache.set(JOB_A, fit(90));
 
     const { result } = renderHook(
       () => ({ row: useRowMatchScore(JOB_A), ctrl: useMatchScores() }),
@@ -135,7 +141,7 @@ describe('MatchScoresProvider — reactive gate', () => {
     await act(async () => {
       result.current.ctrl.scoreJob(JOB_A);
     });
-    const callsAfterFirst = mockUseJobMatchScore.mock.calls.length;
+    const callsAfterFirst = mockUseBestFit.mock.calls.length;
 
     // Score again — must not trigger an additional render/call with a new Set.
     await act(async () => {
@@ -144,14 +150,14 @@ describe('MatchScoresProvider — reactive gate', () => {
 
     // The mock call count must not have grown: scoreJob returned the same Set
     // reference (stable ref guard), so no re-render occurred.
-    expect(mockUseJobMatchScore.mock.calls.length).toBe(callsAfterFirst);
+    expect(mockUseBestFit.mock.calls.length).toBe(callsAfterFirst);
     // Score is still present.
-    expect(result.current.row.score).toEqual(score(JOB_A, 90));
+    expect(result.current.row.score).toEqual({ combined: 90 });
   });
 
   it('scores different jobs independently (no key collision)', async () => {
-    scoreCache.set(JOB_A, score(JOB_A, 80));
-    scoreCache.set(JOB_B, score(JOB_B, 60));
+    scoreCache.set(JOB_A, fit(80));
+    scoreCache.set(JOB_B, fit(60));
 
     const { result } = renderHook(
       () => ({
@@ -167,18 +173,18 @@ describe('MatchScoresProvider — reactive gate', () => {
     });
 
     // JOB_A scored; JOB_B not yet requested → still undefined
-    expect(result.current.a.score).toEqual(score(JOB_A, 80));
+    expect(result.current.a.score).toEqual({ combined: 80 });
     expect(result.current.b.score).toBeUndefined();
 
     await act(async () => {
       result.current.ctrl.scoreJob(JOB_B);
     });
 
-    expect(result.current.b.score).toEqual(score(JOB_B, 60));
+    expect(result.current.b.score).toEqual({ combined: 60 });
   });
 
   it('no score returned when resumeId is null even after scoreJob', async () => {
-    scoreCache.set(JOB_A, score(JOB_A, 70));
+    scoreCache.set(JOB_A, fit(70));
 
     const { result } = renderHook(
       () => ({ row: useRowMatchScore(JOB_A), ctrl: useMatchScores() }),
@@ -199,7 +205,7 @@ describe('MatchScoresProvider — reactive gate', () => {
 
 describe('MatchScoresProvider — resumeId change resets requested', () => {
   it('clears requested set when resumeId prop changes', async () => {
-    scoreCache.set(JOB_A, score(JOB_A, 80));
+    scoreCache.set(JOB_A, fit(80));
 
     const RESUME_B = 'resume-bbb';
 
@@ -218,7 +224,7 @@ describe('MatchScoresProvider — resumeId change resets requested', () => {
     await act(async () => {
       result.current.ctrl.scoreJob(JOB_A);
     });
-    expect(result.current.row.score).toEqual(score(JOB_A, 80));
+    expect(result.current.row.score).toEqual({ combined: 80 });
 
     // Switch resumeId — the requested set must be cleared.
     await act(async () => {
