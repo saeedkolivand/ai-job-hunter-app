@@ -181,6 +181,11 @@ export interface AutopilotBestMatch extends AutopilotNoteFit {
   score: number;
   scoreSource: 'keyword' | 'combined';
   scoreProvisional?: boolean;
+  /** The base résumé the best-scored member was scored against (the role filter's key);
+   *  absent for a job found before base résumés. */
+  baseResumeId?: string;
+  /** Title of `baseResumeId` as of that run — the role chip's text. */
+  baseResumeTitle?: string;
   /** Present only when `score`/`scoreSource`/`scoreProvisional` belong to a
    *  DIFFERENT member than `url` (the best-scored member decides the score,
    *  the content-richest decides `url`, and they aren't always the same
