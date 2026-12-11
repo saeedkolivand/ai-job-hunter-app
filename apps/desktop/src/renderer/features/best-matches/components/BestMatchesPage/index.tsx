@@ -127,6 +127,13 @@ function BestMatchesPage() {
             selected={selectedRoles}
             onChange={(roleFilter) => setAutopilot({ roleFilter })}
           />
+          {sorted.length === 0 && (
+            <EmptyState
+              icon={Sparkles}
+              title={t('bestMatches.empty.noRoleMatches.title')}
+              description={t('bestMatches.empty.noRoleMatches.description')}
+            />
+          )}
           <div className="space-y-2">
             {sorted.map((match) =>
               dismissedKeys.has(match.key) ? (

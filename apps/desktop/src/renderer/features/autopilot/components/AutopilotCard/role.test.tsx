@@ -4,8 +4,10 @@
  * Shared mocks + fixtures live in ./test-render.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, screen } from '@testing-library/react';
+
+import { useSessionStore } from '@/store/session-store';
 
 import { expandCard, makeAutopilot, makeJob, renderCard, state } from './test-render';
 
@@ -76,5 +78,49 @@ describe('AutopilotCard — role filter', () => {
     await expandCard();
     expect(screen.queryByRole('group', { name: 'autopilot.roleFilter.label' })).toBeNull();
     expect(screen.getAllByText(/^Job [AB]$/)).toHaveLength(2);
+  });
+});
+
+describe('AutopilotCard — role filter vs focus and row identity', () => {
+  afterEach(() => {
+    useSessionStore.setState((s) => ({ autopilot: { ...s.autopilot, roleFilter: null } }));
+    vi.restoreAllMocks();
+  });
+
+  it('reveals and scrolls to a focused job the role filter would hide', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    state.docs = [doc('r1', 'Fullstack'), doc('r2', 'Data')];
+    useSessionStore.setState((s) => ({ autopilot: { ...s.autopilot, roleFilter: ['r1'] } }));
+    const [, b] = jobs();
+    renderCard(makeAutopilot(jobs()), { focused: true, focusedJobUrl: b?.url });
+    const row = document.querySelector(`[data-job-url="${b?.url}"]`);
+    expect(row).not.toBeNull();
+    expect(scroll.mock.instances[0]).toBe(row);
+  });
+
+  it('still filters normally when no focus is pending', async () => {
+    state.docs = [doc('r1', 'Fullstack'), doc('r2', 'Data')];
+    useSessionStore.setState((s) => ({ autopilot: { ...s.autopilot, roleFilter: ['r1'] } }));
+    renderCard(makeAutopilot(jobs()));
+    await expandCard();
+    expect(screen.queryByText('Job B')).not.toBeInTheDocument();
+  });
+
+  it('keeps an expanded language fold expanded when an earlier row is filtered out', async () => {
+    state.docs = [doc('r1', 'Fullstack'), doc('r2', 'Data')];
+    renderCard(
+      makeAutopilot([
+        { ...jobs()[0], baseResumeId: 'r1' } as never,
+        { ...jobs()[1], requiresLanguages: ['de'] } as never,
+      ])
+    );
+    await expandCard();
+    await act(async () => screen.getByLabelText('jobs.languageFold.expand').click());
+    expect(screen.queryByLabelText('jobs.languageFold.expand')).toBeNull();
+
+    await act(async () => screen.getByRole('button', { name: 'Fullstack' }).click());
+    expect(screen.queryByText('Job A')).not.toBeInTheDocument();
+    expect(screen.getByText('Job B')).toBeInTheDocument();
+    expect(screen.queryByLabelText('jobs.languageFold.expand')).toBeNull();
   });
 });

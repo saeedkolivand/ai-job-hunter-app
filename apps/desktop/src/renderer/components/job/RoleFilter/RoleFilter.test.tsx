@@ -30,3 +30,16 @@ describe('RoleFilter', () => {
     expect(onChange).toHaveBeenCalledWith(['a']);
   });
 });
+
+describe('RoleFilter — stale selection', () => {
+  it('treats a selection naming only a deleted role as all, and toggling deselects just that role', async () => {
+    const onChange = vi.fn();
+    const three = [...roles, { id: 'c', title: 'Backend' }];
+    // selection was ['a']; 'a' is then deleted
+    render(<RoleFilter roles={three.slice(1)} selected={['a']} onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'Data' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Backend' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Data' }));
+    expect(onChange).toHaveBeenCalledWith(['c']);
+  });
+});

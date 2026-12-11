@@ -3,7 +3,7 @@ import { Button, cn } from '@ajh/ui';
 
 import type { BaseResumeRole } from '@/hooks/useBaseResumes';
 
-import { toggleRole } from './role-filter';
+import { effectiveRoleIds, toggleRole } from './role-filter';
 
 interface Props {
   roles: readonly BaseResumeRole[];
@@ -19,7 +19,7 @@ interface Props {
 export function RoleFilter({ roles, selected, onChange }: Props) {
   const { t } = useTranslation();
   if (roles.length < 2) return null;
-  const active = new Set(selected ?? roles.map((r) => r.id));
+  const active = effectiveRoleIds(roles, selected);
   return (
     <div role="group" aria-label={t('autopilot.roleFilter.label')} className="flex flex-wrap gap-1">
       {roles.map((r) => (

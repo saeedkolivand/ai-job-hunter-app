@@ -298,6 +298,21 @@ describe('BestMatchesPage — role filter', () => {
     expect(screen.getAllByTestId('best-match-row')).toHaveLength(2);
   });
 
+  it('shows an empty state, keeps the filter and counts when the filter hides every row', () => {
+    mockDocs = [doc('r1', 'Fullstack'), doc('r2', 'Data')];
+    mockBestMatchesData = {
+      matches: [makeMatch({ key: 'b', baseResumeId: 'r2', baseResumeTitle: 'Data' })],
+      total: 1,
+      autopilotCount: 1,
+    };
+    useSessionStore.setState((s) => ({ autopilot: { ...s.autopilot, roleFilter: ['r1'] } }));
+    render(<BestMatchesPage />);
+    expect(screen.queryAllByTestId('best-match-row')).toHaveLength(0);
+    expect(screen.getByText('bestMatches.empty.noRoleMatches.title')).toBeInTheDocument();
+    expect(screen.getByText(/bestMatches\.counts/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fullstack' })).toBeInTheDocument();
+  });
+
   it('hides the filter with fewer than two base résumés', () => {
     mockDocs = [doc('r1', 'Fullstack')];
     render(<BestMatchesPage />);

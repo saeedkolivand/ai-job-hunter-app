@@ -71,10 +71,12 @@ vi.mock('motion/react', () => ({
 vi.mock('lucide-react', () => ({
   Briefcase: () => null,
   Check: () => null,
+  ChevronDown: () => null,
   ChevronUp: () => null,
   ExternalLink: () => null,
   Eye: () => null,
   Info: () => null,
+  Languages: () => null,
   Pause: () => null,
   Pencil: () => null,
   Play: () => null,
@@ -180,6 +182,7 @@ vi.mock('@ajh/ui', () => ({
   ),
   cn: (...args: string[]) => args.filter(Boolean).join(' '),
   transition: { fast: {}, normal: {} },
+  resolveTransition: (t: unknown) => t,
   useNotification: () => ({ success: vi.fn(), error: (...a: unknown[]) => mockNotifyError(...a) }),
 }));
 
