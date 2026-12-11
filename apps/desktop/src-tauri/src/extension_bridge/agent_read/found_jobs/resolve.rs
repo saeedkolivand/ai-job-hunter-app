@@ -125,6 +125,10 @@ fn project_found_job_row(
     if let Some(applied) = is_applied {
         value["applied"] = json!(applied);
     }
+    // A résumé title is user-typed (migrated autopilot names too) and unbounded: cap it like the name.
+    if let Some(title) = value.get("baseResumeTitle").and_then(Value::as_str) {
+        value["baseResumeTitle"] = json!(cap_autopilot_name(title));
+    }
     value["autopilotId"] = json!(autopilot.id);
     value["autopilotName"] = json!(cap_autopilot_name(&autopilot.name));
     value

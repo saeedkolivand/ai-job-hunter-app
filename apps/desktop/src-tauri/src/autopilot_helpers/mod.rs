@@ -19,7 +19,9 @@ mod board_log;
 mod grounding;
 pub(crate) mod linkedin_enrich;
 mod settled;
-pub(crate) use settled::{fill_blank_descriptions, settled_note_keys, skip_language_flagged};
+pub(crate) use settled::{
+    fill_blank_descriptions, inherit_prior_base_resumes, settled_note_keys, skip_language_flagged,
+};
 
 /// The "don't cap me" item cap an autopilot scrape runs with (see `amount`
 /// below); a board returning this many was cut off, not exhausted.

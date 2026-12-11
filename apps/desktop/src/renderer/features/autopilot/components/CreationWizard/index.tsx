@@ -49,6 +49,8 @@ export function CreationWizard({ onDone, onCancel }: CreationWizardProps) {
   // (an edit's snapshot or null on create). Seed `defaultValues` ONCE — never
   // write back. `buildDefaults` may be sparse if job preferences haven't loaded
   // yet; the effect below folds them in while the form is still pristine.
+  // A non-null seed on create is a draft StepFilter stashed before leaving for Settings.
+  const restoredDraft = useRef(!editing && wizardForm !== null);
   const initialForm = useRef<WizardState>(wizardForm ?? buildDefaults(jobPrefs));
   const methods = useForm<WizardState>({
     defaultValues: initialForm.current,
@@ -66,7 +68,7 @@ export function CreationWizard({ onDone, onCancel }: CreationWizardProps) {
   // seed came from the autopilot) or once the user has started typing.
   const seededPrefs = useRef(false);
   useEffect(() => {
-    if (editing || seededPrefs.current || !jobPrefs) return;
+    if (editing || restoredDraft.current || seededPrefs.current || !jobPrefs) return;
     if (methods.formState.isDirty) {
       seededPrefs.current = true;
       return;

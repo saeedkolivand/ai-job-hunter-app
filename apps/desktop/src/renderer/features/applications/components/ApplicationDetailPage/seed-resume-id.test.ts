@@ -27,3 +27,11 @@ describe('resolveSeedResumeId', () => {
     expect(resolveSeedResumeId({ ...input, knownIds: known })).toBe(expected);
   });
 });
+
+describe('resolveSeedResumeId (no URL)', () => {
+  it('keeps the handed-off best fit when the job has no pick or base', () => {
+    expect(resolveSeedResumeId({ bestFitId: 'fit', defaultId: 'def', knownIds: known })).toBe(
+      'fit'
+    );
+  });
+});

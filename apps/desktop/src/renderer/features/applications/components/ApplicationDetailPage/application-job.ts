@@ -55,8 +55,8 @@ export function resolveSeedResumeId(o: {
 }
 
 /**
- * {@link resolveSeedResumeId} wired to live data. A job without a URL has no pick, base
- * or best fit to honour, so it seeds from the default résumé alone. `pending` is true
+ * {@link resolveSeedResumeId} wired to live data. A job without a URL has no pick or base,
+ * so it seeds from this application's handed-off best fit, else the default résumé. `pending` is true
  * while the document list or the pick is still loading — callers that seed once at mount must wait for it.
  */
 export function useSeedResume(application: Application): { id: string | null; pending: boolean } {
@@ -69,7 +69,8 @@ export function useSeedResume(application: Application): { id: string | null; pe
   const id = resolveSeedResumeId({
     pick: hasUrl ? pick.data : null,
     baseResumeId: hasUrl ? application.baseResumeId : null,
-    bestFitId: hasUrl && apply.applyForId === application.id ? apply.applySeedResumeId : null,
+    // Honoured without a URL too: a found job can be handed off with no apply URL.
+    bestFitId: apply.applyForId === application.id ? apply.applySeedResumeId : null,
     defaultId,
     knownIds,
   });

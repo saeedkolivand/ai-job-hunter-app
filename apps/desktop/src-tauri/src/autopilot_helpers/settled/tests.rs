@@ -149,3 +149,24 @@ fn each_job_is_compared_against_its_own_base_resume() {
     }];
     assert!(!settled_note_keys(&ap, &same, &moved).contains(&key()));
 }
+
+/// An unscored resurfacing job inherits the prior row's base résumé, so generation and settlement
+/// agree on it; a scored one keeps the incoming winner.
+#[test]
+fn an_unscored_resurface_inherits_the_prior_base_resume() {
+    let prior = FoundJob {
+        base_resume_id: Some("b".into()),
+        ..noted("python cv", Some("jd"))
+    };
+    let ap = ap(prior);
+    let mut unscored = incoming(Some("jd"));
+    inherit_prior_base_resumes(&ap, &mut unscored);
+    assert_eq!(unscored[0].base_resume_id.as_deref(), Some("b"));
+    let mut scored = vec![FoundJob {
+        score: Some(70.0),
+        base_resume_id: Some("a".into()),
+        ..incoming(Some("jd")).remove(0)
+    }];
+    inherit_prior_base_resumes(&ap, &mut scored);
+    assert_eq!(scored[0].base_resume_id.as_deref(), Some("a"));
+}

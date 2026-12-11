@@ -9,7 +9,7 @@
 //! earlier half-finished attempt already inserted.
 
 use super::{Autopilot, AutopilotStore};
-use crate::documents::{DocumentRecord, DocumentStore};
+use crate::documents::{DocumentRecord, DocumentStore, MAX_TITLE_CHARS};
 use crate::observability::sanitize_reason;
 
 /// Title for an imported résumé whose autopilot has no name.
@@ -24,6 +24,9 @@ pub struct ImportOutcome {
     pub imported: usize,
     /// Texts left in place to retry on the next load.
     pub failed: usize,
+    /// Texts whose document is in the library but whose record could not be saved cleared; they
+    /// stay pending and the next load matches the document instead of importing again.
+    pub uncleared: usize,
 }
 
 /// Import every autopilot's legacy résumé text into `docs`, then clear it. See the module doc.
@@ -40,14 +43,24 @@ pub fn import_legacy_resume_texts(store: &AutopilotStore, docs: &DocumentStore) 
     // Read once, and kept current below: two autopilots pasting the same text share one document.
     let mut library = docs.list();
     for ap in pending {
-        let text = ap.legacy_resume_text.as_deref().unwrap_or_default().trim();
+        // The store repairs mojibake on insert, so compare (and import) the repaired text: a retry
+        // after a crash between insert and clear must match the document it stored.
+        let text = crate::extraction::pdf::repair_utf16_mojibake(
+            ap.legacy_resume_text.as_deref().unwrap_or_default(),
+        );
+        let text = text.trim();
         if text.is_empty() {
-            store.clear_legacy_resume_text(&ap.id); // nothing to import; just drop the husk
+            // Nothing to import; just drop the husk.
+            if !store.clear_legacy_resume_text(&ap.id) {
+                outcome.uncleared += 1;
+            }
             continue;
         }
         match mark_or_import(docs, &mut library, &ap.name, text) {
             Ok(created) => {
-                store.clear_legacy_resume_text(&ap.id);
+                if !store.clear_legacy_resume_text(&ap.id) {
+                    outcome.uncleared += 1;
+                }
                 if created {
                     outcome.imported += 1;
                 } else {
@@ -80,12 +93,14 @@ fn mark_or_import(
         return Ok(false);
     }
     let name = autopilot_name.trim();
+    // A legacy name can be huge; `set_title` refuses anything over the cap, so migrate within it.
+    let name: String = name.chars().take(MAX_TITLE_CHARS).collect();
     let name = if name.is_empty() {
-        FALLBACK_TITLE
+        FALLBACK_TITLE.to_string()
     } else {
         name
     };
-    let mut record = DocumentRecord::from_import(name.to_string(), None, text.to_string());
+    let mut record = DocumentRecord::from_import(name, None, text.to_string());
     docs.insert(&record)?;
     // Inserted: from here a retry matches this document instead of importing a second copy.
     record.is_base = true;
@@ -95,13 +110,23 @@ fn mark_or_import(
 }
 
 impl AutopilotStore {
-    /// Drop the legacy résumé text from one record and persist.
-    fn clear_legacy_resume_text(&self, id: &str) {
+    /// Drop the legacy résumé text from one record and persist. `false` when the write failed: the
+    /// text then stays pending (cache untouched) so the next load retries.
+    fn clear_legacy_resume_text(&self, id: &str) -> bool {
         let mut map = self.load();
-        if let Some(ap) = map.get_mut(id) {
-            ap.legacy_resume_text = None;
-            self.save(map);
+        let Some(ap) = map.get_mut(id) else {
+            return true;
+        };
+        ap.legacy_resume_text = None;
+        if let Err(e) = self.write_to_disk(&map) {
+            log::warn!(
+                "[autopilot] could not clear an imported résumé text; will retry: {}",
+                sanitize_reason(&e.to_string())
+            );
+            return false;
         }
+        *self.cache.lock() = Some(map);
+        true
     }
 }
 

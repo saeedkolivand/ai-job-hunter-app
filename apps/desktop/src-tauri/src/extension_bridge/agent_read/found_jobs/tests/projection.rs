@@ -207,3 +207,14 @@ fn found_jobs_fit_lists_are_fenced_and_the_category_passes_through() {
         assert!(item.contains("<job_posting"), "{list} not fenced: {item}");
     }
 }
+
+#[test]
+fn an_oversized_base_resume_title_is_capped_in_the_row() {
+    let mut job = full_found_job();
+    job.base_resume_title = Some("é".repeat(5_000));
+    let records = vec![autopilot_with_jobs("ap-1", vec![job])];
+    let out = resolve_found_jobs(&records, Some("ap-1"), &no_filters(), &no_applied(), 0, 20)
+        .expect("found");
+    let title = out["jobs"][0]["baseResumeTitle"].as_str().unwrap();
+    assert_eq!(title.chars().count(), AUTOPILOT_NAME_CAP);
+}

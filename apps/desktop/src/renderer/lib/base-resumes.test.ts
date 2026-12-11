@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { baseResumeIds } from './base-resumes';
+import { baseResumeIds, scorableBaseResumeIds } from './base-resumes';
 
 const doc = (_id: string, isBase = false, isDefault = false, createdAt = 0) => ({
   _id,
@@ -29,5 +29,20 @@ describe('baseResumeIds', () => {
   });
   it('is empty with no documents', () => {
     expect(baseResumeIds([])).toEqual(new Set());
+  });
+});
+
+describe('scorableBaseResumeIds', () => {
+  const d = (_id: string, text: string, isBase = false, isDefault = false, createdAt = 0) => ({
+    ...doc(_id, isBase, isDefault, createdAt),
+    text,
+  });
+  it('drops blank-text base résumés', () => {
+    expect(scorableBaseResumeIds([d('a', 'x', true), d('b', ' ', true)])).toEqual(new Set(['a']));
+  });
+  it('does not swap a blank default for a usable unmarked résumé', () => {
+    expect(
+      scorableBaseResumeIds([d('blank', '', false, true), d('ok', 'x', false, false, 5)])
+    ).toEqual(new Set());
   });
 });

@@ -277,10 +277,10 @@ describe('ApplicationDetailPage — seedResumeDocId (Score tab résumé identity
       expect(seedId()).toBe('doc-def');
     });
 
-    it('a job without a url ignores pick, base and best fit', () => {
+    it('a job without a url ignores pick and base but keeps its handed-off best fit', () => {
       arrange({ pick: 'doc-pick', fit: 'doc-fit' });
       renderLoaded({ id: 'app-1', jobUrl: '', baseResumeId: 'doc-base' });
-      expect(seedId()).toBe('doc-def');
+      expect(seedId()).toBe('doc-fit');
     });
   });
 

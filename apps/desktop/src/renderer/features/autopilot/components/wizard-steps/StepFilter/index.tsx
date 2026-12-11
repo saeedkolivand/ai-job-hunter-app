@@ -16,12 +16,16 @@ const fieldCls = 'h-9 w-full text-xs shadow-none';
 
 export function StepFilter() {
   const { t } = useTranslation();
-  const { control } = useFormContext<WizardState>();
+  const { control, getValues } = useFormContext<WizardState>();
   const router = useRouter();
   const setSettings = useSessionStore((s) => s.setSettings);
-  const { hasDocuments } = useBaseResumes();
+  const setAutopilot = useSessionStore((s) => s.setAutopilot);
+  const { canScore } = useBaseResumes();
 
   const openResumeSettings = () => {
+    // Leaving the wizard unmounts it and its RHF state: stash the live draft as the
+    // seed the wizard restores from on return.
+    setAutopilot({ wizardForm: getValues() });
     setSettings({ activeSection: 'resume' });
     void router.navigate({ to: ROUTES.SETTINGS });
   };
@@ -79,9 +83,7 @@ export function StepFilter() {
       <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-clear)] bg-card px-3 py-2">
         <p className="text-xs text-foreground/55">
           {t(
-            hasDocuments
-              ? 'autopilot.wizard.filter.baseResumes'
-              : 'autopilot.wizard.filter.noResumes'
+            canScore ? 'autopilot.wizard.filter.baseResumes' : 'autopilot.wizard.filter.noResumes'
           )}
         </p>
         <Button
