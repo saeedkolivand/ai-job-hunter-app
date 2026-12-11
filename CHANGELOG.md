@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.172.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.171.0...v0.172.0) (2026-12-11)
+
+### ✨ Features
+
+* **autopilot:** role chips and role filter on found jobs and best matches ([#1690](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1690)) ([38dd8f9](https://github.com/saeedkolivand/ai-job-hunter-app/commit/38dd8f961d0344bfa62ba07fdb690823584b74cd)), closes [#1687](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1687)
+* **autopilot:** score runs against every base résumé and retire pasted résumé text ([#1691](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1691)) ([9a54ce3](https://github.com/saeedkolivand/ai-job-hunter-app/commit/9a54ce3b8eb89cbc4cbe637a416d80900babb500)), closes [#1687](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1687) [#1690](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1690)
+* **jobs:** score opened jobs against every base résumé and pick one per job ([#1689](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1689)) ([e14c60f](https://github.com/saeedkolivand/ai-job-hunter-app/commit/e14c60ff57beccbc0a0578a814a94b42fab21076)), closes [#1687](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1687)
+* **resume:** base résumés, best-fit scoring and per-job résumé picks ([#1688](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1688)) ([b274d6d](https://github.com/saeedkolivand/ai-job-hunter-app/commit/b274d6d86e221eb5730444befc1105dea37bb65a)), closes [#1687](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1687)
+
+### ♻️ Refactors
+
+* **documents:** remove the unused delete_posting_vector and delete_match_scores_for_resume ([#1693](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1693)) ([f2e8f75](https://github.com/saeedkolivand/ai-job-hunter-app/commit/f2e8f757164f5d26607518dd4b090e6218b1dd22)), closes [#1692](https://github.com/saeedkolivand/ai-job-hunter-app/issues/1692)
+
 ## [0.171.0](https://github.com/saeedkolivand/ai-job-hunter-app/compare/v0.170.1...v0.171.0) (2026-12-10)
 
 ### ✨ Features
