@@ -279,3 +279,63 @@ async fn semantic_rerank_stops_on_cancellation_without_spending() {
     assert_eq!(jobs[0].score, Some(80.0));
     assert_eq!(jobs[0].score_source, ScoreSource::Keyword);
 }
+
+/// A [`RerankEnv`] that scores every job 71 and names `winner` (when given) as its best résumé.
+struct WinnerEnv(Option<(&'static str, &'static str)>);
+
+#[async_trait::async_trait]
+impl RerankEnv for WinnerEnv {
+    async fn score(&self, _job_id: &str, _text: String) -> RerankOutcome {
+        RerankOutcome::Scored(
+            71.0,
+            self.0.map(|(id, title)| ResumeRef {
+                id: id.into(),
+                title: title.into(),
+            }),
+        )
+    }
+}
+
+fn keyword_scored_by_rust() -> Vec<FoundJob> {
+    let mut jobs = vec![ranked("https://example.com/a", 80.0)];
+    jobs[0].base_resume_id = Some("doc-rust".into());
+    jobs[0].base_resume_title = Some("Rust".into());
+    jobs
+}
+
+/// The re-rank can change WHICH base résumé a job is best fit by: the combined winner replaces
+/// the keyword winner, while an outcome that names no résumé leaves the phase-1 one alone.
+#[tokio::test]
+async fn semantic_rerank_moves_the_job_to_the_résumé_that_wins_the_combined_score() {
+    let mut jobs = keyword_scored_by_rust();
+    let blobs = blobs_for(&jobs);
+    let mut summary = RerankSummary::default();
+    let token = CancellationToken::new();
+
+    semantic_rerank(
+        &WinnerEnv(Some(("doc-py", "Python"))),
+        &mut jobs,
+        NO_CLUSTERS,
+        &blobs,
+        &token,
+        &mut summary,
+    )
+    .await;
+    assert_eq!(jobs[0].score, Some(71.0));
+    assert_eq!(jobs[0].score_source, ScoreSource::Combined);
+    assert_eq!(jobs[0].base_resume_id.as_deref(), Some("doc-py"));
+    assert_eq!(jobs[0].base_resume_title.as_deref(), Some("Python"));
+
+    let mut unnamed = keyword_scored_by_rust();
+    semantic_rerank(
+        &WinnerEnv(None),
+        &mut unnamed,
+        NO_CLUSTERS,
+        &blobs,
+        &token,
+        &mut RerankSummary::default(),
+    )
+    .await;
+    assert_eq!(unnamed[0].base_resume_id.as_deref(), Some("doc-rust"));
+    assert_eq!(unnamed[0].base_resume_title.as_deref(), Some("Rust"));
+}

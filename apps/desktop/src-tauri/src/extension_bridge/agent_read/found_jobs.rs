@@ -47,6 +47,10 @@ pub(super) struct FoundJobSlice {
     #[serde(skip_serializing_if = "Option::is_none")]
     score: Option<f64>,
     score_provisional: bool,
+    /// Title of the base résumé the score was measured against (ADR-055): the user's own label
+    /// for the role, not scraped text, so unfenced. Absent on an unscored or pre-feature row.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    base_resume_title: Option<String>,
     found_at: u64,
     is_agency: bool,
     /// Just the two verdict booleans of the wire `ghostSignals` (a compact triage hint); the

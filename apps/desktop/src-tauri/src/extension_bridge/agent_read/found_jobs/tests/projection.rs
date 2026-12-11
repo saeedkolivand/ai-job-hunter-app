@@ -19,6 +19,7 @@ fn found_jobs_compact_row_has_exact_keys_by_default() {
             "applied",
             "autopilotId",
             "autopilotName",
+            "baseResumeTitle",
             "company",
             "fitCategory",
             "foundAt",

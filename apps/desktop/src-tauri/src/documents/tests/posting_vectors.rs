@@ -222,9 +222,8 @@ fn posting_vector_at_the_current_version_with_matching_hash_is_a_cache_hit() {
 
 // ── one posting-vector row can be dropped with its producer ──────────────────
 
-/// The autopilot re-rank's résumé snapshot lives in this cache, so deleting the
-/// autopilot needs a single-row delete (the cache is otherwise bounded only by
-/// its TTL and row cap — see `commands::autopilot::drop_orphaned_resume_cache`).
+/// A single posting-vector row can be dropped without touching its neighbours (the cache is
+/// otherwise bounded only by its TTL and row cap).
 #[test]
 #[serial]
 fn delete_posting_vector_removes_only_that_row() {

@@ -122,7 +122,7 @@ impl RerankEnv for FakeRerankEnv {
         // The lock is never held across the await above.
         let scored = self.scores.lock().unwrap().get(job_id).copied();
         match scored {
-            Some(s) => RerankOutcome::Scored(s),
+            Some(s) => RerankOutcome::Scored(s, None),
             None => RerankOutcome::Degraded,
         }
     }

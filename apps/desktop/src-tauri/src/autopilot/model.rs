@@ -276,6 +276,15 @@ pub struct FoundJob {
     /// [`ScoreSource::Keyword`], which is exactly what it holds.
     #[serde(default)]
     pub score_source: ScoreSource,
+    /// The base résumé (ADR-055) this job's [`Self::score`] was computed against: the best
+    /// fit among the base set when the run scored it (the semantic re-rank may replace the
+    /// winner). `None` on an unscored job and on a record written before base résumés.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_resume_id: Option<String>,
+    /// Title of [`Self::base_resume_id`] as of that run, so the role chip still reads right
+    /// after the résumé was renamed or unmarked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_resume_title: Option<String>,
     pub found_at: u64,
     /// The posting's publish-or-last-updated date (epoch ms), as reported by
     /// the board, copied from `JobPosting.posted_at` at find-time — distinct
@@ -506,8 +515,17 @@ pub struct Autopilot {
     /// falls back to minute 0 in the scheduler. Defaulted so older records load.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub schedule_minute: Option<u32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub resume_text: Option<String>,
+    /// Read-only legacy field: the résumé text an autopilot used to carry (removed with
+    /// ADR-055, runs score the base résumés). It exists only so the one-shot import
+    /// ([`resume_migration`](super::resume_migration)) can read an old `autopilots.json`; the
+    /// import clears it, after which it is never written again. Kept serializable (when
+    /// present) so a failed import is not lost by an unrelated save before the retry.
+    #[serde(
+        default,
+        rename = "resumeText",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub legacy_resume_text: Option<String>,
     /// Optional base cover letter reused as the starting point when tailoring a
     /// found job in the apply assistant.
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -62,7 +62,7 @@ pub(crate) async fn score_adhoc_keyword_only(
 /// (`JobAdView`'s "Score" sub-tab — see [`score_resume_against_text`]).
 /// Callers hash the PRE-PROCESSED blob ([`job_ad_text_blob`]), never the raw
 /// payload, so two differently-formatted raw postings that reduce to the same
-/// plain text share one row — mirroring [`autopilot_resume_id`]'s
+/// plain text share one row — mirroring the old autopilot résumé id's
 /// content-addressing discipline. Prefixed so it can never collide with a real
 /// `PostingsCache` id (which never carries a `:`), matching the
 /// `adhoc:`/`autopilot:`/`autopilot-resume:` namespace convention.
@@ -155,45 +155,20 @@ pub(crate) async fn score_resume_against_text(
     .await
 }
 
-/// Content-addressed cache identity for an Autopilot's résumé snapshot.
-///
-/// The Autopilot record persists `resume_text` (a raw string copied at setup
-/// time), not a `DocumentRecord` id, so the semantic path needs a stable id for
-/// its `posting_vectors` / `match_scores` rows. Hashing the text makes it
-/// **self-invalidating**: editing the autopilot's résumé yields a different id,
-/// so a stale résumé vector can never be scored against — the same discipline
-/// `posting_vectors.text_hash` uses.
-///
-/// The `autopilot-resume:` namespace prefix does two jobs. It marks the id as
-/// synthetic, so `DocumentStore::upsert_vector` REFUSES it (see
-/// `documents::is_synthetic_scoring_id`) and the document index can never
-/// acquire a row nothing ever deletes. And it separates this key space from the
-/// posting keys (`autopilot:<hash of canonical_job_key>`), which now share the
-/// `posting_vectors` table with it.
-///
-/// `pub(crate)` so `commands::autopilot`'s cache-reuse test can assert against
-/// the REAL identity instead of a hand-retyped mirror of this format string.
+/// A synthetic résumé identity for the kernel's own tests: the content-addressed id
+/// (`autopilot-resume:<sha>`) an Autopilot's pasted-text snapshot used to carry. Autopilots
+/// score real library résumés now (ADR-055), so production no longer mints these; the
+/// `autopilot-resume:` prefix is still how the cache purge and the document index's
+/// synthetic-id refusal recognise a leftover.
+#[cfg(test)]
 pub(crate) fn autopilot_resume_id(resume_text: &str) -> String {
     format!("autopilot-resume:{}", sha256_hex(resume_text))
 }
 
-/// The synthetic [`DocumentRecord`] the Autopilot re-rank scores with — an
-/// Autopilot stores résumé TEXT, not a document reference.
-///
-/// Only the four fields `score_one` reads are meaningful:
-/// - `id` — [`autopilot_resume_id`], the content-addressed cache identity;
-/// - `text` — the résumé itself;
-/// - `locale` — **`None`, deliberately**: the Jobs page reads the persisted
-///   (nullable) `DocumentRecord.locale` and falls back to `"en"`
-///   ([`resume_target_lang`]), and a snapshot has no persisted locale, so
-///   `None` is the SAME source resolving the SAME way. Detecting the language
-///   here instead would make the two surfaces disagree about a non-English
-///   résumé — a parity break in the opposite direction from a missing
-///   translate step. (Detect-and-backfill onto the document row would be
-///   better behaviour for both surfaces; that is a separate change, not
-///   something to smuggle into one of them.)
-/// - `keywords_json: None` — no cached token list, so `score_one` live-extracts
-///   (its documented fallback).
+/// A synthetic [`DocumentRecord`] around raw résumé TEXT, for the kernel's own tests (see
+/// [`autopilot_resume_id`]): `locale` and `keywords_json` are `None`, so `score_one` falls
+/// back to `"en"` and live keyword extraction.
+#[cfg(test)]
 pub(crate) fn autopilot_resume_record(resume_text: &str) -> DocumentRecord {
     DocumentRecord {
         id: autopilot_resume_id(resume_text),
@@ -219,12 +194,13 @@ pub(crate) fn autopilot_resume_record(resume_text: &str) -> DocumentRecord {
 /// cross-language résumé↔posting pair; routing through `score_one` closes that
 /// known divergence (ADR-020 addendum).
 ///
+/// `resume` is a real library document (a base résumé, ADR-055), so its id, locale and cached
+/// keywords are the ones the Jobs page scores with, its vector is the document's own in the
+/// index, and a score already computed there is a cache hit here.
+///
 /// `job_id` is a synthetic per-job cache key the caller derives (see
 /// `commands::autopilot::autopilot_job_id`) — Autopilot postings never enter
 /// `PostingsCache`, so there is no real posting id to use.
-///
-/// The résumé is wrapped by [`autopilot_resume_record`] (see its doc for why
-/// every field is what it is).
 ///
 /// [`MatchSurface::Autopilot`] means the FULL pre-processing pipeline runs here,
 /// exactly as on the Jobs page — translation included. That is not a cost
@@ -236,22 +212,21 @@ pub(crate) fn autopilot_resume_record(resume_text: &str) -> DocumentRecord {
 /// `budget` is the headless run's share of the shared per-provider daily
 /// ceiling. It is charged inside the kernel, once per embed that actually
 /// happens (see [`score_one`]) — a fully-cached job costs nothing, and a job
-/// that has to embed BOTH the résumé snapshot and the posting costs two.
+/// that has to embed BOTH the résumé and the posting costs two.
 pub(crate) async fn score_autopilot_semantic(
     app: &AppHandle,
     store: &DocumentStore,
-    resume_text: &str,
+    resume: &DocumentRecord,
     active: &EmbeddingConfig,
     job_id: &str,
     job_text: String,
     budget: &dyn EmbedBudget,
 ) -> Value {
-    let resume = autopilot_resume_record(resume_text);
     score_one(
         &AppScoreIo(app),
         store,
-        &resume,
-        None, // no cached keyword list for a raw résumé snapshot — live-extract
+        resume,
+        parse_resume_keywords(resume).as_deref(),
         active,
         job_id,
         Some(job_text),

@@ -1406,7 +1406,7 @@ get(req: { autopilotId: string }): Promise<Autopilot | null>;
 create(req: AutopilotCreate): Promise<Autopilot & { warning?: string }>;
 ```
 
-Resolves with the saved record; `warning` is set when no resume text and no default document exist (agent/MCP callers read it; the wizard shows a localized notice).
+Resolves with the saved record; `warning` is set when the library has no base résumé (agent/MCP callers read it; the wizard shows a localized notice).
 
 #### `autopilot.update`
 

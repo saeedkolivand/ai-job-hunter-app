@@ -33,7 +33,14 @@ fn job(description: &str) -> FoundJob {
 
 async fn run(jobs: &mut [FoundJob], prior: &HashSet<String>, resume: &str) -> usize {
     let env = CountingEnv(Mutex::new(0));
-    run_notes_loop(&env, resume, resume, jobs, prior, &CancellationToken::new()).await;
+    run_notes_loop(
+        &env,
+        &BaseResumes::single(resume),
+        jobs,
+        prior,
+        &CancellationToken::new(),
+    )
+    .await;
     env.0.into_inner()
 }
 
@@ -69,14 +76,13 @@ async fn a_stale_prior_note_is_regenerated_not_skipped() {
     .await;
     prior.is_new = false;
     let ap = Autopilot {
-        resume_text: Some(RESUME.into()),
         found_jobs: vec![prior.clone()],
         ..autopilot_fixture()
     };
 
     // The résumé changed → the job is NOT settled, so the loop pays for a fresh note.
     let mut incoming = vec![job(AD)];
-    let settled = settled_note_keys(&ap, &incoming);
+    let settled = settled_note_keys(&ap, &BaseResumes::single(RESUME), &incoming);
     assert_eq!(run(&mut incoming, &settled, RESUME).await, 1);
     assert_eq!(
         incoming[0].notes_basis.as_deref(),
@@ -90,11 +96,10 @@ async fn an_unchanged_prior_note_is_not_regenerated() {
     let mut prior = job(AD);
     run(std::slice::from_mut(&mut prior), &HashSet::new(), RESUME).await;
     let ap = Autopilot {
-        resume_text: Some(RESUME.into()),
         found_jobs: vec![prior],
         ..autopilot_fixture()
     };
     let mut incoming = vec![job(AD)];
-    let settled = settled_note_keys(&ap, &incoming);
+    let settled = settled_note_keys(&ap, &BaseResumes::single(RESUME), &incoming);
     assert_eq!(run(&mut incoming, &settled, RESUME).await, 0);
 }

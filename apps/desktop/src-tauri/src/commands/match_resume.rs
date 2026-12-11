@@ -27,6 +27,9 @@ mod entry_points;
 mod posting;
 mod score;
 
+// The tie-break rule for "which base résumé stands for a job" has ONE definition; phase 1 of the
+// autopilot run reuses it over keyword scores.
+pub(crate) use best_fit::{choose as choose_best_fit, ResumeScore};
 pub(crate) use entry_points::*;
 pub(crate) use posting::*;
 pub(crate) use score::*;

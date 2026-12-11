@@ -80,7 +80,7 @@ async fn a_collapsed_url_variant_does_not_cost_a_later_job_its_rerank_slot() {
 
     let summary = semantic_rerank_phase(
         true,
-        "rust engineer, kubernetes",
+        true,
         &mut jobs,
         NO_CLUSTERS,
         &CancellationToken::new(),
