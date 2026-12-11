@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797009483616,
+  "lastUpdate": 1797018538820,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "fce24632a740741f5a9d90722d082b1a6f17652c",
-          "message": "feat(settings): give the browser extension its own nav section (#1253)\n\nPairing, permissions and the per-feature opt-ins had outgrown a sub-section of\nAccounts, so they move to a top-level Settings entry of their own. Accounts\nkeeps connected boards and email watch.\n\nThe anchor id stays as it was: the tray deep link and any link already handed\nout address that panel by it, and renaming would break them. The tray's target\nsection moves with the panel, and every message that told the user where to go\nnow names the new path, on both sides of the Rust/TS sentinel parity.\n\nTwo drift hazards showed up while doing it and are closed rather than worked\naround. The section union was written out twice, so adding a member to one copy\ntypechecked everywhere except the single line assigning between them; the\nsettings copy is now an alias of the store's. And the anchor drift guard mocked\nthe moved component by its old path, which silently un-mocked it — the new\nsection gets its own guard, plus a count assertion, because `it.each` over an\nempty list registers no tests and would have passed vacuously.\n\n\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
-          "timestamp": "2026-09-23T11:54:16Z",
-          "tree_id": "64fe036e7ea343f79dcdf7fb3ed24b660edfbffa",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/fce24632a740741f5a9d90722d082b1a6f17652c"
-        },
-        "date": 1790165952024,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2352642,
-            "range": "± 21012",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2822031,
-            "range": "± 44097",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 252414,
-            "range": "± 6847",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 422982,
             "range": "± 18790",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9a54ce3b8eb89cbc4cbe637a416d80900babb500",
+          "message": "feat(autopilot): score runs against every base résumé and retire pasted résumé text (#1691)\n\n* feat(autopilot): score runs against every base résumé and retire pasted résumé text\n\nAn autopilot no longer carries its own pasted résumé. A one-shot startup\nmigration moves any pasted text into the library: text matching a library\nrésumé marks that résumé as a base résumé, other text is imported as a base\nrésumé titled after the autopilot. A failed import keeps the text and retries\non the next start; a cleared autopilot is never revisited.\n\nRuns keyword-score each posting against every base résumé and keep the best\nfit, so the minimum match means matching any base résumé. The semantic rerank\nscores every base résumé through the shared kernel with the documents' own\nvectors and moves the winner. Found jobs and best-match rows record their base\nrésumé, AI notes are grounded in it, and leftover per-autopilot résumé cache\nrows are purged. The agent CLI drops resumeText and lists the base résumé on\nfound jobs.\n\nThe wizard's résumé box becomes one line pointing at the base résumés in\nSettings, and applying to a found job seeds tailoring from its base résumé.\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n* chore: restore the benchmark data from main\n\nThe split from #1690 diffed against a newer main and rolled this generated file\nback to an older snapshot.\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n* fix(autopilot): address review on the autopilot base-résumé core\n\nThe legacy résumé migration repairs mojibake before matching so a crash\nbetween insert and clear cannot double-import, keeps the text pending when the\ncleared record fails to reach disk, and caps the migrated title. Unscored\nresurfacing jobs keep their prior base résumé for note generation, an embed\nthat finishes after its document was deleted no longer recreates the vector,\nthe agent found-jobs row caps the base résumé title, and the translation cache\nkeys on the target language.\n\nThe wizard keeps its draft across a trip to Settings, an applied job without\nan apply URL keeps its matched base résumé, and the scoring hint and warning\nfollow the backend's usable base set rather than the document count.\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-11T20:24:09+01:00",
+          "tree_id": "d5843dc02eb2a77af6250ba0ee7c5c82ffec00bd",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/9a54ce3b8eb89cbc4cbe637a416d80900babb500"
+        },
+        "date": 1797018537479,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1816493,
+            "range": "± 53259",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2318838,
+            "range": "± 137538",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 430561,
+            "range": "± 27907",
             "unit": "ns/iter"
           }
         ]
