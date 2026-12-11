@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "number": 1690,
+    "title": "feat(autopilot): role chips and role filter on found jobs and best matches",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1690",
+    "draft": false,
+    "created_at": "2026-12-11T17:58:12Z",
+    "updated_at": "2026-12-11T19:27:13Z",
+    "merged_at": null,
+    "closed_at": null,
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  }
+]

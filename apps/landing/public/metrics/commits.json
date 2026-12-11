@@ -1,5 +1,77 @@
 [
   {
+    "sha": "9a54ce3b8eb89cbc4cbe637a416d80900babb500",
+    "commit": {
+      "message": "feat(autopilot): score runs against every base résumé and retire pasted résumé text (#1691)",
+      "author": {
+        "date": "2026-12-11T19:24:09Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "df48f9c4fd3acc29a521823f8e24b22d58760932",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-11T17:18:03Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "e14c60ff57beccbc0a0578a814a94b42fab21076",
+    "commit": {
+      "message": "feat(jobs): score opened jobs against every base résumé and pick one per job (#1689)",
+      "author": {
+        "date": "2026-12-11T16:54:22Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "8696c1e2639de21e4f099ce451fb60ca61061d7e",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-11T11:44:41Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "b274d6d86e221eb5730444befc1105dea37bb65a",
+    "commit": {
+      "message": "feat(resume): base résumés, best-fit scoring and per-job résumé picks (#1688)",
+      "author": {
+        "date": "2026-12-11T11:17:46Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "537440b3fbd25ef7a474e82bceccc3388065a714",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-10T18:04:00Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "c7a4f067d1cbd25ec4b6e31510779d3126e42a50",
     "commit": {
       "message": "chore: sync landing download version to v0.171.0",
@@ -1121,78 +1193,6 @@
       "message": "chore: update mission-control snapshot data [skip ci]",
       "author": {
         "date": "2026-11-30T13:33:27Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "4122458a5d9b193788d135e0df5abadc59f45d6b",
-    "commit": {
-      "message": "chore: sync landing download version to v0.165.1",
-      "author": {
-        "date": "2026-11-29T13:31:10Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "6c16279cb1b6eb1a561df272a3c44e00cdefb827",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.165.1 [skip ci]",
-      "author": {
-        "date": "2026-11-29T13:30:41Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "53114ad3486777fad7f457d06c8532b63988245a",
-    "commit": {
-      "message": "chore(release): 0.165.1 [skip ci]",
-      "author": {
-        "date": "2026-11-29T12:34:28Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "04a5e531d20a16a0674e25e58d57ea386a923bcd",
-    "commit": {
-      "message": "refactor: move the shared assistant modals out of features/documents (#1600)",
-      "author": {
-        "date": "2026-11-29T12:32:17Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "05c93f0c16d9f6dd32560fcbe94e09607ca55422",
-    "commit": {
-      "message": "ui: tailored results open on the preview with details behind toggles (#1598)",
-      "author": {
-        "date": "2026-11-29T12:22:46Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "5e8ebb0a079a4625943c270a2fa1d8e766a507bd",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-29T11:53:04Z"
       }
     },
     "author": {

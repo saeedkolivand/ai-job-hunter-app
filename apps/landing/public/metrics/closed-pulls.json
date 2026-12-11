@@ -1,5 +1,47 @@
 [
   {
+    "number": 1691,
+    "title": "feat(autopilot): score runs against every base résumé and retire pasted résumé text",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1691",
+    "draft": false,
+    "created_at": "2026-12-11T18:28:54Z",
+    "updated_at": "2026-12-11T19:27:04Z",
+    "merged_at": "2026-12-11T19:24:10Z",
+    "closed_at": "2026-12-11T19:24:10Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1689,
+    "title": "feat(jobs): score opened jobs against every base résumé and pick one per job",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1689",
+    "draft": false,
+    "created_at": "2026-12-11T11:47:29Z",
+    "updated_at": "2026-12-11T16:54:24Z",
+    "merged_at": "2026-12-11T16:54:22Z",
+    "closed_at": "2026-12-11T16:54:22Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1688,
+    "title": "feat(resume): base résumés, best-fit scoring and per-job résumé picks",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1688",
+    "draft": false,
+    "created_at": "2026-12-11T08:52:09Z",
+    "updated_at": "2026-12-11T11:17:50Z",
+    "merged_at": "2026-12-11T11:17:47Z",
+    "closed_at": "2026-12-11T11:17:47Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
     "number": 1680,
     "title": "chore: bump the storybook group with 5 updates",
     "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1680",
@@ -652,48 +694,6 @@
     "updated_at": "2026-12-03T06:40:01Z",
     "merged_at": "2026-12-03T06:38:34Z",
     "closed_at": "2026-12-03T06:38:34Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1614,
-    "title": "fix: fall back to photon when overpass fails and log nearby searches",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1614",
-    "draft": false,
-    "created_at": "2026-12-02T20:50:43Z",
-    "updated_at": "2026-12-03T06:40:01Z",
-    "merged_at": "2026-12-03T04:46:07Z",
-    "closed_at": "2026-12-03T04:46:07Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1603,
-    "title": "feat: nearby companies search, companies page and saved contacts",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1603",
-    "draft": false,
-    "created_at": "2026-12-02T01:53:15Z",
-    "updated_at": "2026-12-02T11:05:11Z",
-    "merged_at": "2026-12-02T05:18:20Z",
-    "closed_at": "2026-12-02T05:18:20Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1604,
-    "title": "feat: look up company contacts from websites, registers, wikidata and local ai",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1604",
-    "draft": false,
-    "created_at": "2026-12-02T05:31:23Z",
-    "updated_at": "2026-12-02T11:05:10Z",
-    "merged_at": "2026-12-02T09:12:20Z",
-    "closed_at": "2026-12-02T09:12:20Z",
     "requested_reviewers": [],
     "user": {
       "login": "saeedkolivand"
