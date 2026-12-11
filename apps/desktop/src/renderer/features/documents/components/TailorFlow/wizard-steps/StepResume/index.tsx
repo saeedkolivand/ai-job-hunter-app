@@ -5,7 +5,7 @@ import { useNotification } from '@ajh/ui';
 
 import { ResumeInputCard } from '@/components/resume/ResumeInputCard';
 import { baseResumeIds } from '@/lib/base-resumes';
-import type { RawDoc } from '@/lib/doc-record';
+import { toRawDocs } from '@/lib/doc-record';
 import { useDocuments, useSetJobResumePick } from '@/services';
 
 import type { TailorWizardState } from '../../lib/tailor-state';
@@ -19,11 +19,11 @@ export function StepResume({ jobUrl }: { jobUrl?: string }) {
   const { t } = useTranslation();
   const notify = useNotification();
   const docs = useDocuments();
-  const setPick = useSetJobResumePick();
+  const setPick = useSetJobResumePick(jobUrl);
   const rememberPick = (id: string) => {
     const url = jobUrl?.trim();
     if (!url) return;
-    if (!baseResumeIds((docs.data ?? []) as unknown as RawDoc[]).has(id)) return;
+    if (!baseResumeIds(toRawDocs(docs.data)).has(id)) return;
     setPick
       .mutateAsync({ jobUrl: url, resumeId: id })
       .catch(() => notify.error({ message: t('autopilot.apply.wizard.resume.pickError') }));

@@ -126,7 +126,8 @@ pub struct AiGenerationRecord {
     /// The library résumé (document id) the run behind this generation tailored
     /// from, so a regenerate can start from the same base résumé. `None` for a
     /// pasted-text run, an older row, or a save that carries none; a merge never
-    /// replaces a stored value with `None`.
+    /// replaces a stored value with `None`, except a tailoring run's own save
+    /// (`AiGenerationStore::save_tailoring_run`), which states its source outright.
     #[serde(
         rename = "baseResumeId",
         default,

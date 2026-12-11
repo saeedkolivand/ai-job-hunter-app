@@ -18,11 +18,11 @@ use parking_lot::Mutex;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
 use crate::db::{now_ms, run_migrations, ts_from_db, ts_to_db};
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult};
 
 mod async_ops;
 mod backup;
@@ -302,16 +302,29 @@ impl DocumentStore {
         Ok(())
     }
 
+    /// Make `id` the only default. An unknown id is an error and leaves every flag
+    /// untouched (the clear and the set run in one transaction).
     pub fn set_default(&self, id: &str) -> AppResult<()> {
-        let conn = self.conn.lock();
-        // Clear all defaults, then set the new one
-        conn.execute("UPDATE documents SET is_default = 0", [])
+        let mut conn = self.conn.lock();
+        let tx = conn.transaction().map_err(|e| e.to_string())?;
+        let exists: bool = tx
+            .query_row("SELECT 1 FROM documents WHERE id = ?1", params![id], |_| {
+                Ok(true)
+            })
+            .optional()
+            .map_err(|e| e.to_string())?
+            .unwrap_or(false);
+        if !exists {
+            return Err(AppError::Validation(format!("document not found: {id}")));
+        }
+        tx.execute("UPDATE documents SET is_default = 0", [])
             .map_err(|e| e.to_string())?;
-        conn.execute(
+        tx.execute(
             "UPDATE documents SET is_default = 1 WHERE id = ?1",
             params![id],
         )
         .map_err(|e| e.to_string())?;
+        tx.commit().map_err(|e| e.to_string())?;
         Ok(())
     }
 }

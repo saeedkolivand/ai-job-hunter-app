@@ -32,3 +32,8 @@ export function normalise(raw: RawDoc): DocumentRecord {
 export function isRawDoc(x: unknown): x is RawDoc {
   return typeof x === 'object' && x !== null && typeof (x as { _id?: unknown })._id === 'string';
 }
+
+/** The raw documents in a `useDocuments` payload (typed `DocumentRecord[]`, really `_id`-keyed), narrowed by {@link isRawDoc}. */
+export function toRawDocs(data: unknown): RawDoc[] {
+  return Array.isArray(data) ? (data as unknown[]).filter(isRawDoc) : [];
+}

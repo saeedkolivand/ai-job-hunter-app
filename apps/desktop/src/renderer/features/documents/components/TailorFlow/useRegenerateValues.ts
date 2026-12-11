@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 
-import type { RawDoc } from '@/lib/doc-record';
+import { toRawDocs } from '@/lib/doc-record';
 import { useDocuments } from '@/services';
 
 import { regenerateValues } from './lib/regenerate-values';
@@ -14,7 +14,7 @@ import type { TailorWizardState } from './lib/tailor-state';
 export function useRegenerateValues(storedBaseResumeId: string | undefined) {
   const docs = useDocuments();
   const startedWith = useRef<{ id: string | undefined } | null>(null);
-  const known = new Set(((docs.data ?? []) as unknown as RawDoc[]).map((d) => d._id));
+  const known = new Set(toRawDocs(docs.data).map((d) => d._id));
   return {
     /** Remember which library résumé a run started in this mount used. */
     noteRun: (values: TailorWizardState) => {

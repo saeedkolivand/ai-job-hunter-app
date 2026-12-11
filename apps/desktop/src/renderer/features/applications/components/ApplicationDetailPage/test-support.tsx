@@ -42,6 +42,9 @@ export const state: {
   docsData: { _id: string; name?: string; isDefault?: boolean }[];
   documentText: string | undefined;
   pick: string | null;
+  /** `useJobResumePick` / `useDocumentText` loading flags (the seed résumé still hydrating). */
+  pickLoading: boolean;
+  textLoading: boolean;
   /** Captured from the TailorFlow stub so the debounce tests can simulate a job-ad edit. */
   capturedOnJobDescChange: ((text: string) => void) | undefined;
   setStatusPending: boolean;
@@ -59,6 +62,8 @@ export const state: {
   docsData: [],
   documentText: undefined,
   pick: null,
+  pickLoading: false,
+  textLoading: false,
   capturedOnJobDescChange: undefined,
   setStatusPending: false,
   assistantProps: {},
@@ -239,6 +244,8 @@ export function resetMocks() {
   mockSessionState.applicationApply.applySeedResume = null;
   mockSessionState.applicationApply.applySeedResumeId = null;
   state.pick = null;
+  state.pickLoading = false;
+  state.textLoading = false;
   mockSessionState.applicationApply.applyForId = null;
   mockSessionState.applicationApply.applyWizardForm = null;
   mockUseApplication.mockReset();

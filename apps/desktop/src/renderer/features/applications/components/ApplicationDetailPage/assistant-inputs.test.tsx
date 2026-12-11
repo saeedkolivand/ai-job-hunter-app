@@ -68,6 +68,31 @@ describe('assistant résumé input (shared seed resolver)', () => {
   });
 });
 
+describe('assistant résumé input while the sticky pick loads', () => {
+  it('withholds the résumé (Generate stays disabled) until the pick and its text are ready', () => {
+    state.docsData = [{ _id: 'doc-def', isDefault: true }];
+    state.documentText = 'default text';
+    state.pickLoading = true;
+    reach();
+    expect(outreach().resume).toBe('');
+  });
+
+  it('withholds the résumé while the picked résumé text is still loading', () => {
+    state.docsData = [{ _id: 'doc-def', isDefault: true }];
+    state.textLoading = true;
+    reach();
+    expect(outreach().resume).toBe('');
+  });
+
+  it('does not wait when a pasted seed already supplies the résumé', () => {
+    state.docsData = [{ _id: 'doc-def', isDefault: true }];
+    state.pickLoading = true;
+    mockSessionState.applicationApply.applySeedResume = 'seed text';
+    reach();
+    expect(outreach().resume).toBe('seed text');
+  });
+});
+
 describe('assistant job description (TailorFlow useJobDescription upgrade)', () => {
   it('upgrades a short stored description with the longer one resolved from the URL', () => {
     state.resolvedDescription = 'A much longer, fully resolved posting text.';

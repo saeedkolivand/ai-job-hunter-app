@@ -78,7 +78,14 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
   const seed = useSeedResume(application);
   const resumeQuery = useDocumentText(seed.id);
 
-  if (docsQuery.isLoading || seed.pending || (!!seed.id && resumeQuery.isLoading)) {
+  // Gate only the FIRST hydration of this application. A later pick change (the wizard's
+  // résumé step writes the sticky pick, which re-resolves `seed.id` and may load uncached
+  // text) must not unmount the live form: a remount would restore the old persisted snapshot.
+  const hydratedFor = useRef<string | null>(null);
+  const loading = docsQuery.isLoading || seed.pending || (!!seed.id && resumeQuery.isLoading);
+  if (!loading) hydratedFor.current = application.id;
+
+  if (loading && hydratedFor.current !== application.id) {
     return (
       <div className="h-full overflow-y-auto px-6 py-5">
         <CardSkeleton />

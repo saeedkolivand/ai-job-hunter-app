@@ -28,4 +28,14 @@ describe('useRegenerateValues', () => {
     const values = form(undefined);
     expect(result.current.forRegenerate(values)).toBe(values);
   });
+
+  it('builds the request apart from the form: the editor snapshot is never rewritten', () => {
+    const { result } = renderHook(() => useRegenerateValues('stored'));
+    const formB = { ...form('now'), resume: 'text of B' };
+    result.current.noteRun({ ...form('ran'), resume: 'text of A' });
+    const request = result.current.forRegenerate(formB);
+    expect(request.resumeDocId).toBe('ran');
+    expect(request).not.toBe(formB);
+    expect(formB).toMatchObject({ resumeDocId: 'now', resume: 'text of B' });
+  });
 });

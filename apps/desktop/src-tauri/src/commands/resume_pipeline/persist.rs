@@ -223,7 +223,7 @@ pub(super) fn save_record(
     stamp_target: Option<&str>,
 ) -> bool {
     let base = crate::commands::ai_generations::verified_base_resume(docs, &mut record);
-    match store.save_application(record) {
+    match store.save_tailoring_run(record) {
         Ok(_) => {
             if let (Some(app_id), Some(apps)) = (stamp_target, apps) {
                 crate::commands::ai_generations::stamp_base_resume(apps, app_id, base.as_ref());

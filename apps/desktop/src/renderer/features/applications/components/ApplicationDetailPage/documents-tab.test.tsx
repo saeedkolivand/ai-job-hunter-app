@@ -285,6 +285,37 @@ describe('ApplicationDetailPage — seedResumeDocId (Score tab résumé identity
     });
   });
 
+  describe('hydration gate', () => {
+    const docs = [
+      { _id: 'doc-def', name: 'Default.pdf', isDefault: true },
+      { _id: 'doc-b', name: 'B.pdf' },
+    ];
+
+    it('shows the skeleton until the first hydration settles', () => {
+      state.docsData = docs;
+      state.pickLoading = true;
+      mockUseAiGenerations.mockReturnValue({ data: [] });
+      renderLoaded({ id: 'app-1' });
+      expect(screen.queryByTestId(TEST_IDS.documents.tailorFlow)).not.toBeInTheDocument();
+    });
+
+    it('a pick change that loads uncached text does NOT unmount the live form', () => {
+      state.docsData = docs;
+      state.documentText = 'A text';
+      mockUseAiGenerations.mockReturnValue({ data: [] });
+      const app = renderLoaded({ id: 'app-1' });
+      const flow = screen.getByTestId(TEST_IDS.documents.tailorFlow);
+
+      // The wizard's résumé step sticks B; its text is not cached yet.
+      state.pick = 'doc-b';
+      state.documentText = undefined;
+      state.textLoading = true;
+      app.rerender();
+
+      expect(screen.getByTestId(TEST_IDS.documents.tailorFlow)).toBe(flow);
+    });
+  });
+
   it('does NOT seed a résumé id when the text came from the autopilot one-shot seed', () => {
     state.docsData = [{ _id: 'doc-1', name: 'Resume.pdf', isDefault: true }];
     // Even though a default résumé (with its OWN text) exists, the one-shot

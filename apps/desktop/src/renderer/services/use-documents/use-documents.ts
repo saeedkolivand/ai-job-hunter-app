@@ -46,7 +46,9 @@ export const useRemoveDocument = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.documents.remove(id),
-    onSuccess: () => invalidateDocuments(qc),
+    // A removed résumé also leaves the base set: drop the best fits / picks derived from it.
+    onSuccess: () =>
+      Promise.all([invalidateDocuments(qc), qc.invalidateQueries({ queryKey: ['match'] })]),
   });
 };
 
@@ -55,7 +57,8 @@ export const useSetDefaultDocument = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.documents.setDefault(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.documents.all }),
+    // The default is the base set when none is marked, so every best fit may change.
+    onSuccess: () => invalidateBaseSet(qc),
   });
 };
 

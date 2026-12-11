@@ -2,7 +2,7 @@ import type { AiGenerationRecord, Application, AutopilotFoundJob } from '@ajh/sh
 
 import { useJobDescription } from '@/components/assistants';
 import { useDefaultResumeId } from '@/hooks/useDefaultResumeId';
-import type { RawDoc } from '@/lib/doc-record';
+import { toRawDocs } from '@/lib/doc-record';
 import {
   useActiveModelCapabilities,
   useDocuments,
@@ -58,7 +58,7 @@ export function resolveSeedResumeId(o: {
 /**
  * {@link resolveSeedResumeId} wired to live data. A job without a URL has no pick, base
  * or best fit to honour, so it seeds from the default résumé alone. `pending` is true
- * while the pick is still loading — callers that seed once at mount must wait for it.
+ * while the document list or the pick is still loading — callers that seed once at mount must wait for it.
  */
 export function useSeedResume(application: Application): { id: string | null; pending: boolean } {
   const defaultId = useDefaultResumeId();
@@ -66,7 +66,7 @@ export function useSeedResume(application: Application): { id: string | null; pe
   const hasUrl = application.jobUrl.trim() !== '';
   const pick = useJobResumePick(hasUrl ? application.jobUrl : undefined);
   const apply = useSessionStore((s) => s.applicationApply);
-  const knownIds = new Set(((docs.data ?? []) as unknown as RawDoc[]).map((d) => d._id));
+  const knownIds = new Set(toRawDocs(docs.data).map((d) => d._id));
   const id = resolveSeedResumeId({
     pick: hasUrl ? pick.data : null,
     baseResumeId: hasUrl ? application.baseResumeId : null,
@@ -74,7 +74,7 @@ export function useSeedResume(application: Application): { id: string | null; pe
     defaultId,
     knownIds,
   });
-  return { id, pending: pick.isLoading };
+  return { id, pending: docs.isLoading || pick.isLoading };
 }
 
 /**
@@ -89,18 +89,25 @@ export function useDetailAssistantInputs(
   generations: AiGenerationRecord[]
 ) {
   const apply = useSessionStore((s) => s.applicationApply);
-  const resumeQuery = useDocumentText(useSeedResume(application).id);
+  const seed = useSeedResume(application);
+  const resumeQuery = useDocumentText(seed.id);
   const caps = useActiveModelCapabilities();
   const job = toFoundJob(application);
   const { jobDesc: tailorDesc } = useJobDescription(job, undefined);
 
   const form = apply.applyForId === application.id ? apply.applyWizardForm : null;
-  const resume =
-    form?.resume || resolveSeedResume(apply.applySeedResume, resumeQuery.data, generations);
+  // While the sticky pick / its text still load, the résumé is unknown: hand the helpers
+  // '' (their Generate gates on non-empty text) rather than the default's, unless a form or
+  // pasted seed already supplies it.
+  const supplied = !!(form?.resume || apply.applySeedResume);
+  const resumeReady = supplied || !(seed.pending || (!!seed.id && resumeQuery.isLoading));
+  const resume = !resumeReady
+    ? ''
+    : form?.resume || resolveSeedResume(apply.applySeedResume, resumeQuery.data, generations);
   // `TailorFlow` never fell back to the generation's job ad; a posting we could not read
   // is the only case where this differs (and the helpers then still have something).
   const jobDesc = tailorDesc || (generations[0]?.jobAd ?? '').trim();
   const researchCompany = form?.researchCompany ?? caps.data?.supportsWebSearch ?? false;
 
-  return { job, resume, jobDesc, hasDesc: jobDesc.length > 0, researchCompany };
+  return { job, resume, resumeReady, jobDesc, hasDesc: jobDesc.length > 0, researchCompany };
 }

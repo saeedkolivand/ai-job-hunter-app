@@ -144,22 +144,33 @@ export const useJobResumePick = (jobUrl: string | undefined) => {
   });
 };
 
-/** Stick a base résumé for a job; refreshes that job's pick and every best fit. */
-export const useSetJobResumePick = () => {
+/** Writes for one job run one at a time (same scope id), so the last selection wins. */
+const pickScope = (jobUrl: string | undefined) =>
+  typeof jobUrl === 'string' && jobUrl.trim()
+    ? { id: `job-resume-pick:${jobUrl.trim()}` }
+    : undefined;
+
+/**
+ * Stick a base résumé for a job; refreshes that job's pick and every best fit. Pass the
+ * job's URL to serialize overlapping set/clear writes for it.
+ */
+export const useSetJobResumePick = (jobUrl?: string) => {
   const api = useAppClient();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (req: JobResumePickSetRequest) => api.match.setPick(req),
+    scope: pickScope(jobUrl),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['match'] }),
   });
 };
 
-/** Forget a job's sticky pick (back to best fit). */
-export const useClearJobResumePick = () => {
+/** Forget a job's sticky pick (back to best fit); serialized with the set writes of the same job. */
+export const useClearJobResumePick = (jobUrl?: string) => {
   const api = useAppClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (jobUrl: string) => api.match.clearPick(jobUrl),
+    mutationFn: (url: string) => api.match.clearPick(url),
+    scope: pickScope(jobUrl),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['match'] }),
   });
 };

@@ -16,8 +16,8 @@ export function JobResumePicker({ jobId, jobUrl }: { jobId: string; jobUrl: stri
   const { t } = useTranslation();
   const notify = useNotification();
   const { bestFit } = useRowMatchScore(jobId, jobUrl);
-  const setPick = useSetJobResumePick();
-  const clearPick = useClearJobResumePick();
+  const setPick = useSetJobResumePick(jobUrl);
+  const clearPick = useClearJobResumePick(jobUrl);
 
   if (!bestFit || bestFit.perResume.length < 2 || !jobUrl) return null;
 
