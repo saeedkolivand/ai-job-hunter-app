@@ -2994,6 +2994,10 @@
       "noneQualified": {
         "title": "Noch nichts hat die Schwelle überschritten",
         "description": "Ihre Autopiloten laufen bereits, aber noch kein Job hat einen ausreichend hohen Score erreicht. Schauen Sie nach dem nächsten Durchlauf noch einmal vorbei, oder lockern Sie den Mindest-Score-Filter eines Autopiloten."
+      },
+      "noRoleMatches": {
+        "title": "Keine Treffer für die gewählten Rollen",
+        "description": "Alle Treffer gehören zu einer Rolle, die Sie ausgeschaltet haben. Aktivieren Sie oben eine Rolle wieder, um sie zu sehen."
       }
     }
   },

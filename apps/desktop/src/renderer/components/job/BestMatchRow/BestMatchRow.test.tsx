@@ -224,3 +224,22 @@ describe('BestMatchRow — applied + availability labels (#1447, #1444)', () => 
     expect(onCheck).toHaveBeenCalledWith(match);
   });
 });
+
+describe('BestMatchRow — role chip', () => {
+  const withRole = makeMatch({ baseResumeId: 'r1', baseResumeTitle: 'Fullstack' });
+
+  it('shows the role chip when several base résumés exist', () => {
+    render(<BestMatchRow match={withRole} mixedScoreSources={false} showRole {...noop} />);
+    expect(screen.getByText('jobs.roleChip')).toBeInTheDocument();
+  });
+
+  it('shows no chip with a single base résumé', () => {
+    render(<BestMatchRow match={withRole} mixedScoreSources={false} {...noop} />);
+    expect(screen.queryByText('jobs.roleChip')).not.toBeInTheDocument();
+  });
+
+  it('shows no chip for a row that recorded no base résumé', () => {
+    render(<BestMatchRow match={makeMatch()} mixedScoreSources={false} showRole {...noop} />);
+    expect(screen.queryByText('jobs.roleChip')).not.toBeInTheDocument();
+  });
+});

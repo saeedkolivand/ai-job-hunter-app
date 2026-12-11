@@ -5,8 +5,9 @@
  */
 
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import type { Autopilot, AutopilotBestMatch } from '@ajh/shared';
 
@@ -24,6 +25,7 @@ vi.mock('@ajh/ui', () => ({
     </button>
   ),
   ConfirmModal: () => null,
+  cn: (...args: unknown[]) => args.filter(Boolean).join(' '),
   Dropdown: ({ 'aria-label': ariaLabel }: { 'aria-label'?: string }) => (
     <div role="group" aria-label={ariaLabel} />
   ),
@@ -97,6 +99,7 @@ const mockRefetch = vi.fn();
 let mockBestMatchesLoading = false;
 let mockBestMatchesError = false;
 let mockAutopilots: Autopilot[] = [];
+let mockDocs: unknown[] = [];
 
 vi.mock('@/services', () => ({
   useBestMatches: () => ({
@@ -107,7 +110,10 @@ vi.mock('@/services', () => ({
     refetch: mockRefetch,
   }),
   useAutopilots: () => ({ data: mockAutopilots }),
+  useDocuments: () => ({ data: mockDocs }),
 }));
+
+import { useSessionStore } from '@/store/session-store';
 
 import { BestMatchesPage } from './index';
 
@@ -257,5 +263,60 @@ describe('BestMatchesPage — frozen batch (#1449)', () => {
     rerender(<BestMatchesPage />);
 
     expect(screen.getAllByTestId('best-match-row').map((r) => r.textContent)).toEqual(['a', 'b']);
+  });
+});
+
+describe('BestMatchesPage — role filter', () => {
+  const doc = (id: string, title: string) => ({
+    _id: id,
+    title,
+    isBase: true,
+    isDefault: false,
+    createdAt: 1,
+  });
+  const rows = () => [
+    makeMatch({ key: 'a', baseResumeId: 'r1', baseResumeTitle: 'Fullstack' }),
+    makeMatch({ key: 'b', baseResumeId: 'r2', baseResumeTitle: 'Data' }),
+  ];
+
+  beforeEach(() => {
+    useSessionStore.setState((s) => ({ autopilot: { ...s.autopilot, roleFilter: null } }));
+    mockAutopilots = [makeAutopilot({ lastRunAt: Date.now() })];
+    mockBestMatchesData = { matches: rows(), total: 2, autopilotCount: 1 };
+  });
+
+  it('hides rows of a deselected role and shows them again on re-select', async () => {
+    mockDocs = [doc('r1', 'Fullstack'), doc('r2', 'Data')];
+    const user = userEvent.setup();
+    render(<BestMatchesPage />);
+    expect(screen.getAllByTestId('best-match-row')).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: 'Data' }));
+    expect(screen.getAllByTestId('best-match-row').map((r) => r.textContent)).toEqual(['a']);
+
+    await user.click(screen.getByRole('button', { name: 'Data' }));
+    expect(screen.getAllByTestId('best-match-row')).toHaveLength(2);
+  });
+
+  it('shows an empty state, keeps the filter and counts when the filter hides every row', () => {
+    mockDocs = [doc('r1', 'Fullstack'), doc('r2', 'Data')];
+    mockBestMatchesData = {
+      matches: [makeMatch({ key: 'b', baseResumeId: 'r2', baseResumeTitle: 'Data' })],
+      total: 1,
+      autopilotCount: 1,
+    };
+    useSessionStore.setState((s) => ({ autopilot: { ...s.autopilot, roleFilter: ['r1'] } }));
+    render(<BestMatchesPage />);
+    expect(screen.queryAllByTestId('best-match-row')).toHaveLength(0);
+    expect(screen.getByText('bestMatches.empty.noRoleMatches.title')).toBeInTheDocument();
+    expect(screen.getByText(/bestMatches\.counts/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fullstack' })).toBeInTheDocument();
+  });
+
+  it('hides the filter with fewer than two base résumés', () => {
+    mockDocs = [doc('r1', 'Fullstack')];
+    render(<BestMatchesPage />);
+    expect(screen.queryByRole('group', { name: 'autopilot.roleFilter.label' })).toBeNull();
+    expect(screen.getAllByTestId('best-match-row')).toHaveLength(2);
   });
 });

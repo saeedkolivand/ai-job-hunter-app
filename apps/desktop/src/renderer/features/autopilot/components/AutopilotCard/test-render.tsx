@@ -20,6 +20,7 @@ import { act, render } from '@testing-library/react';
 import type { Autopilot, AutopilotFoundJob, BoardScrapeSummary } from '@ajh/shared';
 
 import type * as MatchBandModule from '@/lib/match-band';
+import { useSessionStore } from '@/store/session-store';
 
 import { AutopilotCard as CardUnderTest } from './index';
 
@@ -70,10 +71,12 @@ vi.mock('motion/react', () => ({
 vi.mock('lucide-react', () => ({
   Briefcase: () => null,
   Check: () => null,
+  ChevronDown: () => null,
   ChevronUp: () => null,
   ExternalLink: () => null,
   Eye: () => null,
   Info: () => null,
+  Languages: () => null,
   Pause: () => null,
   Pencil: () => null,
   Play: () => null,
@@ -179,6 +182,7 @@ vi.mock('@ajh/ui', () => ({
   ),
   cn: (...args: string[]) => args.filter(Boolean).join(' '),
   transition: { fast: {}, normal: {} },
+  resolveTransition: (t: unknown) => t,
   useNotification: () => ({ success: vi.fn(), error: (...a: unknown[]) => mockNotifyError(...a) }),
 }));
 
@@ -248,7 +252,9 @@ export const state: {
   opened: { url?: string }[];
   /** Board id → live health, as `useBoardsHealth` returns it. */
   boardHealth: Map<string, unknown>;
-} = { viewed: [], opened: [], boardHealth: new Map() };
+  /** The résumé library, as `useDocuments` returns it (raw `_id`-keyed documents). */
+  docs: { _id: string; title: string; isBase?: boolean; isDefault?: boolean; createdAt: number }[];
+} = { viewed: [], opened: [], boardHealth: new Map(), docs: [] };
 
 vi.mock('@/services', () => ({
   useOpenExternal: () => ({ mutate: mockOpenExternal, mutateAsync: mockOpenExternal }),
@@ -264,6 +270,7 @@ vi.mock('@/services', () => ({
   // taking it off the stored run record. Empty by default here; the health
   // suite overrides it.
   useBoardsHealth: () => ({ data: state.boardHealth }),
+  useDocuments: () => ({ data: state.docs }),
 }));
 
 // Cluster/agency chips are covered in their own suites; stubbed here so the
@@ -347,4 +354,6 @@ beforeEach(() => {
   state.viewed = [];
   state.opened = [];
   state.boardHealth = new Map<string, unknown>();
+  state.docs = [];
+  useSessionStore.setState((s) => ({ autopilot: { ...s.autopilot, roleFilter: null } }));
 });

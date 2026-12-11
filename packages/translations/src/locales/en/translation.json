@@ -2990,6 +2990,10 @@
       "noneQualified": {
         "title": "Nothing has cleared the bar yet",
         "description": "Your autopilots are running, but no job has scored high enough to qualify yet. Check back after the next run, or loosen an autopilot's match-score filter."
+      },
+      "noRoleMatches": {
+        "title": "No matches for the selected roles",
+        "description": "Every match belongs to a role you have turned off. Turn one back on above to see them."
       }
     }
   },

@@ -9,6 +9,7 @@ import { AgencyChip } from '@/components/job/AgencyChip';
 import { AiNote } from '@/components/job/AiNote';
 import { ClusterSourceChips } from '@/components/job/ClusterSourceChips';
 import { GhostBadge } from '@/components/job/GhostBadge';
+import { RoleChip } from '@/components/job/RoleChip';
 import { ROUTES } from '@/constants/routes';
 import { useFormatRelativeTime } from '@/hooks/use-format-relative-time';
 import { formatSalaryRange } from '@/lib/format-salary';
@@ -44,6 +45,8 @@ export interface BestMatchRowProps {
    *  see `AutopilotCard`'s `mixedScoreSources`; a label repeated identically
    *  on every row is noise. */
   mixedScoreSources: boolean;
+  /** More than one base résumé exists, so the row names the role its score came from. */
+  showRole?: boolean;
   onView: (match: AutopilotBestMatch) => void;
   onSave: (match: AutopilotBestMatch) => void;
   onApply: (match: AutopilotBestMatch) => void;
@@ -70,6 +73,7 @@ export function BestMatchRow({
   match,
   compact = false,
   mixedScoreSources,
+  showRole = false,
   onView,
   onSave,
   onApply,
@@ -134,6 +138,9 @@ export function BestMatchRow({
               </span>
             </div>
           </div>
+          {showRole && match.baseResumeTitle && (
+            <RoleChip title={match.baseResumeTitle} score={match.score} />
+          )}
           <span className="inline-flex shrink-0 items-center gap-0.5" title={scoreDetail(t, match)}>
             {mixedScoreSources && (
               <span

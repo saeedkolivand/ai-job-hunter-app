@@ -259,6 +259,7 @@ export function AutopilotCard({
             onAnimationComplete={resolvePendingScroll}
             listContainerRef={listContainerRef}
             highlightedUrl={highlightedUrl}
+            focusedJobUrl={focused ? focusedJobUrl : null}
             mixedScoreSources={mixedScoreSources}
             viewedUrls={viewedUrls}
             splitPending={split.isPending}

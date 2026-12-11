@@ -9,6 +9,8 @@ import {
   DismissedBestMatchRow,
   UnavailableBestMatchRow,
 } from '@/components/job/BestMatchRow';
+import { RoleFilter } from '@/components/job/RoleFilter';
+import { filterByRole } from '@/components/job/RoleFilter/role-filter';
 import { PageShell } from '@/components/layout/PageShell';
 import {
   BEST_MATCHES_SORTS,
@@ -18,7 +20,9 @@ import {
 import { useBestMatchAvailability } from '@/features/best-matches/lib/use-best-match-availability';
 import { useFrozenBestMatches } from '@/features/best-matches/lib/use-frozen-best-matches';
 import { useBestMatchActions } from '@/hooks/use-best-match-actions';
+import { useBaseResumes } from '@/hooks/useBaseResumes';
 import { useAutopilots } from '@/services';
+import { useSessionStore } from '@/store/session-store';
 
 function BestMatchesPage() {
   const { t } = useTranslation();
@@ -30,7 +34,11 @@ function BestMatchesPage() {
   const availability = useBestMatchAvailability(handleApply);
 
   const matches = data?.matches ?? [];
-  const sorted = sortBestMatches(matches, sortBy);
+  const { roles } = useBaseResumes();
+  // One role selection shared with the autopilot found-jobs lists, kept in the session store.
+  const selectedRoles = useSessionStore((s) => s.autopilot.roleFilter);
+  const setAutopilot = useSessionStore((s) => s.setAutopilot);
+  const sorted = sortBestMatches([...filterByRole(matches, roles, selectedRoles)], sortBy);
   // Counts come from the backend's uncapped `total`, so a reviewed page is never presented as a
   // fully vetted pool (#1449). `reviewed` is what the user dismissed from THIS batch.
   const total = data?.total ?? matches.length;
@@ -114,6 +122,18 @@ function BestMatchesPage() {
               {t('bestMatches.salaryCaption', { count: salariedCount, total: matches.length })}
             </p>
           )}
+          <RoleFilter
+            roles={roles}
+            selected={selectedRoles}
+            onChange={(roleFilter) => setAutopilot({ roleFilter })}
+          />
+          {sorted.length === 0 && (
+            <EmptyState
+              icon={Sparkles}
+              title={t('bestMatches.empty.noRoleMatches.title')}
+              description={t('bestMatches.empty.noRoleMatches.description')}
+            />
+          )}
           <div className="space-y-2">
             {sorted.map((match) =>
               dismissedKeys.has(match.key) ? (
@@ -128,6 +148,7 @@ function BestMatchesPage() {
                   key={match.key}
                   match={availability.withVerdict(match)}
                   mixedScoreSources={mixedScoreSources}
+                  showRole={roles.length > 1}
                   onView={handleView}
                   onSave={handleSave}
                   onApply={availability.handlePrepare}
