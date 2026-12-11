@@ -4,14 +4,22 @@ import { useRef, useState } from 'react';
 
 import type { ContactFieldConflict, DocumentRecord } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
-import { Button, cn, ConfirmModal, GlassCard, transition, useNotification } from '@ajh/ui';
+import { Button, cn, ConfirmModal, GlassCard, Switch, transition, useNotification } from '@ajh/ui';
 
 import { ContactConflictModal } from '@/components/contact/ContactConflictModal';
 import { ProfileUrlImport } from '@/components/resume/ProfileUrlImport';
 import { useImportWithOcr } from '@/hooks/use-import-with-ocr';
 import { normalise, type RawDoc } from '@/lib/doc-record';
 import { exportTXT } from '@/lib/generate';
-import { useDocuments, useRemoveDocument, useSetDefaultDocument } from '@/services';
+import {
+  useDocuments,
+  useRemoveDocument,
+  useSetDefaultDocument,
+  useSetDocumentBase,
+  useSetDocumentTitle,
+} from '@/services';
+
+import { BaseBadge, ResumeTitleEditor } from './BaseResumeControls';
 
 export function ResumePreferences() {
   const { t } = useTranslation();
@@ -24,6 +32,9 @@ export function ResumePreferences() {
   const { importFile, isPending: uploading, isOcr } = useImportWithOcr();
   const removeDocument = useRemoveDocument();
   const setDefaultDocument = useSetDefaultDocument();
+  const setBase = useSetDocumentBase();
+  const setTitle = useSetDocumentTitle();
+  const hasBase = documents.some((d) => d.isBase);
 
   // `deleteOpen` gates the modal; `pendingDelete` is kept after close so the
   // description doesn't blank during the exit animation.
@@ -75,6 +86,23 @@ export function ResumePreferences() {
       notify.success({ message: t('settings.resume.defaultSet') });
     } catch {
       notify.error({ message: t('settings.resume.defaultSetFailed') });
+    }
+  };
+
+  const handleToggleBase = async (id: string, isBase: boolean) => {
+    try {
+      await setBase.mutateAsync({ id, isBase });
+    } catch {
+      notify.error({ message: t('settings.resume.baseFailed') });
+    }
+  };
+
+  const handleRename = async (id: string, title: string) => {
+    try {
+      await setTitle.mutateAsync({ id, title });
+    } catch (err) {
+      notify.error({ message: t('settings.resume.renameFailed') });
+      throw err;
     }
   };
 
@@ -191,6 +219,9 @@ export function ResumePreferences() {
         </div>
       ) : (
         <div className="space-y-2">
+          <p className="text-xs text-foreground/55">
+            {t('settings.resume.baseHelp')} {!hasBase && t('settings.resume.baseNoneMarked')}
+          </p>
           {documents.map((doc) => {
             const isDefault = doc.isDefault ?? false;
             return (
@@ -226,8 +257,12 @@ export function ResumePreferences() {
                         isDefault ? 'text-foreground/90' : 'text-foreground/65'
                       )}
                     >
-                      {doc.title}
+                      <ResumeTitleEditor
+                        title={doc.title}
+                        onSave={(title) => handleRename(doc.id, title)}
+                      />
                     </span>
+                    {doc.isBase && <BaseBadge />}
                     {isDefault && (
                       <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-brand-soft">
                         <Sparkles size={8} /> {t('settings.resume.default')}
@@ -242,6 +277,13 @@ export function ResumePreferences() {
                 </div>
 
                 <div className="flex items-center gap-1">
+                  <Switch
+                    size="sm"
+                    checked={doc.isBase ?? false}
+                    onCheckedChange={(next) => void handleToggleBase(doc.id, next)}
+                    disabled={setBase.isPending}
+                    aria-label={t('settings.resume.baseToggle', { title: doc.title })}
+                  />
                   <Button
                     variant="ghost"
                     onClick={() => void handleSetDefault(doc.id)}

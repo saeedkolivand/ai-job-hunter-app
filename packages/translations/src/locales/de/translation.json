@@ -1590,7 +1590,15 @@
       "downloaded": "Lebenslauf heruntergeladen",
       "downloadFailed": "Lebenslauf konnte nicht heruntergeladen werden",
       "defaultSet": "Standard-Lebenslauf festgelegt",
-      "defaultSetFailed": "Standard-Lebenslauf konnte nicht festgelegt werden"
+      "defaultSetFailed": "Standard-Lebenslauf konnte nicht festgelegt werden",
+      "baseBadge": "Basis",
+      "baseToggle": "Basis-Lebenslauf: {{title}}",
+      "baseHelp": "Markiere pro Art von Stelle, auf die du dich bewirbst, einen Basis-Lebenslauf und benenne ihn nach der Rolle. Jede Stelle wird gegen alle bewertet.",
+      "baseNoneMarked": "Noch keiner markiert, daher wird dein Standard-Lebenslauf verwendet.",
+      "baseFailed": "Basis-Lebenslauf konnte nicht aktualisiert werden",
+      "rename": "Lebenslauf umbenennen",
+      "renameFailed": "Lebenslauf konnte nicht umbenannt werden",
+      "titleRequired": "Gib diesem Lebenslauf einen Namen"
     },
     "update": {
       "title": "Updates",
