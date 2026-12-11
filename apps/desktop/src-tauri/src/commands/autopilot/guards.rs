@@ -1,7 +1,8 @@
-//! Save-time and run-time guards for an autopilot's `dateFilter` and résumé text (#1492, #1493).
+//! Save-time and run-time guards for an autopilot's `dateFilter` and its base résumés (#1492, ADR-055).
 
 use tauri::{AppHandle, Manager};
 
+use crate::autopilot::BaseResumes;
 use crate::error::{AppError, AppResult};
 use crate::scraping::types::{is_known_date_filter, DATE_FILTER_OPTIONS};
 
@@ -17,39 +18,20 @@ pub(super) fn check_date_filter(date_filter: Option<&str>) -> AppResult<()> {
     }
 }
 
-/// The résumé text a run scores against: the autopilot's own when non-blank, else the default
-/// document's text. `None` when neither has any text.
-pub(super) fn effective_resume(own: Option<&str>, default_doc: Option<&str>) -> Option<String> {
-    [own, default_doc]
-        .into_iter()
-        .flatten()
-        .find(|t| !t.trim().is_empty())
-        .map(str::to_owned)
+/// The base résumés (ADR-055) a run scores against. Empty when the library has none with text,
+/// or when the document store is not managed.
+pub(super) fn base_resumes(app: &AppHandle) -> BaseResumes {
+    app.try_state::<crate::documents::DocumentStore>()
+        .map_or_else(BaseResumes::default, |docs| BaseResumes::load(&docs))
 }
 
-fn default_document_text(app: &AppHandle) -> Option<String> {
-    app.try_state::<crate::documents::DocumentStore>()?
-        .default_document()
-        .map(|d| d.text)
+/// Warning for the create/update reply when a run would have no base résumé to score against.
+pub(super) fn resume_warning(app: &AppHandle) -> Option<&'static str> {
+    base_resumes(app).is_empty().then_some(NO_RESUME_WARNING)
 }
 
-/// Resolve the résumé text for a run (see [`effective_resume`]).
-pub(super) fn resume_for_run(app: &AppHandle, own: Option<&str>) -> Option<String> {
-    effective_resume(own, default_document_text(app).as_deref())
-}
-
-/// Warning for the create/update reply when a run would have no résumé to score against.
-/// Skips the default-document read when the autopilot has its own text.
-pub(super) fn resume_warning(app: &AppHandle, own: Option<&str>) -> Option<&'static str> {
-    if own.is_some_and(|t| !t.trim().is_empty()) {
-        return None;
-    }
-    default_document_text(app)
-        .is_none_or(|t| t.trim().is_empty())
-        .then_some(NO_RESUME_WARNING)
-}
-
-pub(super) const NO_RESUME_WARNING: &str = "No resume text and no default document: runs will      score every job against an empty resume. Set resumeText or upload a default document.";
+pub(super) const NO_RESUME_WARNING: &str =
+    "No base résumé: runs will score no job. Upload a résumé to your library first.";
 
 #[cfg(test)]
 mod tests;

@@ -144,6 +144,9 @@ pub(super) fn merge_found_jobs(existing: &[FoundJob], incoming: Vec<FoundJob>) -
                     row.score = inc.score;
                     row.score_provisional = inc.score_provisional;
                     row.score_source = inc.score_source;
+                    // The résumé the score belongs to moves with it (ADR-055).
+                    row.base_resume_id = inc.base_resume_id.clone();
+                    row.base_resume_title = inc.base_resume_title.clone();
                 }
                 // Same fill-without-clobbering pattern as `board`/`description`: a
                 // re-scrape that newly learns the salary updates the row, but never

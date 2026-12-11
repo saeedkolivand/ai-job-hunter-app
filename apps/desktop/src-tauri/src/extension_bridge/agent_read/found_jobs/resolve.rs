@@ -48,7 +48,7 @@ fn candidate_jobs<'a>(
             // it consume the dedup slot and vanish entirely, even when a
             // LATER autopilot's copy of the same posting would have passed;
             // `minScore` is per-autopilot-scored — `build_found_job` scores
-            // each autopilot's own copy against ITS OWN `resume_text` — so
+            // each autopilot's own copy against the base résumés of ITS run — so
             // this was silently under-reporting `total` on the very filter
             // this resource exists to serve). The first PASSING occurrence
             // in store order now wins the dedup, not merely the first one.

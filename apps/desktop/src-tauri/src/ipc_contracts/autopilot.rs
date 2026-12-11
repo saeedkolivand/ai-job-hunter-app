@@ -16,8 +16,6 @@ pub struct AutopilotCreateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule_minute: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub resume_text: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub cover_letter: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub assistant: Option<bool>,
@@ -97,8 +95,6 @@ pub struct AutopilotUpdateRequest {
     pub schedule_hour: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule_minute: Option<u32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub resume_text: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cover_letter: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

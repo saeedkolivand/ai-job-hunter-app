@@ -65,6 +65,12 @@ pub(super) struct BestMatchRow {
     pub(super) score: f64,
     pub(super) score_source: ScoreSource,
     pub(super) score_provisional: bool,
+    /// The base résumé (and its title as of that run) the score-owning member was scored
+    /// against — the role chip / role filter. Absent for a member scored before base résumés.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) base_resume_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) base_resume_title: Option<String>,
     /// Whether the score-owning member has real description text. A description-less row's
     /// keyword score is inflated by a title match alone, so it sorts below described rows in its
     /// block (#1497). Ordering only — never serialized, never part of the score.
@@ -401,6 +407,8 @@ pub(super) fn compute_best_matches(
             score,
             score_source: source,
             score_provisional: jobs[best_idx].score_provisional,
+            base_resume_id: jobs[best_idx].base_resume_id.clone(),
+            base_resume_title: jobs[best_idx].base_resume_title.clone(),
             has_description: !crate::documents::keywords::description_is_blank(
                 jobs[best_idx].description.as_deref(),
             ),

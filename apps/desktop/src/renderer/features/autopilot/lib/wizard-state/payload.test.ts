@@ -19,7 +19,6 @@ function makeForm(overrides: Partial<WizardState> = {}): WizardState {
     minMatchScore: 70,
     keywords: 'rust, tokio',
     excludeKeywords: 'php',
-    resumeText: 'my resume',
     assistant: false,
     schedule: 'daily',
     scheduleHour: 9,
@@ -45,7 +44,6 @@ describe('wizardStateToPayload()', () => {
         keywords: ['rust', 'tokio'],
         excludeKeywords: ['php'],
       },
-      resumeText: 'my resume',
       assistant: false,
       schedule: 'daily',
       scheduleHour: 9,
@@ -120,13 +118,11 @@ describe('wizardStateToPayload()', () => {
   });
 
   describe('empty optionals collapse to undefined', () => {
-    it('drops empty location, dateFilter, and resumeText', () => {
-      const payload = wizardStateToPayload(
-        makeForm({ locations: [], dateFilter: '', resumeText: '' })
-      );
+    it('drops empty location and dateFilter, and carries no resumeText', () => {
+      const payload = wizardStateToPayload(makeForm({ locations: [], dateFilter: '' }));
       expect(payload.target.locations).toEqual([]);
       expect(payload.target.dateFilter).toBeUndefined();
-      expect(payload.resumeText).toBeUndefined();
+      expect(payload).not.toHaveProperty('resumeText');
     });
 
     it('maps dateFilter: "" → undefined in target (Fix C regression lock)', () => {

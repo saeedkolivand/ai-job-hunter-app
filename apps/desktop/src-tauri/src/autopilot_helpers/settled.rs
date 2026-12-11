@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::autopilot::{needs_regeneration, Autopilot, FoundJob};
+use crate::autopilot::{needs_regeneration, Autopilot, BaseResumes, FoundJob};
 use crate::documents::keywords::description_is_blank;
 use crate::scraping::boards::common::canonical_job_key;
 
@@ -34,12 +34,17 @@ pub(crate) fn skip_language_flagged(
 }
 
 /// Canonical keys the notes loop must NOT pay for: every prior job, except one whose note is
-/// stamped against a résumé or description that no longer matches. The description compared is
-/// the one the merge will keep: the incoming copy's when it has real text, else the prior row's.
-/// A legacy unstamped note stays settled (labelled stale on read, never mass-regenerated), and a
-/// row held for identity review keeps its content, so its note cannot change either.
-pub(crate) fn settled_note_keys(autopilot: &Autopilot, incoming: &[FoundJob]) -> HashSet<String> {
-    let resume = autopilot.resume_text.as_deref().unwrap_or("");
+/// stamped against a résumé or description that no longer matches. The résumé compared is the base
+/// résumé the merge will keep (the incoming copy's when this run scored it, else the prior row's);
+/// the description is the one the merge will keep: the incoming copy's when it has real text, else
+/// the prior row's. A legacy unstamped note stays settled (labelled stale on read, never
+/// mass-regenerated), and a row held for identity review keeps its content, so its note cannot
+/// change either.
+pub(crate) fn settled_note_keys(
+    autopilot: &Autopilot,
+    base: &BaseResumes,
+    incoming: &[FoundJob],
+) -> HashSet<String> {
     let incoming_by_key: HashMap<String, &FoundJob> =
         incoming.iter().map(|j| (key_of(j), j)).collect();
     autopilot
@@ -47,11 +52,15 @@ pub(crate) fn settled_note_keys(autopilot: &Autopilot, incoming: &[FoundJob]) ->
         .iter()
         .filter_map(|prior| {
             let key = key_of(prior);
-            let fresh = incoming_by_key
-                .get(&key)
+            let incoming = incoming_by_key.get(&key).copied();
+            let fresh = incoming
                 .and_then(|j| j.description.as_deref())
                 .filter(|d| !description_is_blank(Some(d)));
             let description = fresh.or(prior.description.as_deref());
+            let scored_now = incoming
+                .filter(|j| j.base_resume_id.is_some())
+                .unwrap_or(prior);
+            let resume = base.text_for(scored_now);
             let regenerate =
                 prior.identity_review.is_none() && needs_regeneration(prior, resume, description);
             (!regenerate).then_some(key)

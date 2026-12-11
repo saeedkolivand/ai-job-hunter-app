@@ -1,7 +1,6 @@
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 
-use crate::documents::keywords::keywords_normalized;
 use crate::error::AppResult;
 
 mod seed;
@@ -71,26 +70,9 @@ pub async fn documents_import(app: AppHandle, req: DocumentsImportRequest) -> Va
     let conflicts_json = serde_json::to_value(&contact_conflicts).unwrap_or(json!([]));
 
     let store = app.state::<crate::documents::DocumentStore>();
-    let doc_id = crate::documents::make_doc_id();
-    // Cache the normalized (un-stemmed) keyword set so the match path skips
-    // re-tokenizing this résumé. Sorted for deterministic JSON; stemming is
-    // applied at match time so the cache stays language-agnostic.
-    let mut kw_vec: Vec<String> = keywords_normalized(&extraction.text).into_iter().collect();
-    kw_vec.sort();
-    let keywords_json = serde_json::to_string(&kw_vec).ok();
-    let record = crate::documents::DocumentRecord {
-        id: doc_id.clone(),
-        title: req.name.clone(),
-        name: req.name,
-        locale: req.locale,
-        text: extraction.text,
-        pages: None,
-        created_at: crate::db::now_ms(),
-        indexed: false,
-        is_default: false,
-        is_base: false,
-        keywords_json,
-    };
+    let record =
+        crate::documents::DocumentRecord::from_import(req.name, req.locale, extraction.text);
+    let doc_id = record.id.clone();
     match store.insert(&record) {
         Ok(()) => json!({
             "id": doc_id,

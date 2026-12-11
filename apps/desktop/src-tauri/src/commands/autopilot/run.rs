@@ -99,11 +99,7 @@ pub(super) async fn autopilot_run(app: AppHandle, autopilot_id: String) -> Value
         return json!({ "skipped": "already-running" });
     };
 
-    let autopilot = store(&app).lock().get(&autopilot_id).map(|mut a| {
-        // #1493: a blank/absent resume falls back to the default document for this run.
-        a.resume_text = super::guards::resume_for_run(&app, a.resume_text.as_deref());
-        a
-    });
+    let autopilot = store(&app).lock().get(&autopilot_id);
 
     let Some(autopilot) = autopilot else {
         return json!({ "error": format!("autopilot not found: {autopilot_id}") });
@@ -211,19 +207,20 @@ pub(super) async fn autopilot_run(app: AppHandle, autopilot_id: String) -> Value
         &format!("Scraped {raw}; {total_found} passed your keyword filter"),
     );
 
-    // Phase 1: snapshot each posting, scored 0–100 against the resume when one is
-    // set, then sorted highest-first. The score is the keyword-coverage match % —
+    // Phase 1: snapshot each posting, scored 0–100 against every base résumé (keeping the
+    // best fit), then sorted highest-first. The score is the keyword-coverage match % —
     // the SAME embedding-free kernel as the Jobs page's ATS sub-score (NOT the
     // Jobs *combined* %) — and this phase makes no embedding/API call whatsoever.
     // With semantic scoring off (the default) that is the whole ranking pipeline;
     // with it on, phase 2 below re-scores the head through the combined kernel.
     // Autopilot is a discovery agent either way: a run only finds, ranks and saves
     // results — the user applies with the tailoring assistant.
-    let resume = autopilot.resume_text.as_deref().unwrap_or("");
+    // The base set is read once, so every posting of this run is scored against the same résumés.
+    let base = super::guards::base_resumes(&app);
     let found_at = now_ms();
     let mut found_jobs: Vec<FoundJob> = postings
         .iter()
-        .map(|p| build_found_job(p, resume, found_at))
+        .map(|p| build_found_job(p, &base, found_at))
         .collect();
 
     // Highest keyword-coverage match first; unscored postings sort to the end.
@@ -241,6 +238,8 @@ pub(super) async fn autopilot_run(app: AppHandle, autopilot_id: String) -> Value
     // cluster keeps ALL its members (a below-bar copy still contributes a source
     // chip + salary data). A fully-unscored cluster keeps today's keep-unscored
     // behavior. Until PR E `minMatchScore` was per-row; it is now per-cluster.
+    // A row's score is its best fit among the base résumés, so a job clears the bar when it
+    // matches ANY of them (ADR-055).
     let threshold = filter.min_match_score;
 
     // Snapshot the just-scored batch BEFORE the retain filter below can drop
@@ -259,7 +258,7 @@ pub(super) async fn autopilot_run(app: AppHandle, autopilot_id: String) -> Value
     let rerank = semantic_rerank_step(
         &app,
         &steps,
-        resume,
+        &base,
         &postings,
         &mut found_jobs,
         &clusters,
@@ -281,7 +280,7 @@ pub(super) async fn autopilot_run(app: AppHandle, autopilot_id: String) -> Value
     );
 
     let notes_generated =
-        assistant_notes_step(&app, &autopilot, &mut found_jobs, &cancel_token).await;
+        assistant_notes_step(&app, &autopilot, &base, &mut found_jobs, &cancel_token).await;
 
     // Bail cleanly if the run was cancelled (tray/UI) any time before we commit
     // — don't record results or fire a "new jobs" notification for an aborted

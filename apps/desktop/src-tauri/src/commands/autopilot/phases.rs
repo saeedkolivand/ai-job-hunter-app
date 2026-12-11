@@ -13,7 +13,7 @@ use super::rerank::{
     SEMANTIC_RERANK_MAX,
 };
 use super::store;
-use crate::autopilot::{Autopilot, FoundJob};
+use crate::autopilot::{Autopilot, BaseResumes, FoundJob};
 use crate::events::{emit_event, AUTOPILOT_STEP};
 use crate::observability::sanitize_reason;
 use crate::scraping::JobPosting;
@@ -40,7 +40,7 @@ impl StepEmitter {
 pub(super) async fn semantic_rerank_step(
     app: &AppHandle,
     steps: &StepEmitter,
-    resume: &str,
+    base: &BaseResumes,
     postings: &[JobPosting],
     found_jobs: &mut [FoundJob],
     clusters: &[crate::scraping::cluster::ClusterAssignment],
@@ -59,7 +59,7 @@ pub(super) async fn semantic_rerank_step(
     // keyword-coverage meaning (no silent threshold regression for existing
     // autopilots), and only jobs that survived dedup can cost an embed.
     //
-    // An autopilot with no résumé (own text blank AND no default document) short-circuits with the flag: phase 1 produced no
+    // A run with no base résumé short-circuits with the flag: phase 1 produced no
     // scores at all for it, so there is nothing to re-rank. The gate itself is
     // `should_semantic_rerank`, applied inside `semantic_rerank_phase` — which
     // is also what keeps the `setup` closure below (the state resolve + the blob
@@ -83,7 +83,7 @@ pub(super) async fn semantic_rerank_step(
     };
     semantic_rerank_phase(
         semantic_on,
-        resume,
+        !base.is_empty(),
         found_jobs,
         clusters,
         cancel_token,
@@ -129,7 +129,7 @@ pub(super) async fn semantic_rerank_step(
                 LiveRerankEnv {
                     app,
                     store: doc_store.inner(),
-                    resume,
+                    base,
                     budget: RerankBudget::new(limiter.inner().clone(), active.provider.clone()),
                     active,
                 },
@@ -175,6 +175,7 @@ pub(super) fn report_rerank(steps: &StepEmitter, rerank: Option<&RerankSummary>)
 pub(super) async fn assistant_notes_step(
     app: &AppHandle,
     autopilot: &Autopilot,
+    base: &BaseResumes,
     found_jobs: &mut [FoundJob],
     cancel_token: &CancellationToken,
 ) -> usize {
@@ -197,7 +198,7 @@ pub(super) async fn assistant_notes_step(
     // A blank re-surfaced description takes the prior row's text first: the merge keeps that
     // text, so the note's stamp must be computed from it.
     crate::autopilot_helpers::fill_blank_descriptions(autopilot, found_jobs);
-    let mut prior_keys = crate::autopilot_helpers::settled_note_keys(autopilot, found_jobs);
+    let mut prior_keys = crate::autopilot_helpers::settled_note_keys(autopilot, base, found_jobs);
     // A job needing a language the user does not speak gets no AI note (#1682).
     crate::autopilot_helpers::skip_language_flagged(
         &mut prior_keys,
@@ -245,6 +246,7 @@ pub(super) async fn assistant_notes_step(
         completer.as_ref(),
         limiter,
         autopilot,
+        base,
         found_jobs,
         &prior_keys,
         cancel_token,

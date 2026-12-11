@@ -10,7 +10,6 @@ use crate::autopilot::{Autopilot, AutopilotStatus, AutopilotStore, FoundJob, Sco
 // pick) — shared with the manual scrape path since trust-fix #2.
 use crate::commands::geocoding::derive_country_code;
 use crate::error::AppResult;
-use crate::observability::sanitize_reason;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 use tokio_util::sync::CancellationToken;
@@ -101,7 +100,7 @@ pub async fn autopilot_create(app: AppHandle, req: AutopilotCreateRequest) -> Ap
     let mut input = serde_json::to_value(&req).unwrap_or_default();
     input["target"] = normalized_target(input["target"].take()).await?;
     let ap = store(&app).lock().create(input);
-    let warning = guards::resume_warning(&app, ap.resume_text.as_deref());
+    let warning = guards::resume_warning(&app);
     Ok(reply_with_warning(ap, warning))
 }
 
@@ -116,11 +115,9 @@ pub async fn autopilot_update(
     if req.target.is_some() {
         patch["target"] = normalized_target(patch["target"].take()).await?;
     }
-    let ap = mutate_record(&app, &autopilot_id, |records| {
-        records.lock().update(&autopilot_id, patch)
-    });
+    let ap = store(&app).lock().update(&autopilot_id, patch);
     Ok(ap.map_or(Value::Null, |ap| {
-        let warning = guards::resume_warning(&app, ap.resume_text.as_deref());
+        let warning = guards::resume_warning(&app);
         reply_with_warning(ap, warning)
     }))
 }
@@ -152,82 +149,8 @@ fn reply_with_warning(ap: Autopilot, warning: Option<&str>) -> Value {
 
 #[tauri::command]
 pub fn autopilot_remove(app: AppHandle, autopilot_id: String) -> Value {
-    mutate_record(&app, &autopilot_id, |records| {
-        records.lock().remove(&autopilot_id)
-    });
+    store(&app).lock().remove(&autopilot_id);
     json!(null)
-}
-
-/// Run a mutation of ONE autopilot record and drop whatever résumé-derived
-/// cache rows it orphaned.
-///
-/// Both halves live here so a mutation path cannot ship with only the first: a
-/// DELETE and a `resume_text` REPLACE orphan the identical rows, because the
-/// cache identity IS the résumé's content hash. (An UPDATE shipped without this
-/// exact defect and it took a second review round to notice.)
-///
-/// The "what is orphaned" question needs no diff: the list snapshot taken AFTER
-/// the mutation still contains this record carrying its NEW text, so an
-/// unchanged résumé is its own live producer and keeps its rows — the same
-/// content-addressed rule that lets two autopilots share one row.
-fn mutate_record<T>(
-    app: &AppHandle,
-    autopilot_id: &str,
-    mutate: impl FnOnce(&Mutex<AutopilotStore>) -> T,
-) -> T {
-    let records = store(app);
-    let previous_resume = records.lock().get(autopilot_id).and_then(|a| a.resume_text);
-    let out = mutate(&records);
-    // `try_state` because a mutation must never panic on an unmanaged store.
-    if let Some(docs) = app.try_state::<crate::documents::DocumentStore>() {
-        let remaining = records.lock().list();
-        drop_orphaned_resume_cache(docs.inner(), previous_resume.as_deref(), &remaining);
-    }
-    out
-}
-
-/// Delete the cache rows derived from a résumé no autopilot carries any more —
-/// its snapshot vector AND its cached match scores.
-///
-/// The re-rank caches the résumé under a content-addressed
-/// `autopilot-resume:<sha256(text)>` id (see
-/// `match_resume::autopilot_resume_id`), and every `match_scores` row that id
-/// produced holds résumé-derived content of its own (gaps, recommendations, the
-/// explanation). Both live in caches whose only bounds are a TTL and a row cap,
-/// so without this they outlive the record they came from by up to the TTL (7
-/// days at the default tier). The same-text check is what keeps a shared résumé
-/// working: the id is the CONTENT, so another autopilot with the same résumé is
-/// still a live producer of those rows.
-///
-/// Best-effort: a failed delete is logged, never surfaced — the caller has
-/// already mutated the record.
-fn drop_orphaned_resume_cache(
-    docs: &crate::documents::DocumentStore,
-    removed_resume: Option<&str>,
-    remaining: &[Autopilot],
-) {
-    let Some(text) = removed_resume.filter(|t| !t.is_empty()) else {
-        return;
-    };
-    if remaining
-        .iter()
-        .any(|a| a.resume_text.as_deref() == Some(text))
-    {
-        return; // another autopilot still produces these exact rows
-    }
-    let id = crate::commands::match_resume::autopilot_resume_id(text);
-    if let Err(e) = docs.delete_posting_vector(&id) {
-        log::warn!(
-            "[autopilot] could not drop the résumé snapshot vector: {}",
-            sanitize_reason(&e.to_string())
-        );
-    }
-    if let Err(e) = docs.delete_match_scores_for_resume(&id) {
-        log::warn!(
-            "[autopilot] could not drop the résumé's cached match scores: {}",
-            sanitize_reason(&e.to_string())
-        );
-    }
 }
 
 /// Run one autopilot: scrape, rank, optionally re-rank and annotate, then record. The pipeline lives

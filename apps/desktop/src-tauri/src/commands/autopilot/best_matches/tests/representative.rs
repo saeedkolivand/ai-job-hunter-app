@@ -236,3 +236,45 @@ fn a_rows_ghost_signals_come_from_its_canonical_member() {
     assert_eq!(by_company("Acme").ghost_signals, Some(signals));
     assert_eq!(by_company("Beta").ghost_signals, None);
 }
+
+#[test]
+fn row_carries_the_base_resume_of_the_best_scored_member_and_omits_it_when_absent() {
+    let combined = MATCH_TIER_COMBINED_HIGH + 1.0;
+    let owner = FoundJob {
+        description: Some("full JD".into()),
+        board: Some("greenhouse".into()),
+        base_resume_id: Some("doc-rust".into()),
+        base_resume_title: Some("Rust".into()),
+        ..job(
+            "https://x.example.com/j",
+            "Rust Dev",
+            "Acme",
+            Some(combined),
+            ScoreSource::Combined,
+        )
+    };
+    let other = FoundJob {
+        description: None,
+        base_resume_id: Some("doc-py".into()),
+        base_resume_title: Some("Python".into()),
+        ..job(
+            "https://y.example.com/j",
+            "Rust Dev",
+            "Acme",
+            Some(MATCH_TIER_COVERAGE_HIGH + 1.0),
+            ScoreSource::Keyword,
+        )
+    };
+    let out = best(&[autopilot("a", AutopilotStatus::Active, vec![owner, other])]);
+    let row = &out.matches[0];
+    assert_eq!(row.base_resume_id.as_deref(), Some("doc-rust"));
+    assert_eq!(row.base_resume_title.as_deref(), Some("Rust"));
+    let json = serde_json::to_value(row).unwrap();
+    assert_eq!(json["baseResumeId"], "doc-rust");
+
+    let old = single("b", "https://z.example.com/j", "Go Dev", "Beta", 99.0);
+    let row = &best(&[old]).matches[0];
+    assert!(row.base_resume_id.is_none() && row.base_resume_title.is_none());
+    let json = serde_json::to_value(row).unwrap();
+    assert!(json.get("baseResumeId").is_none() && json.get("baseResumeTitle").is_none());
+}

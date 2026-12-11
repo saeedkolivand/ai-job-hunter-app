@@ -10,6 +10,32 @@ use super::{record_from_row, DocumentRecord, DocumentStore};
 use crate::db::{now_ms, ts_to_db};
 use crate::error::{AppError, AppResult};
 
+impl DocumentRecord {
+    /// A fresh, unmarked library record for already-extracted résumé text: the one
+    /// construction every import path shares (a file upload, an autopilot's pasted
+    /// text), with the normalized keyword set cached so the match path skips
+    /// re-tokenizing. Sorted for deterministic JSON; stemming happens at match time.
+    pub fn from_import(name: String, locale: Option<String>, text: String) -> Self {
+        let mut keywords: Vec<String> = crate::documents::keywords::keywords_normalized(&text)
+            .into_iter()
+            .collect();
+        keywords.sort();
+        Self {
+            id: super::make_doc_id(),
+            title: name.clone(),
+            name,
+            locale,
+            text,
+            pages: None,
+            created_at: now_ms(),
+            indexed: false,
+            is_default: false,
+            is_base: false,
+            keywords_json: serde_json::to_string(&keywords).ok(),
+        }
+    }
+}
+
 /// Longest accepted document title (matches the import schema's `name` cap).
 pub(crate) const MAX_TITLE_CHARS: usize = 512;
 

@@ -13,19 +13,21 @@
 //! one place.
 
 use super::*;
+use crate::autopilot::BaseResumes;
+use crate::commands::match_resume::{choose_best_fit, ResumeScore};
 
 /// THE production gate for phase 2 — the single place that decides whether a
 /// run re-ranks at all.
 ///
 /// `semantic_scoring` is the user's app-wide preference (read from its
-/// backend-readable mirror); a résumé-less autopilot has nothing to re-rank
-/// because phase 1 produced no scores for it. Extracted as a named function
+/// backend-readable mirror); with no base résumé there is nothing to re-rank
+/// because phase 1 produced no scores. Extracted as a named function
 /// with exactly one production call site so the load-bearing "semantic OFF
 /// makes zero embed calls" regression can be pinned against the REAL decision
 /// — a test that re-types the condition (`let semantic_on = false`) pins
 /// nothing.
-pub(crate) fn should_semantic_rerank(semantic_scoring: bool, resume: &str) -> bool {
-    semantic_scoring && !resume.trim().is_empty()
+pub(crate) fn should_semantic_rerank(semantic_scoring: bool, has_resume: bool) -> bool {
+    semantic_scoring && has_resume
 }
 
 /// The list's ranking comparator — **two blocks, not one axis**.
@@ -152,11 +154,19 @@ pub(crate) struct RerankSummary {
     pub(crate) timed_out: bool,
 }
 
+/// The base résumé a re-ranked job is now best fit by.
+#[derive(Debug, PartialEq)]
+pub(crate) struct ResumeRef {
+    pub(crate) id: String,
+    pub(crate) title: String,
+}
+
 /// What one job's re-rank attempt produced.
 #[derive(Debug, PartialEq)]
 pub(crate) enum RerankOutcome {
-    /// A real combined semantic+ATS score from the shared kernel.
-    Scored(f64),
+    /// A real combined semantic+ATS score from the shared kernel, and the base résumé that
+    /// won it (`None` leaves the job's own résumé fields untouched).
+    Scored(f64, Option<ResumeRef>),
     /// No semantic score for this job — an embed that failed, a provider that
     /// is offline, or an error object from the kernel. The job keeps its
     /// keyword score and the loop continues: a run NEVER fails because of
@@ -227,7 +237,12 @@ pub(super) fn rerank_score_from(result: &Value) -> Option<f64> {
 pub(super) struct LiveRerankEnv<'a> {
     pub(super) app: &'a AppHandle,
     pub(super) store: &'a crate::documents::DocumentStore,
-    pub(super) resume: &'a str,
+    /// Every base résumé is scored: the posting's embedding is shared (cached under `job_id`),
+    /// so each extra résumé costs a cosine and, once, its own résumé vector — never another
+    /// posting embed (two résumés in different languages are the exception: the posting is
+    /// translated per résumé language). The job keeps the best of them, so the re-rank can
+    /// change which résumé wins.
+    pub(super) base: &'a BaseResumes,
     pub(super) active: crate::documents::EmbeddingConfig,
     pub(super) budget: RerankBudget,
 }
@@ -286,25 +301,43 @@ impl crate::documents::EmbedBudget for RerankBudget {
 #[async_trait::async_trait]
 impl RerankEnv for LiveRerankEnv<'_> {
     async fn score(&self, job_id: &str, job_text: String) -> RerankOutcome {
-        let result = crate::commands::match_resume::score_autopilot_semantic(
-            self.app,
-            self.store,
-            self.resume,
-            &self.active,
-            job_id,
-            job_text,
-            &self.budget,
-        )
-        .await;
-        // Checked BEFORE the score is read: a refused round-trip degrades this
-        // job to keyword-only exactly like an offline provider would, so the
-        // outcome alone cannot distinguish "no semantic signal" from "the
-        // ceiling is gone" — and only the latter must stop the loop.
-        if self.budget.is_exhausted() {
-            return RerankOutcome::BudgetExhausted;
+        let mut scores = Vec::new();
+        for resume in self.base.docs() {
+            let result = crate::commands::match_resume::score_autopilot_semantic(
+                self.app,
+                self.store,
+                resume,
+                &self.active,
+                job_id,
+                job_text.clone(),
+                &self.budget,
+            )
+            .await;
+            // Checked BEFORE the score is read: a refused round-trip degrades this
+            // job to keyword-only exactly like an offline provider would, so the
+            // outcome alone cannot distinguish "no semantic signal" from "the
+            // ceiling is gone" — and only the latter must stop the loop.
+            if self.budget.is_exhausted() {
+                return RerankOutcome::BudgetExhausted;
+            }
+            // A résumé whose semantic score degraded is left out: its keyword-only number is
+            // not on the combined scale and must not compete with the others.
+            if let Some(score) = rerank_score_from(&result) {
+                scores.push(ResumeScore {
+                    resume_id: resume.id.clone(),
+                    resume_title: resume.title.clone(),
+                    score,
+                });
+            }
         }
-        match rerank_score_from(&result) {
-            Some(combined) => RerankOutcome::Scored(combined),
+        match choose_best_fit(self.base.docs(), scores, None) {
+            Some(best) => RerankOutcome::Scored(
+                best.score,
+                Some(ResumeRef {
+                    id: best.resume_id,
+                    title: best.resume_title,
+                }),
+            ),
             None => RerankOutcome::Degraded,
         }
     }
@@ -364,7 +397,7 @@ const _: () = assert!(
 /// would describe the run as keyword-only.
 pub(super) async fn semantic_rerank_phase<E, F>(
     semantic_scoring: bool,
-    resume: &str,
+    has_resume: bool,
     found_jobs: &mut [FoundJob],
     clusters: &[crate::scraping::cluster::ClusterAssignment],
     cancel: &CancellationToken,
@@ -374,7 +407,7 @@ where
     E: RerankEnv,
     F: FnOnce(&HashSet<&str>) -> Option<(E, std::collections::HashMap<String, String>)>,
 {
-    if !should_semantic_rerank(semantic_scoring, resume) {
+    if !should_semantic_rerank(semantic_scoring, has_resume) {
         return None;
     }
     let candidates = rerank_candidate_urls(found_jobs, clusters);
@@ -521,9 +554,13 @@ pub(super) async fn semantic_rerank(
             break; // stopped by the user — the keyword score stands
         }
         match env.score(&cache_id, job_text).await {
-            RerankOutcome::Scored(combined) => {
+            RerankOutcome::Scored(combined, resume) => {
                 job.score = Some(combined);
                 job.score_source = ScoreSource::Combined;
+                if let Some(r) = resume {
+                    job.base_resume_id = Some(r.id);
+                    job.base_resume_title = Some(r.title);
+                }
                 summary.rescored += 1;
                 consecutive_degraded = 0;
             }

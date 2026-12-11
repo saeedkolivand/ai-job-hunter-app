@@ -23,11 +23,13 @@ export interface ApplySourceJob {
   salaryMax?: number;
   salaryCurrency?: string;
   score?: number;
+  /** The base résumé that produced `score` (autopilot found jobs); seeds the tailoring wizard. */
+  baseResumeId?: string;
 }
 
 /**
  * Shared "Apply" action for a found/best-match job: creates (or reuses, deduped
- * by jobUrl) the Application, seeds the autopilot's résumé for the
+ * by jobUrl) the Application, seeds the job's best-fit base résumé for the
  * Documents-tab wizard, then deep-links into the application detail —
  * `from=autopilot` makes its Back button return to whichever page opened it.
  *
@@ -64,8 +66,7 @@ export function useApplyToFoundJob() {
         }
         setApplicationApply({
           applyForId: res.id,
-          applySeedResume: ap.resumeText ?? null,
-          applySeedResumeId: null,
+          applySeedResumeId: job.baseResumeId ?? null,
           applyMatchLevel: typeof job.score === 'number' ? scoreToLevel(job.score) : null,
           applyWizardStep: 0,
           applyWizardForm: null,

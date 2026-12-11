@@ -1,8 +1,50 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797009483616,
+  "lastUpdate": 1796989481518,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
+      {
+        "commit": {
+          "author": {
+            "email": "51081940+saeedkolivand@users.noreply.github.com",
+            "name": "Saeed Kolivand",
+            "username": "saeedkolivand"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4d3244b3c1770e8855b50651893548a4da914aa5",
+          "message": "fix(extension): stop import claiming success it did not earn (#1252)\n\nTwo ways a capture produced a confident-looking record that described the\nwrong thing.\n\nA posting embedded in a cross-origin iframe is unreachable from the top-level\ncapture, so the parser fell back to the wrapper careers page's own heading and\nreported a clean success. The only hint was a low percent-fit. Import is now\nflagged partial when it extracted no description AND the captured document\nembeds a third-party frame — two signals together, so the analytics and\nconsent frames on ordinary pages never trip it, and a page that parsed a real\ndescription never does either.\n\nScan-mode LinkedIn kept the whole title bar, branding and all, and stored the\nhostname as the employer. The generic fallback now drops one trailing site\nsuffix, and only when that segment matches the og:site_name or the host's own\nlabel, so a title that merely contains a separator survives. When nothing else\nnames the employer it reads the company-logo alt text before giving up.\n\nSplits the generic-extraction half into its own module: the additions crossed\nR8's hard LOC cap, and nothing in that half makes a request or knows a board's\nshape.\n\n\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
+          "timestamp": "2026-09-23T11:08:58Z",
+          "tree_id": "0b2db5d07e352efaa9782691e6cc77c843015d6c",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/4d3244b3c1770e8855b50651893548a4da914aa5"
+        },
+        "date": 1790162414323,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 1522503,
+            "range": "± 67620",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 1920789,
+            "range": "± 57963",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 192248,
+            "range": "± 12836",
+            "unit": "ns/iter"
+          }
+        ]
+      },
       {
         "commit": {
           "author": {
@@ -4151,48 +4193,6 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 557835,
             "range": "± 16822",
-            "unit": "ns/iter"
-          }
-        ]
-      },
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "e14c60ff57beccbc0a0578a814a94b42fab21076",
-          "message": "feat(jobs): score opened jobs against every base résumé and pick one per job (#1689)\n\n* feat(jobs): score opened jobs against every base résumé and pick one per job\n\nAn opened job is scored with best fit instead of the default résumé. With more\nthan one base résumé the row shows a role chip (title and score), and the\ndetail header gets a picker that sets or clears the job's sticky résumé.\n\nTailoring seeds from the job's pick, then the application's recorded base\nrésumé, then best fit, then the default résumé; picking a base résumé for a job\nwith a URL remembers it, and regenerate reuses the run's own base résumé. The\napplication overview shows which résumé it was tailored from.\n\nAlso fixes two leftovers from #1688: the settings search test mock gains the new\ndocument hooks, and the résumé settings row and best-fit types move into their\nown files to stay under the file-size cap.\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n* fix(jobs): address review on best-fit surfaces and run provenance\n\nA tailoring run now states its résumé source authoritatively, so a pasted-text\nrun clears the stored base résumé and regenerate stops reusing an older one;\nother saves keep it. Setting a missing document as default errors instead of\nleaving no default.\n\nThe application assistants wait until the job's résumé is resolved, a pick\nchange no longer remounts the tailoring wizard, the regenerate request is kept\napart from the editable form, pick writes for one job run in order, best fit\nrefetches after the default changes or a résumé is removed, and the renderer's\nbase set falls back to the newest résumé exactly like the backend.\n\nAlso repoints the persist gate's source pin at save_generation, where the\nread-only Application lookup moved in #1688.\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n* chore(agent-cli): regenerate the catalogue for the run base résumé field\n\nRefs #1687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01935QFaedPp8msa54PPCpSj\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-          "timestamp": "2026-12-11T17:54:22+01:00",
-          "tree_id": "5629674caa21baf9ebf3eda6f4d611ac418a0930",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/e14c60ff57beccbc0a0578a814a94b42fab21076"
-        },
-        "date": 1797009482520,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 1825877,
-            "range": "± 50750",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2192919,
-            "range": "± 59445",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 422982,
-            "range": "± 18790",
             "unit": "ns/iter"
           }
         ]

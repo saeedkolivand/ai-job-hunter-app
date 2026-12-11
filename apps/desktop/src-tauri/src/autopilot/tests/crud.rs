@@ -226,3 +226,24 @@ fn create_with_null_filter_defaults_min_match_score_to_zero() {
         "null filter must default to min_match_score 0.0"
     );
 }
+
+/// The résumé text is no longer an autopilot field (ADR-055): neither create nor update stores it,
+/// whatever a caller still sends.
+#[test]
+fn create_and_update_ignore_a_resume_text() {
+    let (_tmp, store) = temp_store();
+    let ap = store.create(serde_json::json!({
+        "name": "A", "schedule": "manual", "resumeText": "pasted cv",
+        "target": { "boards": ["linkedin"], "queries": ["rust"], "pages": 1 },
+        "filter": { "minMatchScore": 0.0 },
+    }));
+    assert!(ap.legacy_resume_text.is_none());
+    let updated = store
+        .update(
+            &ap.id,
+            serde_json::json!({ "resumeText": "other cv", "name": "B" }),
+        )
+        .unwrap();
+    assert_eq!(updated.name, "B");
+    assert!(updated.legacy_resume_text.is_none());
+}

@@ -16,29 +16,6 @@ fn date_filter_rejects_unknown_value_naming_allowed_ones() {
     assert!(err.contains("dateFilter") && err.contains("week") && err.contains("24h"));
 }
 
-#[test]
-fn own_resume_wins_when_non_blank() {
-    assert_eq!(
-        effective_resume(Some("mine"), Some("doc")).as_deref(),
-        Some("mine")
-    );
-}
-
-#[test]
-fn blank_or_absent_own_resume_falls_back_to_default_document() {
-    assert_eq!(effective_resume(None, Some("doc")).as_deref(), Some("doc"));
-    assert_eq!(
-        effective_resume(Some("  \n"), Some("doc")).as_deref(),
-        Some("doc")
-    );
-}
-
-#[test]
-fn no_resume_anywhere_is_none() {
-    assert_eq!(effective_resume(Some(" "), Some("")), None);
-    assert_eq!(effective_resume(None, None), None);
-}
-
 fn blank_autopilot() -> crate::autopilot::Autopilot {
     serde_json::from_value(serde_json::json!({
         "_id": "a1", "name": "n", "status": "active",

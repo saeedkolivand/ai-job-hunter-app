@@ -1,11 +1,14 @@
 import { Controller, useFormContext } from 'react-hook-form';
+import { useRouter } from '@tanstack/react-router';
 
 import { useTranslation } from '@ajh/translations';
 import { Button, cn, Input } from '@ajh/ui';
 
-import { ResumeInputCard } from '@/components/resume/ResumeInputCard';
+import { ROUTES } from '@/constants/routes/routes';
 import type { WizardState } from '@/features/autopilot/types';
+import { useBaseResumes } from '@/hooks/useBaseResumes';
 import { MATCH_LEVELS, scoreToLevel } from '@/lib/match-level';
+import { useSessionStore } from '@/store/session-store';
 
 import { WizardField } from '../WizardField';
 
@@ -14,6 +17,14 @@ const fieldCls = 'h-9 w-full text-xs shadow-none';
 export function StepFilter() {
   const { t } = useTranslation();
   const { control } = useFormContext<WizardState>();
+  const router = useRouter();
+  const setSettings = useSessionStore((s) => s.setSettings);
+  const { hasDocuments } = useBaseResumes();
+
+  const openResumeSettings = () => {
+    setSettings({ activeSection: 'resume' });
+    void router.navigate({ to: ROUTES.SETTINGS });
+  };
 
   return (
     <div className="space-y-4">
@@ -65,17 +76,22 @@ export function StepFilter() {
         }}
       />
 
-      <Controller
-        control={control}
-        name="resumeText"
-        render={({ field }) => (
-          <ResumeInputCard
-            value={field.value}
-            onChange={field.onChange}
-            placeholder={t('autopilot.wizard.filter.resumePlaceholder')}
-          />
-        )}
-      />
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-clear)] bg-card px-3 py-2">
+        <p className="text-xs text-foreground/55">
+          {t(
+            hasDocuments
+              ? 'autopilot.wizard.filter.baseResumes'
+              : 'autopilot.wizard.filter.noResumes'
+          )}
+        </p>
+        <Button
+          variant="unstyled"
+          onClick={openResumeSettings}
+          className="shrink-0 text-xs text-brand-soft hover:underline"
+        >
+          {t('autopilot.wizard.filter.manageResumes')}
+        </Button>
+      </div>
 
       <div className="grid grid-cols-1 gap-3 @xs:grid-cols-2">
         <Controller

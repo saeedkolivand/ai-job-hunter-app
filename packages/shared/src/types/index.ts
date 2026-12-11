@@ -408,7 +408,6 @@ export interface Autopilot {
    *  daily/twice_daily and as the "minute past the hour" for hourly. Defaults
    *  to 0 when absent. */
   scheduleMinute?: number;
-  resumeText?: string;
   /** Optional base cover letter — the reusable starting point the apply
    *  assistant tailors per found job. */
   coverLetter?: string;
@@ -488,6 +487,12 @@ export interface AutopilotFoundJob extends AutopilotNoteFit {
    *  posting whose embed failed reads `'keyword'` even in a re-ranked run.
    *  Drives the metric label + the band's score thresholds (ADR-020 addendum). */
   scoreSource?: 'keyword' | 'combined';
+  /** The base résumé `score` was computed against — the best fit among the base set when the
+   *  run scored this job (the semantic re-rank may change the winner). Absent on an unscored
+   *  job and on a record from before base résumés. */
+  baseResumeId?: string;
+  /** Title of `baseResumeId` as of that run — the role chip's text. */
+  baseResumeTitle?: string;
   foundAt: number;
   /** The posting's publish-or-last-updated date (epoch ms), as reported by
    *  the board, copied from the source at find-time — distinct from

@@ -42,7 +42,7 @@ fn list_reply(records: &[Autopilot]) -> Value {
 }
 
 #[test]
-fn the_summary_swaps_both_heavy_fields_for_a_count_and_a_flag() {
+fn the_summary_swaps_the_postings_for_a_count_and_drops_the_heavy_fields() {
     let mut data = list_reply(&[
         autopilot(1, 3, Some("Jane Doe, engineer")),
         autopilot(2, 0, Some("   ")),
@@ -62,10 +62,11 @@ fn the_summary_swaps_both_heavy_fields_for_a_count_and_a_flag() {
         );
     }
     assert_eq!(data[0]["foundJobsTotal"], 3);
-    assert_eq!(data[0]["hasResumeText"], true);
     assert_eq!(data[1]["foundJobsTotal"], 0);
-    assert_eq!(data[1]["hasResumeText"], false, "blank text is not set");
-    assert_eq!(data[2]["hasResumeText"], false);
+    assert!(
+        data[0].get("hasResumeText").is_none(),
+        "no résumé flag any more"
+    );
     assert_eq!(
         data[0]["name"], "Autopilot 1",
         "every other field is untouched"

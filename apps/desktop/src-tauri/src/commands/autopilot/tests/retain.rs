@@ -281,3 +281,69 @@ fn readmit_then_record_run_round_trips_the_refreshed_score_through_a_real_store(
         "the readmitted job's fresh score must survive record_run + a fresh-store re-read"
     );
 }
+
+// ── the threshold compares the best fit (ADR-055) ───────────────────────────
+
+/// "Minimum match" means matches ANY base résumé: a job that only the second résumé covers clears
+/// the bar that the first alone would fail, because the row's score is the max.
+#[test]
+fn a_job_matching_any_base_resume_clears_the_minimum_score() {
+    use crate::autopilot::BaseResumes;
+    use crate::documents::DocumentRecord;
+    let p = posting(
+        "Rust Engineer",
+        Some("We use Rust, Kubernetes and Postgres"),
+    );
+    let doc = |title: &str, text: &str, at: u64| DocumentRecord {
+        created_at: at,
+        ..DocumentRecord::from_import(title.into(), None, text.into())
+    };
+    let python = doc("Python", "python django", 1);
+    let rust = doc("Rust", "rust kubernetes postgres", 2);
+    let build = |base: Vec<DocumentRecord>| {
+        super::super::keyword_rank::build_found_job(&p, &BaseResumes::new(base), 0)
+    };
+    let strong = build(vec![rust.clone()]).score.unwrap();
+    let bar = strong - 1.0;
+    assert!(
+        build(vec![python.clone()]).score.unwrap() < bar,
+        "the fixture's weak résumé fails the bar"
+    );
+
+    let (kept, _) = cluster_aware_retain(
+        vec![build(vec![python.clone(), rust])],
+        bar,
+        &HashSet::new(),
+        &[],
+    );
+    assert_eq!(
+        kept.len(),
+        1,
+        "the strong résumé carries the job over the bar"
+    );
+    let (kept, _) = cluster_aware_retain(vec![build(vec![python])], bar, &HashSet::new(), &[]);
+    assert!(
+        kept.is_empty(),
+        "…and with only the weak résumé the same job is dropped"
+    );
+}
+
+/// A frozen (never-downgraded) combined score keeps the résumé it was measured against.
+#[test]
+fn a_readmitted_row_with_a_frozen_combined_score_keeps_its_resume() {
+    let persisted = FoundJob {
+        score_source: ScoreSource::Combined,
+        base_resume_id: Some("doc-old".into()),
+        base_resume_title: Some("Old role".into()),
+        ..ranked("https://e.example.com/job", 90.0)
+    };
+    let fresh = FoundJob {
+        base_resume_id: Some("doc-new".into()),
+        base_resume_title: Some("New role".into()),
+        ..ranked("https://e.example.com/job", 20.0)
+    };
+    let out = readmit_stale_known_jobs(Vec::new(), &[fresh], &[persisted]);
+    assert_eq!(out[0].score, Some(90.0));
+    assert_eq!(out[0].base_resume_id.as_deref(), Some("doc-old"));
+    assert_eq!(out[0].base_resume_title.as_deref(), Some("Old role"));
+}
