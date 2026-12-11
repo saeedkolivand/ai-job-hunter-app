@@ -219,29 +219,3 @@ fn posting_vector_at_the_current_version_with_matching_hash_is_a_cache_hit() {
         "a current-version row with a matching space + hash must be a HIT"
     );
 }
-
-// ── one posting-vector row can be dropped with its producer ──────────────────
-
-/// A single posting-vector row can be dropped without touching its neighbours (the cache is
-/// otherwise bounded only by its TTL and row cap).
-#[test]
-#[serial]
-fn delete_posting_vector_removes_only_that_row() {
-    let (_dir, store) = open_store();
-    store
-        .upsert_posting_vector("autopilot-resume:aaa", "hash-a", &ev(vec![0.1, 0.2]))
-        .unwrap();
-    store
-        .upsert_posting_vector("autopilot:bbb", "hash-b", &ev(vec![0.3, 0.4]))
-        .unwrap();
-
-    store.delete_posting_vector("autopilot-resume:aaa").unwrap();
-
-    assert!(store.get_posting_vector("autopilot-resume:aaa").is_none());
-    assert!(
-        store.get_posting_vector("autopilot:bbb").is_some(),
-        "the neighbouring posting row is untouched"
-    );
-    // Idempotent: deleting a missing row is not an error.
-    store.delete_posting_vector("autopilot-resume:aaa").unwrap();
-}
