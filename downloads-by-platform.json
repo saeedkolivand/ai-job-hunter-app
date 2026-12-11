@@ -1,0 +1,9 @@
+{
+  "macArm": 223,
+  "macIntel": 153,
+  "winExe": 553,
+  "winMsi": 251,
+  "linuxAppImage": 230,
+  "linuxDeb": 204,
+  "linuxRpm": 146
+}
