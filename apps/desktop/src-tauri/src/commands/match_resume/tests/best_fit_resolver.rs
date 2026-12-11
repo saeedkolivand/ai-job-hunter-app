@@ -1,7 +1,7 @@
 //! Best fit: the winner rule (pure) and the end-to-end resolve over a real store.
 
 use super::*;
-use best_fit::{best_fit, choose, ResumeScore};
+use best_fit::{best_fit, choose, select, ResumeScore};
 
 fn entry(id: &str, score: f64) -> ResumeScore {
     ResumeScore {
@@ -70,6 +70,24 @@ fn a_pick_outside_the_scored_set_is_ignored() {
     assert!(choose(&[], vec![], None).is_none());
 }
 
+#[test]
+fn selection_uses_only_the_final_snapshot_not_what_was_scored_before_it_changed() {
+    // A and B were scored; meanwhile A was unmarked and B's pick cleared.
+    let scores = vec![entry("a", 90.0), entry("b", 10.0)];
+    let fit = select(&[doc("b", 2, false)], &scores, None).unwrap();
+    assert_eq!((fit.resume_id.as_str(), fit.picked), ("b", false));
+    assert_eq!(
+        fit.per_resume.len(),
+        1,
+        "the unmarked résumé is not reported"
+    );
+    // A pick naming a résumé that was never scored cannot win.
+    let fit = select(&[doc("b", 2, false)], &scores, Some("c")).unwrap();
+    assert_eq!((fit.resume_id.as_str(), fit.picked), ("b", false));
+    // Nothing scored is in the snapshot → no result.
+    assert!(select(&[doc("z", 1, true)], &scores, None).is_none());
+}
+
 const JOB_URL: &str = "https://example.com/jobs/1";
 
 /// A store with a strong-match résumé ("fit", older) and a weak one ("weak"), both marked.
@@ -130,7 +148,7 @@ async fn a_sticky_pick_wins_and_a_stale_one_is_ignored() {
     .unwrap();
     assert_eq!((fit.resume_id.as_str(), fit.picked), ("weak", true));
 
-    store.set_base("weak", false).unwrap(); // unmarking drops the pick
+    store.set_base("weak", false).unwrap(); // unmarking hides the pick
     let fit = best_fit(
         &io,
         &store,

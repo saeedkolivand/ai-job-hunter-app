@@ -159,7 +159,7 @@ pub(super) fn persist_document(
             apps.find_by_job_url(&normalized).map(|found| found.id)
         });
     let stamp_target = application_id.clone();
-    let mut record = AiGenerationRecord {
+    let record = AiGenerationRecord {
         id: make_generation_id(),
         created_at: crate::db::now_ms(),
         target_language: clamped.target_language.clone(),
@@ -189,20 +189,35 @@ pub(super) fn persist_document(
         base_resume_id: Some(clamped.resume_id.clone()).filter(|id| !id.trim().is_empty()),
         ..empty_record()
     };
-    let base = crate::commands::ai_generations::verified_base_resume(
+    save_record(
+        &store,
+        app.try_state::<crate::applications::ApplicationStore>()
+            .as_deref(),
         app.try_state::<crate::documents::DocumentStore>()
             .as_deref(),
-        &mut record,
-    );
+        record,
+        stamp_target.as_deref(),
+    )
+    .then_some(wrapper)
+}
+
+/// Verify the library résumé, save the generation, and only then stamp the résumé
+/// snapshot on the Application (`stamp_target`) — a failed save stamps nothing.
+/// Non-fatal: `false` on a failed save.
+pub(super) fn save_record(
+    store: &AiGenerationStore,
+    apps: Option<&crate::applications::ApplicationStore>,
+    docs: Option<&crate::documents::DocumentStore>,
+    mut record: AiGenerationRecord,
+    stamp_target: Option<&str>,
+) -> bool {
+    let base = crate::commands::ai_generations::verified_base_resume(docs, &mut record);
     match store.save_application(record) {
         Ok(_) => {
-            if let (Some(app_id), Some(apps)) = (
-                stamp_target.as_deref(),
-                app.try_state::<crate::applications::ApplicationStore>(),
-            ) {
-                crate::commands::ai_generations::stamp_base_resume(&apps, app_id, base.as_ref());
+            if let (Some(app_id), Some(apps)) = (stamp_target, apps) {
+                crate::commands::ai_generations::stamp_base_resume(apps, app_id, base.as_ref());
             }
-            Some(wrapper)
+            true
         }
         Err(e) => {
             // Non-fatal, and logged rather than swallowed: the run's text is
@@ -212,7 +227,7 @@ pub(super) fn persist_document(
                 "[pipeline] could not persist the generated résumé (non-fatal): {}",
                 crate::observability::sanitize_reason(&e.to_string())
             );
-            None
+            false
         }
     }
 }

@@ -9,7 +9,10 @@ export const serviceNamespaces = (): Pick<
     resume: noop,
     text: noop,
     trimSuggestions: async () => ({ maxPages: 2, lines: [] }),
-    bestFit: noop,
+    // The mock library is empty, so — per the contract — there is no base résumé to pick.
+    bestFit: async () => {
+      throw new Error('No base résumé in the mock library');
+    },
     getPick: async () => null,
     setPick: noop,
     clearPick: noop,

@@ -28,6 +28,7 @@ mod hooks_terminal;
 mod notify;
 mod persist_gate;
 mod persist_lookup;
+mod persist_save;
 mod regenerate_normalize;
 mod regenerate_wrote_resume;
 mod report_fabrications;

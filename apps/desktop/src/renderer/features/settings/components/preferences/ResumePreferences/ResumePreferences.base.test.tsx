@@ -4,13 +4,15 @@ import userEvent from '@testing-library/user-event';
 
 import { ResumePreferences } from './index';
 
+const notifyError = vi.hoisted(() => vi.fn());
+
 vi.mock('@ajh/translations', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }));
 
 vi.mock('@ajh/ui', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  useNotification: () => ({ success: vi.fn(), error: vi.fn() }),
+  useNotification: () => ({ success: vi.fn(), error: notifyError }),
 }));
 
 const mockBase = vi.fn().mockResolvedValue(undefined);
@@ -36,8 +38,9 @@ vi.mock('@/components/resume/ProfileUrlImport', () => ({ ProfileUrlImport: () =>
 vi.mock('@/components/contact/ContactConflictModal', () => ({ ContactConflictModal: () => null }));
 
 beforeEach(() => {
-  mockBase.mockClear();
-  mockTitle.mockClear();
+  mockBase.mockReset().mockResolvedValue(undefined);
+  mockTitle.mockReset().mockResolvedValue(undefined);
+  notifyError.mockClear();
 });
 
 const startRename = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -91,5 +94,76 @@ describe('ResumePreferences — base résumés', () => {
     await user.keyboard('{Enter}');
     expect(screen.getByRole('alert')).toHaveTextContent('settings.resume.titleRequired');
     expect(mockTitle).not.toHaveBeenCalled();
+  });
+
+  it('shows the translated error toast when the base toggle fails', async () => {
+    mockBase.mockRejectedValueOnce(new Error('boom'));
+    const user = userEvent.setup();
+    render(<ResumePreferences />);
+    await user.click(screen.getAllByRole('switch')[1] as HTMLElement);
+    await waitFor(() =>
+      expect(notifyError).toHaveBeenCalledWith({ message: 'settings.resume.baseFailed' })
+    );
+  });
+
+  it('keeps the editor and draft after a failed rename, and a retry succeeds', async () => {
+    mockTitle.mockRejectedValueOnce(new Error('boom'));
+    const user = userEvent.setup();
+    render(<ResumePreferences />);
+    const input = await startRename(user);
+    await user.clear(input);
+    await user.type(input, 'Data Engineer{Enter}');
+    await waitFor(() =>
+      expect(notifyError).toHaveBeenCalledWith({ message: 'settings.resume.renameFailed' })
+    );
+    const again = screen.getByRole('textbox', { name: 'settings.resume.rename' });
+    expect(again).toHaveValue('Data Engineer');
+    await user.type(again, '{Enter}');
+    await waitFor(() => expect(mockTitle).toHaveBeenCalledTimes(2));
+    expect(mockTitle).toHaveBeenLastCalledWith({ id: 'd2', title: 'Data Engineer' });
+    await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
+  });
+
+  it('locks the input while saving and never saves a newer draft', async () => {
+    let resolve!: () => void;
+    mockTitle.mockReturnValueOnce(new Promise<void>((r) => (resolve = r)));
+    const user = userEvent.setup();
+    render(<ResumePreferences />);
+    const input = await startRename(user);
+    await user.clear(input);
+    await user.type(input, 'First{Enter}');
+    await waitFor(() => expect(input).toHaveAttribute('readonly'));
+    await user.type(input, 'Second{Enter}');
+    expect(input).toHaveValue('First');
+    expect(mockTitle).toHaveBeenCalledTimes(1);
+    resolve();
+    await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
+    expect(mockTitle).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns focus to the rename button after Escape and after an Enter save', async () => {
+    const user = userEvent.setup();
+    render(<ResumePreferences />);
+    let input = await startRename(user);
+    await user.type(input, 'x{Escape}');
+    expect(screen.getAllByRole('button', { name: 'settings.resume.rename' })[1]).toHaveFocus();
+
+    input = await startRename(user);
+    await user.clear(input);
+    await user.type(input, 'Saved{Enter}');
+    await waitFor(() =>
+      expect(screen.getAllByRole('button', { name: 'settings.resume.rename' })[1]).toHaveFocus()
+    );
+  });
+
+  it('does not steal focus on blur', async () => {
+    const user = userEvent.setup();
+    render(<ResumePreferences />);
+    const input = await startRename(user);
+    await user.clear(input);
+    await user.type(input, 'Blurred');
+    await user.tab();
+    await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
+    expect(screen.getAllByRole('button', { name: 'settings.resume.rename' })[1]).not.toHaveFocus();
   });
 });

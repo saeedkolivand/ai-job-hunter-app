@@ -66,7 +66,27 @@ pub(crate) fn choose(
     })
 }
 
+/// [`choose`] among only the scored entries that are in the `base` snapshot, so a
+/// résumé unmarked while scoring (or one marked but never scored) cannot win or
+/// appear. Pure.
+pub(crate) fn select(
+    base: &[DocumentRecord],
+    scores: &[ResumeScore],
+    pick: Option<&str>,
+) -> Option<BestFit> {
+    let kept: Vec<ResumeScore> = scores
+        .iter()
+        .filter(|s| base.iter().any(|d| d.id == s.resume_id))
+        .cloned()
+        .collect();
+    choose(base, kept, pick)
+}
+
 /// Score `job_text` against every base résumé and [`choose`] among them.
+///
+/// The winner is chosen from ONE coherent snapshot of the base set and the sticky
+/// pick ([`DocumentStore::base_snapshot`]) taken after scoring; a base résumé
+/// marked mid-flight is scored and the snapshot re-read (two passes at most).
 ///
 /// `Err` when the job text is unavailable (`score_one`'s job-not-found message) or
 /// there is no résumé at all. A résumé whose score cannot be read counts as 0,
@@ -79,40 +99,57 @@ pub(super) async fn best_fit(
     semantic_enabled: i64,
     job_url: Option<&str>,
 ) -> AppResult<BestFit> {
-    let base = store.base_set();
-    if base.is_empty() {
+    let url = job_url.unwrap_or("");
+    let mut snapshot = store.base_snapshot(url);
+    if snapshot.0.is_empty() {
         return Err(AppError::Validation("no resume available".into()));
     }
     let active = store.embedding_config();
-    let mut scores = Vec::with_capacity(base.len());
-    for resume in &base {
-        let scored = score_one(
-            io,
-            store,
-            resume,
-            parse_resume_keywords(resume).as_deref(),
-            &active,
-            job_id,
-            job_text.clone(),
-            semantic_enabled,
-            MatchSurface::JobsPage,
-            None, // user-initiated: not charged against the unattended daily ceiling
-        )
-        .await;
-        if scored.get("error").is_some() && scores.is_empty() {
-            let msg = scored["error"].as_str().unwrap_or("job not found");
-            return Err(AppError::Message(msg.to_string())); // identical for every résumé
+    let mut scores: Vec<ResumeScore> = Vec::new();
+    for pass in 0..2 {
+        let todo: Vec<DocumentRecord> = snapshot
+            .0
+            .iter()
+            .filter(|r| !scores.iter().any(|s| s.resume_id == r.id))
+            .cloned()
+            .collect();
+        for resume in &todo {
+            let scored = score_one(
+                io,
+                store,
+                resume,
+                parse_resume_keywords(resume).as_deref(),
+                &active,
+                job_id,
+                job_text.clone(),
+                semantic_enabled,
+                MatchSurface::JobsPage,
+                None, // user-initiated: not charged against the unattended daily ceiling
+            )
+            .await;
+            if scored.get("error").is_some() && scores.is_empty() {
+                let msg = scored["error"].as_str().unwrap_or("job not found");
+                return Err(AppError::Message(msg.to_string())); // identical for every résumé
+            }
+            scores.push(ResumeScore {
+                resume_id: resume.id.clone(),
+                resume_title: resume.title.clone(),
+                score: scored
+                    .get("combined")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(0.0),
+            });
         }
-        scores.push(ResumeScore {
-            resume_id: resume.id.clone(),
-            resume_title: resume.title.clone(),
-            score: scored
-                .get("combined")
-                .and_then(Value::as_f64)
-                .unwrap_or(0.0),
-        });
+        snapshot = store.base_snapshot(url);
+        if pass == 1
+            || snapshot
+                .0
+                .iter()
+                .all(|r| scores.iter().any(|s| s.resume_id == r.id))
+        {
+            break;
+        }
     }
-    let pick = job_url.and_then(|u| store.valid_pick(u));
-    choose(&base, scores, pick.as_deref())
+    select(&snapshot.0, &scores, snapshot.1.as_deref())
         .ok_or_else(|| AppError::Validation("no resume available".into()))
 }

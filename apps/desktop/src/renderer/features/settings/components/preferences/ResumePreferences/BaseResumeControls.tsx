@@ -4,6 +4,9 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from '@ajh/translations';
 import { Button, Input } from '@ajh/ui';
 
+import { useMachine } from '@/hooks/use-machine';
+import { titleEditMachine } from '@/lib/machines/title-edit.machine';
+
 const MAX_TITLE = 512;
 
 interface TitleProps {
@@ -15,49 +18,64 @@ interface TitleProps {
 /** Résumé title with an inline rename: Enter/blur saves, Escape cancels. */
 export function ResumeTitleEditor({ title, onSave }: TitleProps) {
   const { t } = useTranslation();
-  const [editing, setEditing] = useState(false);
+  const [state, send] = useMachine(titleEditMachine, 'view');
   const [draft, setDraft] = useState(title);
   const [error, setError] = useState(false);
-  const done = useRef(false);
+  // Set by the Escape / saved exit paths only (never blur: Tab keeps its natural order).
+  const refocus = useRef(false);
+  const inFlight = useRef(false);
   const errorId = useId();
 
-  const start = () => {
-    done.current = false;
-    setDraft(title);
-    setError(false);
-    setEditing(true);
+  const renameRef = (node: HTMLButtonElement | null) => {
+    if (node && refocus.current) {
+      refocus.current = false;
+      node.focus();
+    }
   };
 
-  const commit = async () => {
-    if (done.current) return;
+  const start = () => {
+    setDraft(title);
+    setError(false);
+    send('EDIT');
+  };
+
+  const commit = async (viaKeyboard: boolean) => {
+    if (inFlight.current || state !== 'editing') return;
     const next = draft.trim();
     if (!next) {
       setError(true);
       return;
     }
-    done.current = true;
     if (next === title) {
-      setEditing(false);
+      refocus.current = viaKeyboard;
+      send('DONE');
       return;
     }
+    inFlight.current = true;
+    send('SAVE');
     try {
       await onSave(next);
-      setEditing(false);
+      refocus.current = viaKeyboard;
+      send('DONE');
     } catch {
-      done.current = false;
+      send('FAIL');
+    } finally {
+      inFlight.current = false;
     }
   };
 
   const cancel = () => {
-    done.current = true;
-    setEditing(false);
+    if (inFlight.current) return;
+    refocus.current = true;
+    send('CANCEL');
   };
 
-  if (!editing) {
+  if (state === 'view') {
     return (
       <span className="flex min-w-0 items-center gap-1">
         <span className="truncate text-sm font-medium">{title}</span>
         <Button
+          ref={renameRef}
           variant="ghost"
           onClick={start}
           title={t('settings.resume.rename')}
@@ -76,6 +94,8 @@ export function ResumeTitleEditor({ title, onSave }: TitleProps) {
         autoFocus
         value={draft}
         maxLength={MAX_TITLE}
+        readOnly={state === 'saving'}
+        aria-busy={state === 'saving'}
         aria-label={t('settings.resume.rename')}
         aria-invalid={error}
         aria-describedby={error ? errorId : undefined}
@@ -86,13 +106,13 @@ export function ResumeTitleEditor({ title, onSave }: TitleProps) {
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            void commit();
+            void commit(true);
           } else if (e.key === 'Escape') {
             e.stopPropagation();
             cancel();
           }
         }}
-        onBlur={() => void commit()}
+        onBlur={() => void commit(false)}
       />
       {error && (
         <span id={errorId} role="alert" className="text-xs text-red-400">

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 
 import { usePreferencesStore } from '@/store/preferences-store';
 import { createMockClient, exerciseServiceHooks, renderHookWithClient } from '@/test-support';
 
 import * as mod from './use-match';
 
-const { useJobAdTextMatchScore } = mod;
+const { useJobAdTextMatchScore, useBestFit, useSetJobResumePick, useClearJobResumePick } = mod;
 
 describe('use-match services', () => {
   it('renders every exported hook without crashing', async () => {
@@ -106,5 +106,71 @@ describe('useJobAdTextMatchScore — semantic preference threading', () => {
       2,
       expect.objectContaining({ semanticScoringEnabled: true })
     );
+  });
+});
+
+const FIT = { resumeId: 'r1', resumeTitle: 'CV', score: 80, picked: false, perResume: [] };
+
+describe('useBestFit', () => {
+  it('does not invoke without a jobId or when disabled', async () => {
+    const bestFit = vi.fn().mockResolvedValue(FIT);
+    const client = createMockClient({ 'match.bestFit': bestFit });
+    renderHookWithClient(() => useBestFit('', undefined), { client });
+    renderHookWithClient(() => useBestFit('job-1', undefined, false), { client });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(bestFit).not.toHaveBeenCalled();
+  });
+
+  it('threads the semantic flag and keys the cache on it', async () => {
+    const bestFit = vi.fn().mockResolvedValue(FIT);
+    const client = createMockClient({ 'match.bestFit': bestFit });
+    usePreferencesStore.setState({ semanticScoring: false });
+    const { rerender } = renderHookWithClient(() => useBestFit('job-1', 'https://x.test/1'), {
+      client,
+    });
+    await waitFor(() => expect(bestFit).toHaveBeenCalledTimes(1));
+    expect(bestFit).toHaveBeenCalledWith({
+      jobId: 'job-1',
+      jobUrl: 'https://x.test/1',
+      semanticScoringEnabled: false,
+    });
+    usePreferencesStore.setState({ semanticScoring: true });
+    rerender();
+    await waitFor(() => expect(bestFit).toHaveBeenCalledTimes(2));
+    expect(bestFit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ semanticScoringEnabled: true })
+    );
+  });
+});
+
+describe.each([
+  [
+    'useSetJobResumePick',
+    'match.setPick',
+    () => useSetJobResumePick(),
+    { jobUrl: 'u', resumeId: 'r1' },
+  ],
+  ['useClearJobResumePick', 'match.clearPick', () => useClearJobResumePick(), 'u'],
+] as const)('%s', (_name, method, hook, arg) => {
+  it('invalidates the match queries on success', async () => {
+    const client = createMockClient({ [method]: vi.fn().mockResolvedValue(undefined) });
+    const { result, queryClient } = renderHookWithClient(hook as () => never, { client });
+    const spy = vi.spyOn(queryClient, 'invalidateQueries');
+    await act(async () => {
+      await (result.current as { mutateAsync: (a: unknown) => Promise<unknown> }).mutateAsync(arg);
+    });
+    expect(spy).toHaveBeenCalledWith({ queryKey: ['match'] });
+  });
+
+  it('surfaces a rejection and does not invalidate', async () => {
+    const client = createMockClient({ [method]: vi.fn().mockRejectedValue(new Error('nope')) });
+    const { result, queryClient } = renderHookWithClient(hook as () => never, { client });
+    const spy = vi.spyOn(queryClient, 'invalidateQueries');
+    await act(async () => {
+      await expect(
+        (result.current as { mutateAsync: (a: unknown) => Promise<unknown> }).mutateAsync(arg)
+      ).rejects.toThrow('nope');
+    });
+    expect(spy).not.toHaveBeenCalled();
   });
 });

@@ -64,6 +64,12 @@ fn link_application_links_a_generation_that_names_a_posting() {
     assert!(apps.list()[0].applied_at.is_none());
 }
 
+fn gen_store() -> (tempfile::TempDir, crate::ai_generations::AiGenerationStore) {
+    let dir = tempfile::TempDir::new().unwrap();
+    let store = crate::ai_generations::AiGenerationStore::open(&dir.path().to_path_buf()).unwrap();
+    (dir, store)
+}
+
 fn library_with(id: &str, title: &str) -> (tempfile::TempDir, crate::documents::DocumentStore) {
     let dir = tempfile::TempDir::new().unwrap();
     let docs = crate::documents::DocumentStore::open(&dir.path().to_path_buf()).unwrap();
@@ -91,9 +97,11 @@ fn link_application_snapshots_the_library_resume_on_the_application() {
     let (_d, docs) = library_with("doc-1", "Fullstack");
     let mut r = rec("https://acme.example/jobs/1");
     r.base_resume_id = Some("doc-1".into());
-    link_application(Some(&apps), Some(&docs), &mut r);
+    let (_g, gens) = gen_store();
+    save_linked(&gens, Some(&apps), Some(&docs), r.clone()).unwrap();
 
     let app = &apps.list()[0];
+    let r = gens.find_for_job("https://acme.example/jobs/1").unwrap();
     assert_eq!(app.base_resume_id.as_deref(), Some("doc-1"));
     assert_eq!(app.base_resume_title.as_deref(), Some("Fullstack"));
     assert_eq!(r.base_resume_id.as_deref(), Some("doc-1"));
@@ -101,10 +109,33 @@ fn link_application_snapshots_the_library_resume_on_the_application() {
     // A later run with no library résumé must not wipe the snapshot, even after a rename.
     docs.set_title("doc-1", "Renamed").unwrap();
     let mut again = rec("https://acme.example/jobs/1");
-    link_application(Some(&apps), Some(&docs), &mut again);
+    again.id = "gen-2".into();
+    save_linked(&gens, Some(&apps), Some(&docs), again).unwrap();
     let app = &apps.list()[0];
     assert_eq!(app.base_resume_id.as_deref(), Some("doc-1"));
     assert_eq!(app.base_resume_title.as_deref(), Some("Fullstack"));
+}
+
+#[test]
+fn a_failed_generation_save_leaves_the_application_snapshot_unchanged() {
+    let dir = tempfile::TempDir::new().unwrap();
+    let apps = ApplicationStore::open(dir.path()).unwrap();
+    let (_d, docs) = library_with("doc-1", "Fullstack");
+    let (_g, gens) = gen_store();
+    // A row already holds this id under another job, so the insert below hits the
+    // primary key and the save fails.
+    gens.save_application(rec("https://other.example/jobs/9"))
+        .unwrap();
+    let mut r = rec("https://acme.example/jobs/1");
+    r.base_resume_id = Some("doc-1".into());
+    assert!(save_linked(&gens, Some(&apps), Some(&docs), r).is_err());
+
+    let app = apps
+        .list()
+        .into_iter()
+        .find(|a| a.job_url.contains("acme.example"))
+        .expect("the Application is still linked before the save");
+    assert_eq!((app.base_resume_id, app.base_resume_title), (None, None));
 }
 
 #[test]

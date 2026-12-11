@@ -24,8 +24,8 @@ for (GitHub #1687). Terms are defined in `CONTEXT.md`: Base résumé, Default r�
    (`commands/match_resume/score.rs::score_one`) and uses the highest scorer. Ties fall back to the
    default résumé, then the oldest.
 4. **A manual pick sticks.** A per-job pick is stored beside the documents, keyed by the normalized
-   job URL (`applications/job_url.rs::normalize_job_url`). Unmarking or deleting a résumé drops its
-   picks, so those jobs fall back to best fit.
+   job URL (`applications/job_url.rs::normalize_job_url`). Unmarking a résumé hides its picks and
+   re-marking restores them; deleting it removes them; either way those jobs fall back to best fit meanwhile.
 5. **Applications record their base résumé** (id plus a title snapshot, so a later rename or delete
    does not rewrite history). Regenerate keeps the run's base résumé; a new tailoring uses the
    job's current pick.

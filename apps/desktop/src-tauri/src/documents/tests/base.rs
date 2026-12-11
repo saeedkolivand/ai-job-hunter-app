@@ -125,7 +125,7 @@ fn a_pick_must_name_a_base_resume_and_is_keyed_by_the_canonical_url() {
 }
 
 #[test]
-fn unmarking_deletes_that_resumes_picks_and_a_stale_pick_is_ignored() {
+fn unmarking_hides_that_resumes_picks_and_re_marking_restores_them() {
     let (_dir, store) = open_store();
     two_docs(&store);
     store.set_base("old", true).unwrap();
@@ -134,28 +134,25 @@ fn unmarking_deletes_that_resumes_picks_and_a_stale_pick_is_ignored() {
     store.set_pick("https://example.com/jobs/7", "old").unwrap();
 
     store.set_base("new", false).unwrap();
-    assert_eq!(
-        count_table(&store, "job_resume_picks"),
-        1,
-        "new's pick is gone"
-    );
-    assert_eq!(store.valid_pick(JOB), None);
+    assert_eq!(count_table(&store, "job_resume_picks"), 2, "rows kept");
+    assert_eq!(store.valid_pick(JOB), None, "dormant while unmarked");
     assert_eq!(
         store.valid_pick("https://example.com/jobs/7"),
         Some("old".to_string())
     );
 
-    // A pick row left behind by any other route is ignored while its résumé is
-    // outside the base set (here: planted directly, as a restored backup could).
-    store
-        .conn
-        .lock()
-        .execute(
-            "INSERT OR REPLACE INTO job_resume_picks VALUES (?1, 'new', 0)",
-            params![crate::applications::normalize_job_url(JOB)],
-        )
-        .unwrap();
-    assert_eq!(store.valid_pick(JOB), None);
+    store.set_base("new", true).unwrap();
+    assert_eq!(store.valid_pick(JOB), Some("new".to_string()), "restored");
+}
+
+#[test]
+fn set_pick_follows_the_default_document_fallback_when_nothing_is_marked() {
+    let (_dir, store) = open_store();
+    two_docs(&store);
+    // Nothing marked → the base set is [default document] ("old").
+    store.set_pick(JOB, "old").unwrap();
+    assert!(store.set_pick(JOB, "new").is_err());
+    assert_eq!(store.valid_pick(JOB), Some("old".to_string()));
 }
 
 #[test]
@@ -187,4 +184,29 @@ fn is_base_survives_export_import_and_an_old_backup_imports_as_unmarked() {
     }
     assert_eq!(restored.import(&exported).unwrap(), 2);
     assert!(restored.list().iter().all(|d| !d.is_base));
+}
+
+#[test]
+fn a_synced_unmark_hides_the_pick_and_a_synced_re_mark_restores_it() {
+    use crate::data_store::SyncSection;
+    let (_dir, store) = open_store();
+    two_docs(&store);
+    store.set_base("old", true).unwrap();
+    store.set_base("new", true).unwrap();
+    store.set_pick(JOB, "new").unwrap();
+
+    let sync_with = |is_base: bool| {
+        let mut payload = serde_json::to_value(store.get("new").unwrap()).unwrap();
+        payload["isBase"] = serde_json::Value::Bool(is_base);
+        store.upsert_record("new", &payload).unwrap();
+    };
+    sync_with(false);
+    assert!(!store.get("new").unwrap().is_base);
+    assert_eq!(store.valid_pick(JOB), None, "hidden while unmarked");
+    sync_with(true);
+    assert_eq!(
+        store.valid_pick(JOB),
+        Some("new".to_string()),
+        "active again"
+    );
 }

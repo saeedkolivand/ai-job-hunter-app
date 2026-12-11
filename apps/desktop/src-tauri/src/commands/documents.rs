@@ -146,7 +146,7 @@ pub async fn documents_get_text(app: AppHandle, id: String) -> AppResult<String>
     Ok(store.get(&id).map(|doc| doc.text).unwrap_or_default())
 }
 
-/// Mark/unmark a document as a base résumé; unmarking drops its per-job picks.
+/// Mark/unmark a document as a base résumé; unmarking hides its per-job picks (re-marking restores them).
 #[tauri::command]
 pub async fn documents_set_base(app: AppHandle, id: String, is_base: bool) -> AppResult<()> {
     app.state::<crate::documents::DocumentStore>()
