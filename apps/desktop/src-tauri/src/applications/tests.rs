@@ -26,6 +26,7 @@ use crate::db::{now_ms, ts_to_db};
 use crate::error::AppError;
 
 mod answer_merging;
+mod base_resume;
 mod concurrency;
 mod contact_aliases;
 mod contact_migration;

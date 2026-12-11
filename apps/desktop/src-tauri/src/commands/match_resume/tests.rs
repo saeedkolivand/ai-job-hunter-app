@@ -23,6 +23,7 @@ use crate::locale::LocaleProfile;
 use support::*;
 
 mod ad_text;
+mod best_fit_resolver;
 mod budget;
 mod cache_key;
 mod combined_score;

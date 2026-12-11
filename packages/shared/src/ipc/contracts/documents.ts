@@ -292,7 +292,20 @@ export interface DocumentsContract {
   /** Permanently delete this document (résumé/cover-letter/etc.) from the store — no undo. */
   remove(id: string): Promise<void>;
 
+  /** Make this document the default résumé (the single fallback when nothing else is chosen). */
   setDefault(id: string): Promise<void>;
+
+  /**
+   * Mark or unmark a document as a base résumé (one per role). Unmarking drops
+   * that résumé's sticky per-job picks. Rejects for an unknown id.
+   */
+  setBase(id: string, isBase: boolean): Promise<void>;
+
+  /**
+   * Rename a document — the title names the role. The title is trimmed; blank or
+   * over 512 characters rejects, as does an unknown id.
+   */
+  setTitle(id: string, title: string): Promise<void>;
 
   exportDocument(req: BaseExportRequest): Promise<{
     data: number[];
@@ -332,6 +345,8 @@ export const DOCUMENTS_CHANNELS = {
   import: 'documents:import',
   recommendTemplate: 'documents:recommend_template',
   remove: 'documents:remove',
+  setBase: 'documents:set_base',
+  setTitle: 'documents:set_title',
   exportDocument: 'documents:export_document',
   exportAndSave: 'documents:export_and_save',
   renderPreviewImages: 'documents:render_preview_images',

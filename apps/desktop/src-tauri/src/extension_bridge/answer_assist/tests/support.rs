@@ -39,6 +39,8 @@ pub(super) fn app_with_salary(
         salary_min: min,
         salary_max: max,
         salary_currency: currency.map(str::to_string),
+        base_resume_id: None,
+        base_resume_title: None,
     }
 }
 

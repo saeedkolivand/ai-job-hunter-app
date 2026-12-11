@@ -20,6 +20,12 @@ Domain glossary. Terms and one-line meanings only; behaviour lives in the code a
 - **Page target**: How many pages a generated résumé aims to fit. The market's norm by default; the user's last choice is remembered. Generation writes to it and the trim suggestions measure against it.
 - **Document font**: The font family and body size of an exported résumé and its cover letter. The template's own by default; the user's last choice is remembered.
 
+## Résumés
+
+- **Base résumé**: A résumé in the user's library that the user has marked as standing for one kind of role they apply to (for example frontend developer or product engineer); its title names the role. It is the starting point for tailoring and the résumé a job is scored against. A user may keep several; a role is a base résumé, not a separate thing. Unmarked library documents are not base résumés, except the default résumé while none is marked.
+- **Default résumé**: The one library résumé used where no job is involved, and as the only base résumé when none is marked.
+- **Best fit**: The base résumé a job scores highest against. A job uses its best fit unless the user picked another base résumé for that job; the user's pick sticks.
+
 ## Match score
 
 - **Job keyword**: A term from the job ad's own content that the match score looks for in the résumé. Recognised boilerplate (benefits, equal-opportunity and legal notices, company blurbs) is stripped first and is not a job keyword.

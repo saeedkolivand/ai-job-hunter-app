@@ -103,6 +103,14 @@ export interface Application {
   salaryMax?: number;
   /** ISO-4217 currency for `salaryMin`/`salaryMax`. */
   salaryCurrency?: string;
+  /**
+   * The library résumé a tailoring run used for this application (id) — set when
+   * a run links the application, never cleared by a later run without one.
+   * Absent for applications that never had a library résumé tailored.
+   */
+  baseResumeId?: string;
+  /** Title of {@link Application.baseResumeId}'s résumé at link time (a snapshot: survives a rename or delete). */
+  baseResumeTitle?: string;
 }
 
 /**

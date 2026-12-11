@@ -73,6 +73,16 @@ pub(super) const SCHEMAS: &[(&str, &str, &str)] = &[
         r##"{"type":"object","properties":{"location":{"type":["string","null"]},"countryCode":{"anyOf":[{"type":"string","pattern":"^[A-Za-z]{2}$"},{"type":"null"}]},"techStack":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1},"category":{"type":"string","minLength":1}},"required":["name","category"]}},"salaryExpectation":{"type":"string"},"extraAgencyCompanies":{"maxItems":500,"type":"array","items":{"type":"string","minLength":1}},"speaksLanguages":{"maxItems":40,"type":"array","items":{"type":"string","pattern":"^[A-Za-z]{2}$"}}}}"##,
     ),
     (
+        "job_resume_pick_set",
+        "req",
+        r##"{"type":"object","properties":{"jobUrl":{"type":"string","minLength":1,"maxLength":4096},"resumeId":{"type":"string","minLength":1,"maxLength":512}},"required":["jobUrl","resumeId"]}"##,
+    ),
+    (
+        "match_best_fit",
+        "req",
+        r##"{"type":"object","properties":{"jobId":{"type":"string","minLength":1},"jobUrl":{"type":"string","maxLength":4096},"semanticScoringEnabled":{"type":"boolean"}},"required":["jobId"]}"##,
+    ),
+    (
         "match_resume",
         "req",
         r##"{"type":"object","properties":{"resumeId":{"type":"string","minLength":1},"jobId":{"type":"string","minLength":1},"semanticScoringEnabled":{"type":"boolean"}},"required":["resumeId","jobId"]}"##,

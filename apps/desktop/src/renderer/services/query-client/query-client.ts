@@ -163,6 +163,13 @@ export const keys = {
      *  under the other. */
     textScore: (resumeId: string | null, jobText: string, semanticScoring: boolean) =>
       ['match', 'text', resumeId, jobText, semanticScoring] as const,
+    /** Prefix of every best-fit result — invalidated when the base set or a pick changes. */
+    bestFitAll: ['match', 'bestFit'] as const,
+    /** Which base résumé stands for one posting (per-job pick or best score). */
+    bestFit: (jobId: string, jobUrl: string | undefined, semanticScoring: boolean) =>
+      ['match', 'bestFit', jobId, jobUrl ?? null, semanticScoring] as const,
+    /** The sticky per-job résumé pick, keyed by the job url. */
+    pick: (jobUrl: string) => ['match', 'pick', jobUrl] as const,
   },
   updater: { changelog: ['updater', 'changelog'] as const },
   applications: {

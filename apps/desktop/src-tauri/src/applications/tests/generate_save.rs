@@ -85,6 +85,7 @@ fn generate_save_second_generation_same_url_merge_into_one_gen_row_and_one_appli
             application_id: None,
             quality_report: String::new(),
             last_export_template: None,
+            base_resume_id: None,
         }
     };
     let rec1 = record("gen-resume", "RESUME", "");

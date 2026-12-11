@@ -149,6 +149,8 @@ impl ApplicationStore {
                     .salary_currency
                     .clone()
                     .or_else(|| existing.salary_currency.clone()),
+                base_resume_id: existing.base_resume_id.clone(),
+                base_resume_title: existing.base_resume_title.clone(),
             };
             // Row write + status event share the transaction opened above.
             Self::write_row_conn(&tx, &app)?;
@@ -205,6 +207,8 @@ impl ApplicationStore {
             salary_min: meta.salary_min,
             salary_max: meta.salary_max,
             salary_currency: meta.salary_currency.clone(),
+            base_resume_id: None,
+            base_resume_title: None,
         };
         // New row: its seed status event shares the same transaction.
         Self::write_row_conn(&tx, &app)?;

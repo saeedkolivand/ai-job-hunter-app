@@ -6,6 +6,13 @@ use super::{CatalogueArg, CatalogueEntry};
 
 pub(super) const ENTRIES: &[CatalogueEntry] = &[
     CatalogueEntry {
+        command: "match_best_fit",
+        description: "Resolve which base résumé stands for one cached posting: score it against every base résumé through the same kernel (and `match_scores` cache) as `MatchContract.resume`, so a repeat call is free.",
+        args: &[
+            CatalogueArg { name: "req", required: true, fields: Some(&["jobId", "jobUrl", "semanticScoringEnabled"]) },
+        ],
+    },
+    CatalogueEntry {
         command: "match_resume",
         description: "Score one résumé against one job. The single scoring path: the jobs list asks for a score per row as that row renders, rather than running one pass over everything (the one-shot `match_resume_batch` command was removed — it had no consumers).",
         args: &[

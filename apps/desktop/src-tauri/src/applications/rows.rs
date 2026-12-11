@@ -12,6 +12,20 @@ use crate::db::{ts_from_db, ts_to_db};
 use crate::error::AppResult;
 
 impl ApplicationStore {
+    /// Record the library résumé a tailoring run used. Both values are written
+    /// together; a blank id is a no-op, so a later run without a library résumé
+    /// can never clear what an earlier one recorded.
+    pub fn set_base_resume(&self, id: &str, resume_id: &str, title: &str) -> AppResult<()> {
+        if resume_id.trim().is_empty() {
+            return Ok(());
+        }
+        self.conn.lock().execute(
+            "UPDATE applications SET base_resume_id = ?2, base_resume_title = ?3 WHERE id = ?1",
+            params![id, resume_id, title],
+        )?;
+        Ok(())
+    }
+
     /// Connection-scoped row write, callable inside a transaction. `conn` may be a
     /// plain `&Connection` or a `&Transaction` (which derefs to `&Connection`).
     pub(super) fn write_row_conn(conn: &Connection, app: &Application) -> AppResult<()> {
@@ -32,8 +46,9 @@ impl ApplicationStore {
                 (id, status, applied_at, created_at, updated_at, job_url, board,
                  company, title, candidate, answers, brief, notes, next_action_at,
                  comp, contact_name, contact_email, job_description, job_summary,
-                 salary_min, salary_max, salary_currency, next_action_notified_at)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23)
+                 salary_min, salary_max, salary_currency, next_action_notified_at,
+                 base_resume_id, base_resume_title)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25)
              ON CONFLICT(id) DO UPDATE SET
                 status = excluded.status,
                 applied_at = excluded.applied_at,
@@ -55,7 +70,9 @@ impl ApplicationStore {
                 salary_min = excluded.salary_min,
                 salary_max = excluded.salary_max,
                 salary_currency = excluded.salary_currency,
-                next_action_notified_at = excluded.next_action_notified_at",
+                next_action_notified_at = excluded.next_action_notified_at,
+                base_resume_id = COALESCE(excluded.base_resume_id, applications.base_resume_id),
+                base_resume_title = COALESCE(excluded.base_resume_title, applications.base_resume_title)",
             params![
                 app.id,
                 app.status.as_id(),
@@ -80,6 +97,8 @@ impl ApplicationStore {
                 app.salary_max,
                 app.salary_currency,
                 app.next_action_notified_at.map(ts_to_db),
+                app.base_resume_id,
+                app.base_resume_title,
             ],
         )?;
         Ok(())
@@ -130,7 +149,8 @@ pub(super) const SELECT_COLS: &str =
     "SELECT id, status, applied_at, created_at, updated_at, job_url, board,
             company, title, candidate, answers, brief, notes, next_action_at,
             comp, contact_name, contact_email, job_description, job_summary,
-            salary_min, salary_max, salary_currency, next_action_notified_at
+            salary_min, salary_max, salary_currency, next_action_notified_at,
+            base_resume_id, base_resume_title
      FROM applications";
 
 pub(super) fn row_to_application(row: &rusqlite::Row) -> rusqlite::Result<Application> {
@@ -167,5 +187,7 @@ pub(super) fn row_to_application(row: &rusqlite::Row) -> rusqlite::Result<Applic
         salary_min: row.get(19)?,
         salary_max: row.get(20)?,
         salary_currency: row.get(21)?,
+        base_resume_id: row.get(23)?,
+        base_resume_title: row.get(24)?,
     })
 }

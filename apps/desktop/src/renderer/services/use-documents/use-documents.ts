@@ -59,6 +59,34 @@ export const useSetDefaultDocument = () => {
   });
 };
 
+/** The base set changed (or a résumé was renamed): the list, and every best fit / pick derived from it. */
+const invalidateBaseSet = (qc: QueryClient) =>
+  Promise.all([
+    qc.invalidateQueries({ queryKey: keys.documents.all }),
+    qc.invalidateQueries({ queryKey: ['match'] }),
+  ]);
+
+/** Mark or unmark a document as a base résumé (unmarking also drops its sticky picks). */
+export const useSetDocumentBase = () => {
+  const api = useAppClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isBase }: { id: string; isBase: boolean }) =>
+      api.documents.setBase(id, isBase),
+    onSuccess: () => invalidateBaseSet(qc),
+  });
+};
+
+/** Rename a document — the title names the role. */
+export const useSetDocumentTitle = () => {
+  const api = useAppClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) => api.documents.setTitle(id, title),
+    onSuccess: () => invalidateBaseSet(qc),
+  });
+};
+
 export const useExtractText = () => {
   const api = useAppClient();
   return useMutation({

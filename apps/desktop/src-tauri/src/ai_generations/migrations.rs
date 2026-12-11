@@ -246,4 +246,15 @@ pub(super) const MIGRATIONS: &[Migration] = &[
             conn.execute_batch("ALTER TABLE ai_generations ADD COLUMN last_export_template TEXT;")
         },
     },
+    // Additive: the library résumé the run tailored from (document id), so a
+    // regenerate can reuse it. NULL for pasted-text runs and every older row.
+    Migration {
+        name: "add_base_resume_id",
+        up: |conn| {
+            if !crate::db::column_exists(conn, "ai_generations", "base_resume_id") {
+                conn.execute_batch("ALTER TABLE ai_generations ADD COLUMN base_resume_id TEXT;")?;
+            }
+            Ok(())
+        },
+    },
 ];

@@ -15,6 +15,8 @@ import {
   EmbedRequestSchema,
   HelpSearchRequestSchema,
   JobEventSchema,
+  JobResumePickSetRequestSchema,
+  MatchBestFitRequestSchema,
   MatchResumeRequestSchema,
   MatchTextRequestSchema,
   PostingsHybridSearchRequestSchema,
@@ -56,6 +58,7 @@ export const MODULES: ModuleSpec[] = [
         schema: DocumentImportRequestSchema,
         fieldOverrides: { bytes: 'Vec<u8>' },
       },
+      { rustName: 'JobResumePickSetRequest', schema: JobResumePickSetRequestSchema },
     ],
   },
   {
@@ -100,6 +103,7 @@ export const MODULES: ModuleSpec[] = [
   {
     outFile: 'apps/desktop/src-tauri/src/ipc_contracts/matching.rs',
     structs: [
+      { rustName: 'MatchBestFitRequest', schema: MatchBestFitRequestSchema },
       { rustName: 'MatchResumeRequest', schema: MatchResumeRequestSchema },
       { rustName: 'MatchTextRequest', schema: MatchTextRequestSchema },
       {

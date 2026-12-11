@@ -40,7 +40,7 @@ impl AiGenerationStore {
               cover_letter_text = ?12, job_ad = ?13, job_url = ?14, board = ?15,
               application_answers = ?16, company_brief = ?17, application_id = ?18,
               interview_questions = ?19, email_subject = ?20, email_body = ?21,
-              quality_report = ?22
+              quality_report = ?22, base_resume_id = COALESCE(?23, base_resume_id)
              WHERE id = ?1",
             params![
                 rec.id,
@@ -65,6 +65,7 @@ impl AiGenerationStore {
                 rec.email_subject,
                 rec.email_body,
                 rec.quality_report,
+                rec.base_resume_id,
             ],
         )
         .map_err(|e| e.to_string())?;

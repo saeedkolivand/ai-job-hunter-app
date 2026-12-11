@@ -1590,7 +1590,15 @@
       "downloaded": "Resume downloaded",
       "downloadFailed": "Failed to download resume",
       "defaultSet": "Default resume set",
-      "defaultSetFailed": "Failed to set default resume"
+      "defaultSetFailed": "Failed to set default resume",
+      "baseBadge": "Base",
+      "baseToggle": "Base résumé: {{title}}",
+      "baseHelp": "Mark one base résumé per kind of role you apply for, and name it after the role. Every job is scored against all of them.",
+      "baseNoneMarked": "None marked yet, so your default résumé is used.",
+      "baseFailed": "Failed to update the base résumé",
+      "rename": "Rename résumé",
+      "renameFailed": "Failed to rename the résumé",
+      "titleRequired": "Enter a name for this résumé"
     },
     "update": {
       "title": "Updates",

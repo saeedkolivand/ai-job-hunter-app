@@ -20,6 +20,8 @@ vi.mock('@/services', () => ({
   }),
   useRemoveDocument: () => ({ mutateAsync: mockRemove, isPending: false }),
   useSetDefaultDocument: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useSetDocumentBase: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useSetDocumentTitle: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/use-import-with-ocr', () => ({
   useImportWithOcr: () => ({ importFile: vi.fn(), isPending: false, isOcr: false }),

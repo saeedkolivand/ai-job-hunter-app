@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { waitFor } from '@testing-library/react';
+import type { QueryClient } from '@tanstack/react-query';
+import { act, waitFor } from '@testing-library/react';
 
 import { usePreferencesStore } from '@/store/preferences-store';
 import { createMockClient, exerciseServiceHooks, renderHookWithClient } from '@/test-support';
 
 import * as mod from './use-match';
 
-const { useJobAdTextMatchScore } = mod;
+const { useJobAdTextMatchScore, useBestFit, useSetJobResumePick, useClearJobResumePick } = mod;
 
 describe('use-match services', () => {
   it('renders every exported hook without crashing', async () => {
@@ -106,5 +107,99 @@ describe('useJobAdTextMatchScore — semantic preference threading', () => {
       2,
       expect.objectContaining({ semanticScoringEnabled: true })
     );
+  });
+});
+
+const FIT = { resumeId: 'r1', resumeTitle: 'CV', score: 80, picked: false, perResume: [] };
+
+describe('useBestFit', () => {
+  it('does not invoke without a jobId or when disabled', async () => {
+    const bestFit = vi.fn().mockResolvedValue(FIT);
+    const client = createMockClient({ 'match.bestFit': bestFit });
+    renderHookWithClient(() => useBestFit('', undefined), { client });
+    renderHookWithClient(() => useBestFit('job-1', undefined, false), { client });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(bestFit).not.toHaveBeenCalled();
+  });
+
+  it('threads the semantic flag and keys the cache on it', async () => {
+    const bestFit = vi.fn().mockResolvedValue(FIT);
+    const client = createMockClient({ 'match.bestFit': bestFit });
+    usePreferencesStore.setState({ semanticScoring: false });
+    const { rerender } = renderHookWithClient(() => useBestFit('job-1', 'https://x.test/1'), {
+      client,
+    });
+    await waitFor(() => expect(bestFit).toHaveBeenCalledTimes(1));
+    expect(bestFit).toHaveBeenCalledWith({
+      jobId: 'job-1',
+      jobUrl: 'https://x.test/1',
+      semanticScoringEnabled: false,
+    });
+    usePreferencesStore.setState({ semanticScoring: true });
+    rerender();
+    await waitFor(() => expect(bestFit).toHaveBeenCalledTimes(2));
+    expect(bestFit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ semanticScoringEnabled: true })
+    );
+  });
+});
+
+type MockClient = ReturnType<typeof createMockClient>;
+interface Harness {
+  queryClient: QueryClient;
+  call: () => Promise<unknown>;
+}
+interface Case {
+  name: string;
+  method: string;
+  setup: (client: MockClient) => Harness;
+}
+
+// Each case renders its own hook with typed args; only the assertions are shared.
+const cases: Case[] = [
+  {
+    name: 'useSetJobResumePick',
+    method: 'match.setPick',
+    setup: (client) => {
+      const { result, queryClient } = renderHookWithClient(() => useSetJobResumePick(), { client });
+      return {
+        queryClient,
+        call: () => result.current.mutateAsync({ jobUrl: 'u', resumeId: 'r1' }),
+      };
+    },
+  },
+  {
+    name: 'useClearJobResumePick',
+    method: 'match.clearPick',
+    setup: (client) => {
+      const { result, queryClient } = renderHookWithClient(() => useClearJobResumePick(), {
+        client,
+      });
+      return { queryClient, call: () => result.current.mutateAsync('u') };
+    },
+  },
+];
+
+describe.each(cases)('$name', ({ method, setup }) => {
+  it('invalidates the match queries on success', async () => {
+    const { queryClient, call } = setup(
+      createMockClient({ [method]: vi.fn().mockResolvedValue(undefined) })
+    );
+    const spy = vi.spyOn(queryClient, 'invalidateQueries');
+    await act(async () => {
+      await call();
+    });
+    expect(spy).toHaveBeenCalledWith({ queryKey: ['match'] });
+  });
+
+  it('surfaces a rejection and does not invalidate', async () => {
+    const { queryClient, call } = setup(
+      createMockClient({ [method]: vi.fn().mockRejectedValue(new Error('nope')) })
+    );
+    const spy = vi.spyOn(queryClient, 'invalidateQueries');
+    await act(async () => {
+      await expect(call()).rejects.toThrow('nope');
+    });
+    expect(spy).not.toHaveBeenCalled();
   });
 });

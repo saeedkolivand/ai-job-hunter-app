@@ -36,6 +36,8 @@ pub(in crate::email_watch) fn application(
         salary_min: None,
         salary_max: None,
         salary_currency: None,
+        base_resume_id: None,
+        base_resume_title: None,
     }
 }
 

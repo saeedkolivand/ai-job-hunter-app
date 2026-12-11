@@ -50,6 +50,7 @@ pub(super) fn record(id: &str, text: &str) -> DocumentRecord {
         created_at: now_ms(),
         indexed: false,
         is_default: false,
+        is_base: false,
         keywords_json: None,
     }
 }

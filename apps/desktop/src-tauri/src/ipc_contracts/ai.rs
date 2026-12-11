@@ -91,6 +91,8 @@ pub struct AiGenerationSaveRequest {
     pub email_body: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quality_report: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub base_resume_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

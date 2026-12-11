@@ -197,6 +197,10 @@ export const AiGenerationSaveSchema = z.object({
   // brief, email draft) omits it and the merge keeps whatever report is already
   // on the aggregate.
   qualityReport: z.string().optional(),
+  // The library résumé (document id) this save was tailored from. Optional: a
+  // pasted-text run has none. The backend checks it names a stored document before
+  // recording it, and snapshots that document's title onto the Application.
+  baseResumeId: z.string().max(512).optional(),
 });
 // Note: the `AiGenerationSaveRequest` type is declared in the aiGenerations IPC
 // contract (single source for that name); this schema validates the same shape.

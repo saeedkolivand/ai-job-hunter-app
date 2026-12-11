@@ -29,6 +29,8 @@ export const documents = {
     invoke<TemplateRecommendation>('documents_recommend_template', { req }),
   remove: (id: string) => invoke<void>('documents_remove', { id }),
   setDefault: (id: string) => invoke<void>('documents_set_default', { id }),
+  setBase: (id: string, isBase: boolean) => invoke<void>('documents_set_base', { id, isBase }),
+  setTitle: (id: string, title: string) => invoke<void>('documents_set_title', { id, title }),
   exportDocument: (request: BaseExportRequest) =>
     invoke<{
       data: number[];

@@ -33,6 +33,7 @@ fn generation_record(resume_text: &str, cover_letter_text: &str) -> AiGeneration
         application_id: None,
         quality_report: String::new(),
         last_export_template: None,
+        base_resume_id: None,
     }
 }
 

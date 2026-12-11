@@ -258,6 +258,21 @@ pub(super) const MIGRATIONS: &[Migration] = &[
             )
         },
     },
+    // Additive: the library résumé (id + a title snapshot) a tailoring run used for
+    // the application. NULL = none recorded; the snapshot outlives a rename/delete.
+    Migration {
+        name: "add_applications_base_resume",
+        up: |conn| {
+            for col in ["base_resume_id", "base_resume_title"] {
+                if !crate::db::column_exists(conn, "applications", col) {
+                    conn.execute_batch(&format!(
+                        "ALTER TABLE applications ADD COLUMN {col} TEXT;"
+                    ))?;
+                }
+            }
+            Ok(())
+        },
+    },
 ];
 
 /// `backfill_state.name` for [`ApplicationStore::backfill_from_generations`]'s

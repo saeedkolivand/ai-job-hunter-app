@@ -1,6 +1,6 @@
 # Knowledge base (`docs/knowledge/`)
 
-Last updated: 2026-12-08
+Last updated: 2026-12-11
 
 A **thin, pointer-style** index for AI agents (and humans). It describes _shape and contracts_ and points at the **owning source symbol**; it deliberately does **not** copy drift-prone literals (scoring weights, template/board counts) — those live in code.
 
@@ -101,6 +101,7 @@ Read the minimum; **stop at ~90% confidence**.
 | [ADR-052](decision-records/adr-052-ghost-job-signals-posting-history.md)                     | Ghost-job signals: own company+title key, per-source repost rule, persisted and synced history with device-local markers                                                                                                                                                      |
 | [ADR-053](decision-records/adr-053-tiered-keyword-kernel-over-skills-taxonomy.md)            | Tiered keyword kernel: boilerplate stripped, ESCO-based skill tiers, weighted coverage, tier-ordered gaps                                                                                                                                                                     |
 | [ADR-054](decision-records/adr-054-achievement-facts-own-store-keyed-by-role.md)             | Achievement facts: own per-role store, fenced into both generation paths, grounded per role, never written into résumé text                                                                                                                                                   |
+| [ADR-055](decision-records/adr-055-base-resume-per-role.md)                                  | Base résumé per role: a marked library résumé is the role, every job scored against all of them with a sticky best-fit pick, applications snapshot the title, autopilot pasted text retired                                                                                   |
 
 ### The `NNNN-` series (closed)
 

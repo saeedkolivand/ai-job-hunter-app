@@ -61,10 +61,26 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
         ],
     },
     CatalogueEntry {
-        command: "documents_set_default",
-        description: "",
+        command: "documents_set_base",
+        description: "Mark or unmark a document as a base résumé (one per role).",
         args: &[
             CatalogueArg { name: "id", required: true, fields: None },
+            CatalogueArg { name: "isBase", required: true, fields: None },
+        ],
+    },
+    CatalogueEntry {
+        command: "documents_set_default",
+        description: "Make this document the default résumé (the single fallback when nothing else is chosen).",
+        args: &[
+            CatalogueArg { name: "id", required: true, fields: None },
+        ],
+    },
+    CatalogueEntry {
+        command: "documents_set_title",
+        description: "Rename a document — the title names the role.",
+        args: &[
+            CatalogueArg { name: "id", required: true, fields: None },
+            CatalogueArg { name: "title", required: true, fields: None },
         ],
     },
 ];

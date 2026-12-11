@@ -30,3 +30,17 @@ describe('documents.exportAndSave', () => {
     expect((invoke.mock.calls[0]?.[1] as { generationId?: string }).generationId).toBeUndefined();
   });
 });
+
+describe('documents base-résumé commands', () => {
+  // The Rust commands bind `isBase` / `id` / `title`; a renamed key deserializes to a
+  // missing-arg error at runtime, which typecheck cannot see.
+  it('sends setBase and setTitle under the keys the Rust commands bind', async () => {
+    await documents.setBase('doc-1', true);
+    expect(invoke).toHaveBeenLastCalledWith('documents_set_base', { id: 'doc-1', isBase: true });
+    await documents.setTitle('doc-1', 'Fullstack');
+    expect(invoke).toHaveBeenLastCalledWith('documents_set_title', {
+      id: 'doc-1',
+      title: 'Fullstack',
+    });
+  });
+});

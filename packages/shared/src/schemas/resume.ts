@@ -7,6 +7,19 @@ export const MatchResumeRequestSchema = z.object({
 });
 
 /**
+ * Request for `match:bestFit`: score one cached posting against every base
+ * résumé and resolve which résumé stands for it. `jobUrl` (optional) lets a
+ * sticky per-job pick win over the score; omit it to ask for pure best fit.
+ * `semanticScoringEnabled` mirrors `MatchResumeRequestSchema`'s field of the same
+ * name (omitted → keyword-only).
+ */
+export const MatchBestFitRequestSchema = z.object({
+  jobId: z.string().min(1),
+  jobUrl: z.string().max(4096).optional(),
+  semanticScoringEnabled: z.boolean().optional(),
+});
+
+/**
  * Request for `match:text`: score a stored résumé against arbitrary job-ad
  * TEXT instead of a `PostingsCache` id. The Score tab in `JobAdView` only ever
  * has `jobDesc: string` in hand — `TailorFlow` receives an `Application` /
@@ -277,5 +290,6 @@ export type ResumePipelineResolveFabricationRequest = z.infer<
 >;
 
 export type MatchResumeRequest = z.infer<typeof MatchResumeRequestSchema>;
+export type MatchBestFitRequest = z.infer<typeof MatchBestFitRequestSchema>;
 export type MatchTextRequest = z.infer<typeof MatchTextRequestSchema>;
 export type ResumeTrimSuggestionsRequest = z.infer<typeof ResumeTrimSuggestionsRequestSchema>;

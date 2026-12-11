@@ -14,6 +14,7 @@ fn doc(id: &str, text: &str, is_default: bool, created_at: u64) -> DocumentRecor
         created_at,
         indexed: false,
         is_default,
+        is_base: false,
         keywords_json: None,
     }
 }

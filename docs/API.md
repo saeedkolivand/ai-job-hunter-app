@@ -52,7 +52,7 @@ service hook, query key — see `AGENTS.md` rule 14.
 | [`dedup`](#dedup)                       | 1       | Cross-board dedup (ADR-029):                                                                                                           |
 | [`dialog`](#dialog)                     | 1       |                                                                                                                                        |
 | [`discovery`](#discovery)               | 3       | Discovery namespace (ADR-030 §f):                                                                                                      |
-| [`documents`](#documents)               | 9       |                                                                                                                                        |
+| [`documents`](#documents)               | 11      |                                                                                                                                        |
 | [`emailWatch`](#emailwatch)             | 6       |                                                                                                                                        |
 | [`export`](#export)                     | 1       |                                                                                                                                        |
 | [`extensionBridge`](#extensionbridge)   | 9       |                                                                                                                                        |
@@ -63,7 +63,7 @@ service hook, query key — see `AGENTS.md` rule 14.
 | [`jobPreferences`](#jobpreferences)     | 5       |                                                                                                                                        |
 | [`jobs`](#jobs)                         | 5       |                                                                                                                                        |
 | [`linkedin`](#linkedin)                 | 6       |                                                                                                                                        |
-| [`match`](#match)                       | 3       |                                                                                                                                        |
+| [`match`](#match)                       | 7       |                                                                                                                                        |
 | [`menu`](#menu)                         | 3       |                                                                                                                                        |
 | [`nearbyCompanies`](#nearbycompanies)   | 1       | Nearby-companies namespace:                                                                                                            |
 | [`notifications`](#notifications)       | 9       | Notification Center capability (Phase 2).                                                                                              |
@@ -3027,6 +3027,8 @@ Contract: `DocumentsContract` in `packages/shared/src/ipc/contracts/documents.ts
 - [`documents.recommendTemplate`](#documentsrecommendtemplate)
 - [`documents.remove`](#documentsremove)
 - [`documents.setDefault`](#documentssetdefault)
+- [`documents.setBase`](#documentssetbase)
+- [`documents.setTitle`](#documentssettitle)
 - [`documents.exportDocument`](#documentsexportdocument)
 - [`documents.exportAndSave`](#documentsexportandsave)
 - [`documents.renderPreviewImages`](#documentsrenderpreviewimages)
@@ -3081,6 +3083,26 @@ Permanently delete this document (résumé/cover-letter/etc.) from the store —
 setDefault(id: string): Promise<void>;
 ```
 
+Make this document the default résumé (the single fallback when nothing else is chosen).
+
+#### `documents.setBase`
+
+```ts
+setBase(id: string, isBase: boolean): Promise<void>;
+```
+
+Mark or unmark a document as a base résumé (one per role). Unmarking drops
+that résumé's sticky per-job picks. Rejects for an unknown id.
+
+#### `documents.setTitle`
+
+```ts
+setTitle(id: string, title: string): Promise<void>;
+```
+
+Rename a document — the title names the role. The title is trimmed; blank or
+over 512 characters rejects, as does an unknown id.
+
 #### `documents.exportDocument`
 
 ```ts
@@ -3133,11 +3155,13 @@ Query key) — the preview is requested on demand, like an export.
 | `import`              | `documents:import`                |
 | `recommendTemplate`   | `documents:recommend_template`    |
 | `remove`              | `documents:remove`                |
+| `setBase`             | `documents:set_base`              |
+| `setTitle`            | `documents:set_title`             |
 | `exportDocument`      | `documents:export_document`       |
 | `exportAndSave`       | `documents:export_and_save`       |
 | `renderPreviewImages` | `documents:render_preview_images` |
 
-`DOCUMENTS_CHANNELS` registers 8 of this namespace's 9 methods; the rest have no entry in it.
+`DOCUMENTS_CHANNELS` registers 10 of this namespace's 11 methods; the rest have no entry in it.
 
 ### Types — `documents`
 
@@ -4371,6 +4395,10 @@ Contract: `MatchContract` in `packages/shared/src/ipc/contracts/match.ts`
 - [`match.resume`](#matchresume)
 - [`match.text`](#matchtext)
 - [`match.trimSuggestions`](#matchtrimsuggestions)
+- [`match.bestFit`](#matchbestfit)
+- [`match.getPick`](#matchgetpick)
+- [`match.setPick`](#matchsetpick)
+- [`match.clearPick`](#matchclearpick)
 
 #### `match.resume`
 
@@ -4415,6 +4443,47 @@ reuse that cached score.
 trimSuggestions(req: ResumeTrimSuggestionsRequest): Promise<TrimSuggestions>;
 ```
 
+#### `match.bestFit`
+
+```ts
+bestFit(req: MatchBestFitRequest): Promise<ResumeBestFit>;
+```
+
+Resolve which base résumé stands for one cached posting: score it against
+every base résumé through the same kernel (and `match_scores` cache) as
+`MatchContract.resume`, so a repeat call is free. A valid sticky pick
+for `jobUrl` wins; otherwise the highest score, ties to the default résumé,
+then the oldest. Rejects when the posting is no longer cached or the library
+is empty. Keyword-only unless `semanticScoringEnabled` is true.
+
+#### `match.getPick`
+
+```ts
+getPick(jobUrl: string): Promise<string | null>;
+```
+
+The sticky résumé pick for a job, or `null` when there is none — or when the
+stored pick no longer names a base résumé (unmarked or deleted), which falls
+back to best fit. `jobUrl` is canonicalised, so tracking-param variants share
+one pick.
+
+#### `match.setPick`
+
+```ts
+setPick(req: JobResumePickSetRequest): Promise<void>;
+```
+
+Stick a base résumé for a job (replacing any earlier pick). Rejects when
+`resumeId` is not a base résumé or `jobUrl` is blank.
+
+#### `match.clearPick`
+
+```ts
+clearPick(jobUrl: string): Promise<void>;
+```
+
+Forget the sticky pick for a job, returning it to best fit. A missing pick is not an error.
+
 ### Channels — `match`
 
 `MATCH_CHANNELS` in `packages/shared/src/ipc/contracts/match.ts`:
@@ -4424,11 +4493,15 @@ trimSuggestions(req: ResumeTrimSuggestionsRequest): Promise<TrimSuggestions>;
 | `resume`          | `match:resume`          |
 | `text`            | `match:text`            |
 | `trimSuggestions` | `match:trimSuggestions` |
+| `bestFit`         | `match:bestFit`         |
+| `getPick`         | `match:getPick`         |
+| `setPick`         | `match:setPick`         |
+| `clearPick`       | `match:clearPick`       |
 
 ### Referenced types — `match`
 
-- `packages/shared/src/schemas/index.ts` — `MatchResumeRequest`, `MatchTextRequest`, `ResumeTrimSuggestionsRequest`
-- `packages/shared/src/types/index.ts` — `MatchScore`, `TrimSuggestions`
+- `packages/shared/src/schemas/index.ts` — `JobResumePickSetRequest`, `MatchBestFitRequest`, `MatchResumeRequest`, `MatchTextRequest`, `ResumeTrimSuggestionsRequest`
+- `packages/shared/src/types/index.ts` — `MatchScore`, `ResumeBestFit`, `TrimSuggestions`
 
 ---
 

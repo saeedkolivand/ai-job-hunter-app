@@ -27,6 +27,7 @@ fn base_record() -> AiGenerationRecord {
         application_id: None,
         quality_report: String::new(),
         last_export_template: None,
+        base_resume_id: None,
     }
 }
 

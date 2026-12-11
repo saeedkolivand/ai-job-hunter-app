@@ -14,3 +14,11 @@ pub struct DocumentsImportRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub locale: Option<String>,
 }
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
+pub struct JobResumePickSetRequest {
+    pub job_url: String,
+    pub resume_id: String,
+}
