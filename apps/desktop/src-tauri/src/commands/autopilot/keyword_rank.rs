@@ -6,7 +6,8 @@
 
 use std::collections::HashSet;
 
-use crate::autopilot::{AutopilotFilter, FoundJob, ScoreSource};
+use crate::autopilot::{AutopilotFilter, BaseResumes, FoundJob, ScoreSource};
+use crate::commands::match_resume::{choose_best_fit, ResumeScore};
 use crate::scraping::JobPosting;
 
 /// `JobPosting.source` of the aggregator board (Adzuna → JSearch). Adzuna caps
@@ -25,21 +26,30 @@ pub(super) const AGGREGATOR_SNIPPET_SOURCE: &str =
 /// `assess_trust(&p.url, &p.company, p.description...)` call and its arg
 /// order) instead of a hand-retyped mirror that could silently drift from
 /// this one (e.g. a dropped field or swapped args).
-pub(crate) fn build_found_job(p: &JobPosting, resume: &str, found_at: u64) -> FoundJob {
+pub(crate) fn build_found_job(p: &JobPosting, base: &BaseResumes, found_at: u64) -> FoundJob {
     // Keyword-coverage match %: share of the JD's keywords present in the
     // résumé, scored over the SAME blob as `commands::match_resume`
     // (title + description + requirements via `posting_text_blob`).
-    // Embedding-free.
-    let score = if resume.is_empty() {
-        None
-    } else {
-        crate::documents::keywords::posting_text_blob(
-            &p.title,
-            p.description.as_deref(),
-            p.requirements.as_deref(),
-        )
-        .map(|blob| crate::documents::keywords::coverage_score(resume, &blob))
-    };
+    // Embedding-free. Scored against every base résumé (ADR-055); the job keeps the best fit
+    // and remembers which résumé that was.
+    let fit = crate::documents::keywords::posting_text_blob(
+        &p.title,
+        p.description.as_deref(),
+        p.requirements.as_deref(),
+    )
+    .and_then(|blob| {
+        let scores = base
+            .docs()
+            .iter()
+            .map(|d| ResumeScore {
+                resume_id: d.id.clone(),
+                resume_title: d.title.clone(),
+                score: crate::documents::keywords::coverage_score(&d.text, &blob),
+            })
+            .collect();
+        choose_best_fit(base.docs(), scores, None)
+    });
+    let score = fit.as_ref().map(|f| f.score);
     // Whether the scoring blob had any usable description/requirements text,
     // using `description_is_blank` for the description (empty after
     // `markdown_to_plain`, or only login-wall/footer boilerplate) and non-empty
@@ -101,6 +111,8 @@ pub(crate) fn build_found_job(p: &JobPosting, resume: &str, found_at: u64) -> Fo
         // `Combined` — so a build-time default of `Keyword` is always honest,
         // including for a job whose re-rank later degrades.
         score_source: ScoreSource::Keyword,
+        base_resume_id: fit.as_ref().map(|f| f.resume_id.clone()),
+        base_resume_title: fit.map(|f| f.resume_title),
         found_at,
         // The posting's publish-or-last-updated date, copied straight from the
         // source — most boards report a genuine publish date, but a few
@@ -332,6 +344,9 @@ pub(super) fn readmit_stale_known_jobs(
             job.score = persisted_job.score;
             job.score_source = persisted_job.score_source;
             job.score_provisional = persisted_job.score_provisional;
+            // The résumé the frozen score was measured against travels with it.
+            job.base_resume_id = persisted_job.base_resume_id.clone();
+            job.base_resume_title = persisted_job.base_resume_title.clone();
         }
         out.push(job);
     }

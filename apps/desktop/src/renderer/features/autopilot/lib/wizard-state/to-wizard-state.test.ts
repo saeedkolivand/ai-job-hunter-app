@@ -26,7 +26,6 @@ const BASE_AUTOPILOT: Autopilot = {
   schedule: 'daily',
   scheduleHour: 7,
   scheduleMinute: 30,
-  resumeText: 'My resume text',
   coverLetter: 'My cover letter',
   totalFound: 5,
   totalApplied: 1,
@@ -163,7 +162,6 @@ describe('autopilotToWizardState()', () => {
     expect(state.queries).toEqual(['react developer']);
     expect(state.schedule).toBe('daily');
     expect(state.minMatchScore).toBe(60);
-    expect(state.resumeText).toBe('My resume text');
   });
 
   it('reads all boards from a multi-board autopilot', () => {

@@ -59,7 +59,7 @@ fn the_audited_field_is_the_key_the_real_autopilot_struct_serializes_its_dead_co
         schedule: "daily".into(),
         schedule_hour: None,
         schedule_minute: None,
-        resume_text: None,
+        legacy_resume_text: None,
         cover_letter: None,
         assistant: false,
         assistant_provider: None,

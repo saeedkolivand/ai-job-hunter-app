@@ -27,6 +27,7 @@ use crate::error::{AppError, AppResult};
 mod async_ops;
 mod backup;
 mod base;
+pub(crate) use base::MAX_TITLE_CHARS;
 mod caches;
 mod embedding;
 pub mod evidence;

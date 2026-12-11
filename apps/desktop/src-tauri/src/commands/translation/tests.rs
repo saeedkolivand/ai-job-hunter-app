@@ -5,19 +5,19 @@ const DE: &str = "Eine Stellenbeschreibung.";
 #[test]
 fn cache_round_trips() {
     let cache = TranslationCache::new();
-    assert!(cache.get("job-1", DE).is_none());
-    cache.set("job-1", DE, "translated".to_string());
-    assert_eq!(cache.get("job-1", DE).as_deref(), Some("translated"));
+    assert!(cache.get("job-1", DE, "en").is_none());
+    cache.set("job-1", DE, "en", "translated".to_string());
+    assert_eq!(cache.get("job-1", DE, "en").as_deref(), Some("translated"));
     // Distinct keys are isolated.
-    assert!(cache.get("job-2", DE).is_none());
+    assert!(cache.get("job-2", DE, "en").is_none());
 }
 
 #[test]
 fn cache_set_overwrites() {
     let cache = TranslationCache::new();
-    cache.set("j", DE, "first".to_string());
-    cache.set("j", DE, "second".to_string());
-    assert_eq!(cache.get("j", DE).as_deref(), Some("second"));
+    cache.set("j", DE, "en", "first".to_string());
+    cache.set("j", DE, "en", "second".to_string());
+    assert_eq!(cache.get("j", DE, "en").as_deref(), Some("second"));
 }
 
 /// The cache used exactly as [`translate_if_needed`] uses it — look up,
@@ -29,12 +29,12 @@ fn memoized_translate(
     job_id: &str,
     text: &str,
 ) -> String {
-    if let Some(hit) = cache.get(job_id, text) {
+    if let Some(hit) = cache.get(job_id, text, "en") {
         return hit;
     }
     calls.set(calls.get() + 1);
     let translated = format!("EN[{text}]");
-    cache.set(job_id, text, translated.clone());
+    cache.set(job_id, text, "en", translated.clone());
     translated
 }
 
@@ -87,12 +87,24 @@ fn a_changed_description_under_the_same_job_id_is_a_cache_miss() {
 #[test]
 fn the_cache_does_not_grow_without_bound() {
     let cache = TranslationCache::new();
-    cache.set("job", "the very first description", "first".to_string());
+    cache.set(
+        "job",
+        "the very first description",
+        "en",
+        "first".to_string(),
+    );
     for i in 0..MAX_CACHE_ENTRIES {
-        cache.set("job", &format!("filler description {i}"), "x".to_string());
+        cache.set(
+            "job",
+            &format!("filler description {i}"),
+            "en",
+            "x".to_string(),
+        );
     }
     assert!(
-        cache.get("job", "the very first description").is_none(),
+        cache
+            .get("job", "the very first description", "en")
+            .is_none(),
         "a process-lifetime cache of whole job ads must be bounded"
     );
 }
@@ -265,4 +277,15 @@ fn a_cli_agent_has_no_reachability_gate() {
             "{provider:?} must proceed regardless of the (irrelevant) Ollama probe"
         );
     }
+}
+
+/// One posting is translated once per résumé language: a German entry must never answer an
+/// English request, while the same target (any casing) still hits.
+#[test]
+fn the_target_language_is_part_of_the_cache_identity() {
+    let cache = TranslationCache::new();
+    cache.set("job-1", DE, "de", "auf Deutsch".to_string());
+    assert!(cache.get("job-1", DE, "en").is_none());
+    assert_eq!(cache.get("job-1", DE, "de").as_deref(), Some("auf Deutsch"));
+    assert_eq!(cache.get("job-1", DE, "DE").as_deref(), Some("auf Deutsch"));
 }

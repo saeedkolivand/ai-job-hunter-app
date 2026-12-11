@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use tauri::{AppHandle, Manager};
 use tokio_util::sync::CancellationToken;
 
-use crate::autopilot::{Autopilot, AutopilotTarget, FoundJob};
+use crate::autopilot::{Autopilot, AutopilotTarget, BaseResumes, FoundJob};
 use crate::error::{AppError, AppResult};
 use crate::events::{emit_event, SCRAPE_ITEM, SCRAPE_PROGRESS};
 use crate::limits::{Limiter, PROVIDER_DAILY_MAX};
@@ -19,7 +19,9 @@ mod board_log;
 mod grounding;
 pub(crate) mod linkedin_enrich;
 mod settled;
-pub(crate) use settled::{fill_blank_descriptions, settled_note_keys, skip_language_flagged};
+pub(crate) use settled::{
+    fill_blank_descriptions, inherit_prior_base_resumes, settled_note_keys, skip_language_flagged,
+};
 
 /// The "don't cap me" item cap an autopilot scrape runs with (see `amount`
 /// below); a board returning this many was cut off, not exhausted.
@@ -264,8 +266,7 @@ fn notes_enabled(assistant: bool, resume: Option<&str>) -> bool {
 }
 
 /// Build the grounded, fenced user turn for one note: the résumé — ALREADY fenced
-/// by the caller (LOW-6: identical across every job in a run, so it is fenced ONCE
-/// before the loop, not re-fenced per job) — plus the job (title + company +
+/// by the caller (it is the job's own base résumé, so it differs per job) — plus the job (title + company +
 /// description) as untrusted DATA, capped with the SAME fence helper + cap the
 /// agent tools use (declared once in `crate::prompt_fence`). The system prompt is
 /// the only trusted instruction source (OWASP LLM01). Pure + unit-tested.
@@ -346,8 +347,7 @@ impl NoteEnv for LiveNoteEnv<'_> {
 /// (120s cloud / 300s Ollama).
 async fn run_notes_loop(
     env: &dyn NoteEnv,
-    resume: &str,
-    resume_fence: &str,
+    base: &BaseResumes,
     found_jobs: &mut [FoundJob],
     prior_keys: &HashSet<String>,
     cancel: &CancellationToken,
@@ -390,8 +390,10 @@ async fn run_notes_loop(
             break;
         }
         calls += 1;
+        // The note is grounded in (and stamped against) the base résumé this job scored best with.
+        let resume = base.text_for(job);
         let user = note_user_msg(
-            resume_fence,
+            &fenced("candidate_resume", resume, RESUME_CAP),
             &job.title,
             &job.company,
             job.description.as_deref(),
@@ -449,14 +451,17 @@ pub(crate) async fn generate_assistant_notes(
     completer: Option<&Completer>,
     limiter: Arc<Limiter>,
     autopilot: &Autopilot,
+    base: &BaseResumes,
     found_jobs: &mut [FoundJob],
     prior_keys: &HashSet<String>,
     cancel: &CancellationToken,
 ) -> usize {
-    if !notes_enabled(autopilot.assistant, autopilot.resume_text.as_deref()) {
+    if !notes_enabled(
+        autopilot.assistant,
+        base.docs().first().map(|d| d.text.as_str()),
+    ) {
         return 0;
     }
-    let resume = autopilot.resume_text.as_deref().unwrap_or("");
 
     // No log here — the L3 caller already logged the resolve failure (with the
     // reason) before passing `None` down; logging again here would just duplicate
@@ -465,10 +470,6 @@ pub(crate) async fn generate_assistant_notes(
         return 0;
     };
     let env = LiveNoteEnv { completer, limiter };
-
-    // LOW-6: fence the résumé ONCE — it's identical for every job in this run,
-    // unlike the per-job title/company/description `note_user_msg` re-fences.
-    let resume_fence = fenced("candidate_resume", resume, RESUME_CAP);
 
     // MEDIUM-3: bound the WHOLE step by wall clock, independent of `cancel` — a
     // slow/hung provider must never delay the "new jobs" notification (fired right
@@ -480,7 +481,7 @@ pub(crate) async fn generate_assistant_notes(
     // cosmetic tradeoff for a notification that is never blocked unboundedly.
     match tokio::time::timeout(
         NOTES_STEP_TIMEOUT,
-        run_notes_loop(&env, resume, &resume_fence, found_jobs, prior_keys, cancel),
+        run_notes_loop(&env, base, found_jobs, prior_keys, cancel),
     )
     .await
     {

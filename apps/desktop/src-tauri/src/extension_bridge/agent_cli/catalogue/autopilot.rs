@@ -19,9 +19,9 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
     },
     CatalogueEntry {
         command: "autopilot_create",
-        description: "Create a scheduled job-search autopilot. Body `{\"req\": {...}}` (JSON Schema in `args[].schema`): required `name`, `target` ({boards[], queries[] (1-5), optional locations[] ({location, countryCode?}, 0-5), workTypes/pages/dateFilter}; legacy query/location/countryCode work), `filter` ({minMatchScore 0-100, optional keywords/excludeKeywords}) and `schedule` (manual|hourly|daily|twice_daily); `scheduleHour`/`scheduleMinute` set the clock time. `resumeText` is the text runs score against; leave it out or blank and each run uses the default document's text instead, and the reply carries a `warning` when neither exists. `dateFilter` outside its allowed values is refused. The reply is the saved record plus the optional `warning`.",
+        description: "Create a scheduled job-search autopilot. Body `{\"req\": {...}}` (JSON Schema in `args[].schema`): required `name`, `target` ({boards[], queries[] (1-5), optional locations[] ({location, countryCode?}, 0-5), workTypes/pages/dateFilter}; legacy query/location/countryCode work), `filter` ({minMatchScore 0-100, optional keywords/excludeKeywords}) and `schedule` (manual|hourly|daily|twice_daily); `scheduleHour`/`scheduleMinute` set the clock time. Runs score every base résumé in the library and keep each job's best fit (`baseResumeTitle` on a found job); there is no per-autopilot résumé text, and the reply carries a `warning` when the library has no base résumé. `dateFilter` outside its allowed values is refused. The reply is the saved record plus the optional `warning`.",
         args: &[
-            CatalogueArg { name: "req", required: true, fields: Some(&["name", "target", "filter", "schedule", "scheduleHour", "scheduleMinute", "resumeText", "coverLetter", "assistant", "assistantProvider", "assistantModel", "assistantBaseUrl"]) },
+            CatalogueArg { name: "req", required: true, fields: Some(&["name", "target", "filter", "schedule", "scheduleHour", "scheduleMinute", "coverLetter", "assistant", "assistantProvider", "assistantModel", "assistantBaseUrl"]) },
         ],
     },
     CatalogueEntry {
@@ -41,7 +41,7 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
     },
     CatalogueEntry {
         command: "autopilot_list",
-        description: "Every autopilot as a summary: `foundJobs` is replaced by `foundJobsTotal` (page the postings with the found-jobs resource) and `resumeText` by `hasResumeText`; `coverLetter` is omitted; per-board outcomes of the last run are in `lastRunSummaries`. autopilot_get returns one full record.",
+        description: "Every autopilot as a summary: `foundJobs` is replaced by `foundJobsTotal` (page the postings with the found-jobs resource); `coverLetter` is omitted; per-board outcomes of the last run are in `lastRunSummaries`. autopilot_get returns one full record.",
         args: &[],
     },
     CatalogueEntry {
@@ -79,7 +79,7 @@ pub(super) const ENTRIES: &[CatalogueEntry] = &[
     },
     CatalogueEntry {
         command: "autopilot_update",
-        description: "Patch an autopilot. Body `{\"autopilotId\": \"<id>\", \"req\": {...}}`; `req` takes any subset of the create fields plus `status` (active|paused|archived). Omitted fields keep their stored value; there is no way to clear one back to unset. `target` and `filter` are replaced whole, not merged: send every field you want to keep, because an omitted `target.pages` or `filter.minMatchScore` inside a supplied object resets to its default (2 and 0). `resumeText: \"\"` stores a blank, which a run treats as \"use the default document\". `assistant: false` also drops the stored provider, model and base URL. An unknown id resolves to `null`.",
+        description: "Patch an autopilot. Body `{\"autopilotId\": \"<id>\", \"req\": {...}}`; `req` takes any subset of the create fields plus `status` (active|paused|archived). Omitted fields keep their stored value; there is no way to clear one back to unset. `target` and `filter` are replaced whole, not merged: send every field you want to keep, because an omitted `target.pages` or `filter.minMatchScore` inside a supplied object resets to its default (2 and 0). `assistant: false` also drops the stored provider, model and base URL. An unknown id resolves to `null`.",
         args: &[
             CatalogueArg { name: "autopilotId", required: true, fields: None },
             CatalogueArg { name: "req", required: true, fields: Some(&[]) },

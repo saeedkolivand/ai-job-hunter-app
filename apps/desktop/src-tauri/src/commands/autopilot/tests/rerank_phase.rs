@@ -16,15 +16,14 @@ use crate::autopilot::ScoreSource;
 /// phase-1 scores to re-rank at all.
 #[test]
 fn the_semantic_gate_needs_both_the_preference_and_a_resume() {
-    assert!(should_semantic_rerank(true, "rust engineer, kubernetes"));
+    assert!(should_semantic_rerank(true, true));
     assert!(
-        !should_semantic_rerank(false, "rust engineer, kubernetes"),
+        !should_semantic_rerank(false, true),
         "the preference OFF (the default) is what keeps a scheduled run embedding-free"
     );
-    assert!(!should_semantic_rerank(true, ""));
     assert!(
-        !should_semantic_rerank(true, "  \n\t "),
-        "a whitespace-only résumé is no résumé"
+        !should_semantic_rerank(true, false),
+        "no base résumé means phase 1 scored nothing to re-rank"
     );
 }
 
@@ -46,7 +45,7 @@ async fn semantic_off_never_resolves_the_rerank_env_and_makes_zero_scoring_calls
 
     let summary = semantic_rerank_phase(
         false, // the user's preference: semantic scoring OFF
-        "rust engineer, kubernetes",
+        true,
         &mut jobs,
         NO_CLUSTERS,
         &CancellationToken::new(),
@@ -86,7 +85,7 @@ async fn semantic_on_runs_the_phase_through_the_same_entry_point() {
 
     let summary = semantic_rerank_phase(
         true,
-        "rust engineer, kubernetes",
+        true,
         &mut jobs,
         NO_CLUSTERS,
         &CancellationToken::new(),
@@ -132,7 +131,7 @@ async fn the_rerank_phase_gives_up_on_the_wall_clock_and_keeps_the_rest_keyword_
 
     let summary = semantic_rerank_phase(
         true,
-        "rust engineer",
+        true,
         &mut jobs,
         NO_CLUSTERS,
         &CancellationToken::new(),

@@ -21,7 +21,7 @@ function splitKeywords(raw: string): string[] | undefined {
  * Map the wizard form into the IPC create/update payload. Pure — the single place
  * the form's editing-layer sentinels collapse into the wire shape:
  * comma keywords → arrays, `workType: 'any'` → undefined, an empty `dateFilter`/
- * `location`/`resumeText` → undefined, and a `manual` schedule drops its time.
+ * `location` → undefined, and a `manual` schedule drops its time.
  */
 export function wizardStateToPayload(form: WizardState): AutopilotCreate {
   return {
@@ -46,7 +46,6 @@ export function wizardStateToPayload(form: WizardState): AutopilotCreate {
       keywords: splitKeywords(form.keywords),
       excludeKeywords: splitKeywords(form.excludeKeywords),
     },
-    resumeText: form.resumeText || undefined,
     assistant: form.assistant,
     // Only forward the snapshot while notes are on — an off toggle carries no
     // meaning for a stale provider/model/baseUrl.
@@ -88,7 +87,6 @@ export function buildDefaults(jobPrefs?: JobPreferences): WizardState {
     minMatchScore: 0,
     keywords: '',
     excludeKeywords: '',
-    resumeText: '',
     assistant: false,
     schedule: 'daily',
     scheduleHour: 9,
@@ -117,7 +115,6 @@ export function autopilotToWizardState(ap: Autopilot): WizardState {
     minMatchScore: ap.filter.minMatchScore,
     keywords: ap.filter.keywords?.join(', ') ?? '',
     excludeKeywords: ap.filter.excludeKeywords?.join(', ') ?? '',
-    resumeText: ap.resumeText ?? '',
     assistant: ap.assistant ?? false,
     assistantProvider: ap.assistantProvider,
     assistantModel: ap.assistantModel,

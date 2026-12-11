@@ -21,12 +21,26 @@ impl DocumentStore {
     /// a `spawn_blocking` thread, keeping the Tokio worker free on the hot match
     /// path (`score_one` may call this up to once per job in a 1000-job batch).
     /// Same write, same return type — callers in async contexts use this.
+    ///
+    /// Only for a document that STILL exists, checked under the same connection lock: this runs
+    /// after a slow embed, and a résumé deleted meanwhile would otherwise get its vector recreated
+    /// as an orphan that inflates the indexed count. A vanished document is a quiet no-op.
     pub async fn upsert_vector_async(&self, doc_id: &str, v: &EmbeddingVector) -> AppResult<()> {
         let conn = Arc::clone(&self.conn);
         let doc_id = doc_id.to_string();
         let v = v.clone();
         spawn_blocking_db(move || {
             let conn = conn.lock();
+            let exists = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM documents WHERE id = ?1)",
+                    [&doc_id],
+                    |row| row.get::<_, bool>(0),
+                )
+                .unwrap_or(false);
+            if !exists {
+                return Ok(());
+            }
             upsert_vector_with_conn(&conn, &doc_id, &v)
         })
         .await

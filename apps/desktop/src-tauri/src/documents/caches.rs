@@ -263,6 +263,21 @@ impl DocumentStore {
         )
     }
 
+    /// Drop every cache row an Autopilot's pasted-résumé snapshot ever produced
+    /// (`autopilot-resume:<sha>` — its vector and its match scores). Autopilots score
+    /// real library résumés now (ADR-055), so nothing creates these rows any more and
+    /// nothing else would ever delete them. Idempotent: a second call finds nothing.
+    pub fn purge_autopilot_resume_cache(&self) -> AppResult<()> {
+        let conn = self.conn.lock();
+        for sql in [
+            "DELETE FROM posting_vectors WHERE job_id LIKE 'autopilot-resume:%'",
+            "DELETE FROM match_scores WHERE resume_id LIKE 'autopilot-resume:%'",
+        ] {
+            conn.execute(sql, []).map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    }
+
     /// Drop the entire match-result cache (e.g. on embedding-config change).
     pub fn clear_match_scores(&self) -> AppResult<()> {
         self.exec("DELETE FROM match_scores", [])

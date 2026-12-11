@@ -93,18 +93,12 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
     );
   }
 
-  // Prefer the autopilot one-shot seed (deep-link from Apply), then the seed
-  // library résumé (sticky pick → recorded base → best fit → default), then the
-  // most recent matching generation.
-  const seedResumeText = resolveSeedResume(
-    applicationApply.applySeedResume,
-    resumeQuery.data,
-    matchingGenerations
-  );
+  // The seed library résumé (sticky pick → recorded base → best fit → default),
+  // then the most recent matching generation.
+  const seedResumeText = resolveSeedResume(resumeQuery.data, matchingGenerations);
 
-  // Seed the id ONLY when the seeded text IS the seed résumé's text — the
-  // autopilot one-shot and a previous generation's output have no saved-document
-  // backing, and an id that doesn't match the visible text is the exact drift
+  // Seed the id ONLY when the seeded text IS the seed résumé's text — a
+  // previous generation's output has no saved-document backing, and an id that doesn't match the visible text is the exact drift
   // `useResumeInput`'s `selectDoc` contract exists to prevent.
   const seedResumeDocId =
     seedResumeText && seedResumeText === resumeQuery.data ? (seed.id ?? undefined) : undefined;

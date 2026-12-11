@@ -212,6 +212,9 @@ interface AutopilotSlice {
   /** The found job's url the user applied from — promoted to `focusedJobUrl`
    *  alongside `lastAppliedId` so Back scrolls to that specific row. */
   lastAppliedJobUrl: string | null;
+  /** Role filter on the found-jobs lists: the selected base-résumé ids, `null` = every role.
+   *  Here (not route-local) so it survives navigating away and back. */
+  roleFilter: string[] | null;
   /**
    * The Run/Apply banner `useAutopilotRun` shows on `AutopilotPage` — a start
    * failure, "all boards failed", or the backend's "already running" refusal.
@@ -242,11 +245,8 @@ interface ApplicationApplySlice {
   /** Per-export cover-letter layout; undefined → backend renders classic. */
   applyLetterLayoutId?: LetterLayoutId;
   applyForId: string | null;
-  /** One-shot résumé seed for the Documents-tab wizard when arriving from the
-   *  autopilot Apply deep-link; cleared when switching to another application. */
-  applySeedResume: string | null;
-  /** One-shot library-résumé id (the job's best fit when the user opened it on the Jobs page)
-   *  seeding the wizard when no sticky pick or recorded base résumé outranks it. */
+  /** One-shot library-résumé id (the job's best fit when opened on the Jobs page, or the base
+   *  résumé an autopilot found job was scored with) seeding the wizard when no sticky pick or recorded base résumé outranks it. */
   applySeedResumeId: string | null;
   /** One-shot match-level id (e.g. `strong`) carried from autopilot Apply so the
    *  detail header can show the badge; cleared when switching applications. */
@@ -316,7 +316,6 @@ const APPLICATION_APPLY_DEFAULTS: ApplicationApplySlice = {
   applyTemplateId: 'classic',
   applyAtsMode: false,
   applyForId: null,
-  applySeedResume: null,
   applySeedResumeId: null,
   applyMatchLevel: null,
   applyRun: null,
@@ -437,6 +436,7 @@ export const useSessionStore = create<SessionState>((set) => ({
     focusedJobUrl: null,
     lastAppliedId: null,
     lastAppliedJobUrl: null,
+    roleFilter: null,
     error: null,
   },
   applicationApply: { ...APPLICATION_APPLY_DEFAULTS },

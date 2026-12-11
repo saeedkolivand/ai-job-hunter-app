@@ -10,6 +10,7 @@ use std::path::PathBuf;
 
 use uuid::Uuid;
 
+mod base_resume;
 mod cap;
 mod corrupt;
 mod fit;
@@ -22,10 +23,12 @@ mod merge;
 mod model;
 mod persist;
 mod relax;
+mod resume_migration;
 mod runs;
 mod sync_section;
 mod target_wire;
 
+pub use base_resume::BaseResumes;
 pub use fit::{
     needs_regeneration, notes_basis, notes_stale, FitCategory, NoteFitView, NoteSnapshot,
 };
@@ -35,6 +38,7 @@ pub(crate) use model::derive_run_status;
 pub use model::{
     Autopilot, AutopilotFilter, AutopilotStatus, AutopilotTarget, FoundJob, RunStatus, ScoreSource,
 };
+pub use resume_migration::{import_legacy_resume_texts, ImportOutcome};
 
 use model::default_top_n;
 
@@ -114,7 +118,7 @@ impl AutopilotStore {
             schedule: str_field(&input, "schedule"),
             schedule_hour: u32_field_in_range(&input, "scheduleHour", 23),
             schedule_minute: u32_field_in_range(&input, "scheduleMinute", 59),
-            resume_text: input["resumeText"].as_str().map(String::from),
+            legacy_resume_text: None,
             cover_letter: input["coverLetter"].as_str().map(String::from),
             assistant: input["assistant"].as_bool().unwrap_or(false),
             assistant_provider: input["assistantProvider"].as_str().map(String::from),
@@ -163,9 +167,6 @@ impl AutopilotStore {
         }
         if patch.get("scheduleMinute").is_some() {
             ap.schedule_minute = u32_field_in_range(&patch, "scheduleMinute", 59);
-        }
-        if let Some(v) = patch.get("resumeText").and_then(|v| v.as_str()) {
-            ap.resume_text = Some(v.to_string());
         }
         if let Some(v) = patch.get("coverLetter").and_then(|v| v.as_str()) {
             ap.cover_letter = Some(v.to_string());

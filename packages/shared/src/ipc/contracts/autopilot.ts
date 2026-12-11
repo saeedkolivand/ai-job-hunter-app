@@ -21,23 +21,23 @@ export interface AutopilotContract {
   /**
    * Every autopilot.
    *
-   * @agent Every autopilot as a summary: `foundJobs` is replaced by `foundJobsTotal` (page the postings with the found-jobs resource) and `resumeText` by `hasResumeText`; `coverLetter` is omitted; per-board outcomes of the last run are in `lastRunSummaries`. autopilot_get returns one full record.
+   * @agent Every autopilot as a summary: `foundJobs` is replaced by `foundJobsTotal` (page the postings with the found-jobs resource); `coverLetter` is omitted; per-board outcomes of the last run are in `lastRunSummaries`. autopilot_get returns one full record.
    */
   list(): Promise<Autopilot[]>;
 
   get(req: { autopilotId: string }): Promise<Autopilot | null>;
 
   /**
-   * Resolves with the saved record; `warning` is set when no resume text and no default document exist (agent/MCP callers read it; the wizard shows a localized notice).
+   * Resolves with the saved record; `warning` is set when the library has no base résumé (agent/MCP callers read it; the wizard shows a localized notice).
    *
-   * @agent Create a scheduled job-search autopilot. Body `{"req": {...}}` (JSON Schema in `args[].schema`): required `name`, `target` ({boards[], queries[] (1-5), optional locations[] ({location, countryCode?}, 0-5), workTypes/pages/dateFilter}; legacy query/location/countryCode work), `filter` ({minMatchScore 0-100, optional keywords/excludeKeywords}) and `schedule` (manual|hourly|daily|twice_daily); `scheduleHour`/`scheduleMinute` set the clock time. `resumeText` is the text runs score against; leave it out or blank and each run uses the default document's text instead, and the reply carries a `warning` when neither exists. `dateFilter` outside its allowed values is refused. The reply is the saved record plus the optional `warning`.
+   * @agent Create a scheduled job-search autopilot. Body `{"req": {...}}` (JSON Schema in `args[].schema`): required `name`, `target` ({boards[], queries[] (1-5), optional locations[] ({location, countryCode?}, 0-5), workTypes/pages/dateFilter}; legacy query/location/countryCode work), `filter` ({minMatchScore 0-100, optional keywords/excludeKeywords}) and `schedule` (manual|hourly|daily|twice_daily); `scheduleHour`/`scheduleMinute` set the clock time. Runs score every base résumé in the library and keep each job's best fit (`baseResumeTitle` on a found job); there is no per-autopilot résumé text, and the reply carries a `warning` when the library has no base résumé. `dateFilter` outside its allowed values is refused. The reply is the saved record plus the optional `warning`.
    */
   create(req: AutopilotCreate): Promise<Autopilot & { warning?: string }>;
 
   /**
    * Same reply as `create`, including the optional `warning`.
    *
-   * @agent Patch an autopilot. Body `{"autopilotId": "<id>", "req": {...}}`; `req` takes any subset of the create fields plus `status` (active|paused|archived). Omitted fields keep their stored value; there is no way to clear one back to unset. `target` and `filter` are replaced whole, not merged: send every field you want to keep, because an omitted `target.pages` or `filter.minMatchScore` inside a supplied object resets to its default (2 and 0). `resumeText: ""` stores a blank, which a run treats as "use the default document". `assistant: false` also drops the stored provider, model and base URL. An unknown id resolves to `null`.
+   * @agent Patch an autopilot. Body `{"autopilotId": "<id>", "req": {...}}`; `req` takes any subset of the create fields plus `status` (active|paused|archived). Omitted fields keep their stored value; there is no way to clear one back to unset. `target` and `filter` are replaced whole, not merged: send every field you want to keep, because an omitted `target.pages` or `filter.minMatchScore` inside a supplied object resets to its default (2 and 0). `assistant: false` also drops the stored provider, model and base URL. An unknown id resolves to `null`.
    */
   update(
     req: { autopilotId: string } & AutopilotUpdate
@@ -181,6 +181,11 @@ export interface AutopilotBestMatch extends AutopilotNoteFit {
   score: number;
   scoreSource: 'keyword' | 'combined';
   scoreProvisional?: boolean;
+  /** The base résumé the best-scored member was scored against (the role filter's key);
+   *  absent for a job found before base résumés. */
+  baseResumeId?: string;
+  /** Title of `baseResumeId` as of that run — the role chip's text. */
+  baseResumeTitle?: string;
   /** Present only when `score`/`scoreSource`/`scoreProvisional` belong to a
    *  DIFFERENT member than `url` (the best-scored member decides the score,
    *  the content-richest decides `url`, and they aren't always the same

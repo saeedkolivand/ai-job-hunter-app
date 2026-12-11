@@ -3,6 +3,7 @@
 
 use super::super::*;
 use super::support::{posting, posting_without_description};
+use crate::autopilot::BaseResumes;
 use crate::commands::autopilot::build_found_job;
 
 // is_implausible_company — table-driven (A1 hardening plan)
@@ -263,7 +264,7 @@ fn found_job_carries_trust_from_real_build_found_job() {
     // result below, and this test would fail.
     let p = posting("https://randomhost.xyz/j", "Acme");
 
-    let found = build_found_job(&p, "", 0);
+    let found = build_found_job(&p, &BaseResumes::default(), 0);
     let expected = assess_trust(&p.url, &p.company, p.description.as_deref().unwrap_or(""));
 
     let trust = found
@@ -289,7 +290,7 @@ fn found_job_carries_trust_from_real_build_found_job() {
 fn found_job_flags_description_unavailable_for_stubbed_posting() {
     let p = posting_without_description("https://linkedin.com/jobs/view/1", "Acme");
 
-    let found = build_found_job(&p, "", 0);
+    let found = build_found_job(&p, &BaseResumes::default(), 0);
     let trust = found
         .trust
         .expect("build_found_job must always set Some(..)");
@@ -314,7 +315,7 @@ fn build_found_job_extracts_salary_from_extra() {
     p.extra
         .insert("salaryCurrency".to_string(), serde_json::json!("EUR"));
 
-    let found = build_found_job(&p, "", 0);
+    let found = build_found_job(&p, &BaseResumes::default(), 0);
     assert_eq!(found.salary_min, Some(70_000.0));
     assert_eq!(found.salary_max, Some(90_000.0));
     assert_eq!(found.salary_currency, Some("EUR".to_string()));
@@ -325,7 +326,7 @@ fn build_found_job_extracts_salary_from_extra() {
 #[test]
 fn build_found_job_missing_salary_keys_yield_none() {
     let p = posting("https://example.com/j", "Acme");
-    let found = build_found_job(&p, "", 0);
+    let found = build_found_job(&p, &BaseResumes::default(), 0);
     assert_eq!(found.salary_min, None);
     assert_eq!(found.salary_max, None);
     assert_eq!(found.salary_currency, None);

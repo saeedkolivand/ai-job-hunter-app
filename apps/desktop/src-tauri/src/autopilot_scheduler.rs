@@ -241,6 +241,22 @@ pub fn start(app: AppHandle) {
     // setup path, before the sweep loop spawns below.
     store.lock().relax_legacy_filters_once();
 
+    // ADR-055: autopilots no longer carry a pasted résumé. Import any text an old record still
+    // holds into the library (marked base), then drop the cache rows the old content-hash ids
+    // left behind. Both are idempotent: a cleared record and an empty purge do nothing.
+    if let Some(docs) = app.try_state::<crate::documents::DocumentStore>() {
+        let imported = crate::autopilot::import_legacy_resume_texts(&store.lock(), &docs);
+        if imported != crate::autopilot::ImportOutcome::default() {
+            log::info!("[autopilot] legacy résumé texts: {imported:?}");
+        }
+        if let Err(e) = docs.purge_autopilot_resume_cache() {
+            log::warn!(
+                "[autopilot] could not purge the old résumé snapshot cache: {}",
+                crate::observability::sanitize_reason(&e.to_string())
+            );
+        }
+    }
+
     // Recover runs cut off mid-flight by the last crash/close (see below). Done
     // before the catch-up sweep spawns so both observe the same reconciled state.
     schedule_interrupted_retries(&app, &store, interrupted);

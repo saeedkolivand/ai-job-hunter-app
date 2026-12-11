@@ -81,30 +81,18 @@ fn the_autopilot_resume_snapshot_resolves_its_language_like_a_jobs_page_document
 
 /// A résumé SNAPSHOT has no `documents` row, so its vector must not enter
 /// the document index (nothing would ever delete it, and the Embeddings
-/// panel counts every row there).
+/// panel counts every row there). A real document id — the Autopilot re-rank's
+/// too, since ADR-055 — does.
 #[test]
 fn only_a_real_document_resume_is_written_to_the_document_vector_index() {
     assert_eq!(
-        MatchSurface::JobsPage.resume_vector_home(),
+        ResumeVectorHome::of(&crate::documents::make_doc_id()),
         ResumeVectorHome::DocumentIndex
     );
     assert_eq!(
-        MatchSurface::Extension.resume_vector_home(),
-        ResumeVectorHome::DocumentIndex
-    );
-    assert_eq!(
-        MatchSurface::JobAdText.resume_vector_home(),
-        ResumeVectorHome::DocumentIndex,
-        "the Score tab scores a real stored résumé, not a text snapshot"
-    );
-    assert_eq!(
-        MatchSurface::Autopilot.resume_vector_home(),
+        ResumeVectorHome::of(&autopilot_resume_id("any résumé")),
         ResumeVectorHome::EphemeralCache,
-        "the Autopilot résumé is a content-addressed snapshot: its vector belongs in the \
-         TTL-pruned posting-vector cache, never in the document index"
-    );
-    assert!(
-        crate::documents::is_synthetic_scoring_id(&autopilot_resume_id("any résumé")),
-        "…and its id is one the document index refuses outright"
+        "a content-addressed snapshot: its vector belongs in the TTL-pruned cache, never in \
+         the document index"
     );
 }

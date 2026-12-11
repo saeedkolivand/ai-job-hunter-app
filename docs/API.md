@@ -1406,7 +1406,7 @@ get(req: { autopilotId: string }): Promise<Autopilot | null>;
 create(req: AutopilotCreate): Promise<Autopilot & { warning?: string }>;
 ```
 
-Resolves with the saved record; `warning` is set when no resume text and no default document exist (agent/MCP callers read it; the wizard shows a localized notice).
+Resolves with the saved record; `warning` is set when the library has no base résumé (agent/MCP callers read it; the wizard shows a localized notice).
 
 #### `autopilot.update`
 
@@ -1619,6 +1619,11 @@ export interface AutopilotBestMatch extends AutopilotNoteFit {
   score: number;
   scoreSource: 'keyword' | 'combined';
   scoreProvisional?: boolean;
+  /** The base résumé the best-scored member was scored against (the role filter's key);
+   *  absent for a job found before base résumés. */
+  baseResumeId?: string;
+  /** Title of `baseResumeId` as of that run — the role chip's text. */
+  baseResumeTitle?: string;
   /** Present only when `score`/`scoreSource`/`scoreProvisional` belong to a
    *  DIFFERENT member than `url` (the best-scored member decides the score,
    *  the content-richest decides `url`, and they aren't always the same

@@ -128,14 +128,19 @@ impl MatchSurface {
     pub(crate) fn translates(self) -> bool {
         !matches!(self, Self::Extension)
     }
+}
 
-    /// Where this surface's résumé embedding is cached — see
-    /// [`ResumeVectorHome`].
-    pub(crate) fn resume_vector_home(self) -> ResumeVectorHome {
-        match self {
-            Self::Autopilot => ResumeVectorHome::EphemeralCache,
-            // All three score a REAL stored `documents` row, never a snapshot.
-            Self::JobsPage | Self::Extension | Self::JobAdText => ResumeVectorHome::DocumentIndex,
+impl ResumeVectorHome {
+    /// Where the embedding of the résumé `resume_id` is cached: a real `documents` row
+    /// (every surface, the Autopilot re-rank included since ADR-055) belongs in the document
+    /// index; a synthetic id (`adhoc:`, `autopilot-resume:` …, see
+    /// [`crate::documents::is_synthetic_scoring_id`]) is a snapshot with no row and is
+    /// refused by that index, so it goes to the TTL-pruned cache.
+    pub(crate) fn of(resume_id: &str) -> Self {
+        if crate::documents::is_synthetic_scoring_id(resume_id) {
+            Self::EphemeralCache
+        } else {
+            Self::DocumentIndex
         }
     }
 }
@@ -206,7 +211,7 @@ pub(crate) fn resume_target_lang(resume: &DocumentRecord) -> &str {
 /// local-only translation step runs ([`MatchSurface::translates`] — on for every
 /// "Match %" surface; off for the extension, whose zero-egress guarantee means
 /// the call is skipped ENTIRELY, not just short-circuited), and where the
-/// résumé vector is cached ([`MatchSurface::resume_vector_home`]).
+/// résumé vector is cached ([`ResumeVectorHome::of`]).
 ///
 /// `budget`, when present, is charged **once per actual embedding round-trip**
 /// this call makes — résumé and posting counted separately, nothing charged for
@@ -270,7 +275,7 @@ pub(super) async fn score_one(
     let (resume_vec, job_vec) = if skip_semantic {
         (None, None)
     } else {
-        let rv = match surface.resume_vector_home() {
+        let rv = match ResumeVectorHome::of(&resume.id) {
             ResumeVectorHome::DocumentIndex => match store.get_vector_async(&resume.id).await {
                 Some(v) if active.matches(&v.space) => Some(v),
                 _ => {

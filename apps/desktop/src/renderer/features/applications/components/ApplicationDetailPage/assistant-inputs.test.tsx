@@ -36,13 +36,6 @@ const reach = (overrides: Parameters<typeof renderLoaded>[0] = {}) => {
 };
 
 describe('assistant résumé input (shared seed resolver)', () => {
-  it('prefers the autopilot one-shot seed over the default résumé', () => {
-    mockSessionState.applicationApply.applySeedResume = 'seed text';
-    state.documentText = 'default text';
-    reach();
-    expect(outreach().resume).toBe('seed text');
-  });
-
   it('falls back to the default résumé text', () => {
     state.documentText = 'default text';
     reach();
@@ -84,12 +77,15 @@ describe('assistant résumé input while the sticky pick loads', () => {
     expect(outreach().resume).toBe('');
   });
 
-  it('does not wait when a pasted seed already supplies the résumé', () => {
+  it('does not wait when the wizard snapshot already supplies the résumé', () => {
     state.docsData = [{ _id: 'doc-def', isDefault: true }];
     state.pickLoading = true;
-    mockSessionState.applicationApply.applySeedResume = 'seed text';
-    reach();
-    expect(outreach().resume).toBe('seed text');
+    mockSessionState.applicationApply.applyForId = 'app-1';
+    mockSessionState.applicationApply.applyWizardForm = wizardForm(false, 'wizard text');
+    state.tab = 'reach';
+    renderLoaded({ id: 'app-1', jobUrl: 'https://acme.com/job/1' });
+    open('reach', 'outreach');
+    expect(outreach().resume).toBe('wizard text');
   });
 });
 

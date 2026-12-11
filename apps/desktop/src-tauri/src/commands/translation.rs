@@ -49,8 +49,12 @@ const MAX_CACHE_ENTRIES: usize = 256;
 /// and its old row is served with it. Autopilot's `autopilot:<hash>` ids are
 /// stable across runs by design, so this is the ordinary path there, not an edge
 /// case. The text is what was translated, so the text is in the key.
-fn cache_key(job_id: &str, source_text: &str) -> String {
-    format!("{job_id}\u{1f}{}", sha256_hex(source_text))
+fn cache_key(job_id: &str, source_text: &str, target_lang: &str) -> String {
+    format!(
+        "{job_id}\u{1f}{}\u{1f}{}",
+        sha256_hex(source_text),
+        target_lang.trim().to_ascii_lowercase()
+    )
 }
 
 impl Default for TranslationCache {
@@ -64,20 +68,20 @@ impl TranslationCache {
         Self(Mutex::new(HashMap::new()))
     }
 
-    pub fn get(&self, job_id: &str, source_text: &str) -> Option<String> {
+    pub fn get(&self, job_id: &str, source_text: &str, target_lang: &str) -> Option<String> {
         self.0
             .lock()
             .ok()?
-            .get(&cache_key(job_id, source_text))
+            .get(&cache_key(job_id, source_text, target_lang))
             .cloned()
     }
 
-    pub fn set(&self, job_id: &str, source_text: &str, translated: String) {
+    pub fn set(&self, job_id: &str, source_text: &str, target_lang: &str, translated: String) {
         if let Ok(mut m) = self.0.lock() {
             if m.len() >= MAX_CACHE_ENTRIES {
                 m.clear();
             }
-            m.insert(cache_key(job_id, source_text), translated);
+            m.insert(cache_key(job_id, source_text, target_lang), translated);
         }
     }
 }
@@ -89,7 +93,7 @@ impl TranslationCache {
 /// original `text` on any uncertainty or failure: low-confidence detection,
 /// unmapped language, same language, a non-local active provider, no reachable
 /// local chat model, or an LLM error. Successful translations are cached under
-/// `(job_id, hash(text))`, so an edited description re-translates instead of
+/// `(job_id, hash(text), target_lang)`, so an edited description re-translates instead of
 /// serving the previous run's text.
 pub async fn translate_if_needed(
     app: &AppHandle,
@@ -99,7 +103,7 @@ pub async fn translate_if_needed(
 ) -> String {
     // 0. A cached translation OF THIS EXACT TEXT wins immediately.
     if let Some(cache) = app.try_state::<TranslationCache>() {
-        if let Some(cached) = cache.get(job_id, text) {
+        if let Some(cached) = cache.get(job_id, text, target_lang) {
             return cached;
         }
     }
@@ -168,7 +172,7 @@ pub async fn translate_if_needed(
     {
         Ok(translated) if !translated.trim().is_empty() => {
             if let Some(cache) = app.try_state::<TranslationCache>() {
-                cache.set(job_id, text, translated.clone());
+                cache.set(job_id, text, target_lang, translated.clone());
             }
             translated
         }

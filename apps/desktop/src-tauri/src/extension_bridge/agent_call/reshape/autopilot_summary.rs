@@ -7,8 +7,8 @@ use serde_json::Value;
 pub(in crate::extension_bridge::agent_call) const AUTOPILOT_LIST_COMMAND: &str = "autopilot_list";
 
 /// Replaces `foundJobs` (every stored posting, descriptions included) with `foundJobsTotal`, and
-/// `resumeText` (up to hundreds of KB per row) with `hasResumeText`, and drops `coverLetter`
-/// (also unbounded), on every row of an
+/// drops `coverLetter` (unbounded) and a leftover legacy `resumeText` (hundreds of KB; only a
+/// record whose one-shot import failed still carries one), on every row of an
 /// `autopilot_list` reply. A handful of autopilots otherwise blows the MCP output cap. The jobs
 /// themselves stay reachable through the `found-jobs` resource; one full record through
 /// `autopilot_get`. Any other command, or a non-array reply, is left alone.
@@ -25,12 +25,8 @@ pub(in crate::extension_bridge::agent_call) fn summarize_autopilot_list(
             .remove("foundJobs")
             .and_then(|v| v.as_array().map(Vec::len))
             .unwrap_or(0);
-        let has_resume = row
-            .remove("resumeText")
-            .and_then(|v| v.as_str().map(|s| !s.trim().is_empty()))
-            .unwrap_or(false);
+        row.remove("resumeText");
         row.remove("coverLetter");
         row.insert("foundJobsTotal".into(), found.into());
-        row.insert("hasResumeText".into(), has_resume.into());
     }
 }

@@ -206,3 +206,54 @@ fn found_job_with_posted_at_round_trips() {
     let restored: FoundJob = serde_json::from_str(&json).unwrap();
     assert_eq!(restored.posted_at, Some(1_700_000_000_000));
 }
+
+#[test]
+fn a_found_job_written_before_base_resumes_loads_without_them_and_does_not_grow_keys() {
+    let old = serde_json::json!({
+        "title": "Engineer", "company": "Acme", "url": "https://acme.example/1",
+        "score": 61.0, "foundAt": 1
+    });
+    let job: FoundJob = serde_json::from_value(old).expect("legacy found job must deserialize");
+    assert!(job.base_resume_id.is_none() && job.base_resume_title.is_none());
+    let back = serde_json::to_value(&job).unwrap();
+    assert!(back.get("baseResumeId").is_none() && back.get("baseResumeTitle").is_none());
+
+    let with: FoundJob = serde_json::from_value(serde_json::json!({
+        "title": "E", "company": "A", "url": "u", "foundAt": 1,
+        "baseResumeId": "doc-1", "baseResumeTitle": "Fullstack"
+    }))
+    .unwrap();
+    let wire = serde_json::to_value(&with).unwrap();
+    assert_eq!(
+        (
+            wire["baseResumeId"].as_str(),
+            wire["baseResumeTitle"].as_str()
+        ),
+        (Some("doc-1"), Some("Fullstack"))
+    );
+}
+
+#[test]
+fn the_legacy_resume_text_reads_from_old_json_and_is_never_written_once_cleared() {
+    let json = |text: serde_json::Value| {
+        serde_json::json!({
+            "_id": "ap1", "name": "Legacy", "status": "active",
+            "target": { "boards": ["linkedin"], "query": "rust", "pages": 1 },
+            "filter": { "minMatchScore": 0.0 }, "schedule": "daily",
+            "totalFound": 0, "totalApplied": 0, "createdAt": 1, "updatedAt": 1,
+            "resumeText": text
+        })
+    };
+    let mut ap: Autopilot = serde_json::from_value(json("pasted cv".into())).unwrap();
+    assert_eq!(ap.legacy_resume_text.as_deref(), Some("pasted cv"));
+    assert_eq!(
+        serde_json::to_value(&ap).unwrap()["resumeText"],
+        "pasted cv",
+        "kept until imported"
+    );
+    ap.legacy_resume_text = None;
+    assert!(serde_json::to_value(&ap)
+        .unwrap()
+        .get("resumeText")
+        .is_none());
+}

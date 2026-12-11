@@ -77,7 +77,6 @@ export const AutopilotCreateSchema = z.object({
   // absent (09:00 for daily/twice_daily, minute 0 for hourly).
   scheduleHour: z.number().int().min(0).max(23).optional(),
   scheduleMinute: z.number().int().min(0).max(59).optional(),
-  resumeText: z.string().optional(),
   // Optional base cover letter — reused as the starting point when tailoring a
   // found job in the apply assistant. (Auto-apply was removed; this field is a
   // reusable template, not an instruction to submit anything.)

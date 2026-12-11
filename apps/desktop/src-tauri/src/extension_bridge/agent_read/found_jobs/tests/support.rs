@@ -66,6 +66,8 @@ pub(super) fn richest_realistic_job(n: usize) -> FoundJob {
         score: Some(87.5),
         score_provisional: false,
         score_source: ScoreSource::Combined,
+        base_resume_id: None,
+        base_resume_title: None,
         found_at: 1_700_000_000,
         posted_at: Some(1_699_000_000),
         is_new: true,

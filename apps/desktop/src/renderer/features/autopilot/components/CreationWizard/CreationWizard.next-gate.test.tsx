@@ -8,6 +8,7 @@ import { useSessionStore } from '@/store/session-store';
 
 import { CreationWizard } from './index';
 
+let jobPrefs: unknown;
 vi.mock('@ajh/ui', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useNotification: () => ({ warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() }),
@@ -20,7 +21,7 @@ vi.mock('@ajh/translations', () => ({
 vi.mock('@/services', () => ({
   useCreateAutopilot: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateAutopilot: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useJobPreferences: () => ({ data: undefined }),
+  useJobPreferences: () => ({ data: jobPrefs }),
 }));
 vi.mock('@/features/autopilot/components/wizard-steps/StepTarget', () => ({
   StepTarget: () => null,
@@ -51,7 +52,10 @@ const seed = (queries: string[], places: number) =>
     },
   }));
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  jobPrefs = undefined;
+});
 
 describe('CreationWizard — step 0 gate message', () => {
   it('names the pair cap (with counts) when 5 titles x 3 places block Next', async () => {
@@ -70,5 +74,16 @@ describe('CreationWizard — step 0 gate message', () => {
     expect(
       await screen.findByText('autopilot.wizard.validation.missingFields')
     ).toBeInTheDocument();
+  });
+});
+
+describe('CreationWizard — restoring a draft stashed before leaving for Settings', () => {
+  it('keeps the draft when job preferences arrive after mount', async () => {
+    seed(['dev'], 1);
+    jobPrefs = { location: 'Elsewhere', countryCode: 'DE' };
+    render(<CreationWizard onDone={vi.fn()} onCancel={vi.fn()} />);
+    fireEvent.click(screen.getByText('autopilot.wizard.next'));
+    await vi.waitFor(() => expect(useSessionStore.getState().autopilot.wizardStep).toBe(1));
+    expect(screen.queryByText('autopilot.wizard.validation.missingFields')).toBeNull();
   });
 });
