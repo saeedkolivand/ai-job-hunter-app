@@ -4,12 +4,11 @@ import type { AiGenerationRecord, Application } from '@ajh/shared';
 import { CardSkeleton } from '@ajh/ui';
 
 import { TailorFlow, type TailorFlowPersistence } from '@/features/documents/components/TailorFlow';
-import { useDefaultResumeId } from '@/hooks/useDefaultResumeId';
 import type { RawDoc } from '@/lib/doc-record';
 import { useDocuments, useDocumentText, useUpdateApplication } from '@/services';
 import { useSessionStore } from '@/store/session-store';
 
-import { resolveSeedResume, toFoundJob } from './application-job';
+import { resolveSeedResume, toFoundJob, useSeedResume } from './application-job';
 
 interface DocumentsTabProps {
   application: Application;
@@ -71,15 +70,15 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
   );
 
   // Seed the résumé text ONCE at mount — wait for BOTH the documents list (which
-  // resolves `defaultResumeId`) and the default résumé text so the one-shot
-  // wizard seed is present before TailorFlow mounts. `useDefaultResumeId` reads
-  // `useDocuments` internally; while that list loads it returns `null`, so we
-  // must gate on the list load too or TailorFlow seeds empty and locks it in.
+  // resolves the seed résumé id) and that résumé text so the one-shot
+  // wizard seed is present before TailorFlow mounts. The seed id reads
+  // `useDocuments` internally; while that list (or the job's pick) loads it is
+  // `null`/unsettled, so we must gate on both or TailorFlow seeds empty and locks it in.
   const docsQuery = useDocuments();
-  const defaultResumeId = useDefaultResumeId();
-  const resumeQuery = useDocumentText(defaultResumeId);
+  const seed = useSeedResume(application);
+  const resumeQuery = useDocumentText(seed.id);
 
-  if (docsQuery.isLoading || (!!defaultResumeId && resumeQuery.isLoading)) {
+  if (docsQuery.isLoading || seed.pending || (!!seed.id && resumeQuery.isLoading)) {
     return (
       <div className="h-full overflow-y-auto px-6 py-5">
         <CardSkeleton />
@@ -87,22 +86,21 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
     );
   }
 
-  // Prefer the autopilot one-shot seed (deep-link from Apply), then the user's
-  // default résumé, then the most recent matching generation.
+  // Prefer the autopilot one-shot seed (deep-link from Apply), then the seed
+  // library résumé (sticky pick → recorded base → best fit → default), then the
+  // most recent matching generation.
   const seedResumeText = resolveSeedResume(
     applicationApply.applySeedResume,
     resumeQuery.data,
     matchingGenerations
   );
 
-  // Seed the id ONLY when the seeded text IS the default résumé's text — the
+  // Seed the id ONLY when the seeded text IS the seed résumé's text — the
   // autopilot one-shot and a previous generation's output have no saved-document
   // backing, and an id that doesn't match the visible text is the exact drift
   // `useResumeInput`'s `selectDoc` contract exists to prevent.
   const seedResumeDocId =
-    seedResumeText && seedResumeText === resumeQuery.data
-      ? (defaultResumeId ?? undefined)
-      : undefined;
+    seedResumeText && seedResumeText === resumeQuery.data ? (seed.id ?? undefined) : undefined;
 
   // Generation-store session key. Empty job URLs (`z.string().default('')`) would
   // collide for every URL-less application, bleeding one application's live
@@ -135,7 +133,7 @@ export function DocumentsTab({ application, matchingGenerations }: DocumentsTabP
   const persistedWizardForm = applicationApply.applyWizardForm;
   // `useDocuments` is TYPED as `DocumentRecord[]` (`id`) but the backend really
   // returns `_id` — `useDefaultResume` casts through `RawDoc` for exactly this
-  // reason, and `defaultResumeId` (what we compare against) is a `_id`. Reading
+  // reason, and the seed id (what we compare against) is a `_id`. Reading
   // `.id` here would typecheck and be `undefined` at runtime, quietly stripping
   // EVERY persisted id instead of only stale ones.
   const rawDocs = (docsQuery.data ?? []) as unknown as RawDoc[];

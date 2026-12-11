@@ -1,10 +1,9 @@
-import { AlertCircle, Download, FileText, Loader2, Sparkles, Trash2, Upload } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AlertCircle, Loader2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import type { ContactFieldConflict, DocumentRecord } from '@ajh/shared';
 import { useTranslation } from '@ajh/translations';
-import { Button, cn, ConfirmModal, GlassCard, Switch, transition, useNotification } from '@ajh/ui';
+import { cn, ConfirmModal, GlassCard, useNotification } from '@ajh/ui';
 
 import { ContactConflictModal } from '@/components/contact/ContactConflictModal';
 import { ProfileUrlImport } from '@/components/resume/ProfileUrlImport';
@@ -19,7 +18,7 @@ import {
   useSetDocumentTitle,
 } from '@/services';
 
-import { BaseBadge, ResumeTitleEditor } from './BaseResumeControls';
+import { ResumeRow } from './ResumeRow';
 
 export function ResumePreferences() {
   const { t } = useTranslation();
@@ -222,102 +221,23 @@ export function ResumePreferences() {
           <p className="text-xs text-foreground/55">
             {t('settings.resume.baseHelp')} {!hasBase && t('settings.resume.baseNoneMarked')}
           </p>
-          {documents.map((doc) => {
-            const isDefault = doc.isDefault ?? false;
-            return (
-              <motion.div
-                key={doc.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={transition.normal}
-                className={cn(
-                  'flex items-center gap-3 rounded-xl border px-4 py-3 transition-all',
-                  isDefault
-                    ? 'border-brand/30 bg-brand/8'
-                    : 'border-foreground/10 bg-foreground/[0.03]'
-                )}
-              >
-                <div
-                  className={cn(
-                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
-                    isDefault ? 'bg-brand/15' : 'bg-foreground/[0.06]'
-                  )}
-                >
-                  <FileText
-                    size={16}
-                    className={isDefault ? 'text-brand-soft' : 'text-foreground/35'}
-                  />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        'truncate text-sm font-medium',
-                        isDefault ? 'text-foreground/90' : 'text-foreground/65'
-                      )}
-                    >
-                      <ResumeTitleEditor
-                        title={doc.title}
-                        onSave={(title) => handleRename(doc.id, title)}
-                      />
-                    </span>
-                    {doc.isBase && <BaseBadge />}
-                    {isDefault && (
-                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-brand-soft">
-                        <Sparkles size={8} /> {t('settings.resume.default')}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-2 text-[11px] text-foreground/35">
-                    <span className="uppercase">{doc.source}</span>
-                    {doc.pages && <span>· {doc.pages}p</span>}
-                    <span>· {new Date(doc.importedAt).toLocaleDateString('en-GB')}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <Switch
-                    size="sm"
-                    checked={doc.isBase ?? false}
-                    onCheckedChange={(next) => void handleToggleBase(doc.id, next)}
-                    disabled={setBase.isPending}
-                    aria-label={t('settings.resume.baseToggle', { title: doc.title })}
-                  />
-                  <Button
-                    variant="ghost"
-                    onClick={() => void handleSetDefault(doc.id)}
-                    disabled={isDefault || setDefaultDocument.isPending}
-                    title={t('settings.resume.setDefault')}
-                    className="h-8 w-8 p-0 text-foreground/30 hover:text-brand-soft disabled:opacity-0"
-                  >
-                    <Sparkles size={13} />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => handleDownload(doc)}
-                    title={t('settings.resume.download')}
-                    aria-label={t('settings.resume.download')}
-                    className="h-8 w-8 p-0 text-foreground/30 hover:text-blue-400"
-                  >
-                    <Download size={13} />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setPendingDelete(doc);
-                      setDeleteOpen(true);
-                    }}
-                    disabled={removeDocument.isPending}
-                    aria-label={t('settings.resume.delete')}
-                    className="h-8 w-8 p-0 text-foreground/30 hover:text-red-400"
-                  >
-                    <Trash2 size={13} />
-                  </Button>
-                </div>
-              </motion.div>
-            );
-          })}
+          {documents.map((doc) => (
+            <ResumeRow
+              key={doc.id}
+              doc={doc}
+              onRename={(title) => handleRename(doc.id, title)}
+              onToggleBase={(next) => void handleToggleBase(doc.id, next)}
+              onSetDefault={() => void handleSetDefault(doc.id)}
+              onDownload={() => handleDownload(doc)}
+              onDelete={() => {
+                setPendingDelete(doc);
+                setDeleteOpen(true);
+              }}
+              baseBusy={setBase.isPending}
+              defaultBusy={setDefaultDocument.isPending}
+              removeBusy={removeDocument.isPending}
+            />
+          ))}
         </div>
       )}
 

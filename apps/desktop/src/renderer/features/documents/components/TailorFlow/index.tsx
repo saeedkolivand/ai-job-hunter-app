@@ -17,6 +17,7 @@ import { ProjectsRestoredNotice } from './ProjectsRestoredNotice';
 import { ResultsPanel } from './ResultsPanel';
 import { TailorWizard } from './TailorWizard';
 import { useJobAdSummary } from './useJobAdSummary';
+import { useRegenerateValues } from './useRegenerateValues';
 import { useLiveAnnouncement, useStageFocus } from './useStageEffects';
 import { useTailorForm } from './useTailorForm';
 import { useTailorPipeline } from './useTailorPipeline';
@@ -159,7 +160,9 @@ export function TailorFlow({
 
   // Persist the form, drop any "edit settings" override, and start a run. Shared
   // by the wizard's Generate (validated values) and the results Regenerate.
+  const regenerate = useRegenerateValues(seedGeneration?.baseResumeId);
   const startGeneration = (values: TailorWizardState) => {
+    regenerate.noteRun(values);
     persistForm(values);
     setForceConfiguring(false);
     void gen.start(values);
@@ -267,7 +270,7 @@ export function TailorFlow({
         error={gen.error}
         stoppedReason={gen.stoppedReason}
         runs={gen.runs}
-        onRegenerate={() => startGeneration(methods.getValues())}
+        onRegenerate={() => startGeneration(regenerate.forRegenerate(methods.getValues()))}
         onEditSettings={() => setForceConfiguring(true)}
       />
     ),

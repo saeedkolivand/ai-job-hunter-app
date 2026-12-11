@@ -142,7 +142,7 @@ export function TailorWizard({
                   jobAdSummary={jobAdSummary}
                 />
               )}
-              {step === 1 && <StepResume />}
+              {step === 1 && <StepResume jobUrl={jobUrl} />}
               {step === 2 && <StepOutput />}
               {step === 3 && <StepModel canUse={canUse} reason={reason} />}
             </motion.div>

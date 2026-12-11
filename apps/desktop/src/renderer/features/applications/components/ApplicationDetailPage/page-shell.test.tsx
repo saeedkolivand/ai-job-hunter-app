@@ -38,6 +38,7 @@ describe('ApplicationDetailPage — wizard reset on mount', () => {
       applyWizardStep: 0,
       applyWizardForm: null,
       applySeedResume: null,
+      applySeedResumeId: null,
       applyMatchLevel: null,
       applyRun: null,
     });

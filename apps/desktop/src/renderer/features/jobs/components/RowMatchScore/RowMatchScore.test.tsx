@@ -12,17 +12,19 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import type { MatchScore } from '@ajh/shared';
+import type { MatchScore, ResumeBestFit } from '@ajh/shared';
 
 // ── i18n stub ─────────────────────────────────────────────────────────────────
 
 vi.mock('@ajh/translations', () => ({
-  useTranslation: () => ({ t: (k: string) => k }),
+  useTranslation: () => ({
+    t: (k: string, o?: { title: string; score: number }) => (o ? `${k}|${o.title}|${o.score}` : k),
+  }),
 }));
 
 // ── useRowMatchScore stub ─────────────────────────────────────────────────────
 
-let stubbedRow: { score?: MatchScore; hasResume: boolean } = {
+let stubbedRow: { score?: MatchScore; bestFit?: ResumeBestFit; hasResume: boolean } = {
   hasResume: false,
 };
 
@@ -121,5 +123,27 @@ describe('RowMatchScore — no score (job not yet opened)', () => {
     // On-demand model: unopened rows have no score and show no badge — not an error state.
     const { container } = renderRow({ hasResume: true });
     expect(container.firstChild).toBeNull();
+  });
+});
+
+describe('RowMatchScore — role chip', () => {
+  const fullstack = { resumeId: 'r1', resumeTitle: 'Fullstack', score: 82 };
+  const data = { resumeId: 'r2', resumeTitle: 'Data', score: 40 };
+  const row = (perResume: ResumeBestFit['perResume']) => ({
+    score: { ...BASE_SCORE, combined: 82 },
+    bestFit: { ...fullstack, picked: false, perResume },
+    hasResume: true,
+  });
+
+  it('names the best-fit résumé and its score when several base résumés exist', () => {
+    renderRow(row([fullstack, data]));
+    expect(screen.getByText('jobs.roleChip|Fullstack|82')).toBeInTheDocument();
+    expect(screen.getByText('jobs.matchBand.High')).toBeInTheDocument();
+  });
+
+  it('shows just the score band when there is a single base résumé', () => {
+    renderRow(row([fullstack]));
+    expect(screen.queryByText(/jobs\.roleChip/)).not.toBeInTheDocument();
+    expect(screen.getByText('jobs.matchBand.High')).toBeInTheDocument();
   });
 });

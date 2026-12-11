@@ -236,6 +236,55 @@ describe('ApplicationDetailPage — seedResumeDocId (Score tab résumé identity
     );
   });
 
+  describe('base-résumé seed order for a job with a url', () => {
+    const docs = [
+      { _id: 'doc-def', name: 'Default.pdf', isDefault: true },
+      { _id: 'doc-pick', name: 'Pick.pdf' },
+      { _id: 'doc-base', name: 'Base.pdf' },
+      { _id: 'doc-fit', name: 'Fit.pdf' },
+    ];
+    const seedId = () =>
+      screen.getByTestId(TEST_IDS.documents.tailorFlow).getAttribute('data-resumedocid');
+    const arrange = (opts: { pick?: string | null; fit?: string | null }) => {
+      state.docsData = docs;
+      state.documentText = 'Seed text';
+      state.pick = opts.pick ?? null;
+      mockSessionState.applicationApply.applyForId = 'app-1';
+      mockSessionState.applicationApply.applySeedResumeId = opts.fit ?? null;
+      mockUseAiGenerations.mockReturnValue({ data: [] });
+    };
+
+    it('the sticky pick wins over the recorded base and the best fit', () => {
+      arrange({ pick: 'doc-pick', fit: 'doc-fit' });
+      renderLoaded({ id: 'app-1', baseResumeId: 'doc-base' });
+      expect(seedId()).toBe('doc-pick');
+    });
+
+    it('the recorded base résumé wins over the best fit when there is no pick', () => {
+      arrange({ fit: 'doc-fit' });
+      renderLoaded({ id: 'app-1', baseResumeId: 'doc-base' });
+      expect(seedId()).toBe('doc-base');
+    });
+
+    it('the best fit carried from the Jobs page wins over the default', () => {
+      arrange({ fit: 'doc-fit' });
+      renderLoaded({ id: 'app-1' });
+      expect(seedId()).toBe('doc-fit');
+    });
+
+    it('a recorded base résumé that is no longer a document falls back to the default', () => {
+      arrange({});
+      renderLoaded({ id: 'app-1', baseResumeId: 'doc-deleted' });
+      expect(seedId()).toBe('doc-def');
+    });
+
+    it('a job without a url ignores pick, base and best fit', () => {
+      arrange({ pick: 'doc-pick', fit: 'doc-fit' });
+      renderLoaded({ id: 'app-1', jobUrl: '', baseResumeId: 'doc-base' });
+      expect(seedId()).toBe('doc-def');
+    });
+  });
+
   it('does NOT seed a résumé id when the text came from the autopilot one-shot seed', () => {
     state.docsData = [{ _id: 'doc-1', name: 'Resume.pdf', isDefault: true }];
     // Even though a default résumé (with its OWN text) exists, the one-shot

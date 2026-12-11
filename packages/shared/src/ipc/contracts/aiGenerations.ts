@@ -40,6 +40,11 @@ export interface AiGenerationRecord {
    */
   applicationId?: string;
   /**
+   * The library résumé (document id) the run behind this generation tailored from;
+   * a regenerate starts from it again. Absent for a pasted-text run or an older row.
+   */
+  baseResumeId?: string;
+  /**
    * Serialized JSON wrapper `{schemaVersion, pipeline, generatedAt, resume?,
    * coverLetter?}` (this shape is renderer-owned) holding the deterministic
    * content-quality report(s). Each per-document key holds a SLOT —
@@ -103,6 +108,11 @@ export interface AiGenerationSaveRequest {
    * nothing, leaving whatever report is already on the aggregate untouched.
    */
   qualityReport?: string;
+  /**
+   * The library résumé (document id) this save was tailored from. Omit for a
+   * pasted-text run; the backend only records an id that names a stored document.
+   */
+  baseResumeId?: string;
 }
 
 /**

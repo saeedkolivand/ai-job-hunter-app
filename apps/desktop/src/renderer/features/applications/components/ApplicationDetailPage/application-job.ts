@@ -2,7 +2,13 @@ import type { AiGenerationRecord, Application, AutopilotFoundJob } from '@ajh/sh
 
 import { useJobDescription } from '@/components/assistants';
 import { useDefaultResumeId } from '@/hooks/useDefaultResumeId';
-import { useActiveModelCapabilities, useDocumentText } from '@/services';
+import type { RawDoc } from '@/lib/doc-record';
+import {
+  useActiveModelCapabilities,
+  useDocuments,
+  useDocumentText,
+  useJobResumePick,
+} from '@/services';
 import { useSessionStore } from '@/store/session-store';
 
 /** The application as the job shape the tailor assistants (and their modals) take. */
@@ -34,6 +40,44 @@ export function resolveSeedResume(
 }
 
 /**
+ * Which library résumé seeds tailoring for a job with a URL: the job's sticky pick, else
+ * the application's recorded base résumé, else the best fit carried from the Jobs page,
+ * else the default résumé. Each candidate counts only while it is still a saved document.
+ */
+export function resolveSeedResumeId(o: {
+  pick?: string | null;
+  baseResumeId?: string | null;
+  bestFitId?: string | null;
+  defaultId?: string | null;
+  knownIds: ReadonlySet<string>;
+}): string | null {
+  const first = [o.pick, o.baseResumeId, o.bestFitId].find((id) => id && o.knownIds.has(id));
+  return first ?? o.defaultId ?? null;
+}
+
+/**
+ * {@link resolveSeedResumeId} wired to live data. A job without a URL has no pick, base
+ * or best fit to honour, so it seeds from the default résumé alone. `pending` is true
+ * while the pick is still loading — callers that seed once at mount must wait for it.
+ */
+export function useSeedResume(application: Application): { id: string | null; pending: boolean } {
+  const defaultId = useDefaultResumeId();
+  const docs = useDocuments();
+  const hasUrl = application.jobUrl.trim() !== '';
+  const pick = useJobResumePick(hasUrl ? application.jobUrl : undefined);
+  const apply = useSessionStore((s) => s.applicationApply);
+  const knownIds = new Set(((docs.data ?? []) as unknown as RawDoc[]).map((d) => d._id));
+  const id = resolveSeedResumeId({
+    pick: hasUrl ? pick.data : null,
+    baseResumeId: hasUrl ? application.baseResumeId : null,
+    bestFitId: hasUrl && apply.applyForId === application.id ? apply.applySeedResumeId : null,
+    defaultId,
+    knownIds,
+  });
+  return { id, pending: pick.isLoading };
+}
+
+/**
  * What `TailorFlow` fed its Questions / Referral / Outreach helpers, derived without the
  * flow mounted: the wizard's own résumé snapshot when this application has one (where
  * `TailorFlow` read the live form), else the seed order above; the job description through
@@ -45,7 +89,7 @@ export function useDetailAssistantInputs(
   generations: AiGenerationRecord[]
 ) {
   const apply = useSessionStore((s) => s.applicationApply);
-  const resumeQuery = useDocumentText(useDefaultResumeId());
+  const resumeQuery = useDocumentText(useSeedResume(application).id);
   const caps = useActiveModelCapabilities();
   const job = toFoundJob(application);
   const { jobDesc: tailorDesc } = useJobDescription(job, undefined);

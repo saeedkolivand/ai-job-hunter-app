@@ -77,6 +77,7 @@ export function ApplicationDetailLoaded({
         applyWizardForm: null,
         // Drop any autopilot one-shot seed/badge left over from another application.
         applySeedResume: null,
+        applySeedResumeId: null,
         applyMatchLevel: null,
         // …and any staged-run reconnect target. Not load-bearing for
         // correctness (DocumentsTab reads `applyRun` gated on `forId`, so a

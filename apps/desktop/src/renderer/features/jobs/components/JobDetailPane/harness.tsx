@@ -109,6 +109,10 @@ vi.mock('@/features/jobs/components/RowMatchScore', () => ({
   RowMatchScore: () => <span data-testid="row-match-score" />,
 }));
 
+vi.mock('./JobResumePicker', () => ({
+  JobResumePicker: () => null,
+}));
+
 vi.mock('@ajh/shared', () => ({
   AGGREGATOR_BOARD_ID: 'aggregator',
 }));

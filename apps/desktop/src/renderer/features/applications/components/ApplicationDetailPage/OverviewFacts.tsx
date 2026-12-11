@@ -78,6 +78,11 @@ export function OverviewFacts({
             </span>
           </Fact>
         )}
+        {application.baseResumeTitle && (
+          <Fact label={t('applications.detail.overview.baseResumeLabel')}>
+            <span className="text-sm">{application.baseResumeTitle}</span>
+          </Fact>
+        )}
         <Fact label={t('applications.detail.overview.appliedLabel')}>
           {application.appliedAt ? formatEventDate(application.appliedAt) : notSet}
         </Fact>

@@ -149,6 +149,7 @@ vi.mock('@/services', () => ({
   useRejectStatusEvent: () => ({ mutate: mockRejectStatusEventMutate }),
   useDocuments: () => ({ data: state.docsData, isLoading: false }),
   useDocumentText: () => ({ data: state.documentText, isLoading: false }),
+  useJobResumePick: () => ({ data: state.pick, isLoading: false }),
   useImportJobUrl: () => ({
     mutate: mockImportJobUrlMutate,
     isPending: false,

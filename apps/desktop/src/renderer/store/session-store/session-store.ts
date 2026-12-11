@@ -245,6 +245,9 @@ interface ApplicationApplySlice {
   /** One-shot résumé seed for the Documents-tab wizard when arriving from the
    *  autopilot Apply deep-link; cleared when switching to another application. */
   applySeedResume: string | null;
+  /** One-shot library-résumé id (the job's best fit when the user opened it on the Jobs page)
+   *  seeding the wizard when no sticky pick or recorded base résumé outranks it. */
+  applySeedResumeId: string | null;
   /** One-shot match-level id (e.g. `strong`) carried from autopilot Apply so the
    *  detail header can show the badge; cleared when switching applications. */
   applyMatchLevel: string | null;
@@ -314,6 +317,7 @@ const APPLICATION_APPLY_DEFAULTS: ApplicationApplySlice = {
   applyAtsMode: false,
   applyForId: null,
   applySeedResume: null,
+  applySeedResumeId: null,
   applyMatchLevel: null,
   applyRun: null,
 };

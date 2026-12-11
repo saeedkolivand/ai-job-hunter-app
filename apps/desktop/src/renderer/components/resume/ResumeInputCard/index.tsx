@@ -32,6 +32,8 @@ interface Props {
   /** See `useResumeInput`'s `onDocIdChange` — omit unless the caller cares
    *  which saved doc (if any) backs the current text. */
   onDocIdChange?: (id: string | null) => void;
+  /** See `useResumeInput`'s `onPickSaved` — a user-chosen saved résumé only. */
+  onPickSaved?: (id: string) => void;
 }
 
 export function ResumeInputCard({
@@ -41,6 +43,7 @@ export function ResumeInputCard({
   placeholder,
   docId,
   onDocIdChange,
+  onPickSaved,
 }: Props) {
   const { t } = useTranslation();
   const {
@@ -77,7 +80,7 @@ export function ResumeInputCard({
     toggleUrlInput,
     review,
     clearReview,
-  } = useResumeInput({ value, onChange, docId, onDocIdChange });
+  } = useResumeInput({ value, onChange, docId, onDocIdChange, onPickSaved });
 
   // Label for the resting chip: the loaded doc's title, else a generic label
   // when the text came from a paste / profile import (no backing doc).

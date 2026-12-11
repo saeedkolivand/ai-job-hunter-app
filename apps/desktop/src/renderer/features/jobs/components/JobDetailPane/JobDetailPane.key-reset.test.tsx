@@ -121,6 +121,8 @@ vi.mock('@/features/jobs/providers', () => ({
   useMatchScores: () => ({ scoreJob: vi.fn(), hasResume: false }),
 }));
 
+vi.mock('./JobResumePicker', () => ({ JobResumePicker: () => null }));
+
 // ── match-level util ──────────────────────────────────────────────────────────
 
 vi.mock('@/lib/match-level', () => ({

@@ -41,6 +41,7 @@ export const state: {
   /** Saved-documents list + the default résumé's text (`seedResumeDocId` shapes). */
   docsData: { _id: string; name?: string; isDefault?: boolean }[];
   documentText: string | undefined;
+  pick: string | null;
   /** Captured from the TailorFlow stub so the debounce tests can simulate a job-ad edit. */
   capturedOnJobDescChange: ((text: string) => void) | undefined;
   setStatusPending: boolean;
@@ -57,6 +58,7 @@ export const state: {
   resolveFetching: false,
   docsData: [],
   documentText: undefined,
+  pick: null,
   capturedOnJobDescChange: undefined,
   setStatusPending: false,
   assistantProps: {},
@@ -90,6 +92,7 @@ export const mockSessionState: {
     applyRun: { forId: string; runId: string; jobId: string } | null;
     /** The autopilot one-shot seed — text only, never a saved-doc id. */
     applySeedResume: string | null;
+    applySeedResumeId: string | null;
   };
   setApplicationApply: typeof mockSetApplicationApply;
   // Only `lastAppliedId` is read by the component (the resetScroll gate).
@@ -103,6 +106,7 @@ export const mockSessionState: {
     applyForId: null,
     applyRun: null,
     applySeedResume: null,
+    applySeedResumeId: null,
   },
   setApplicationApply: mockSetApplicationApply,
   autopilot: { lastAppliedId: null },
@@ -233,6 +237,8 @@ export function resetMocks() {
   state.resolvedDescription = undefined;
   mockSessionState.autopilot.lastAppliedId = null;
   mockSessionState.applicationApply.applySeedResume = null;
+  mockSessionState.applicationApply.applySeedResumeId = null;
+  state.pick = null;
   mockSessionState.applicationApply.applyForId = null;
   mockSessionState.applicationApply.applyWizardForm = null;
   mockUseApplication.mockReset();

@@ -2536,7 +2536,8 @@
         },
         "resume": {
           "title": "Your resume",
-          "subtitle": "Upload or paste the resume to tailor"
+          "subtitle": "Upload or paste the resume to tailor",
+          "pickError": "Couldn't remember this résumé for the job. It is still used for this run."
         },
         "output": {
           "title": "What to generate",
@@ -3049,6 +3050,13 @@
     "scoreGuidance": "This score is a guidance estimate — not the employer's decision or any ATS system's score.",
     "scoreGuidanceLabel": "About this score",
     "scoreEst": "est.",
+    "roleChip": "{{title}} · {{score}}",
+    "resumePick": {
+      "label": "Résumé for this job",
+      "auto": "Best fit (automatic)",
+      "current": "current",
+      "error": "Couldn't save your résumé choice. Try again."
+    },
     "showMore": "Show more",
     "tailor": "Tailor",
     "tailorHint": "Tailor your résumé & cover letter for this job",
@@ -4349,6 +4357,7 @@
         "hideTimeline": "Hide full timeline",
         "facts": "Details",
         "matchLabel": "Match",
+        "baseResumeLabel": "Tailored from",
         "appliedLabel": "Applied",
         "notSet": "Not set",
         "editDetails": "Edit details",

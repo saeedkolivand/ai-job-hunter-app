@@ -10,6 +10,7 @@ import type { AiStreamChunkSchema, JobEventSchema, WorkTypeOption } from '../sch
 import type { JobLanguages } from './job-languages.js';
 
 export * from './application.js';
+export * from './best-fit.js';
 export * from './job-languages.js';
 
 export type Locale = 'en' | 'de' | 'fr' | 'es' | 'it' | 'tr' | 'pt' | 'ru' | 'zh' | 'ja' | 'ko';
@@ -198,25 +199,6 @@ export interface ConstraintCheck {
  */
 export function isKnockOut(check: ConstraintCheck): boolean {
   return check.status === 'notMet';
-}
-
-/** One base résumé's combined match score against a job. */
-export interface ResumeScoreEntry {
-  resumeId: string;
-  resumeTitle: string;
-  /** Combined 0-100 score (the same number the Jobs page shows for that résumé). */
-  score: number;
-}
-
-/**
- * The base résumé that stands for a job: a valid sticky pick if there is one,
- * else the highest-scoring base résumé (ties go to the default résumé, then the
- * oldest). `perResume` lists every base résumé's score, in base-set order.
- */
-export interface ResumeBestFit extends ResumeScoreEntry {
-  /** `true` when a sticky per-job pick decided the winner, `false` when the score did. */
-  picked: boolean;
-  perResume: ResumeScoreEntry[];
 }
 
 export interface MatchScore {
