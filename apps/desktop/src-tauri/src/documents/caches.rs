@@ -187,21 +187,6 @@ impl DocumentStore {
         Ok(())
     }
 
-    /// Drop ONE cached posting vector.
-    ///
-    /// The cache is otherwise bounded only by its TTL and row cap, which is the
-    /// right discipline for a derived row whose producer still exists. It is
-    /// the wrong one for a row derived from user CONTENT that has just been
-    /// deleted (an Autopilot's résumé snapshot, `autopilot-resume:<sha>`): that
-    /// row must go with its producer, not linger for the TTL. Idempotent — a
-    /// missing row is not an error.
-    pub fn delete_posting_vector(&self, job_id: &str) -> AppResult<()> {
-        self.exec(
-            "DELETE FROM posting_vectors WHERE job_id = ?1",
-            params![job_id],
-        )
-    }
-
     /// Drop the entire posting-vector cache (e.g. on embedding-config change).
     pub fn clear_posting_vectors(&self) -> AppResult<()> {
         self.exec("DELETE FROM posting_vectors", [])
@@ -247,20 +232,6 @@ impl DocumentStore {
         let prune = prune_due(&self.match_score_writes);
         let conn = self.conn.lock();
         upsert_match_score_with_conn(&conn, key, score_json, prune)
-    }
-
-    /// Drop every cached match score computed FOR one résumé id.
-    ///
-    /// A `match_scores` row is résumé-derived content — its gaps,
-    /// recommendations and explanation all describe that résumé — so it must
-    /// die with the résumé, not at the TTL. Sibling of
-    /// [`Self::delete_posting_vector`] for the other half of an Autopilot
-    /// snapshot's cache footprint. Idempotent.
-    pub fn delete_match_scores_for_resume(&self, resume_id: &str) -> AppResult<()> {
-        self.exec(
-            "DELETE FROM match_scores WHERE resume_id = ?1",
-            params![resume_id],
-        )
     }
 
     /// Drop every cache row an Autopilot's pasted-résumé snapshot ever produced
