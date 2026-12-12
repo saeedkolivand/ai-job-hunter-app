@@ -1,27 +1,13 @@
 [
   {
-    "number": 1691,
-    "title": "feat(autopilot): score runs against every base résumé and retire pasted résumé text",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1691",
+    "number": 1693,
+    "title": "refactor(documents): remove the unused delete_posting_vector and delete_match_scores_for_resume",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1693",
     "draft": false,
-    "created_at": "2026-12-11T18:28:54Z",
-    "updated_at": "2026-12-11T19:27:04Z",
-    "merged_at": "2026-12-11T19:24:10Z",
-    "closed_at": "2026-12-11T19:24:10Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1689,
-    "title": "feat(jobs): score opened jobs against every base résumé and pick one per job",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1689",
-    "draft": false,
-    "created_at": "2026-12-11T11:47:29Z",
-    "updated_at": "2026-12-11T16:54:24Z",
-    "merged_at": "2026-12-11T16:54:22Z",
-    "closed_at": "2026-12-11T16:54:22Z",
+    "created_at": "2026-12-11T21:40:54Z",
+    "updated_at": "2026-12-11T22:07:04Z",
+    "merged_at": "2026-12-11T21:41:16Z",
+    "closed_at": "2026-12-11T21:41:16Z",
     "requested_reviewers": [],
     "user": {
       "login": "saeedkolivand"
@@ -33,9 +19,51 @@
     "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1688",
     "draft": false,
     "created_at": "2026-12-11T08:52:09Z",
-    "updated_at": "2026-12-11T11:17:50Z",
+    "updated_at": "2026-12-11T21:42:44Z",
     "merged_at": "2026-12-11T11:17:47Z",
     "closed_at": "2026-12-11T11:17:47Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1689,
+    "title": "feat(jobs): score opened jobs against every base résumé and pick one per job",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1689",
+    "draft": false,
+    "created_at": "2026-12-11T11:47:29Z",
+    "updated_at": "2026-12-11T21:42:41Z",
+    "merged_at": "2026-12-11T16:54:22Z",
+    "closed_at": "2026-12-11T16:54:22Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1691,
+    "title": "feat(autopilot): score runs against every base résumé and retire pasted résumé text",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1691",
+    "draft": false,
+    "created_at": "2026-12-11T18:28:54Z",
+    "updated_at": "2026-12-11T21:42:40Z",
+    "merged_at": "2026-12-11T19:24:10Z",
+    "closed_at": "2026-12-11T19:24:10Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1690,
+    "title": "feat(autopilot): role chips and role filter on found jobs and best matches",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1690",
+    "draft": false,
+    "created_at": "2026-12-11T17:58:12Z",
+    "updated_at": "2026-12-11T21:42:39Z",
+    "merged_at": "2026-12-11T21:33:14Z",
+    "closed_at": "2026-12-11T21:33:14Z",
     "requested_reviewers": [],
     "user": {
       "login": "saeedkolivand"
@@ -669,34 +697,6 @@
     "requested_reviewers": [],
     "user": {
       "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1612,
-    "title": "chore: bump the javascript group with 27 updates",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1612",
-    "draft": false,
-    "created_at": "2026-12-02T16:28:15Z",
-    "updated_at": "2026-12-03T06:40:02Z",
-    "merged_at": "2026-12-02T21:31:37Z",
-    "closed_at": "2026-12-02T21:31:37Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1616,
-    "title": "ui: show staged progress while a nearby-companies search runs",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1616",
-    "draft": false,
-    "created_at": "2026-12-03T04:58:16Z",
-    "updated_at": "2026-12-03T06:40:01Z",
-    "merged_at": "2026-12-03T06:38:34Z",
-    "closed_at": "2026-12-03T06:38:34Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
     }
   }
 ]

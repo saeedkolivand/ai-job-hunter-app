@@ -1,5 +1,101 @@
 [
   {
+    "sha": "618b7afe1d1718d82d9af698f8cad3219c85d2f4",
+    "commit": {
+      "message": "chore: sync landing download version to v0.172.0",
+      "author": {
+        "date": "2026-12-11T22:35:07Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "428b802cbc152091d149c0f68ade0340b9c22aa8",
+    "commit": {
+      "message": "chore: sync homebrew cask to v0.172.0 [skip ci]",
+      "author": {
+        "date": "2026-12-11T22:34:26Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
+    "sha": "fb98aee85ea7f93cef9a3588d50c2dfd78c4383f",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-11T22:03:05Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "473d82a3122fc82989ebc33584bc95e46f47d8e1",
+    "commit": {
+      "message": "chore(release): 0.172.0 [skip ci]",
+      "author": {
+        "date": "2026-12-11T21:42:20Z"
+      }
+    },
+    "author": {
+      "login": "semantic-release-bot"
+    }
+  },
+  {
+    "sha": "f2e8f757164f5d26607518dd4b090e6218b1dd22",
+    "commit": {
+      "message": "refactor(documents): remove the unused delete_posting_vector and delete_match_scores_for_resume (#1693)",
+      "author": {
+        "date": "2026-12-11T21:41:16Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "38dd8f961d0344bfa62ba07fdb690823584b74cd",
+    "commit": {
+      "message": "feat(autopilot): role chips and role filter on found jobs and best matches (#1690)",
+      "author": {
+        "date": "2026-12-11T21:33:13Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "adafccdb04434c69663ef695cb9913c965bde1fa",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-11T19:48:58Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "c75c54c771ba7bd216ed4adcba5ee297622540c6",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-11T19:28:51Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "9a54ce3b8eb89cbc4cbe637a416d80900babb500",
     "commit": {
       "message": "feat(autopilot): score runs against every base résumé and retire pasted résumé text (#1691)",
@@ -1097,102 +1193,6 @@
       "message": "chore: sync homebrew cask to v0.166.0 [skip ci]",
       "author": {
         "date": "2026-12-02T12:13:09Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "a3d9cbd4f171b418a6fca456292bdbcb7cb9502d",
-    "commit": {
-      "message": "chore(release): 0.166.0 [skip ci]",
-      "author": {
-        "date": "2026-12-02T11:04:53Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "f36e2f39f5458f94f19c52b0fc0d7b7462b4e522",
-    "commit": {
-      "message": "fix: localize contact lookup warnings, cap ai output and badge saved sources (#1606)",
-      "author": {
-        "date": "2026-12-02T10:14:26Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "a438ce26ce7a580ca2d8351b1dd8f288fdf15554",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-12-02T09:33:37Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "36f52b91a1affafe68de7ba49ada060afbc959b2",
-    "commit": {
-      "message": "feat: look up company contacts from websites, registers, wikidata and local ai (#1604)",
-      "author": {
-        "date": "2026-12-02T09:12:19Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "79fdaa04a884ba99968d64e413031aa5fa048191",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-12-02T05:38:16Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "3b691eeb775b08808a43b7880a0e522979f0ede8",
-    "commit": {
-      "message": "feat: nearby companies search, companies page and saved contacts (#1603)",
-      "author": {
-        "date": "2026-12-02T05:18:19Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "50e62b18bd2fcbbcb39f74a32efa1a0729479859",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-12-01T20:58:25Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "9196c1b436ad7ec941b1a93c42491583c35e7b30",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-11-30T13:33:27Z"
       }
     },
     "author": {
