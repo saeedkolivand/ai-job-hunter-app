@@ -1,5 +1,17 @@
 [
   {
+    "sha": "d6977bc72ee836aa2365ccbd3ac421425ecf36a9",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-12T18:05:50Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "618b7afe1d1718d82d9af698f8cad3219c85d2f4",
     "commit": {
       "message": "chore: sync landing download version to v0.172.0",
@@ -1181,18 +1193,6 @@
       "message": "chore: sync landing download version to v0.166.0",
       "author": {
         "date": "2026-12-02T12:13:37Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "76835d83f57f94e26c168dac6e4e26b28ad163ed",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.166.0 [skip ci]",
-      "author": {
-        "date": "2026-12-02T12:13:09Z"
       }
     },
     "author": {
