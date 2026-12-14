@@ -1,5 +1,17 @@
 [
   {
+    "sha": "6434ff06d1b50eccebf235f93220a519102a211a",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-13T17:33:57Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "d6977bc72ee836aa2365ccbd3ac421425ecf36a9",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "1c52049e4a420476bc80286a39943f9270df9b66",
-    "commit": {
-      "message": "chore: sync landing download version to v0.166.0",
-      "author": {
-        "date": "2026-12-02T12:13:37Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
     }
   }
 ]
