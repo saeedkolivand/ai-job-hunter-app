@@ -1,5 +1,17 @@
 [
   {
+    "sha": "948151dcbdb1bc399ea01f420eb1bd1db29a46bf",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-14T19:07:05Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "6434ff06d1b50eccebf235f93220a519102a211a",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1181,18 +1193,6 @@
       "message": "chore: bump the vitest group with 3 updates (#1608)",
       "author": {
         "date": "2026-12-02T18:26:00Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "2fcae45f0ca0cafd75610fe357017230771e2623",
-    "commit": {
-      "message": "chore: bump the codeql-action group with 3 updates (#1607)",
-      "author": {
-        "date": "2026-12-02T18:25:46Z"
       }
     },
     "author": {
