@@ -1,50 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797026585397,
+  "lastUpdate": 1797464479227,
   "repoUrl": "https://github.com/saeedkolivand/ai-job-hunter-app",
   "entries": {
     "Export render": [
-      {
-        "commit": {
-          "author": {
-            "email": "51081940+saeedkolivand@users.noreply.github.com",
-            "name": "Saeed Kolivand",
-            "username": "saeedkolivand"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "d59cd036d0a601ca68889b9a1b4ef63b35842d09",
-          "message": "fix(extension): abandon a cancelled grounding step instead of paying for it (#1257)\n\nEnd-to-end testing showed Cancel still billed. A cancel acknowledged 260ms\nafter the draft began was followed by a web search AND a completion request,\nthe second of which STARTED after the cancel and ran to completion.\n\nThe pre-flight peek only fires when the cancel beats the step's start. Each\ngrounding helper makes several provider calls internally, so a cancel landing\nmid-step passed the peek and paid for everything after it.\n\nAwait the grounding future against the cancel marker and drop it when one\nlands - dropping an in-flight request future is what actually cancels the HTTP\ncall. Contained here rather than threaded through salary_research and the ai\ncommands, which are shared by callers that have nothing to do with the\nextension's cancel.\n\n\nClaude-Session: https://claude.ai/code/session_01MoNkcapcQph3CR4mx2nzGc\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
-          "timestamp": "2026-09-23T18:03:49+02:00",
-          "tree_id": "14c60ba66bba878c8dc9e4302833d1a7b04ae284",
-          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/d59cd036d0a601ca68889b9a1b4ef63b35842d09"
-        },
-        "date": 1790180141937,
-        "tool": "cargo",
-        "benches": [
-          {
-            "name": "pdf/classic",
-            "value": 2188606,
-            "range": "± 19430",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "pdf/atelier_two_column",
-            "value": 2552271,
-            "range": "± 33456",
-            "unit": "ns/iter"
-          },
-          {
-            "name": "docx_classic",
-            "value": 304015,
-            "range": "± 11005",
-            "unit": "ns/iter"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -4193,6 +4151,48 @@ window.BENCHMARK_DATA = {
             "name": "docx_classic",
             "value": 287977,
             "range": "± 12799",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "caa004f21463fed244ae643be877ef00f8184ff3",
+          "message": "chore: bump tracing (#1705)\n\nBumps the desktop-rust group with 1 update in the /apps/desktop/src-tauri directory: [tracing](https://github.com/tokio-rs/tracing).\n\n\nUpdates `tracing` from 0.1.44 to 0.1.45\n- [Release notes](https://github.com/tokio-rs/tracing/releases)\n- [Commits](https://github.com/tokio-rs/tracing/compare/tracing-0.1.44...tracing-0.1.45)\n\n---\nupdated-dependencies:\n- dependency-name: tracing\n  dependency-version: 0.1.45\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: desktop-rust\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-17T00:09:29+01:00",
+          "tree_id": "4f53f93f58a7b4896cb35d8c031d94b8dd2351d1",
+          "url": "https://github.com/saeedkolivand/ai-job-hunter-app/commit/caa004f21463fed244ae643be877ef00f8184ff3"
+        },
+        "date": 1797464477676,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "pdf/classic",
+            "value": 2337676,
+            "range": "± 58454",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pdf/atelier_two_column",
+            "value": 2809501,
+            "range": "± 61328",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "docx_classic",
+            "value": 555869,
+            "range": "± 15575",
             "unit": "ns/iter"
           }
         ]
