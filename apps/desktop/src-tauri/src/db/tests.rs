@@ -61,7 +61,7 @@ fn run_migrations_rollback_on_partial_failure() {
                 Err(rusqlite::Error::SqliteFailure(
                     rusqlite::ffi::Error {
                         code: rusqlite::ffi::ErrorCode::ConstraintViolation,
-                        extended_code: 1,
+                        extended_code: std::num::NonZero::new(1).unwrap(),
                     },
                     Some("injected failure".into()),
                 ))
