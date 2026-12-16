@@ -19,7 +19,7 @@ This guide gets you from zero to a running dev environment.
 
 | Tool          | Version       | Install                            |
 | ------------- | ------------- | ---------------------------------- |
-| Node.js       | 20.11.0+      | [nodejs.org](https://nodejs.org)   |
+| Node.js       | 26.13.0+      | [nodejs.org](https://nodejs.org)   |
 | pnpm          | 11+           | `npm install -g pnpm`              |
 | Rust (stable) | latest stable | [rustup.rs](https://rustup.rs)     |
 | Ollama        | latest        | [ollama.com](https://ollama.com)   |

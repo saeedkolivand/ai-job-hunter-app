@@ -24,7 +24,7 @@ Thank you for contributing. This document covers everything you need to ship a c
 
 | Tool    | Version   | Notes                                                                            |
 | ------- | --------- | -------------------------------------------------------------------------------- |
-| Node.js | ≥ 20.11.0 | Use [nvm](https://github.com/nvm-sh/nvm) or [fnm](https://github.com/Schniz/fnm) |
+| Node.js | ≥ 26.13.0 | Use [nvm](https://github.com/nvm-sh/nvm) or [fnm](https://github.com/Schniz/fnm) |
 | pnpm    | ≥ 11      | `npm install -g pnpm`                                                            |
 | Ollama  | Latest    | [ollama.ai](https://ollama.ai), required to run AI features                      |
 | Git     | Any       | With commit message hook support                                                 |
