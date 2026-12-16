@@ -243,7 +243,7 @@ chrono = "0.4"
 feed-rs = "3"
 urlencoding = "2"
 # Embedded Public Suffix List: registrable-domain (eTLD+1) matching for company contact lookup.
-psl = "=2.1.274"
+psl = "=2.1.279"
 rand = "0.10"
 async-trait = "0.1"
 arc-swap = "1.7"
@@ -263,7 +263,7 @@ keyring-core = "1"
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 
 # Cross-platform dependencies
-rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 pdf-extract = "0.12"
 zip = "9"
 docx-rs = "0.4.20"
