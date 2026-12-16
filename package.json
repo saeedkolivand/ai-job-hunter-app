@@ -59,7 +59,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
-    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/exec": "^8.0.0",
     "@semantic-release/github": "^13.0.0",
     "@types/node": "^26.6.11",
     "@typescript-eslint/parser": "^8.75.0",
