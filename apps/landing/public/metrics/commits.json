@@ -1,5 +1,17 @@
 [
   {
+    "sha": "39a8959a06e54b9ee3e8bf8945ae1638d8d91230",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-15T22:59:43Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "948151dcbdb1bc399ea01f420eb1bd1db29a46bf",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1181,18 +1193,6 @@
       "message": "chore: bump taiki-e/install-action (#1609)",
       "author": {
         "date": "2026-12-02T18:26:16Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "23246caae20a42d46143a7a0d464e58246e9c9ad",
-    "commit": {
-      "message": "chore: bump the vitest group with 3 updates (#1608)",
-      "author": {
-        "date": "2026-12-02T18:26:00Z"
       }
     },
     "author": {
