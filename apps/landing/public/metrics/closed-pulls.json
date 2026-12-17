@@ -1,5 +1,215 @@
 [
   {
+    "number": 1708,
+    "title": "ci: run node 26.13 everywhere",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1708",
+    "draft": false,
+    "created_at": "2026-12-16T23:08:30Z",
+    "updated_at": "2026-12-16T23:40:59Z",
+    "merged_at": "2026-12-16T23:08:51Z",
+    "closed_at": "2026-12-16T23:08:51Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1706,
+    "title": "chore(deps): bump semantic-release exec 8 and github 13 (#1702, #1703)",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1706",
+    "draft": false,
+    "created_at": "2026-12-16T22:48:29Z",
+    "updated_at": "2026-12-16T23:32:21Z",
+    "merged_at": "2026-12-16T22:48:39Z",
+    "closed_at": "2026-12-16T22:48:39Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1707,
+    "title": "chore: bump the javascript group across 1 directory with 4 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1707",
+    "draft": false,
+    "created_at": "2026-12-16T22:52:31Z",
+    "updated_at": "2026-12-16T23:25:09Z",
+    "merged_at": "2026-12-16T23:09:09Z",
+    "closed_at": "2026-12-16T23:09:09Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1705,
+    "title": "chore: bump tracing from 0.1.44 to 0.1.45 in /apps/desktop/src-tauri in the desktop-rust group across 1 directory",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1705",
+    "draft": false,
+    "created_at": "2026-12-16T22:46:56Z",
+    "updated_at": "2026-12-16T23:20:58Z",
+    "merged_at": "2026-12-16T23:09:30Z",
+    "closed_at": "2026-12-16T23:09:30Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1702,
+    "title": "chore: bump @semantic-release/exec from 7.1.0 to 8.0.0",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1702",
+    "draft": false,
+    "created_at": "2026-12-16T16:26:56Z",
+    "updated_at": "2026-12-16T23:19:24Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:48:44Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1704,
+    "title": "chore(deps): batch dependabot updates (#1694-#1701)",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1704",
+    "draft": false,
+    "created_at": "2026-12-16T22:43:17Z",
+    "updated_at": "2026-12-16T22:53:59Z",
+    "merged_at": "2026-12-16T22:44:08Z",
+    "closed_at": "2026-12-16T22:44:08Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "number": 1701,
+    "title": "chore: bump the javascript group with 20 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1701",
+    "draft": false,
+    "created_at": "2026-12-16T16:26:07Z",
+    "updated_at": "2026-12-16T22:52:21Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:46:37Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1703,
+    "title": "chore: bump @semantic-release/github from 12.0.11 to 13.0.0",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1703",
+    "draft": false,
+    "created_at": "2026-12-16T16:28:11Z",
+    "updated_at": "2026-12-16T22:48:56Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:48:46Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1696,
+    "title": "chore: bump the desktop-rust group in /apps/desktop/src-tauri with 5 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1696",
+    "draft": false,
+    "created_at": "2026-12-16T16:05:06Z",
+    "updated_at": "2026-12-16T22:46:52Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:46:44Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1698,
+    "title": "chore: bump the ci-actions group with 2 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1698",
+    "draft": false,
+    "created_at": "2026-12-16T16:05:48Z",
+    "updated_at": "2026-12-16T22:46:51Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:46:42Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1700,
+    "title": "chore: bump the storybook group with 5 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1700",
+    "draft": false,
+    "created_at": "2026-12-16T16:08:10Z",
+    "updated_at": "2026-12-16T22:46:47Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:46:40Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1697,
+    "title": "chore: bump rusqlite from 0.43.0 to 0.44.0 in /apps/desktop/src-tauri",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1697",
+    "draft": false,
+    "created_at": "2026-12-16T16:05:13Z",
+    "updated_at": "2026-12-16T22:46:20Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:46:18Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1694,
+    "title": "chore: bump the codeql-action group with 3 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1694",
+    "draft": false,
+    "created_at": "2026-12-16T16:03:48Z",
+    "updated_at": "2026-12-16T22:46:20Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:46:17Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1695,
+    "title": "chore: bump web-ext from 10.9.0 to 10.10.0 in /apps/extension/tools/amo",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1695",
+    "draft": false,
+    "created_at": "2026-12-16T16:04:12Z",
+    "updated_at": "2026-12-16T22:46:19Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:46:17Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1699,
+    "title": "chore: bump marocchino/sticky-pull-request-comment from 3.0.5 to 4.0.0",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1699",
+    "draft": false,
+    "created_at": "2026-12-16T16:05:54Z",
+    "updated_at": "2026-12-16T22:46:18Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:46:16Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
     "number": 1693,
     "title": "refactor(documents): remove the unused delete_posting_vector and delete_match_scores_for_resume",
     "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1693",
@@ -487,216 +697,6 @@
     "requested_reviewers": [],
     "user": {
       "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1643,
-    "title": "feat: redesign the companies map with a split view, synced list and modern controls",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1643",
-    "draft": false,
-    "created_at": "2026-12-04T18:46:04Z",
-    "updated_at": "2026-12-04T20:43:40Z",
-    "merged_at": "2026-12-04T20:30:10Z",
-    "closed_at": "2026-12-04T20:30:10Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1632,
-    "title": "feat: translate the company brief, toast when research fails to start",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1632",
-    "draft": false,
-    "created_at": "2026-12-04T10:59:30Z",
-    "updated_at": "2026-12-04T13:45:33Z",
-    "merged_at": "2026-12-04T13:31:04Z",
-    "closed_at": "2026-12-04T13:31:05Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1621,
-    "title": "fix: render the nearby-companies map and allow its tiles in the dev csp",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1621",
-    "draft": false,
-    "created_at": "2026-12-03T10:31:11Z",
-    "updated_at": "2026-12-04T13:32:40Z",
-    "merged_at": "2026-12-03T10:40:41Z",
-    "closed_at": "2026-12-03T10:40:41Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1623,
-    "title": "fix: nearby companies e2e findings, add a companies playwright spec",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1623",
-    "draft": false,
-    "created_at": "2026-12-03T11:03:54Z",
-    "updated_at": "2026-12-04T13:32:37Z",
-    "merged_at": "2026-12-03T12:38:10Z",
-    "closed_at": "2026-12-03T12:38:10Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1625,
-    "title": "feat: company research backend for saved companies",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1625",
-    "draft": false,
-    "created_at": "2026-12-03T15:43:33Z",
-    "updated_at": "2026-12-04T13:32:36Z",
-    "merged_at": "2026-12-03T18:37:28Z",
-    "closed_at": "2026-12-03T18:37:29Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1626,
-    "title": "feat: company page with research for saved companies",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1626",
-    "draft": false,
-    "created_at": "2026-12-03T15:47:32Z",
-    "updated_at": "2026-12-04T13:32:35Z",
-    "merged_at": "2026-12-03T18:39:47Z",
-    "closed_at": "2026-12-03T18:39:48Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1627,
-    "title": "feat: company page for every company, with website suggestions",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1627",
-    "draft": false,
-    "created_at": "2026-12-03T19:13:35Z",
-    "updated_at": "2026-12-04T13:32:34Z",
-    "merged_at": "2026-12-03T20:34:24Z",
-    "closed_at": "2026-12-03T20:34:24Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1628,
-    "title": "feat: draft cold emails to company contacts",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1628",
-    "draft": false,
-    "created_at": "2026-12-03T21:09:31Z",
-    "updated_at": "2026-12-04T13:32:33Z",
-    "merged_at": "2026-12-03T22:28:08Z",
-    "closed_at": "2026-12-03T22:28:08Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1630,
-    "title": "fix: company research and cold-intro findings from the real-app run",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1630",
-    "draft": false,
-    "created_at": "2026-12-04T10:19:15Z",
-    "updated_at": "2026-12-04T13:32:32Z",
-    "merged_at": "2026-12-04T10:45:34Z",
-    "closed_at": "2026-12-04T10:45:34Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1619,
-    "title": "fix: keep nearby-companies results across navigation, declutter the job board",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1619",
-    "draft": false,
-    "created_at": "2026-12-03T08:02:42Z",
-    "updated_at": "2026-12-03T10:16:51Z",
-    "merged_at": "2026-12-03T08:26:51Z",
-    "closed_at": "2026-12-03T08:26:51Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1607,
-    "title": "chore: bump the codeql-action group with 3 updates",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1607",
-    "draft": false,
-    "created_at": "2026-12-02T16:04:44Z",
-    "updated_at": "2026-12-03T06:40:12Z",
-    "merged_at": "2026-12-02T18:25:47Z",
-    "closed_at": "2026-12-02T18:25:47Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1608,
-    "title": "chore: bump the vitest group with 3 updates",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1608",
-    "draft": false,
-    "created_at": "2026-12-02T16:06:53Z",
-    "updated_at": "2026-12-03T06:40:09Z",
-    "merged_at": "2026-12-02T18:26:01Z",
-    "closed_at": "2026-12-02T18:26:01Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1609,
-    "title": "chore: bump taiki-e/install-action from 2.90.8 to 2.90.11 in the ci-actions group",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1609",
-    "draft": false,
-    "created_at": "2026-12-02T16:07:08Z",
-    "updated_at": "2026-12-03T06:40:06Z",
-    "merged_at": "2026-12-02T18:26:17Z",
-    "closed_at": "2026-12-02T18:26:17Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1611,
-    "title": "chore: bump htmd from 0.6.0 to 0.7.0 in /apps/desktop/src-tauri",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1611",
-    "draft": false,
-    "created_at": "2026-12-02T16:10:09Z",
-    "updated_at": "2026-12-03T06:40:04Z",
-    "merged_at": "2026-12-02T18:26:49Z",
-    "closed_at": "2026-12-02T18:26:49Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1610,
-    "title": "chore: bump the desktop-rust group in /apps/desktop/src-tauri with 4 updates",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1610",
-    "draft": false,
-    "created_at": "2026-12-02T16:09:57Z",
-    "updated_at": "2026-12-03T06:40:04Z",
-    "merged_at": "2026-12-02T18:26:33Z",
-    "closed_at": "2026-12-02T18:26:33Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
     }
   }
 ]

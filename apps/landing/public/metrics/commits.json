@@ -1,5 +1,89 @@
 [
   {
+    "sha": "9b6a5b1156acdc20938ea62275640be5bd157084",
+    "commit": {
+      "message": "chore: update export benchmark data [skip ci]",
+      "author": {
+        "date": "2026-12-16T23:41:19Z"
+      }
+    },
+    "author": {
+      "login": "github"
+    }
+  },
+  {
+    "sha": "caa004f21463fed244ae643be877ef00f8184ff3",
+    "commit": {
+      "message": "chore: bump tracing (#1705)",
+      "author": {
+        "date": "2026-12-16T23:09:29Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "c544d62af8e2db811d5c29d7f0ae463766c892d6",
+    "commit": {
+      "message": "chore: bump the javascript group across 1 directory with 4 updates (#1707)",
+      "author": {
+        "date": "2026-12-16T23:09:09Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "cf0a0070e10886ca5c72dd8cf541259cc421b96c",
+    "commit": {
+      "message": "ci: run node 26.13 everywhere (#1708)",
+      "author": {
+        "date": "2026-12-16T23:08:50Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "f1bd295861e73c17b456a10adee387d4c27b9fc9",
+    "commit": {
+      "message": "chore(deps): bump @semantic-release/exec to 8 and @semantic-release/github to 13 (#1706)",
+      "author": {
+        "date": "2026-12-16T22:48:39Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "f17b93fe12f9c201ec329be6e5d712700e053dcc",
+    "commit": {
+      "message": "chore(deps): batch dependabot updates (#1694-#1701) (#1704)",
+      "author": {
+        "date": "2026-12-16T22:44:07Z"
+      }
+    },
+    "author": {
+      "login": "saeedkolivand"
+    }
+  },
+  {
+    "sha": "2f931018e9da39b71b8a1ead9657e6784d253e70",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-16T14:18:46Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "39a8959a06e54b9ee3e8bf8945ae1638d8d91230",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1113,90 +1197,6 @@
     },
     "author": {
       "login": "github"
-    }
-  },
-  {
-    "sha": "491af3e1634210af256155b1fbad78f8c7ba7014",
-    "commit": {
-      "message": "fix: fall back to photon when overpass fails and log nearby searches (#1614)",
-      "author": {
-        "date": "2026-12-03T04:46:06Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "d67ab5f2faf5a02e6d936826072a8ce5d0dbf178",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-12-03T02:09:40Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "c650d9738b32610882660ec90cfe48e31cbac994",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-12-02T21:55:50Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "f485e94cf4557445a92dac939c7bce67e16b185f",
-    "commit": {
-      "message": "chore: bump the javascript group with 27 updates (#1612)",
-      "author": {
-        "date": "2026-12-02T21:31:36Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "269948fdf05514bea0bd4d53e0f21a4da78174e0",
-    "commit": {
-      "message": "chore: bump htmd from 0.6.0 to 0.7.0 in /apps/desktop/src-tauri (#1611)",
-      "author": {
-        "date": "2026-12-02T18:26:48Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "889067f6f2894d3a01c497a59cbf0a3e761b341a",
-    "commit": {
-      "message": "chore: bump the desktop-rust group (#1610)",
-      "author": {
-        "date": "2026-12-02T18:26:31Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "sha": "3c47ec2d74d093eecf272f304d7bed4ae15b8fad",
-    "commit": {
-      "message": "chore: bump taiki-e/install-action (#1609)",
-      "author": {
-        "date": "2026-12-02T18:26:16Z"
-      }
-    },
-    "author": {
-      "login": "dependabot[bot]"
     }
   }
 ]
