@@ -1,5 +1,17 @@
 [
   {
+    "sha": "e00647d1d3bb3bdd85466431c510251073920f91",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-17T09:44:43Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "9b6a5b1156acdc20938ea62275640be5bd157084",
     "commit": {
       "message": "chore: update export benchmark data [skip ci]",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "49c2e9b019655c3d25293fe9645c975011497333",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-12-03T05:06:38Z"
-      }
-    },
-    "author": {
-      "login": "github"
     }
   }
 ]

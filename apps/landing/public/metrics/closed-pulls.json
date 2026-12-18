@@ -1,5 +1,19 @@
 [
   {
+    "number": 1702,
+    "title": "chore: bump @semantic-release/exec from 7.1.0 to 8.0.0",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1702",
+    "draft": false,
+    "created_at": "2026-12-16T16:26:56Z",
+    "updated_at": "2026-12-17T10:55:54Z",
+    "merged_at": null,
+    "closed_at": "2026-12-16T22:48:44Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
     "number": 1708,
     "title": "ci: run node 26.13 everywhere",
     "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1708",
@@ -50,20 +64,6 @@
     "updated_at": "2026-12-16T23:20:58Z",
     "merged_at": "2026-12-16T23:09:30Z",
     "closed_at": "2026-12-16T23:09:30Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "dependabot[bot]"
-    }
-  },
-  {
-    "number": 1702,
-    "title": "chore: bump @semantic-release/exec from 7.1.0 to 8.0.0",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1702",
-    "draft": false,
-    "created_at": "2026-12-16T16:26:56Z",
-    "updated_at": "2026-12-16T23:19:24Z",
-    "merged_at": null,
-    "closed_at": "2026-12-16T22:48:44Z",
     "requested_reviewers": [],
     "user": {
       "login": "dependabot[bot]"
