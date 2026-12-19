@@ -1,5 +1,17 @@
 [
   {
+    "sha": "453c049a6aaf23e05c375663a5043990070ce8ec",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-18T09:31:05Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "e00647d1d3bb3bdd85466431c510251073920f91",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "fc67d93912207a0bf110ed00ba90a7f513a82434",
-    "commit": {
-      "message": "ui: show staged progress while a nearby-companies search runs (#1616)",
-      "author": {
-        "date": "2026-12-03T06:38:33Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
     }
   }
 ]

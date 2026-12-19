@@ -15,15 +15,15 @@
       },
       {
         "name": "latest.json",
-        "download_count": 197
+        "download_count": 222
       },
       {
         "name": "linux-AI-Job-Hunter-0.172.0-1.x86_64.rpm",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "linux-AI-Job-Hunter_0.172.0_amd64.AppImage",
-        "download_count": 8
+        "download_count": 10
       },
       {
         "name": "linux-AI-Job-Hunter_0.172.0_amd64.AppImage.sig",
@@ -31,11 +31,11 @@
       },
       {
         "name": "linux-AI-Job-Hunter_0.172.0_amd64.deb",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz.sig",
@@ -43,7 +43,7 @@
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
@@ -51,15 +51,15 @@
       },
       {
         "name": "macos-AI-Job-Hunter_0.172.0_aarch64-apple-silicon.dmg",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "macos-AI-Job-Hunter_0.172.0_x64-intel.dmg",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "windows-AI-Job-Hunter_0.172.0_x64-setup.exe",
-        "download_count": 16
+        "download_count": 18
       },
       {
         "name": "windows-AI-Job-Hunter_0.172.0_x64-setup.exe.sig",
@@ -67,7 +67,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.172.0_x64_en-US.msi",
-        "download_count": 1
+        "download_count": 3
       }
     ]
   },
@@ -131,7 +131,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.171.0_x64-setup.exe",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "windows-AI-Job-Hunter_0.171.0_x64-setup.exe.sig",
@@ -139,7 +139,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.171.0_x64_en-US.msi",
-        "download_count": 2
+        "download_count": 3
       }
     ]
   },
@@ -1926,7 +1926,7 @@
       },
       {
         "name": "linux-AI-Job-Hunter_0.153.2_amd64.deb",
-        "download_count": 5
+        "download_count": 8
       },
       {
         "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
