@@ -1,5 +1,17 @@
 [
   {
+    "sha": "f2de84be8e54edb04a0661ba1d2113e1c736acc7",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-21T10:29:11Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "07d0300c9634d799f7df20a38e356e720b976469",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "79ca27b400fa4db3548a091448a8ee335d963ebc",
-    "commit": {
-      "message": "chore: sync landing download version to v0.166.1",
-      "author": {
-        "date": "2026-12-03T07:35:59Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
     }
   }
 ]
