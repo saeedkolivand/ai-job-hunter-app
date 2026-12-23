@@ -1,15 +1,67 @@
 {
-  "total_count": 2300,
+  "total_count": 2302,
   "workflow_runs": [
     {
-      "id": 51029992177,
+      "id": 51303049646,
       "name": "📸 Mission Control Snapshot",
       "path": ".github/workflows/metrics-snapshot.yml",
       "head_branch": "main",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-23T09:54:46Z",
+      "updated_at": "2026-12-23T09:55:04Z",
+      "run_started_at": "2026-12-23T09:54:46Z",
+      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51303049646",
+      "event": "schedule"
+    },
+    {
+      "id": 51048388056,
+      "name": "🌐 Deploy Landing Page",
+      "path": ".github/workflows/pages.yml",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-22T11:41:21Z",
+      "updated_at": "2026-12-22T11:42:38Z",
+      "run_started_at": "2026-12-22T11:41:21Z",
+      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51048388056",
+      "event": "workflow_dispatch"
+    },
+    {
+      "id": 51048236909,
+      "name": "📈 Repo Charts",
+      "path": ".github/workflows/repo-charts.yml",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-22T11:40:34Z",
+      "updated_at": "2026-12-22T11:41:24Z",
+      "run_started_at": "2026-12-22T11:40:34Z",
+      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51048236909",
+      "event": "schedule"
+    },
+    {
+      "id": 51030064104,
+      "name": "🌐 Deploy Landing Page",
+      "path": ".github/workflows/pages.yml",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-22T10:07:39Z",
+      "updated_at": "2026-12-22T10:08:50Z",
+      "run_started_at": "2026-12-22T10:07:39Z",
+      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51030064104",
+      "event": "workflow_dispatch"
+    },
+    {
+      "id": 51029992177,
+      "name": "📸 Mission Control Snapshot",
+      "path": ".github/workflows/metrics-snapshot.yml",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-22T10:07:18Z",
-      "updated_at": "2026-12-22T10:07:24Z",
+      "updated_at": "2026-12-22T10:07:42Z",
       "run_started_at": "2026-12-22T10:07:18Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51029992177",
       "event": "schedule"
@@ -77,32 +129,6 @@
       "updated_at": "2026-12-21T10:29:18Z",
       "run_started_at": "2026-12-21T10:28:54Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/50780569272",
-      "event": "schedule"
-    },
-    {
-      "id": 50611813696,
-      "name": "🌐 Deploy Landing Page",
-      "path": ".github/workflows/pages.yml",
-      "head_branch": "main",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-20T10:11:43Z",
-      "updated_at": "2026-12-20T10:12:36Z",
-      "run_started_at": "2026-12-20T10:11:43Z",
-      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/50611813696",
-      "event": "workflow_dispatch"
-    },
-    {
-      "id": 50611728769,
-      "name": "📈 Repo Charts",
-      "path": ".github/workflows/repo-charts.yml",
-      "head_branch": "main",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-20T10:10:53Z",
-      "updated_at": "2026-12-20T10:11:47Z",
-      "run_started_at": "2026-12-20T10:10:53Z",
-      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/50611728769",
       "event": "schedule"
     },
     {
@@ -623,32 +649,6 @@
       "updated_at": "2026-09-14T12:08:27Z",
       "run_started_at": "2026-09-14T12:07:20Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34841687389",
-      "event": "workflow_dispatch"
-    },
-    {
-      "id": 34841630754,
-      "name": "📈 Repo Charts",
-      "path": ".github/workflows/repo-charts.yml",
-      "head_branch": "main",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-09-14T12:06:43Z",
-      "updated_at": "2026-09-14T12:07:23Z",
-      "run_started_at": "2026-09-14T12:06:43Z",
-      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34841630754",
-      "event": "workflow_dispatch"
-    },
-    {
-      "id": 34830455500,
-      "name": "🌐 Deploy Landing Page",
-      "path": ".github/workflows/pages.yml",
-      "head_branch": "main",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-09-14T09:55:00Z",
-      "updated_at": "2026-09-14T09:56:10Z",
-      "run_started_at": "2026-09-14T09:55:00Z",
-      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34830455500",
       "event": "workflow_dispatch"
     }
   ]
