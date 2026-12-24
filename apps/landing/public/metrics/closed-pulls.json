@@ -1,5 +1,19 @@
 [
   {
+    "number": 1709,
+    "title": "chore: bump the codeql-action group with 3 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1709",
+    "draft": false,
+    "created_at": "2026-12-23T16:03:54Z",
+    "updated_at": "2026-12-23T16:23:14Z",
+    "merged_at": "2026-12-23T16:04:58Z",
+    "closed_at": "2026-12-23T16:04:58Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
     "number": 1702,
     "title": "chore: bump @semantic-release/exec from 7.1.0 to 8.0.0",
     "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1702",
@@ -680,20 +694,6 @@
     "updated_at": "2026-12-04T20:43:42Z",
     "merged_at": "2026-12-04T15:51:46Z",
     "closed_at": "2026-12-04T15:51:46Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1638,
-    "title": "build: keep renderer source maps out of the desktop executable",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1638",
-    "draft": false,
-    "created_at": "2026-12-04T15:48:51Z",
-    "updated_at": "2026-12-04T20:43:41Z",
-    "merged_at": "2026-12-04T16:01:00Z",
-    "closed_at": "2026-12-04T16:01:00Z",
     "requested_reviewers": [],
     "user": {
       "login": "saeedkolivand"

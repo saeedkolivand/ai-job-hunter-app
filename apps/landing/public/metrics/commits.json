@@ -1,5 +1,29 @@
 [
   {
+    "sha": "dabea74eddf7c521a69d2ae2b64b96d544e59ca4",
+    "commit": {
+      "message": "chore: bump the codeql-action group with 3 updates (#1709)",
+      "author": {
+        "date": "2026-12-23T16:04:57Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "d16fcd79faafad8bfe3309e3f74ef295642915e0",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-23T09:55:19Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "ec17601f93cc021d6edc2e13ec3779bcc2cc84d1",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1173,30 +1197,6 @@
     },
     "author": {
       "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "805a6affb10b836ed89480dac9a8232833c0ef37",
-    "commit": {
-      "message": "chore: sync homebrew cask to v0.166.2 [skip ci]",
-      "author": {
-        "date": "2026-12-03T09:34:18Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "982f41dbdf46cdfde7d981a38a45c261ce435fe8",
-    "commit": {
-      "message": "chore(release): 0.166.2 [skip ci]",
-      "author": {
-        "date": "2026-12-03T08:28:13Z"
-      }
-    },
-    "author": {
-      "login": "semantic-release-bot"
     }
   }
 ]

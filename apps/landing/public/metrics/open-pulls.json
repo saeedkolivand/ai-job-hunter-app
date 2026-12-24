@@ -1,1 +1,72 @@
-[]
+[
+  {
+    "number": 1714,
+    "title": "chore: bump the javascript group with 24 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1714",
+    "draft": false,
+    "created_at": "2026-12-23T16:25:04Z",
+    "updated_at": "2026-12-23T17:00:24Z",
+    "merged_at": null,
+    "closed_at": null,
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1713,
+    "title": "chore: bump the storybook group with 5 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1713",
+    "draft": false,
+    "created_at": "2026-12-23T16:07:20Z",
+    "updated_at": "2026-12-23T16:48:39Z",
+    "merged_at": null,
+    "closed_at": null,
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1712,
+    "title": "chore: bump the ci-actions group with 4 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1712",
+    "draft": false,
+    "created_at": "2026-12-23T16:05:59Z",
+    "updated_at": "2026-12-23T16:59:34Z",
+    "merged_at": null,
+    "closed_at": null,
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1711,
+    "title": "chore: bump htmd from 0.7.0 to 0.8.1 in /apps/desktop/src-tauri",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1711",
+    "draft": false,
+    "created_at": "2026-12-23T16:05:12Z",
+    "updated_at": "2026-12-23T16:41:16Z",
+    "merged_at": null,
+    "closed_at": null,
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "number": 1710,
+    "title": "chore: bump the desktop-rust group in /apps/desktop/src-tauri with 4 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1710",
+    "draft": false,
+    "created_at": "2026-12-23T16:05:02Z",
+    "updated_at": "2026-12-23T16:56:02Z",
+    "merged_at": null,
+    "closed_at": null,
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  }
+]
