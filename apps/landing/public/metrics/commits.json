@@ -1,5 +1,17 @@
 [
   {
+    "sha": "77e023fcff61cad1e6bc1398ded57bd03f721ec4",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-24T10:16:42Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "dabea74eddf7c521a69d2ae2b64b96d544e59ca4",
     "commit": {
       "message": "chore: bump the codeql-action group with 3 updates (#1709)",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "deafa34cf5d4f3e83a01157c086ff956f8b42ba2",
-    "commit": {
-      "message": "chore: sync landing download version to v0.166.2",
-      "author": {
-        "date": "2026-12-03T09:34:52Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
     }
   }
 ]

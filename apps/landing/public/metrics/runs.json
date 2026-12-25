@@ -2,14 +2,66 @@
   "total_count": 2306,
   "workflow_runs": [
     {
-      "id": 51563732185,
+      "id": 51770254367,
       "name": "📸 Mission Control Snapshot",
       "path": ".github/workflows/metrics-snapshot.yml",
       "head_branch": "main",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-25T10:25:54Z",
+      "updated_at": "2026-12-25T10:26:05Z",
+      "run_started_at": "2026-12-25T10:25:54Z",
+      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51770254367",
+      "event": "schedule"
+    },
+    {
+      "id": 51576329201,
+      "name": "🌐 Deploy Landing Page",
+      "path": ".github/workflows/pages.yml",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-24T11:33:48Z",
+      "updated_at": "2026-12-24T11:34:59Z",
+      "run_started_at": "2026-12-24T11:33:48Z",
+      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51576329201",
+      "event": "workflow_dispatch"
+    },
+    {
+      "id": 51576213395,
+      "name": "📈 Repo Charts",
+      "path": ".github/workflows/repo-charts.yml",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-24T11:33:05Z",
+      "updated_at": "2026-12-24T11:33:52Z",
+      "run_started_at": "2026-12-24T11:33:05Z",
+      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51576213395",
+      "event": "schedule"
+    },
+    {
+      "id": 51563791110,
+      "name": "🌐 Deploy Landing Page",
+      "path": ".github/workflows/pages.yml",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-24T10:16:46Z",
+      "updated_at": "2026-12-24T10:18:05Z",
+      "run_started_at": "2026-12-24T10:16:46Z",
+      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51563791110",
+      "event": "workflow_dispatch"
+    },
+    {
+      "id": 51563732185,
+      "name": "📸 Mission Control Snapshot",
+      "path": ".github/workflows/metrics-snapshot.yml",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-24T10:16:24Z",
-      "updated_at": "2026-12-24T10:16:33Z",
+      "updated_at": "2026-12-24T10:16:50Z",
       "run_started_at": "2026-12-24T10:16:24Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51563732185",
       "event": "schedule"
@@ -132,58 +184,6 @@
       "event": "schedule"
     },
     {
-      "id": 51303170681,
-      "name": "🌐 Deploy Landing Page",
-      "path": ".github/workflows/pages.yml",
-      "head_branch": "main",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-23T09:55:24Z",
-      "updated_at": "2026-12-23T09:56:24Z",
-      "run_started_at": "2026-12-23T09:55:24Z",
-      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51303170681",
-      "event": "workflow_dispatch"
-    },
-    {
-      "id": 51303049646,
-      "name": "📸 Mission Control Snapshot",
-      "path": ".github/workflows/metrics-snapshot.yml",
-      "head_branch": "main",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-23T09:54:46Z",
-      "updated_at": "2026-12-23T09:55:27Z",
-      "run_started_at": "2026-12-23T09:54:46Z",
-      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51303049646",
-      "event": "schedule"
-    },
-    {
-      "id": 51048388056,
-      "name": "🌐 Deploy Landing Page",
-      "path": ".github/workflows/pages.yml",
-      "head_branch": "main",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-22T11:41:21Z",
-      "updated_at": "2026-12-22T11:42:38Z",
-      "run_started_at": "2026-12-22T11:41:21Z",
-      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51048388056",
-      "event": "workflow_dispatch"
-    },
-    {
-      "id": 51048236909,
-      "name": "📈 Repo Charts",
-      "path": ".github/workflows/repo-charts.yml",
-      "head_branch": "main",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-22T11:40:34Z",
-      "updated_at": "2026-12-22T11:41:24Z",
-      "run_started_at": "2026-12-22T11:40:34Z",
-      "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/51048236909",
-      "event": "schedule"
-    },
-    {
       "id": 45651239083,
       "name": "github_actions in /. - Update #1730657132",
       "path": "dynamic/dependabot/dependabot-updates",
@@ -204,7 +204,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T16:04:08Z",
-      "updated_at": "2026-09-16T16:04:54Z",
+      "updated_at": "2026-12-25T03:18:04Z",
       "run_started_at": "2026-09-16T16:04:08Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35119499606",
       "event": "dynamic"
@@ -217,7 +217,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T16:03:35Z",
-      "updated_at": "2026-09-16T16:09:29Z",
+      "updated_at": "2026-12-25T03:20:17Z",
       "run_started_at": "2026-09-16T16:03:35Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35119437844",
       "event": "dynamic"
@@ -230,7 +230,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T16:03:25Z",
-      "updated_at": "2026-09-16T16:23:53Z",
+      "updated_at": "2026-12-25T03:26:50Z",
       "run_started_at": "2026-09-16T16:03:25Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35119419616",
       "event": "dynamic"
@@ -243,7 +243,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T16:03:25Z",
-      "updated_at": "2026-09-16T16:12:17Z",
+      "updated_at": "2026-12-25T03:21:23Z",
       "run_started_at": "2026-09-16T16:03:25Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35119419504",
       "event": "dynamic"
@@ -256,7 +256,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T14:35:45Z",
-      "updated_at": "2026-09-16T14:36:42Z",
+      "updated_at": "2026-12-25T02:37:03Z",
       "run_started_at": "2026-09-16T14:35:45Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35109603444",
       "event": "workflow_dispatch"
@@ -269,7 +269,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T14:35:02Z",
-      "updated_at": "2026-09-16T14:35:48Z",
+      "updated_at": "2026-12-25T02:36:36Z",
       "run_started_at": "2026-09-16T14:35:02Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35109517045",
       "event": "workflow_dispatch"
@@ -282,7 +282,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T09:19:12Z",
-      "updated_at": "2026-09-16T09:19:53Z",
+      "updated_at": "2026-12-25T00:40:36Z",
       "run_started_at": "2026-09-16T09:19:12Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35078732771",
       "event": "schedule"
@@ -295,7 +295,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T08:33:32Z",
-      "updated_at": "2026-09-16T08:34:37Z",
+      "updated_at": "2026-12-25T00:26:13Z",
       "run_started_at": "2026-09-16T08:33:32Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35074435412",
       "event": "workflow_dispatch"
@@ -308,7 +308,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T08:33:12Z",
-      "updated_at": "2026-09-16T08:33:36Z",
+      "updated_at": "2026-12-25T00:25:45Z",
       "run_started_at": "2026-09-16T08:33:12Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35074402489",
       "event": "schedule"
@@ -321,7 +321,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T08:12:44Z",
-      "updated_at": "2026-09-16T08:13:51Z",
+      "updated_at": "2026-12-25T00:19:29Z",
       "run_started_at": "2026-09-16T08:12:44Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35072543510",
       "event": "workflow_dispatch"
@@ -334,7 +334,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T08:11:54Z",
-      "updated_at": "2026-09-16T08:12:48Z",
+      "updated_at": "2026-12-25T00:19:15Z",
       "run_started_at": "2026-09-16T08:11:54Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35072469288",
       "event": "workflow_dispatch"
@@ -347,7 +347,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T03:14:27Z",
-      "updated_at": "2026-09-16T03:15:39Z",
+      "updated_at": "2026-12-24T23:10:42Z",
       "run_started_at": "2026-09-16T03:14:27Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35051040088",
       "event": "workflow_dispatch"
@@ -360,7 +360,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T02:50:30Z",
-      "updated_at": "2026-09-16T02:51:19Z",
+      "updated_at": "2026-12-24T23:06:11Z",
       "run_started_at": "2026-09-16T02:50:30Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35049527190",
       "event": "push"
@@ -373,7 +373,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T02:50:30Z",
-      "updated_at": "2026-09-16T03:15:05Z",
+      "updated_at": "2026-12-24T23:10:31Z",
       "run_started_at": "2026-09-16T02:50:30Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35049527256",
       "event": "push"
@@ -386,7 +386,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-16T02:50:30Z",
-      "updated_at": "2026-09-16T02:54:08Z",
+      "updated_at": "2026-12-24T23:06:42Z",
       "run_started_at": "2026-09-16T02:50:30Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35049527177",
       "event": "push"
@@ -399,7 +399,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T19:26:21Z",
-      "updated_at": "2026-09-15T19:27:20Z",
+      "updated_at": "2026-12-24T20:44:59Z",
       "run_started_at": "2026-09-15T19:26:21Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35013624545",
       "event": "workflow_dispatch"
@@ -412,7 +412,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T19:25:33Z",
-      "updated_at": "2026-09-15T19:26:25Z",
+      "updated_at": "2026-12-24T20:44:17Z",
       "run_started_at": "2026-09-15T19:25:33Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/35013546958",
       "event": "workflow_dispatch"
@@ -425,7 +425,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T16:42:35Z",
-      "updated_at": "2026-09-15T16:43:34Z",
+      "updated_at": "2026-12-24T19:23:14Z",
       "run_started_at": "2026-09-15T16:42:35Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34996700468",
       "event": "workflow_dispatch"
@@ -438,7 +438,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T16:18:18Z",
-      "updated_at": "2026-09-15T16:21:56Z",
+      "updated_at": "2026-12-24T19:12:13Z",
       "run_started_at": "2026-09-15T16:18:18Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34994142111",
       "event": "push"
@@ -451,7 +451,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T16:18:18Z",
-      "updated_at": "2026-09-15T16:19:09Z",
+      "updated_at": "2026-12-24T19:10:23Z",
       "run_started_at": "2026-09-15T16:18:18Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34994142171",
       "event": "push"
@@ -464,7 +464,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T16:18:18Z",
-      "updated_at": "2026-09-15T16:19:29Z",
+      "updated_at": "2026-12-24T19:10:28Z",
       "run_started_at": "2026-09-15T16:18:18Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34994142087",
       "event": "push"
@@ -477,7 +477,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T16:18:18Z",
-      "updated_at": "2026-09-15T16:43:13Z",
+      "updated_at": "2026-12-24T19:23:07Z",
       "run_started_at": "2026-09-15T16:18:18Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34994142175",
       "event": "push"
@@ -490,7 +490,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T12:36:53Z",
-      "updated_at": "2026-09-15T12:38:14Z",
+      "updated_at": "2026-12-24T16:40:09Z",
       "run_started_at": "2026-09-15T12:36:53Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34969885368",
       "event": "workflow_dispatch"
@@ -503,7 +503,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T12:36:10Z",
-      "updated_at": "2026-09-15T12:36:56Z",
+      "updated_at": "2026-12-24T16:39:10Z",
       "run_started_at": "2026-09-15T12:36:10Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34969815955",
       "event": "workflow_dispatch"
@@ -516,7 +516,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T09:28:44Z",
-      "updated_at": "2026-09-15T09:29:31Z",
+      "updated_at": "2026-12-24T15:02:28Z",
       "run_started_at": "2026-09-15T09:28:44Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34952686990",
       "event": "schedule"
@@ -529,7 +529,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T08:39:09Z",
-      "updated_at": "2026-09-15T08:40:06Z",
+      "updated_at": "2026-12-24T14:36:34Z",
       "run_started_at": "2026-09-15T08:39:09Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34948134859",
       "event": "workflow_dispatch"
@@ -542,7 +542,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T08:38:47Z",
-      "updated_at": "2026-09-15T08:39:13Z",
+      "updated_at": "2026-12-24T14:36:09Z",
       "run_started_at": "2026-09-15T08:38:47Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34948102365",
       "event": "schedule"
@@ -555,7 +555,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T05:06:51Z",
-      "updated_at": "2026-09-15T05:07:50Z",
+      "updated_at": "2026-12-24T13:15:20Z",
       "run_started_at": "2026-09-15T05:06:51Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34931434225",
       "event": "workflow_dispatch"
@@ -568,7 +568,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-15T05:06:08Z",
-      "updated_at": "2026-09-15T05:06:55Z",
+      "updated_at": "2026-12-24T13:15:09Z",
       "run_started_at": "2026-09-15T05:06:08Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34931388373",
       "event": "workflow_dispatch"
@@ -581,7 +581,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-14T22:23:59Z",
-      "updated_at": "2026-09-14T22:25:01Z",
+      "updated_at": "2026-12-24T11:14:21Z",
       "run_started_at": "2026-09-14T22:23:59Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34903903043",
       "event": "workflow_dispatch"
@@ -594,7 +594,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-14T22:23:22Z",
-      "updated_at": "2026-09-14T22:24:02Z",
+      "updated_at": "2026-12-24T11:14:02Z",
       "run_started_at": "2026-09-14T22:23:22Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34903853933",
       "event": "workflow_dispatch"
@@ -607,7 +607,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-14T22:09:51Z",
-      "updated_at": "2026-09-14T22:10:54Z",
+      "updated_at": "2026-12-24T11:07:27Z",
       "run_started_at": "2026-09-14T22:09:51Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34902696036",
       "event": "workflow_dispatch"
@@ -620,7 +620,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-14T21:47:55Z",
-      "updated_at": "2026-09-14T21:49:02Z",
+      "updated_at": "2026-12-24T10:55:20Z",
       "run_started_at": "2026-09-14T21:47:55Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34900771934",
       "event": "workflow_dispatch"
@@ -633,7 +633,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-14T21:46:32Z",
-      "updated_at": "2026-09-14T21:47:59Z",
+      "updated_at": "2026-12-24T10:54:41Z",
       "run_started_at": "2026-09-14T21:46:32Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34900650845",
       "event": "workflow_dispatch"
@@ -646,7 +646,7 @@
       "status": "completed",
       "conclusion": "success",
       "created_at": "2026-09-14T21:45:41Z",
-      "updated_at": "2026-09-14T21:48:53Z",
+      "updated_at": "2026-12-24T10:55:15Z",
       "run_started_at": "2026-09-14T21:45:41Z",
       "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/actions/runs/34900574262",
       "event": "push"
