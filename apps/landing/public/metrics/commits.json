@@ -1,5 +1,17 @@
 [
   {
+    "sha": "64c1e41a52435147338ddbbc33d51ad0ab7dc95a",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-25T10:26:14Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "77e023fcff61cad1e6bc1398ded57bd03f721ec4",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1181,18 +1193,6 @@
       "message": "fix: nearby companies e2e findings, add a companies playwright spec (#1623)",
       "author": {
         "date": "2026-12-03T12:38:09Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "278f3dc2720c14c462dad3f595f74aded741ebce",
-    "commit": {
-      "message": "fix: render the nearby-companies map and allow its tiles in the dev csp (#1621)",
-      "author": {
-        "date": "2026-12-03T10:40:40Z"
       }
     },
     "author": {
