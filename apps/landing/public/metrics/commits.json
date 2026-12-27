@@ -1,5 +1,17 @@
 [
   {
+    "sha": "aebb559e85c7fbd3e41192ba4fc76bc5b8044fff",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-26T09:53:24Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "64c1e41a52435147338ddbbc33d51ad0ab7dc95a",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "github"
-    }
-  },
-  {
-    "sha": "5a545bfc6eb4b1779ad4d06c793ad5cc998bfbe6",
-    "commit": {
-      "message": "fix: nearby companies e2e findings, add a companies playwright spec (#1623)",
-      "author": {
-        "date": "2026-12-03T12:38:09Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
     }
   }
 ]
