@@ -1,5 +1,65 @@
 [
   {
+    "sha": "ee38f1ea1feb06d984c0a230e1ebb6f590bbf8dd",
+    "commit": {
+      "message": "chore: bump the storybook group with 5 updates (#1713)",
+      "author": {
+        "date": "2026-12-28T07:10:05Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "782ce070222352376c1408c03501b8d0856fb9ae",
+    "commit": {
+      "message": "chore: bump the ci-actions group with 4 updates (#1712)",
+      "author": {
+        "date": "2026-12-28T07:09:37Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "c1503db0ac963c1c9d80608f67a701953e64dd69",
+    "commit": {
+      "message": "chore: bump htmd from 0.7.0 to 0.8.1 in /apps/desktop/src-tauri (#1711)",
+      "author": {
+        "date": "2026-12-28T07:08:51Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "730c80816db42867121334d16d8da732a4fb9920",
+    "commit": {
+      "message": "chore: bump the desktop-rust group (#1710)",
+      "author": {
+        "date": "2026-12-28T07:08:34Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "457fc1b789f69e00c308a69b806157774c1f8ecb",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-27T10:13:25Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "aebb559e85c7fbd3e41192ba4fc76bc5b8044fff",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1137,66 +1197,6 @@
     },
     "author": {
       "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "01be6935beea109d8d4d7c07566634d3c3a50401",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-12-03T21:02:34Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "1689b1e0c9ea0398860923180128d50c5b837026",
-    "commit": {
-      "message": "feat: company page for every company, with website suggestions (#1627)",
-      "author": {
-        "date": "2026-12-03T20:34:23Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "1ebb05e1bb499cc889664903f6faa74e82086caf",
-    "commit": {
-      "message": "feat: company page with research for saved companies (#1626)",
-      "author": {
-        "date": "2026-12-03T18:39:46Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "3dce049f64a3b5e91998d89a21e483b3656ae228",
-    "commit": {
-      "message": "feat: company research backend for saved companies (#1625)",
-      "author": {
-        "date": "2026-12-03T18:37:27Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "b041799aa585989641da3ace1ffe6c791a490b40",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-12-03T13:03:02Z"
-      }
-    },
-    "author": {
-      "login": "github"
     }
   }
 ]
