@@ -7,15 +7,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.172.0.zip",
-        "download_count": 8
+        "download_count": 10
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.172.0.zip",
-        "download_count": 8
+        "download_count": 10
       },
       {
         "name": "latest.json",
-        "download_count": 496
+        "download_count": 532
       },
       {
         "name": "linux-AI-Job-Hunter-0.172.0-1.x86_64.rpm",
@@ -35,7 +35,7 @@
       },
       {
         "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz.sig",
@@ -43,7 +43,7 @@
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
-        "download_count": 5
+        "download_count": 6
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
@@ -59,7 +59,7 @@
       },
       {
         "name": "windows-AI-Job-Hunter_0.172.0_x64-setup.exe",
-        "download_count": 32
+        "download_count": 33
       },
       {
         "name": "windows-AI-Job-Hunter_0.172.0_x64-setup.exe.sig",
@@ -79,15 +79,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.171.0.zip",
-        "download_count": 8
+        "download_count": 10
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.171.0.zip",
-        "download_count": 8
+        "download_count": 10
       },
       {
         "name": "latest.json",
-        "download_count": 62
+        "download_count": 64
       },
       {
         "name": "linux-AI-Job-Hunter-0.171.0-1.x86_64.rpm",
@@ -107,7 +107,7 @@
       },
       {
         "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
-        "download_count": 5
+        "download_count": 6
       },
       {
         "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz.sig",
@@ -115,7 +115,7 @@
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
@@ -151,15 +151,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.170.1.zip",
-        "download_count": 8
+        "download_count": 10
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.170.1.zip",
-        "download_count": 7
+        "download_count": 9
       },
       {
         "name": "latest.json",
-        "download_count": 25
+        "download_count": 27
       },
       {
         "name": "linux-AI-Job-Hunter-0.170.1-1.x86_64.rpm",
@@ -179,7 +179,7 @@
       },
       {
         "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz",
-        "download_count": 5
+        "download_count": 6
       },
       {
         "name": "macos-AI-Job-Hunter-apple-silicon.app.tar.gz.sig",
@@ -187,7 +187,7 @@
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "macos-AI-Job-Hunter-intel.app.tar.gz.sig",
@@ -223,15 +223,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.170.0.zip",
-        "download_count": 5
+        "download_count": 6
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.170.0.zip",
-        "download_count": 5
+        "download_count": 6
       },
       {
         "name": "latest.json",
-        "download_count": 32
+        "download_count": 33
       },
       {
         "name": "linux-AI-Job-Hunter-0.170.0-1.x86_64.rpm",
@@ -295,15 +295,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.169.0.zip",
-        "download_count": 5
+        "download_count": 6
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.169.0.zip",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "latest.json",
-        "download_count": 174
+        "download_count": 175
       },
       {
         "name": "linux-AI-Job-Hunter-0.169.0-1.x86_64.rpm",
@@ -367,11 +367,11 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.168.0.zip",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.168.0.zip",
-        "download_count": 2
+        "download_count": 3
       }
     ]
   },
@@ -383,15 +383,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.167.0.zip",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.167.0.zip",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "latest.json",
-        "download_count": 13
+        "download_count": 14
       },
       {
         "name": "linux-AI-Job-Hunter-0.167.0-1.x86_64.rpm",
@@ -455,15 +455,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.166.2.zip",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.166.2.zip",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "latest.json",
-        "download_count": 59
+        "download_count": 60
       },
       {
         "name": "linux-AI-Job-Hunter-0.166.2-1.x86_64.rpm",
@@ -527,15 +527,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.166.1.zip",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.166.1.zip",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "latest.json",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "linux-AI-Job-Hunter-0.166.1-1.x86_64.rpm",
@@ -599,15 +599,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.166.0.zip",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.166.0.zip",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "latest.json",
-        "download_count": 30
+        "download_count": 31
       },
       {
         "name": "linux-AI-Job-Hunter-0.166.0-1.x86_64.rpm",
@@ -671,15 +671,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.165.1.zip",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.165.1.zip",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "latest.json",
-        "download_count": 98
+        "download_count": 99
       },
       {
         "name": "linux-AI-Job-Hunter-0.165.1-1.x86_64.rpm",
@@ -743,15 +743,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.165.0.zip",
-        "download_count": 4
-      },
-      {
-        "name": "ai-job-hunter-extension-firefox-0.165.0.zip",
         "download_count": 5
       },
       {
+        "name": "ai-job-hunter-extension-firefox-0.165.0.zip",
+        "download_count": 6
+      },
+      {
         "name": "latest.json",
-        "download_count": 16
+        "download_count": 17
       },
       {
         "name": "linux-AI-Job-Hunter-0.165.0-1.x86_64.rpm",
@@ -815,15 +815,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.164.1.zip",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.164.1.zip",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "latest.json",
-        "download_count": 58
+        "download_count": 59
       },
       {
         "name": "linux-AI-Job-Hunter-0.164.1-1.x86_64.rpm",
@@ -887,15 +887,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.164.0.zip",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.164.0.zip",
-        "download_count": 2
+        "download_count": 3
       },
       {
         "name": "latest.json",
-        "download_count": 72
+        "download_count": 73
       },
       {
         "name": "linux-AI-Job-Hunter-0.164.0-1.x86_64.rpm",
@@ -959,15 +959,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.163.0.zip",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.163.0.zip",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "latest.json",
-        "download_count": 170
+        "download_count": 171
       },
       {
         "name": "linux-AI-Job-Hunter-0.163.0-1.x86_64.rpm",
@@ -1031,15 +1031,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.162.0.zip",
-        "download_count": 3
-      },
-      {
-        "name": "ai-job-hunter-extension-firefox-0.162.0.zip",
         "download_count": 4
       },
       {
+        "name": "ai-job-hunter-extension-firefox-0.162.0.zip",
+        "download_count": 5
+      },
+      {
         "name": "latest.json",
-        "download_count": 38
+        "download_count": 39
       },
       {
         "name": "linux-AI-Job-Hunter-0.162.0-1.x86_64.rpm",
@@ -1103,15 +1103,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.161.1.zip",
-        "download_count": 3
-      },
-      {
-        "name": "ai-job-hunter-extension-firefox-0.161.1.zip",
         "download_count": 4
       },
       {
+        "name": "ai-job-hunter-extension-firefox-0.161.1.zip",
+        "download_count": 5
+      },
+      {
         "name": "latest.json",
-        "download_count": 38
+        "download_count": 39
       },
       {
         "name": "linux-AI-Job-Hunter-0.161.1-1.x86_64.rpm",
@@ -1175,15 +1175,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.161.0.zip",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.161.0.zip",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "latest.json",
-        "download_count": 142
+        "download_count": 143
       },
       {
         "name": "linux-AI-Job-Hunter-0.161.0-1.x86_64.rpm",
@@ -1247,15 +1247,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.160.0.zip",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.160.0.zip",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "latest.json",
-        "download_count": 55
+        "download_count": 56
       },
       {
         "name": "linux-AI-Job-Hunter-0.160.0-1.x86_64.rpm",
@@ -1319,15 +1319,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.159.1.zip",
-        "download_count": 7
+        "download_count": 8
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.159.1.zip",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "latest.json",
-        "download_count": 732
+        "download_count": 733
       },
       {
         "name": "linux-AI-Job-Hunter-0.159.1-1.x86_64.rpm",
@@ -1391,15 +1391,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.159.0.zip",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.159.0.zip",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "latest.json",
-        "download_count": 75
+        "download_count": 76
       },
       {
         "name": "linux-AI-Job-Hunter-0.159.0-1.x86_64.rpm",
@@ -1463,15 +1463,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.158.0.zip",
-        "download_count": 4
-      },
-      {
-        "name": "ai-job-hunter-extension-firefox-0.158.0.zip",
         "download_count": 5
       },
       {
+        "name": "ai-job-hunter-extension-firefox-0.158.0.zip",
+        "download_count": 6
+      },
+      {
         "name": "latest.json",
-        "download_count": 198
+        "download_count": 199
       },
       {
         "name": "linux-AI-Job-Hunter-0.158.0-1.x86_64.rpm",
@@ -1535,15 +1535,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.157.1.zip",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.157.1.zip",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "latest.json",
-        "download_count": 149
+        "download_count": 150
       },
       {
         "name": "linux-AI-Job-Hunter-0.157.1-1.x86_64.rpm",
@@ -1614,15 +1614,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.156.0.zip",
-        "download_count": 10
+        "download_count": 11
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.156.0.zip",
-        "download_count": 12
+        "download_count": 13
       },
       {
         "name": "latest.json",
-        "download_count": 134
+        "download_count": 135
       },
       {
         "name": "linux-AI-Job-Hunter-0.156.0-1.x86_64.rpm",
@@ -1686,15 +1686,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.155.1.zip",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.155.1.zip",
-        "download_count": 6
+        "download_count": 7
       },
       {
         "name": "latest.json",
-        "download_count": 31
+        "download_count": 32
       },
       {
         "name": "linux-AI-Job-Hunter-0.155.1-1.x86_64.rpm",
@@ -1758,15 +1758,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.155.0.zip",
-        "download_count": 5
-      },
-      {
-        "name": "ai-job-hunter-extension-firefox-0.155.0.zip",
         "download_count": 6
       },
       {
-        "name": "latest.json",
+        "name": "ai-job-hunter-extension-firefox-0.155.0.zip",
         "download_count": 7
+      },
+      {
+        "name": "latest.json",
+        "download_count": 8
       },
       {
         "name": "linux-AI-Job-Hunter-0.155.0-1.x86_64.rpm",
@@ -1830,15 +1830,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.154.0.zip",
-        "download_count": 6
-      },
-      {
-        "name": "ai-job-hunter-extension-firefox-0.154.0.zip",
         "download_count": 7
       },
       {
+        "name": "ai-job-hunter-extension-firefox-0.154.0.zip",
+        "download_count": 8
+      },
+      {
         "name": "latest.json",
-        "download_count": 168
+        "download_count": 169
       },
       {
         "name": "linux-AI-Job-Hunter-0.154.0-1.x86_64.rpm",
@@ -1902,15 +1902,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.153.2.zip",
-        "download_count": 5
+        "download_count": 6
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.153.2.zip",
-        "download_count": 5
+        "download_count": 6
       },
       {
         "name": "latest.json",
-        "download_count": 99
+        "download_count": 100
       },
       {
         "name": "linux-AI-Job-Hunter-0.153.2-1.x86_64.rpm",
@@ -1974,15 +1974,15 @@
     "assets": [
       {
         "name": "ai-job-hunter-extension-chrome-0.153.1.zip",
-        "download_count": 4
+        "download_count": 5
       },
       {
         "name": "ai-job-hunter-extension-firefox-0.153.1.zip",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "latest.json",
-        "download_count": 3
+        "download_count": 4
       },
       {
         "name": "linux-AI-Job-Hunter-0.153.1-1.x86_64.rpm",

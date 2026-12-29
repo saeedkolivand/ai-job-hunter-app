@@ -1,5 +1,19 @@
 [
   {
+    "number": 1715,
+    "title": "chore: bump the javascript group across 1 directory with 31 updates",
+    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1715",
+    "draft": false,
+    "created_at": "2026-12-28T07:37:24Z",
+    "updated_at": "2026-12-29T01:59:44Z",
+    "merged_at": "2026-12-29T01:59:38Z",
+    "closed_at": "2026-12-29T01:59:38Z",
+    "requested_reviewers": [],
+    "user": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
     "number": 1714,
     "title": "chore: bump the javascript group with 24 updates",
     "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1714",
@@ -680,20 +694,6 @@
     "updated_at": "2026-12-09T02:28:56Z",
     "merged_at": "2026-12-08T20:31:21Z",
     "closed_at": "2026-12-08T20:31:21Z",
-    "requested_reviewers": [],
-    "user": {
-      "login": "saeedkolivand"
-    }
-  },
-  {
-    "number": 1662,
-    "title": "perf(ui): step the ambient background and pause the webview when hidden to tray",
-    "html_url": "https://github.com/saeedkolivand/ai-job-hunter-app/pull/1662",
-    "draft": false,
-    "created_at": "2026-12-08T21:44:26Z",
-    "updated_at": "2026-12-09T02:28:55Z",
-    "merged_at": "2026-12-08T21:44:46Z",
-    "closed_at": "2026-12-08T21:44:46Z",
     "requested_reviewers": [],
     "user": {
       "login": "saeedkolivand"

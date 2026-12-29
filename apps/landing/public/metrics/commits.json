@@ -1,5 +1,29 @@
 [
   {
+    "sha": "aa3708e1baf475293737aa8fd0b070cdbcd8a3ce",
+    "commit": {
+      "message": "chore: bump the javascript group across 1 directory with 31 updates (#1715)",
+      "author": {
+        "date": "2026-12-29T01:59:37Z"
+      }
+    },
+    "author": {
+      "login": "dependabot[bot]"
+    }
+  },
+  {
+    "sha": "6a48b98e8525898d3bf1935e1bfe7f7acb2cf853",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-28T11:23:41Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "ee38f1ea1feb06d984c0a230e1ebb6f590bbf8dd",
     "commit": {
       "message": "chore: bump the storybook group with 5 updates (#1713)",
@@ -1173,30 +1197,6 @@
     },
     "author": {
       "login": "github-actions[bot]"
-    }
-  },
-  {
-    "sha": "929daa3396cb5c5ab350c9a043d0908f6da477c8",
-    "commit": {
-      "message": "chore: update export benchmark data [skip ci]",
-      "author": {
-        "date": "2026-12-03T22:51:01Z"
-      }
-    },
-    "author": {
-      "login": "github"
-    }
-  },
-  {
-    "sha": "9cd5c006fd2e8c43b8a27d3fbbdbf8c992666eca",
-    "commit": {
-      "message": "feat: draft cold emails to company contacts (#1628)",
-      "author": {
-        "date": "2026-12-03T22:28:07Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
     }
   }
 ]
