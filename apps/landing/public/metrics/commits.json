@@ -1,5 +1,17 @@
 [
   {
+    "sha": "15b960338996b6a98819d36f5d4a4afb70450ee5",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-29T10:54:25Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "aa3708e1baf475293737aa8fd0b070cdbcd8a3ce",
     "commit": {
       "message": "chore: bump the javascript group across 1 directory with 31 updates (#1715)",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "saeedkolivand"
-    }
-  },
-  {
-    "sha": "a8fa97dbec4212226e226aff59b18f151ead925c",
-    "commit": {
-      "message": "chore: update mission-control snapshot data [skip ci]",
-      "author": {
-        "date": "2026-12-04T04:12:50Z"
-      }
-    },
-    "author": {
-      "login": "github-actions[bot]"
     }
   }
 ]
