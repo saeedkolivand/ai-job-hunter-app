@@ -74,7 +74,7 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "globals": "^17.15.1",
     "husky": "^9.1.7",
-    "knip": "^6.58.0",
+    "knip": "^6.59.0",
     "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "rimraf": "^6.1.6",
