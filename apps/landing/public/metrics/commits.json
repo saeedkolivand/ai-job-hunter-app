@@ -1,5 +1,17 @@
 [
   {
+    "sha": "3cb9b37730aea346891228d0f64b3d55db6682d4",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2026-12-30T10:41:04Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "15b960338996b6a98819d36f5d4a4afb70450ee5",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "github"
-    }
-  },
-  {
-    "sha": "9fd00510802d4f4945a82c7524a2f032e0123cc5",
-    "commit": {
-      "message": "fix: company research and cold-intro findings from the real-app run (#1630)",
-      "author": {
-        "date": "2026-12-04T10:45:32Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
     }
   }
 ]
