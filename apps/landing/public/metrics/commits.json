@@ -1,5 +1,17 @@
 [
   {
+    "sha": "f8006b265f5bca564046a81f5ed509a11ba26e5a",
+    "commit": {
+      "message": "chore: update mission-control snapshot data [skip ci]",
+      "author": {
+        "date": "2027-01-01T10:59:25Z"
+      }
+    },
+    "author": {
+      "login": "github-actions[bot]"
+    }
+  },
+  {
     "sha": "0800918e2ee71e62a460db88699a89bdc7b8d6f8",
     "commit": {
       "message": "chore: update mission-control snapshot data [skip ci]",
@@ -1185,18 +1197,6 @@
     },
     "author": {
       "login": "semantic-release-bot"
-    }
-  },
-  {
-    "sha": "a38ca2b4de17d3c19eb2f41fcf9c79e62424c09b",
-    "commit": {
-      "message": "feat: translate the company brief, toast when research fails to start (#1632)",
-      "author": {
-        "date": "2026-12-04T13:31:03Z"
-      }
-    },
-    "author": {
-      "login": "saeedkolivand"
     }
   }
 ]
